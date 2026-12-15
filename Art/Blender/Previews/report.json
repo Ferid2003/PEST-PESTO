@@ -1,0 +1,154 @@
+[
+ {
+  "code": "D1",
+  "name": "SM_Food_PestoSpaghetti_Plated",
+  "label": "Pesto spaghetti",
+  "tris": 4392,
+  "dims_m": [
+   0.274,
+   0.274,
+   0.063
+  ],
+  "materials": [
+   "M_Ceramic_Cream",
+   "M_Ceramic_BottleGreen",
+   "M_Food_PastaPesto",
+   "M_Food_Pesto",
+   "M_Food_Tomato",
+   "M_Food_Basil",
+   "M_Food_Parmesan"
+  ]
+ },
+ {
+  "code": "D2",
+  "name": "SM_Food_PizzaMargherita_Board",
+  "label": "Pizza margherita on oak board",
+  "tris": 2416,
+  "dims_m": [
+   0.455,
+   0.35,
+   0.038
+  ],
+  "materials": [
+   "M_Wood_Oak",
+   "M_Food_Dough",
+   "M_Food_CrustBaked",
+   "M_Food_TomatoSauce",
+   "M_Food_Mozzarella",
+   "M_Food_Basil"
+  ]
+ },
+ {
+  "code": "D3",
+  "name": "SM_Food_TomatoSoup_Bowl",
+  "label": "Tomato soup in sage bowl",
+  "tris": 2132,
+  "dims_m": [
+   0.224,
+   0.224,
+   0.072
+  ],
+  "materials": [
+   "M_Ceramic_Cream",
+   "M_Ceramic_BottleGreen",
+   "M_Food_TomatoSoup",
+   "M_Ceramic_Sage",
+   "M_Food_Mozzarella",
+   "M_Food_Crouton",
+   "M_Food_Basil"
+  ]
+ },
+ {
+  "code": "D4",
+  "name": "SM_Food_CapreseSalad_Plated",
+  "label": "Caprese salad",
+  "tris": 2084,
+  "dims_m": [
+   0.274,
+   0.274,
+   0.034
+  ],
+  "materials": [
+   "M_Ceramic_Cream",
+   "M_Ceramic_BottleGreen",
+   "M_Food_Tomato",
+   "M_Food_Basil",
+   "M_Food_Mozzarella",
+   "M_Food_Pesto"
+  ]
+ },
+ {
+  "code": "P1",
+  "name": "SM_Farm_Basil_Potted",
+  "label": "Potted basil",
+  "tris": 1540,
+  "dims_m": [
+   0.179,
+   0.22,
+   0.361
+  ],
+  "materials": [
+   "M_Soil",
+   "M_Terracotta",
+   "M_Plant_Stem",
+   "M_Food_Basil"
+  ]
+ },
+ {
+  "code": "P2",
+  "name": "SM_Restaurant_LemonTree_Potted",
+  "label": "Potted lemon tree",
+  "tris": 7100,
+  "dims_m": [
+   0.908,
+   0.936,
+   1.703
+  ],
+  "materials": [
+   "M_Soil",
+   "M_Terracotta",
+   "M_Plant_Bark",
+   "M_Plant_Leaf",
+   "M_Plant_Lemon"
+  ]
+ },
+ {
+  "code": "P3",
+  "name": "SM_Restaurant_OliveTree_Potted",
+  "label": "Potted olive tree",
+  "tris": 6644,
+  "dims_m": [
+   0.777,
+   0.744,
+   1.227
+  ],
+  "materials": [
+   "M_Soil",
+   "M_Terracotta",
+   "M_Plant_Bark",
+   "M_Plant_OliveLeaf",
+   "M_Plant_Olive"
+  ]
+ },
+ {
+  "code": "P4",
+  "name": "SM_Farm_Tomato_Stage03",
+  "label": "Tomato plant, fruiting",
+  "tris": 4268,
+  "dims_m": [
+   0.364,
+   0.364,
+   1.17
+  ],
+  "materials": [
+   "M_Soil",
+   "M_Terracotta",
+   "M_Wood_Oak",
+   "M_Plant_Stem",
+   "M_Plant_Leaf",
+   "M_Fabric_Twine",
+   "M_Food_Tomato",
+   "M_Food_TomatoUnripe"
+  ]
+ }
+]

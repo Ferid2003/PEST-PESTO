@@ -1,0 +1,23 @@
+# Blender assets
+
+Assets made in Blender for Pest & Pesto, following the master art direction.
+
+| Folder | Contents |
+|---|---|
+| `Dishes/` | Finished dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad |
+| `Plants/` | Potted basil, lemon tree, olive tree, fruiting tomato plant |
+| `Previews/` | `design_sheet.png` (all assets side by side) and `report.json` (triangle counts, sizes, materials) |
+| `Scripts/` | Python scripts that build, export and render the assets |
+
+Each asset folder has `.blend` (editable source), `.glb`, `.fbx` and `preview.png`.
+Scale is real-world metres, pivot at the bottom centre. Meshes are UV-unwrapped and use
+PBR materials with flat palette colours (no texture maps yet).
+
+## Rebuilding
+
+```bash
+pip install bpy pillow
+python Scripts/build_assets.py <output-folder>                 # all assets
+ONLY=P2,P3 python Scripts/build_assets.py <output-folder>      # selected assets
+python Scripts/contact_sheet.py <output-folder>
+```
