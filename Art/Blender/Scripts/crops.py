@@ -17,6 +17,8 @@ def cmats():
         cab=M("M_Plant_CabbageLeaf", "#4F8A63", 0.5, sss=0.1), cab_light=M("M_Plant_CabbageLeafLight", "#7FAF6A", 0.45, sss=0.1),
         head_out=M("M_Food_CabbageOuter", "#A6CC72", 0.4, sss=0.15), head_in=M("M_Food_CabbageInner", "#CBE292", 0.4, sss=0.15),
         rib=M("M_Plant_CabbageRib", "#D3E6B0", 0.45),
+        beet_leaf=M("M_Plant_BeetLeaf", "#2E5E3A", 0.35, sss=0.1), beet_stem=M("M_Plant_BeetStem", "#A3273F", 0.4),
+        beet_root=M("M_Food_BeetRoot", "#9B2348", 0.4),
     )
 
 # ---------- plant parts ----------
@@ -183,13 +185,13 @@ def broad_leaf(name, L, W, mat, nl=6, nw=3, cup=0.3, curl=0.2, wave=0.0, seed=0)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return new_obj(name, bm, [mat])
 
-def cabbage_leaf(m, pos, yaw, elev, L, W, mat, cup=0.3, curl=0.2, wave=0.0, rib=True, seed=0):
+def cabbage_leaf(m, pos, yaw, elev, L, W, mat, cup=0.3, curl=0.2, wave=0.0, rib=True, seed=0, rib_mat='rib'):
     o = broad_leaf("CLeaf", L, W, mat, cup=cup, curl=curl, wave=wave, seed=seed)
     place(o, tuple(pos), (0, -elev, yaw))
     if rib:  # pale midrib along the leaf, follows the same bend
         R = Euler((0, -elev, yaw), 'XYZ').to_matrix()
         pts = [pos + R @ Vector((t*L*0.85, 0, -curl*L*(t*0.85)**2 + 0.002)) for t in (0, 0.3, 0.6, 1.0)]
-        tube("Rib", pts, [0.0065*L/0.3, 0.005*L/0.3, 0.0035*L/0.3, 0.001], m['rib'], 4)
+        tube("Rib", pts, [0.0065*L/0.3, 0.005*L/0.3, 0.0035*L/0.3, 0.001], m[rib_mat], 4)
 
 def shell(name, c, r, mat, th0, th1, ph0, span, n_th=6, n_ph=9, sz=0.9, wave=0.06):
     """Part of a sphere surface: one wrapped leaf of the head (theta from the top)."""
@@ -250,6 +252,51 @@ def cabbage_harvest(m, rnd):  # trimmed head with loose wrapper leaves hugging t
         span = math.radians(150); a = i*2.1 + 0.3
         shell("Wrapper", c, 0.11*(1.12 + 0.03*i), m['cab_light'], math.pi*(0.32 + 0.05*i), math.pi*0.86, a - span/2, span, wave=0.09)
 
+# ---------- beet ----------
+def beet_leaf(m, crown, yaw, elev, pet, L, seed=0):
+    """Red petiole rising from the crown, then a glossy oval leaf with a red midrib."""
+    d = Vector((math.cos(elev)*math.cos(yaw), math.cos(elev)*math.sin(yaw), math.sin(elev)))
+    pts = [crown + d*pet*t + Vector((0, 0, -0.15*pet*t*t)) for t in (0, 0.35, 0.7, 1.0)]
+    tube("Petiole", pts, [0.0055*pet/0.1 + 0.002, 0.005*pet/0.1 + 0.0015, 0.004*pet/0.1 + 0.001, 0.003], m['beet_stem'], 5)
+    t = (pts[-1] - pts[-2]).normalized()
+    cabbage_leaf(m, pts[-1], yaw, math.asin(max(-1, min(1, t.z))) - 0.15, L, L*0.6, m['beet_leaf'],
+                 cup=0.18, curl=0.3, wave=0.07, seed=seed, rib_mat='beet_stem')
+
+def beet_root(m, c, r):
+    s = prim("uv_sphere", m['beet_root'], radius=r, segments=16, ring_count=10); place(s, tuple(c), scale=(1, 1, 0.9))
+    tail = [c + Vector((0, 0, -r*0.6)), c + Vector((0.004, 0, -r*1.3)), c + Vector((0.01, 0.004, -r*2.0)), c + Vector((0.012, 0.006, -r*2.6))]
+    tube("Taproot", tail, [r*0.55, r*0.25, r*0.08, r*0.02], m['beet_root'], 8)
+    top = prim("uv_sphere", m['beet_root'], radius=r*0.42, segments=10, ring_count=6); place(top, tuple(c + Vector((0, 0, r*0.72))), scale=(1, 1, 0.45))
+
+def beet_rosette(m, rnd, crown, n, pet0, pet1, L0, L1, e0, e1):
+    for i in range(n):
+        f = i/max(1, n-1)
+        beet_leaf(m, crown, i*2.4 + rnd.uniform(-.15, .15), e0 + (e1-e0)*f, pet0 + (pet1-pet0)*f, L0 + (L1-L0)*f, seed=i)
+
+def beet_stage01(m, rnd):  # sprout: two strap-shaped seed leaves on a red stem
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.002, 0, 0.03)), Vector((0, 0.002, 0.055))], [0.0035, 0.003, 0.0028], m['beet_stem'], 5)
+    for side in (0.4, 0.4 + math.pi):
+        cabbage_leaf(m, Vector((0, 0, 0.055)), side, 0.35, 0.05, 0.016, m['seedleaf'], cup=0.2, curl=0.15, rib=False)
+    beet_leaf(m, Vector((0, 0, 0.055)), 2.0, 1.1, 0.02, 0.035)
+
+def beet_stage02(m, rnd):  # young tuft, root still underground
+    beet_root(m, Vector((0, 0, -0.03)), 0.016)
+    beet_rosette(m, rnd, Vector((0, 0, -0.012)), 6, 0.05, 0.07, 0.09, 0.12, 1.25, 0.8)
+
+def beet_stage03(m, rnd):  # full tuft, red shoulder just showing
+    beet_root(m, Vector((0, 0, 0.008)), 0.04)
+    beet_rosette(m, rnd, Vector((0, 0, 0.044)), 10, 0.07, 0.12, 0.13, 0.19, 1.25, 0.6)
+
+def beet_stage04(m, rnd):  # mature: big red shoulder above the soil
+    beet_root(m, Vector((0, 0, 0.04)), 0.062)
+    beet_rosette(m, rnd, Vector((0, 0, 0.096)), 13, 0.09, 0.15, 0.16, 0.24, 1.25, 0.4)
+
+def beet_harvest(m, rnd):  # pulled beet with trimmed tops
+    r = 0.045; beet_root(m, Vector((0, 0, r*2.6 + 0.0)), r)
+    crown = Vector((0, 0, r*2.6 + r*0.85))
+    for i in range(5):
+        beet_leaf(m, crown, i*2.4, 1.2 - 0.08*i, 0.06, 0.09 - 0.008*i, seed=i+50)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -265,8 +312,15 @@ CROPS = {
         ("SM_Farm_Cabbage_Stage04", "Stage 4 · Mature, ready to cut", cabbage_stage04, "plot"),
         ("SM_Farm_Cabbage_Harvest", "Harvested cabbage", cabbage_harvest, ""),
     ],
+    "beet": [
+        ("SM_Farm_Beet_Stage01", "Stage 1 · Sprout", beet_stage01, "plot"),
+        ("SM_Farm_Beet_Stage02", "Stage 2 · Young tuft", beet_stage02, "plot"),
+        ("SM_Farm_Beet_Stage03", "Stage 3 · Root swelling", beet_stage03, "plot"),
+        ("SM_Farm_Beet_Stage04", "Stage 4 · Mature, ready to pull", beet_stage04, "plot"),
+        ("SM_Farm_Beet_Harvest", "Harvested beet", beet_harvest, ""),
+    ],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake)]
 
 def finish(name, d):
