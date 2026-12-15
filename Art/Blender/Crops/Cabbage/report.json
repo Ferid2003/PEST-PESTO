@@ -1,0 +1,81 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  }
+ ],
+ "cabbage": [
+  {
+   "name": "SM_Farm_Cabbage_Stage01",
+   "tris": 363,
+   "dims_m": [
+    0.079,
+    0.105,
+    0.1
+   ],
+   "label": "Stage 1 \u00b7 Seedling",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cabbage_Stage02",
+   "tris": 784,
+   "dims_m": [
+    0.318,
+    0.387,
+    0.128
+   ],
+   "label": "Stage 2 \u00b7 Leafy rosette",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cabbage_Stage03",
+   "tris": 2136,
+   "dims_m": [
+    0.62,
+    0.59,
+    0.187
+   ],
+   "label": "Stage 3 \u00b7 Head forming",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cabbage_Stage04",
+   "tris": 2548,
+   "dims_m": [
+    0.698,
+    0.679,
+    0.371
+   ],
+   "label": "Stage 4 \u00b7 Mature, ready to cut",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cabbage_Harvest",
+   "tris": 1218,
+   "dims_m": [
+    0.252,
+    0.255,
+    0.214
+   ],
+   "label": "Harvested cabbage",
+   "on_plot": ""
+  }
+ ]
+}

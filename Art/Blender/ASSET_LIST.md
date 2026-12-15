@@ -15,11 +15,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] Decorative plants: potted basil, lemon tree, olive tree, tomato plant in a pot
 - [x] Shared: `SM_Farm_SoilPlot`, `SM_Farm_CropStake`
 - [x] **Tomato**: sprout, young plant, flowering on stake, ripe, harvested tomato (re-harvestable: goes back to Stage03)
+- [x] **Cabbage**: seedling, leafy rosette, head forming, mature pale head, harvested head
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Cabbage | low rosette, then loose leaves, then the head forms, then a big pale head | cabbage head |
 | [ ] Beet | leaf tuft, red stems, then the red shoulder of the root shows above the soil | beet with leaves |
 | [ ] Potato | sprout, leafy bush, flowering (white/purple), then yellowing leaves | potatoes (dug up) |
 | [ ] Onion | thin green shoots, taller shoots, bulb swells, then the gold bulb shows with flopped tops | onion |
