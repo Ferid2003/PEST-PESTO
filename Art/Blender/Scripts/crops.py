@@ -1,8 +1,8 @@
 """Pest & Pesto - crop growth stages. Run: python crops.py <crop> <outdir>   (crop: tomato)"""
 import bpy, bmesh, math, random, sys, os, json
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_assets import M, MATS, leaf, place, prim, jitter, new_obj, TAU
+from build_assets import M, MATS, leaf, place, prim, jitter, new_obj, lathe, TAU
 
 def cmats():
     MATS.clear()
@@ -22,7 +22,10 @@ def cmats():
         potato_leaf=M("M_Plant_PotatoLeaf", "#3F7436", 0.5, sss=0.1), potato_stem=M("M_Plant_PotatoStem", "#5C7A3A", 0.6),
         potato_leaf_y=M("M_Plant_LeafYellowing", "#B3A442", 0.6, sss=0.1), potato_leaf_dry=M("M_Plant_LeafDry", "#9A7A45", 0.75),
         potato_flower=M("M_Plant_FlowerLilac", "#E8DDF3", 0.5, sss=0.2),
-        potato=M("M_Food_Potato", "#C9A06A", 0.7), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
+        potato=M("M_Food_Potato", "#C9A06A", 0.7),
+        onion_leaf=M("M_Plant_OnionLeaf", "#5E8F55", 0.45, sss=0.1), onion_leaf_dry=M("M_Plant_OnionLeafDry", "#A88452", 0.75),
+        onion_neck=M("M_Plant_OnionNeck", "#DCE6B8", 0.45), onion_young=M("M_Food_OnionYoung", "#E8DFB0", 0.4, sss=0.1),
+        onion_skin=M("M_Food_OnionSkin", "#C98A3A", 0.5), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -361,6 +364,78 @@ def potato_stage04(m, rnd):  # dying back: yellow flopped foliage, tubers showin
 def potato_harvest(m, rnd):  # single potato
     tuber(m, Vector((0, 0, 0.036)), 0.045, rnd, subdiv=3, eyes=6, flat=True)
 
+# ---------- several plants per plot ----------
+GRID4 = [(-0.17, -0.17, 0.0, 1.0), (0.17, -0.17, 1.9, 0.92), (-0.17, 0.17, 3.7, 1.05), (0.17, 0.17, 5.1, 0.96)]
+
+def multi(fn, layout=GRID4):
+    """Build one plant with fn, then place copies of it at each (x, y, rotation, scale) of the layout."""
+    def build(m, rnd):
+        before = set(bpy.context.scene.objects); fn(m, rnd)
+        new = [o for o in bpy.context.scene.objects if o not in before]
+        for x, y, rz, sc in layout[1:]:
+            T = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(sc, 4)
+            for o in new:
+                c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); c.matrix_world = T @ o.matrix_world
+        x, y, rz, sc = layout[0]
+        T = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(sc, 4)
+        for o in new: o.matrix_world = T @ o.matrix_world
+    return build
+
+# ---------- onion ----------
+def onion_leaf(m, base, yaw, H, lean, r0, mat='onion_leaf', flop=0.0):
+    """Hollow tubular leaf: rises, leans out, and with flop > 0 bends over towards the ground."""
+    d = Vector((math.cos(yaw), math.sin(yaw), 0)); pts = []
+    for i in range(8):
+        t = i/7
+        if flop and t > 0.35:  # bend over past the knee
+            k = (t - 0.35)/0.65
+            up = 0.35*H + H*0.65*math.sin(k*math.pi*0.5)*(1 - flop) - flop*H*0.45*k*k
+            out = lean*H*t + flop*H*0.75*k
+        else:
+            up = H*t; out = lean*H*t*t
+        pts.append(base + d*out + Vector((0, 0, max(up, 0.008))))
+    tube("OnionLeaf", pts, [r0*(1 - 0.85*i/7) + 0.0008 for i in range(8)], m[mat], 6)
+
+def onion_bulb(m, c, R, mat, roots=6, hi=False):
+    prof = [(0, 0), (0.25*R, 0.01*R), (0.45*R, 0.05*R), (0.68*R, 0.14*R), (0.85*R, 0.3*R), (0.96*R, 0.47*R), (R, 0.65*R),
+            (0.98*R, 0.83*R), (0.92*R, 1.0*R), (0.79*R, 1.17*R), (0.62*R, 1.32*R), (0.44*R, 1.45*R),
+            (0.28*R, 1.56*R), (0.19*R, 1.66*R), (0.14*R, 1.76*R), (0, 1.82*R)]
+    if not hi: prof = prof[::2] + ([prof[-1]] if len(prof) % 2 == 0 else [])  # lighter bulb for the field
+    lathe("Bulb", prof, 28 if hi else 16, [m[mat]], loc=tuple(c))
+    for i in range(roots):  # wiry roots under the base
+        a = i*TAU/roots
+        tube("Root", [c + Vector((0.2*R*math.cos(a), 0.2*R*math.sin(a), 0.02*R)),
+                      c + Vector((0.45*R*math.cos(a), 0.45*R*math.sin(a), -0.35*R)),
+                      c + Vector((0.6*R*math.cos(a+0.3), 0.6*R*math.sin(a+0.3), -0.7*R))], [0.0016, 0.0012, 0.0006], m['onion_root'], 3)
+
+def onion_fan(m, rnd, base, n, H0, H1, r0, lean, mats=('onion_leaf',), flop=0.0):
+    for i in range(n):
+        f = i/max(1, n-1)
+        onion_leaf(m, base, i*2.4 + rnd.uniform(-.2, .2), H1 + (H0-H1)*f, lean*(0.5 + f), r0,
+                   mat=mats[i % len(mats)], flop=flop*(0.6 + 0.4*rnd.random()) if flop else 0.0)
+
+def onion_stage01(m, rnd):  # thin green shoots
+    for i, (yaw, H) in enumerate(((0.4, 0.11), (2.6, 0.09), (4.6, 0.07))):
+        onion_leaf(m, Vector((0, 0, 0)), yaw, H, 0.25, 0.0034)
+
+def onion_stage02(m, rnd):  # taller fan
+    onion_fan(m, rnd, Vector((0, 0, 0)), 5, 0.17, 0.27, 0.006, 0.3)
+    tube("Neck", [Vector((0, 0, -0.01)), Vector((0, 0, 0.03))], [0.008, 0.007], m['onion_neck'], 8)
+
+def onion_stage03(m, rnd):  # bulb swelling at the surface
+    onion_bulb(m, Vector((0, 0, -0.025)), 0.032, 'onion_young', roots=0)
+    onion_fan(m, rnd, Vector((0, 0, 0.03)), 7, 0.28, 0.42, 0.008, 0.35)
+
+def onion_stage04(m, rnd):  # golden bulb on the soil, tops fallen over
+    onion_bulb(m, Vector((0, 0, -0.02)), 0.05, 'onion_skin', roots=4)
+    onion_fan(m, rnd, Vector((0, 0, 0.065)), 7, 0.3, 0.4, 0.008, 0.3,
+              mats=('onion_leaf', 'potato_leaf_y', 'potato_leaf_y', 'onion_leaf_dry'), flop=0.9)
+
+def onion_harvest(m, rnd):  # cured onion with papery tip
+    R = 0.045; c = Vector((0, 0, 0.03)); onion_bulb(m, c, R, 'onion_skin', roots=8, hi=True)
+    tip = c + Vector((0, 0, 1.78*R))
+    tube("DryNeck", [tip, tip + Vector((0.003, 0, 0.02)), tip + Vector((0.01, 0.002, 0.035))], [0.006, 0.004, 0.0015], m['onion_leaf_dry'], 6)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -390,8 +465,15 @@ CROPS = {
         ("SM_Farm_Potato_Stage04", "Stage 4 · Dying back, ready to dig", potato_stage04, "plot"),
         ("SM_Farm_Potato_Harvest", "Harvested potato", potato_harvest, ""),
     ],
+    "onion": [
+        ("SM_Farm_Onion_Stage01", "Stage 1 · Green shoots", multi(onion_stage01), "plot"),
+        ("SM_Farm_Onion_Stage02", "Stage 2 · Leafy fan", multi(onion_stage02), "plot"),
+        ("SM_Farm_Onion_Stage03", "Stage 3 · Bulb swelling", multi(onion_stage03), "plot"),
+        ("SM_Farm_Onion_Stage04", "Stage 4 · Tops fallen, ready to lift", multi(onion_stage04), "plot"),
+        ("SM_Farm_Onion_Harvest", "Harvested onion", onion_harvest, ""),
+    ],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake)]
 
 def finish(name, d):

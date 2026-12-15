@@ -18,11 +18,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Cabbage**: seedling, leafy rosette, head forming, mature pale head, harvested head
 - [x] **Beet**: sprout, young tuft, root swelling, mature red root above soil, harvested beet
 - [x] **Potato**: sprout, young bush, flowering, dying back with tubers showing, harvested potato
+- [x] **Onion**: green shoots, leafy fan, bulb swelling, golden bulbs with tops fallen, harvested onion (4 plants per plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Onion | thin green shoots, taller shoots, bulb swells, then the gold bulb shows with flopped tops | onion |
 | [ ] Carrot | feathery sprout, fuller tops, then the orange shoulder shows | carrot with tops |
 | [ ] Rice | grows in a **flooded plot** (needs `SM_Farm_PaddyPlot`); seedlings, then tillers, then green heads, then golden drooping heads | rice sheaf, then rice sack |
 | [ ] Basil | sprout, young, then bushy and ready to harvest (re-harvestable) | basil bunch |
