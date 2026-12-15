@@ -2,8 +2,6 @@
 import bpy, bmesh, math, random, sys, os, json
 from mathutils import Vector, Euler
 
-OUT = sys.argv[-1]
-os.makedirs(OUT, exist_ok=True)
 TAU = math.tau
 
 # ---------- palette / materials ----------
@@ -328,6 +326,7 @@ def build(code, name, label, fn, kind):
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR'); o.location = (0, 0, 0)
     tris = sum(len(p.vertices)-2 for p in o.data.polygons)
     dims = tuple(round(d, 3) for d in o.dimensions)
+    OUT = sys.argv[-1]
     d = os.path.join(OUT, code + "_" + name); os.makedirs(d, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, name + ".blend"))
     bpy.ops.export_scene.gltf(filepath=os.path.join(d, name + ".glb"), use_selection=True)
@@ -359,10 +358,12 @@ def render(o, kind, path):
     sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
-ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c]
-rp = os.path.join(OUT, "report.json")
-prev = {r["code"]: r for r in json.load(open(rp))} if os.path.exists(rp) else {}
-report = [build(*a) for a in ASSETS if not ONLY or a[0] in ONLY]
-prev.update({r["code"]: r for r in report})
-json.dump([prev[a[0]] for a in ASSETS if a[0] in prev], open(rp, "w"), indent=1)
-for r in report: print(r)
+if __name__ == "__main__":
+  OUT = sys.argv[-1]; os.makedirs(OUT, exist_ok=True)
+  ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c]
+  rp = os.path.join(OUT, "report.json")
+  prev = {r["code"]: r for r in json.load(open(rp))} if os.path.exists(rp) else {}
+  report = [build(*a) for a in ASSETS if not ONLY or a[0] in ONLY]
+  prev.update({r["code"]: r for r in report})
+  json.dump([prev[a[0]] for a in ASSETS if a[0] in prev], open(rp, "w"), indent=1)
+  for r in report: print(r)

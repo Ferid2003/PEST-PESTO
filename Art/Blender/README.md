@@ -6,8 +6,10 @@ Assets made in Blender for Pest & Pesto, following the master art direction.
 |---|---|
 | `Dishes/` | Finished dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad |
 | `Plants/` | Potted basil, lemon tree, olive tree, fruiting tomato plant |
+| `Crops/` | Crop growth stages (`Tomato/`), plus shared soil plot and stake (`Shared/`). Each crop has a `Previews/sheet.png` |
 | `Previews/` | `design_sheet.png` (all assets side by side) and `report.json` (triangle counts, sizes, materials) |
 | `Scripts/` | Python scripts that build, export and render the assets |
+| `ASSET_LIST.md` | The plan: what's done and what's next |
 
 Each asset folder has `.blend` (editable source), `.glb`, `.fbx` and `preview.png`.
 Scale is real-world metres, pivot at the bottom centre. Meshes are UV-unwrapped and use
@@ -20,4 +22,6 @@ pip install bpy pillow
 python Scripts/build_assets.py <output-folder>                 # all assets
 ONLY=P2,P3 python Scripts/build_assets.py <output-folder>      # selected assets
 python Scripts/contact_sheet.py <output-folder>
+python Scripts/crops.py tomato <output-folder>                # one crop: stages, shared plot/stake, previews
+python Scripts/crop_sheet.py <output-folder>/Tomato
 ```

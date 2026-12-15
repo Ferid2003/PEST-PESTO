@@ -1,0 +1,81 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  }
+ ],
+ "tomato": [
+  {
+   "name": "SM_Farm_Tomato_Stage01",
+   "tris": 283,
+   "dims_m": [
+    0.107,
+    0.104,
+    0.134
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Tomato_Stage02",
+   "tris": 926,
+   "dims_m": [
+    0.42,
+    0.538,
+    0.502
+   ],
+   "label": "Stage 2 \u00b7 Young plant",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Tomato_Stage03",
+   "tris": 3611,
+   "dims_m": [
+    0.786,
+    0.854,
+    0.972
+   ],
+   "label": "Stage 3 \u00b7 Flowering, on stake",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Tomato_Stage04",
+   "tris": 5885,
+   "dims_m": [
+    0.796,
+    0.854,
+    1.231
+   ],
+   "label": "Stage 4 \u00b7 Ripe, ready to pick",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Tomato_Harvest",
+   "tris": 878,
+   "dims_m": [
+    0.07,
+    0.07,
+    0.075
+   ],
+   "label": "Harvested tomato",
+   "on_plot": ""
+  }
+ ]
+}
