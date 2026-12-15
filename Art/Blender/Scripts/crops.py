@@ -37,7 +37,12 @@ def cmats():
         mud=M("M_Soil_WetMud", "#5A3E2A", 0.75), rice_leaf=M("M_Plant_RiceLeaf", "#5E9A3E", 0.5, sss=0.15),
         rice_young=M("M_Plant_RiceLeafYoung", "#86B852", 0.5, sss=0.15), rice_ripe=M("M_Plant_RiceLeafRipe", "#C2A548", 0.6),
         rice_stem=M("M_Plant_RiceStem", "#9AAE55", 0.6), rice_grain_green=M("M_Food_RiceGrainGreen", "#A9BA5C", 0.5),
-        rice_grain_gold=M("M_Food_RiceGrainGold", "#D9AE4A", 0.5), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
+        rice_grain_gold=M("M_Food_RiceGrainGold", "#D9AE4A", 0.5),
+        chestnut=M("M_Wood_Chestnut", "#75412B", 0.7), wire=M("M_Metal_Wire", "#9A9A96", 0.4, metal=1.0),
+        vine_bark=M("M_Plant_VineBark", "#5A3B2A", 0.9), vine_cane=M("M_Plant_VineCane", "#7A6A3A", 0.7),
+        vine_leaf=M("M_Plant_VineLeaf", "#4F8A3C", 0.5, sss=0.15), vine_leaf_dark=M("M_Plant_VineLeafDark", "#3E7432", 0.5, sss=0.1),
+        vine_leaf_young=M("M_Plant_VineLeafYoung", "#86B04C", 0.5, sss=0.15), vine_leaf_autumn=M("M_Plant_VineLeafAutumn", "#C9A13E", 0.6, sss=0.1),
+        grape_red=M("M_Food_GrapeRed", "#4B2440", 0.3, sss=0.1), grape_green=M("M_Food_GrapeUnripe", "#9BBF5A", 0.35, sss=0.1), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -569,6 +574,147 @@ def rice_harvest(m, rnd):  # tied sheaf lying flat, heads to one side
     t = prim("torus", m['twine'], major_radius=0.03, minor_radius=0.004, major_segments=14, minor_segments=4)
     place(t, (-0.03, 0, 0.02), (0, math.pi/2, 0), (1, 1, 1))
 
+# ---------- grapevine ----------
+def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0):
+    """Palmate five-lobed grape leaf, tip along +X, cupped and slightly drooping."""
+    bm = bmesh.new(); N = 20
+    c = bm.verts.new((0.12*R, 0, 0.004)); rings = []
+    for scale in (0.55, 1.0):
+        ring = []
+        for i in range(N):
+            th = TAU*i/N
+            r = R*(0.5 + 0.5*abs(math.cos(2.5*th))**0.7)*scale
+            if abs(math.atan2(math.sin(th - math.pi), math.cos(th - math.pi))) < 0.25: r *= 0.6  # petiole sinus
+            x, y = 0.12*R + r*math.cos(th), r*math.sin(th)
+            ring.append(bm.verts.new((x, y, -0.25*(x*x + y*y)/R + 0.06*R*scale*abs(math.sin(th)))))
+        rings.append(ring)
+    for i in range(N):
+        j = (i+1) % N
+        f = bm.faces.new((c, rings[0][i], rings[0][j])); f.smooth = True
+        f = bm.faces.new((rings[0][i], rings[1][i], rings[1][j], rings[0][j])); f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("VineLeaf", bm, [m[mat]])
+    # leaf hangs from its petiole: move base (sinus) to pos
+    o.location = pos; o.rotation_euler = Euler((roll, -elev, yaw), 'XYZ')
+    o.location = pos + Euler((roll, -elev, yaw), 'XYZ').to_matrix() @ Vector((0.42*R, 0, 0))
+    return o
+
+def bunch(m, top, L, berry_r, mat, rnd, levels=5, seg=6, rings=4, density=1.9, width=0.3, taper=0.85, wing=False):
+    """Grape bunch hanging from top: a solid core with berries packed over its surface.
+    width: shoulder radius as a fraction of length; taper: 0.85 conical, ~0.4 cylindrical; wing: extra side cluster."""
+    tube("Peduncle", [top, top + Vector((0.004, 0, -0.03))], [0.0025, 0.002], m['vine_cane'], 4)
+    R0 = L*width
+    ring = lambda t: max(berry_r*0.4, R0*(1 - t*taper))
+    core = [(0, -0.02)] + [(ring(t)*0.8, -0.035 - L*0.92*t) for t in (0, 0.33, 0.66, 0.9)] + [(0.0, -0.03 - L*0.98)]
+    lathe("Core", core, 10, [mat], loc=tuple(top))
+    for k in range(levels):
+        t = k/max(1, levels-1); z = -0.035 - L*0.92*t
+        rr = ring(t); n = max(1, int(round(TAU*rr/(berry_r*density))))
+        for i in range(n):
+            a = TAU*i/n + k*0.6 + rnd.uniform(-.15, .15)
+            p = top + Vector((rr*math.cos(a), rr*math.sin(a), z + rnd.uniform(-.003, .003)))
+            b = prim("uv_sphere", mat, radius=berry_r*rnd.uniform(0.92, 1.05), segments=seg, ring_count=rings)
+            place(b, tuple(p), scale=(1, 1, 1.12))
+    if wing:
+        a = rnd.uniform(0, TAU)
+        bunch(m, top + Vector((R0*1.2*math.cos(a), R0*1.2*math.sin(a), -0.02)), L*0.45, berry_r, mat, rnd,
+              levels=max(2, levels//2), seg=seg, rings=rings, density=density, width=width, taper=taper)
+
+def trellis(m, rnd):  # 1 m module: two posts, two wires; plants sit at x = 0
+    for x in (-0.48, 0.48):
+        p = prim("cube", m['chestnut'], smooth=False, size=1); place(p, (x, 0, 0.65), scale=(0.07, 0.07, 1.5)); jitter(p, 0.002, int(x*10))
+        cap = prim("cube", m['chestnut'], smooth=False, size=1); place(cap, (x, 0, 1.41), (0, 0, math.pi/4), (0.06, 0.06, 0.02))
+    for z in (0.9, 1.3):
+        tube("Wire", [Vector((-0.48, 0, z)), Vector((0.48, 0, z))], [0.0025, 0.0025], m['wire'], 4)
+
+def vine_trunk(m, H, rnd):
+    pts = [Vector((0.01*math.sin(i*1.9), 0.012*math.cos(i*1.4), H*i/5)) for i in range(6)]
+    tube("Trunk", pts, [0.032, 0.028, 0.026, 0.024, 0.022, 0.02], m['vine_bark'], 7)
+    return pts[-1]
+
+def cordon(m, top, side, length, rnd):
+    pts = [top, top + Vector((side*0.06, 0, 0.03)), top + Vector((side*length*0.5, 0.01, 0.035)), top + Vector((side*length, 0, 0.03))]
+    tube("Cordon", pts, [0.02, 0.018, 0.015, 0.01], m['vine_bark'], 6)
+    return pts
+
+def canes_and_leaves(m, rnd, arm, side, n_canes, H, leaf_R, leaf_mats, clusters=None):
+    out = []
+    for k in range(n_canes):
+        base = arm[1].lerp(arm[3], (k + 0.5)/n_canes + rnd.uniform(-0.08, 0.08))
+        top = base + Vector((side*rnd.uniform(-0.03, 0.08), rnd.uniform(-.06, .06), H*rnd.uniform(0.75, 1.05)))
+        mid = base.lerp(top, 0.5) + Vector((side*0.03, rnd.uniform(-.05, .05), 0))
+        tube("Cane", [base, mid, top], [0.007, 0.005, 0.003], m['vine_cane'], 5)
+        for j in range(4):
+            t = min(1.0, 0.15 + 0.24*j + rnd.uniform(-.06, .06)); p = base.lerp(mid, t*2) if t < 0.5 else mid.lerp(top, t*2 - 1)
+            yaw = rnd.choice((math.pi/2, -math.pi/2)) + rnd.uniform(-.9, .9) + side*0.3
+            vine_leaf(m, p, yaw, rnd.uniform(-0.7, 0.25), leaf_R*rnd.uniform(0.8, 1.15),
+                      leaf_mats[rnd.randrange(len(leaf_mats))], roll=rnd.uniform(-.6, .6))
+        out.append(base)
+    return out
+
+def grapevine_stage01(m, rnd):  # rooted cutting with first leaves
+    pts = [Vector((0, 0, 0)), Vector((0.004, 0, 0.12)), Vector((0.002, 0.003, 0.24))]
+    tube("Cutting", pts, [0.012, 0.011, 0.01], m['vine_bark'], 6)
+    for j, (z, yaw) in enumerate(((0.2, 0.3), (0.24, 2.5), (0.22, 4.4))):
+        sh = Vector((0.004, 0, z)); tip = sh + Vector((0.04*math.cos(yaw), 0.04*math.sin(yaw), 0.05))
+        tube("Shoot", [sh, tip], [0.004, 0.0025], m['vine_cane'], 4)
+        vine_leaf(m, tip, yaw, 0.1, 0.06 - 0.008*j, 'vine_leaf_young')
+
+def grapevine_stage02(m, rnd):  # trunk up to the wire, arms starting
+    top = vine_trunk(m, 0.88, rnd)
+    for side in (-1, 1):
+        arm = cordon(m, top, side, 0.22, rnd)
+        canes_and_leaves(m, rnd, arm, side, 1, 0.22, 0.075, ['vine_leaf', 'vine_leaf_young'])
+    for z, yaw in ((0.35, 0.5), (0.6, 3.6)):
+        vine_leaf(m, Vector((0.01, 0, z)), yaw, -0.2, 0.06, 'vine_leaf')
+
+VARIETIES = [  # name, label, berry colour, bunch length, width, taper, berry radius, spacing (loose > 2.4), wing
+    ("Sangiovese", "Sangiovese · red · Tuscany", "#4B2440", 0.17, 0.30, 0.85, 0.013, 2.4, False),
+    ("NeroDAvola", "Nero d'Avola · red · Sicily", "#2B2340", 0.19, 0.28, 0.80, 0.0135, 2.3, False),
+    ("Primitivo", "Primitivo · red · Puglia", "#6B2742", 0.14, 0.36, 0.85, 0.0125, 2.2, True),
+    ("Vermentino", "Vermentino · white · coast", "#C8C46A", 0.20, 0.30, 0.80, 0.014, 2.8, True),
+    ("Trebbiano", "Trebbiano · white · classic", "#B4C25E", 0.23, 0.22, 0.45, 0.012, 2.3, False),
+    ("Moscato", "Moscato · white · sweet", "#D8B04E", 0.16, 0.30, 0.85, 0.0145, 2.7, False),
+]
+
+def grape_mat(v):
+    return M(f"M_Food_Grape_{v[0]}", v[2], 0.3, sss=0.1 if v[2] < "#8" else 0.25)
+
+def grapevine_full(m, rnd, fruit, var=VARIETIES[0]):
+    top = vine_trunk(m, 0.88, rnd)
+    for side in (-1, 1):
+        arm = cordon(m, top, side, 0.44, rnd)
+        bases = canes_and_leaves(m, rnd, arm, side, 4, 0.48, 0.095,
+                                 ['vine_leaf', 'vine_leaf', 'vine_leaf_dark'] + (['vine_leaf_autumn'] if fruit == 'ripe' else []))
+        for b in bases[::2]:  # two bunches per arm, spaced out
+            hang = b + Vector((side*0.01, 0.05 if rnd.random() < 0.5 else -0.05, -0.01))
+            if fruit == 'flower':
+                bunch(m, hang, 0.08, 0.008, m['grape_green'], rnd, levels=4, seg=5, rings=3)
+            else:
+                _, _, _, L, w, tp, br, dens, wing = var
+                bunch(m, hang, L, br, grape_mat(var), rnd, levels=max(4, round(L/0.028)), seg=6, rings=4,
+                      density=dens, width=w, taper=tp, wing=wing)
+
+def grapevine_stage03(m, rnd): grapevine_full(m, rnd, 'flower')
+def grapevine_ripe(var):  # same vine for every variety (fixed seed), only the bunches differ
+    return lambda m, rnd: grapevine_full(m, random.Random(77), 'ripe', var)
+
+def grape_harvest(var):  # one ripe bunch lying on its side, with a leaf
+    def build(m, rnd):
+        before = set(bpy.context.scene.objects)
+        _, _, _, L, w, tp, br, dens, wing = var
+        bunch(m, Vector((0, 0, 0)), L*0.9, br*0.85, grape_mat(var), rnd, levels=max(5, round(L/0.022)), seg=8, rings=5,
+              density=dens*0.9, width=w, taper=tp, wing=wing)
+        vine_leaf(m, Vector((0.0, 0, 0.0)), 0.0, 0.6, 0.06, 'vine_leaf')
+        bpy.context.view_layer.update()
+        objs = [o for o in bpy.context.scene.objects if o not in before]
+        R = Matrix.Rotation(math.pi/2 - 0.25, 4, 'Y')
+        for o in objs: o.matrix_world = R @ o.matrix_world
+        bpy.context.view_layer.update()
+        zmin = min((o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box)
+        for o in objs: o.matrix_world = Matrix.Translation((0, 0, -zmin)) @ o.matrix_world
+    return build
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -619,10 +765,19 @@ CROPS = {
         ("SM_Farm_Rice_Stage04", "Stage 4 · Golden, ready to cut", multi(rice_stage04, GRID9), "paddy"),
         ("SM_Farm_Rice_Harvest", "Harvested rice sheaf", rice_harvest, ""),
     ],
+    "grapevine": [
+        ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
+        ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
+        ("SM_Farm_Grapevine_Stage03", "Stage 3 · Leafy, flowering", grapevine_stage03, "plot+trellis"),
+    ],
+    "grapevarieties":  # stage 4 and harvested bunch for each variety; stages 1-3 are shared
+        [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
+        [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
-          ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None)]
+          ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
 
 def finish(name, d):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -684,16 +839,18 @@ def render(objs, path, elev=14, az=-28, res=(640, 640), scale=1.08):
 
 if __name__ == "__main__":
     crop, OUT = sys.argv[-2], sys.argv[-1]
-    cdir = os.path.join(OUT, crop.capitalize()); sdir = os.path.join(OUT, "Shared"); pdir = os.path.join(cdir, "Previews")
+    cdir = os.path.join(OUT, DIRS.get(crop, crop.capitalize())); sdir = os.path.join(OUT, "Shared"); pdir = os.path.join(cdir, "Previews")
     os.makedirs(pdir, exist_ok=True)
-    shared = [(n, l, fn or paddy_plot) for n, l, fn in SHARED]
+    later = {"SM_Farm_PaddyPlot": paddy_plot, "SM_Farm_VineTrellis": trellis}
+    shared = [(n, l, fn or later[n]) for n, l, fn in SHARED]
     report = {"shared": [make(n, fn, sdir, 11) | {"label": l} for n, l, fn in shared], crop: []}
     for i, (n, l, fn, plot) in enumerate(CROPS[crop]):
         report[crop].append(make(n, fn, cdir, 100 + i) | {"label": l, "on_plot": plot})
     json.dump(report, open(os.path.join(cdir, "report.json"), "w"), indent=1)
     blend = lambda d, n: os.path.join(d, n + ".blend")
     stages = [r for r in report[crop] if r["on_plot"]]
-    needs_stake = lambda r: "stake" in r["on_plot"]
+    support_of = lambda r: "SM_Farm_VineTrellis" if "trellis" in r["on_plot"] else "SM_Farm_CropStake"
+    needs_stake = lambda r: "stake" in r["on_plot"] or "trellis" in r["on_plot"]
     plot_of = lambda r: "SM_Farm_PaddyPlot" if "paddy" in r["on_plot"] else "SM_Farm_SoilPlot"
     # close-ups
     for k, r in enumerate(report[crop]):
@@ -702,7 +859,7 @@ if __name__ == "__main__":
         objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small else 0))]
         if r["on_plot"] and not small:
             objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (0, 0, 0)))
-            if needs_stake(r): objs.append(append(blend(sdir, "SM_Farm_CropStake"), "SM_Farm_CropStake", (0, 0, 0.1)))
+            if needs_stake(r): objs.append(append(blend(sdir, support_of(r)), support_of(r), (0, 0, 0.1)))
         frame = objs[:1] if VIEW.get(crop, (0, 0, False))[2] else objs
         render(frame, os.path.join(pdir, f"{k+1}_{r['name']}.png"), scale=1.08 if frame is objs else 1.4, elev=25 if small else VIEW.get(crop, (14, 12))[0])
     # growth line-up at true scale
@@ -711,6 +868,6 @@ if __name__ == "__main__":
         x = k*1.15
         objs.append(append(blend(cdir, r["name"]), r["name"], (x, 0, 0.1)))
         objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (x, 0, 0)))
-        if needs_stake(r): objs.append(append(blend(sdir, "SM_Farm_CropStake"), "SM_Farm_CropStake", (x, 0, 0.1)))
+        if needs_stake(r): objs.append(append(blend(sdir, support_of(r)), support_of(r), (x, 0, 0.1)))
     render(objs, os.path.join(pdir, "0_lineup.png"), elev=VIEW.get(crop, (14, 12))[1], az=-12, res=(1600, 640), scale=1.05)
     print(json.dumps(report, indent=1))

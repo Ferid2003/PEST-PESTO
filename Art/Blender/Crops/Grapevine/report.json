@@ -1,0 +1,79 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "grapevine": [
+  {
+   "name": "SM_Farm_Grapevine_Stage01",
+   "tris": 238,
+   "dims_m": [
+    0.227,
+    0.194,
+    0.297
+   ],
+   "label": "Stage 1 \u00b7 Rooted cutting",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage02",
+   "tris": 801,
+   "dims_m": [
+    0.487,
+    0.244,
+    1.139
+   ],
+   "label": "Stage 2 \u00b7 Trunk on the wire",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage03",
+   "tris": 4379,
+   "dims_m": [
+    1.084,
+    0.351,
+    1.408
+   ],
+   "label": "Stage 3 \u00b7 Leafy, flowering",
+   "on_plot": "plot+trellis"
+  }
+ ]
+}
