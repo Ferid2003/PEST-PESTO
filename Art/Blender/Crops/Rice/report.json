@@ -1,0 +1,91 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  }
+ ],
+ "rice": [
+  {
+   "name": "SM_Farm_Rice_Stage01",
+   "tris": 540,
+   "dims_m": [
+    0.734,
+    0.732,
+    0.103
+   ],
+   "label": "Stage 1 \u00b7 Seedlings in water",
+   "on_plot": "paddy"
+  },
+  {
+   "name": "SM_Farm_Rice_Stage02",
+   "tris": 972,
+   "dims_m": [
+    1.24,
+    1.192,
+    0.286
+   ],
+   "label": "Stage 2 \u00b7 Green clumps",
+   "on_plot": "paddy"
+  },
+  {
+   "name": "SM_Farm_Rice_Stage03",
+   "tris": 4104,
+   "dims_m": [
+    1.503,
+    1.435,
+    0.58
+   ],
+   "label": "Stage 3 \u00b7 Heading, green grain",
+   "on_plot": "paddy"
+  },
+  {
+   "name": "SM_Farm_Rice_Stage04",
+   "tris": 4104,
+   "dims_m": [
+    1.526,
+    1.446,
+    0.529
+   ],
+   "label": "Stage 4 \u00b7 Golden, ready to cut",
+   "on_plot": "paddy"
+  },
+  {
+   "name": "SM_Farm_Rice_Harvest",
+   "tris": 852,
+   "dims_m": [
+    0.498,
+    0.136,
+    0.079
+   ],
+   "label": "Harvested rice sheaf",
+   "on_plot": ""
+  }
+ ]
+}

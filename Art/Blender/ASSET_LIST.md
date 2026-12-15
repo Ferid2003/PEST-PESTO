@@ -20,11 +20,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Potato**: sprout, young bush, flowering, dying back with tubers showing, harvested potato
 - [x] **Onion**: green shoots, leafy fan, bulb swelling, golden bulbs with tops fallen, harvested onion (4 plants per plot)
 - [x] **Carrot**: seedlings, feathery tops, root filling out, orange tops showing, harvested carrot (4 plants per plot)
+- [x] **Rice**: seedlings in water, green clumps, heading, golden drooping heads, harvested sheaf (3 x 3 clumps in the new flooded paddy plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Rice | grows in a **flooded plot** (needs `SM_Farm_PaddyPlot`); seedlings, then tillers, then green heads, then golden drooping heads | rice sheaf, then rice sack |
 | [ ] Basil | sprout, young, then bushy and ready to harvest (re-harvestable) | basil bunch |
 | [ ] Bell pepper | sprout, bush, white flowers, then red/yellow/green peppers (re-harvestable) | pepper (3 colours) |
 | [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
