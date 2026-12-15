@@ -23,11 +23,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Rice**: seedlings in water, green clumps, heading, golden drooping heads, harvested sheaf (3 x 3 clumps in the new flooded paddy plot)
 - [x] **Grapevine** (shared stages): rooted cutting, trunk on the wire, leafy and flowering, on the new vine trellis
 - [x] **Grape varieties**: ripe vine and harvested bunch for Sangiovese, Nero d'Avola, Primitivo, Vermentino, Trebbiano, Moscato (heavy: vines 6–13k tris, bunches 2.5–7k; LODs to do)
+- [x] **Basil**: sprout, young plant, bushy, full bush with pale young tips, harvested bunch tied with twine (4 plants per plot, re-harvestable: goes back to Stage03)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Basil | sprout, young, then bushy and ready to harvest (re-harvestable) | basil bunch |
 | [ ] Cucumber | sprout, vine climbing the stake or trellis with lobed leaves, yellow flowers with baby cucumbers, then full green cucumbers (re-harvestable, goes back to stage 3) | cucumber |
 | [ ] Garlic | sprout, flat leaf fan, then scapes and a swelling bulb, then dry tops with the bulb showing | garlic bulb |
 | [ ] Pepper, 3 varieties: Bell pepper, Peperoncino (chili), Friggitello (sweet Italian) | sprout, bush, white flowers, then green peppers ripening to colour (re-harvestable) | bell pepper (red/yellow/green), peperoncino, friggitello |

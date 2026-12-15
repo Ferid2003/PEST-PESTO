@@ -42,7 +42,8 @@ def cmats():
         vine_bark=M("M_Plant_VineBark", "#5A3B2A", 0.9), vine_cane=M("M_Plant_VineCane", "#7A6A3A", 0.7),
         vine_leaf=M("M_Plant_VineLeaf", "#4F8A3C", 0.5, sss=0.15), vine_leaf_dark=M("M_Plant_VineLeafDark", "#3E7432", 0.5, sss=0.1),
         vine_leaf_young=M("M_Plant_VineLeafYoung", "#86B04C", 0.5, sss=0.15), vine_leaf_autumn=M("M_Plant_VineLeafAutumn", "#C9A13E", 0.6, sss=0.1),
-        grape_red=M("M_Food_GrapeRed", "#4B2440", 0.3, sss=0.1), grape_green=M("M_Food_GrapeUnripe", "#9BBF5A", 0.35, sss=0.1), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
+        grape_red=M("M_Food_GrapeRed", "#4B2440", 0.3, sss=0.1), grape_green=M("M_Food_GrapeUnripe", "#9BBF5A", 0.35, sss=0.1), basil=M("M_Food_Basil", "#3F7D2F", 0.4, sss=0.15), basil_young=M("M_Plant_BasilYoung", "#6FA64A", 0.4, sss=0.15),
+        basil_stem=M("M_Plant_BasilStem", "#6B8F42", 0.55), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -715,6 +716,66 @@ def grape_harvest(var):  # one ripe bunch lying on its side, with a leaf
         for o in objs: o.matrix_world = Matrix.Translation((0, 0, -zmin)) @ o.matrix_world
     return build
 
+
+# ---------- basil ----------
+def basil_leaf(m, node, yaw, elev, L, mat='basil'):
+    """Glossy cupped basil leaf on a short petiole."""
+    d = Vector((math.cos(yaw), math.sin(yaw), 0)); pet = L*0.22
+    tip = node + d*pet*math.cos(elev*0.6) + Vector((0, 0, pet*math.sin(elev*0.6)))
+    tube("Petiole", [node, tip], [0.0018*L/0.05 + 0.0006, 0.0012*L/0.05 + 0.0005], m['basil_stem'], 3)
+    card(L, L*0.64, m[mat], tip, yaw, elev, segs=3, curl=0.3, fold=0.55)
+
+def basil_shoot(m, rnd, base, lean, yaw, h, nodes, L0, phase=0.0, tip_mat='basil_young', r0=0.004):
+    """Stem with opposite leaf pairs, each pair turned 90 degrees, ending in a tuft of young leaves."""
+    d = Vector((math.sin(lean)*math.cos(yaw), math.sin(lean)*math.sin(yaw), math.cos(lean)))
+    P = lambda t: base + d*h*t + Vector((0, 0, -0.08*h*t*t*math.sin(lean)))
+    tube("Stem", [P(i/4) for i in range(5)], [r0, r0*0.85, r0*0.7, r0*0.55, r0*0.4], m['basil_stem'], 5)
+    for k in range(nodes):
+        t = 0.18 + 0.72*k/max(1, nodes-1) if nodes > 1 else 0.6
+        size = L0*(1.0 - 0.35*(k/max(1, nodes-1))**1.5)*rnd.uniform(0.92, 1.08)
+        a = phase + k*math.pi/2 + rnd.uniform(-.15, .15)
+        for side in (0, math.pi):
+            basil_leaf(m, P(t), a + side, 0.45 - 0.55*(1 - k/max(1, nodes)) + rnd.uniform(-.1, .1), size,
+                       'basil' if k < nodes - 1 or tip_mat == 'basil' else tip_mat)
+    top = P(1.0)
+    for i in range(4):  # terminal tuft
+        card(L0*0.5, L0*0.32, m[tip_mat], top, phase + i*math.pi/2 + 0.4, 0.75, segs=3, curl=0.25, fold=0.5)
+    return P
+
+def basil_bush(m, rnd, h, branches, nodes, L, r0):
+    P = basil_shoot(m, rnd, Vector((0, 0, 0)), 0.0, 0, h, nodes, L, r0=r0)
+    for i in range(branches):
+        t = 0.12 + 0.45*(i/max(1, branches-1))
+        yaw = i*2.4 + rnd.uniform(-.2, .2)
+        basil_shoot(m, rnd, P(t), rnd.uniform(0.6, 0.95), yaw, h*(0.72 - 0.3*t)*rnd.uniform(0.9, 1.05),
+                    max(2, nodes - 1), L*0.92, phase=yaw, r0=r0*0.7)
+
+def basil_stage01(m, rnd):  # sprout: two round seed leaves and the first true pair
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.002, 0, 0.03)), Vector((0, 0, 0.055))], [0.003, 0.0027, 0.0024], m['basil_stem'], 5)
+    for side in (0.3, 0.3 + math.pi):
+        card(0.03, 0.026, m['seedleaf'], Vector((0, 0, 0.045)), side, 0.1, segs=3, curl=0.1, fold=0.25)
+    for side in (0.3 + math.pi/2, 0.3 - math.pi/2):
+        card(0.034, 0.022, m['basil_young'], Vector((0, 0, 0.055)), side, 0.55, segs=3, curl=0.2, fold=0.5)
+
+def basil_stage02(m, rnd):  # young plant, one stem with three leaf pairs
+    basil_shoot(m, rnd, Vector((0, 0, 0)), 0.0, 0, 0.11, 3, 0.06, r0=0.0035)
+
+def basil_stage03(m, rnd):  # bushy, side shoots growing
+    basil_bush(m, rnd, 0.17, 4, 4, 0.07, 0.0045)
+
+def basil_stage04(m, rnd):  # full, dense, glossy bush ready to pick
+    basil_bush(m, rnd, 0.32, 8, 4, 0.095, 0.006)
+
+def basil_harvest(m, rnd):  # bunch of cut sprigs tied with twine, lying flat
+    before = set(bpy.context.scene.objects)
+    for i, (yaw, lean) in enumerate([(0, 0), (1.2, 0.12), (2.6, 0.1), (4.0, 0.14), (5.2, 0.11)]):
+        basil_shoot(m, rnd, Vector((0.004*math.cos(yaw), 0.004*math.sin(yaw), 0)), lean, yaw, 0.16*rnd.uniform(0.9, 1.05), 4, 0.07, phase=yaw, r0=0.0028)
+    tw = prim("torus", m['twine'], major_radius=0.009, minor_radius=0.0022, major_segments=12, minor_segments=4)
+    place(tw, (0, 0, 0.02))
+    R = Matrix.Translation((-0.08, 0, 0.032)) @ Matrix.Rotation(math.pi/2, 4, 'Y')
+    for o in bpy.context.scene.objects:
+        if o not in before: o.matrix_world = R @ o.matrix_world
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -765,6 +826,13 @@ CROPS = {
         ("SM_Farm_Rice_Stage04", "Stage 4 · Golden, ready to cut", multi(rice_stage04, GRID9), "paddy"),
         ("SM_Farm_Rice_Harvest", "Harvested rice sheaf", rice_harvest, ""),
     ],
+    "basil": [
+        ("SM_Farm_Basil_Stage01", "Stage 1 · Sprout", multi(basil_stage01), "plot"),
+        ("SM_Farm_Basil_Stage02", "Stage 2 · Young plant", multi(basil_stage02), "plot"),
+        ("SM_Farm_Basil_Stage03", "Stage 3 · Bushy, side shoots", multi(basil_stage03), "plot"),
+        ("SM_Farm_Basil_Stage04", "Stage 4 · Full bush, ready to pick", multi(basil_stage04), "plot"),
+        ("SM_Farm_Basil_Harvest", "Harvested basil bunch", basil_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -774,7 +842,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]

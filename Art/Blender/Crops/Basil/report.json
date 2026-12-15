@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "basil": [
+  {
+   "name": "SM_Farm_Basil_Stage01",
+   "tris": 220,
+   "dims_m": [
+    0.393,
+    0.395,
+    0.071
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Basil_Stage02",
+   "tris": 660,
+   "dims_m": [
+    0.469,
+    0.474,
+    0.131
+   ],
+   "label": "Stage 2 \u00b7 Young plant",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Basil_Stage03",
+   "tris": 3420,
+   "dims_m": [
+    0.578,
+    0.57,
+    0.198
+   ],
+   "label": "Stage 3 \u00b7 Bushy, side shoots",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Basil_Stage04",
+   "tris": 6060,
+   "dims_m": [
+    0.721,
+    0.731,
+    0.361
+   ],
+   "label": "Stage 4 \u00b7 Full bush, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Basil_Harvest",
+   "tris": 1071,
+   "dims_m": [
+    0.189,
+    0.168,
+    0.172
+   ],
+   "label": "Harvested basil bunch",
+   "on_plot": ""
+  }
+ ]
+}
