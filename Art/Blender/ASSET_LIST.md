@@ -13,7 +13,7 @@ Stage design rules (from the Farmer's Delight analysis):
 ## Done
 - [x] Dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad
 - [x] Decorative plants: potted basil, lemon tree, olive tree, tomato plant in a pot
-- [x] Shared: `SM_Farm_SoilPlot`, `SM_Farm_CropStake`
+- [x] Shared: `SM_Farm_SoilPlot`, `SM_Farm_CropStake`, `SM_Farm_PaddyPlot`, `SM_Farm_VineTrellis`
 - [x] **Tomato**: sprout, young plant, flowering on stake, ripe, harvested tomato (re-harvestable: goes back to Stage03)
 - [x] **Cabbage**: seedling, leafy rosette, head forming, mature pale head, harvested head
 - [x] **Beet**: sprout, young tuft, root swelling, mature red root above soil, harvested beet
@@ -21,6 +21,7 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Onion**: green shoots, leafy fan, bulb swelling, golden bulbs with tops fallen, harvested onion (4 plants per plot)
 - [x] **Carrot**: seedlings, feathery tops, root filling out, orange tops showing, harvested carrot (4 plants per plot)
 - [x] **Rice**: seedlings in water, green clumps, heading, golden drooping heads, harvested sheaf (3 x 3 clumps in the new flooded paddy plot)
+- [x] **Grapevine** (shared stages): rooted cutting, trunk on the wire, leafy and flowering, on the new vine trellis
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
@@ -44,8 +45,8 @@ Our version uses real Mediterranean varieties instead of biome variants:
 - [ ] White: Vermentino (coast), Trebbiano (classic), Moscato (sweet)
 
 **Growth**: trained vines on a trellis row
-- [ ] `SM_Farm_VineTrellis`: posts and wires, a module the player places (the vine's support, like the stake)
-- [ ] `SM_Farm_Grapevine_Stage01`–`Stage04`: young cutting, then leafy cordon on the wires, then flowering and small green berries, then ripe clusters (re-harvestable, goes back to Stage03)
+- [x] `SM_Farm_Grapevine_Stage01`–`Stage03` (shared by all varieties): rooted cutting, trunk on the wire, leafy and flowering with green bunches
+- [ ] `SM_Farm_Grapevine_Stage04_<Variety>`: ripe vine for each variety (re-harvestable, goes back to Stage03)
 - [ ] Harvest items: grape cluster for each variety, grape crate or picking basket
 
 **Wine making** (kitchen/cellar equipment):
