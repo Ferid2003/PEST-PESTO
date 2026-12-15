@@ -4,9 +4,15 @@ from mathutils import Vector, Euler, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_assets import M, MATS, leaf, place, prim, jitter, new_obj, lathe, TAU
 
+def water_mat():
+    w = M("M_Water_Paddy", "#5C6E52", 0.04)
+    b = w.node_tree.nodes["Principled BSDF"]
+    b.inputs["Transmission Weight"].default_value = 0.75; b.inputs["IOR"].default_value = 1.33
+    return w
+
 def cmats():
     MATS.clear()
-    return dict(
+    return dict(water=water_mat(),
         soil=M("M_Soil_Tilled", "#5A3B26", 0.95), soil_dark=M("M_Soil", "#4A3324", 0.95),
         oak=M("M_Wood_Oak", "#B57140", 0.55), twine=M("M_Fabric_Twine", "#D8C090", 0.9),
         stem=M("M_Plant_Stem", "#5E8A3A", 0.6), leaf=M("M_Plant_Leaf", "#2F6B3A", 0.55, sss=0.1),
@@ -27,7 +33,11 @@ def cmats():
         onion_neck=M("M_Plant_OnionNeck", "#DCE6B8", 0.45), onion_young=M("M_Food_OnionYoung", "#E8DFB0", 0.4, sss=0.1),
         onion_skin=M("M_Food_OnionSkin", "#C98A3A", 0.5),
         carrot_leaf=M("M_Plant_CarrotLeaf", "#4E8A3A", 0.5, sss=0.15), carrot_stalk=M("M_Plant_CarrotStalk", "#6E9A45", 0.55),
-        carrot=M("M_Food_Carrot", "#E8792A", 0.45), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
+        carrot=M("M_Food_Carrot", "#E8792A", 0.45),
+        mud=M("M_Soil_WetMud", "#5A3E2A", 0.75), rice_leaf=M("M_Plant_RiceLeaf", "#5E9A3E", 0.5, sss=0.15),
+        rice_young=M("M_Plant_RiceLeafYoung", "#86B852", 0.5, sss=0.15), rice_ripe=M("M_Plant_RiceLeafRipe", "#C2A548", 0.6),
+        rice_stem=M("M_Plant_RiceStem", "#9AAE55", 0.6), rice_grain_green=M("M_Food_RiceGrainGreen", "#A9BA5C", 0.5),
+        rice_grain_gold=M("M_Food_RiceGrainGold", "#D9AE4A", 0.5), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -491,6 +501,74 @@ def carrot_harvest(m, rnd):  # pulled carrot with trimmed tops, lying flat
     for o in bpy.context.scene.objects:
         if o not in before: o.matrix_world = R @ o.matrix_world
 
+# ---------- rice ----------
+GRID9 = [(x*0.27, y*0.27, (x*3 + y*7) % 6, 0.9 + 0.05*((x + 2*y) % 3)) for x in (-1, 0, 1) for y in (-1, 0, 1)]
+
+def paddy_plot(m, rnd):  # 1 x 1 m flooded bed: mud floor at z = 0.10, raised mud rim, water at z = 0.13
+    bm = bmesh.new(); N = 30
+    def h(x, y):
+        d = 0.5 - max(abs(x), abs(y))
+        if d < 0.07:  # gentle outer slope
+            e = max(0.0, d/0.07); return 0.16*math.sin(e*math.pi/2) + rnd.uniform(-0.004, 0.004)*e
+        if d < 0.1: return 0.16 + 0.006*math.sin((d - 0.07)/0.03*math.pi) + rnd.uniform(-0.004, 0.004)
+        if d < 0.14:
+            k = (d - 0.1)/0.04; k = k*k*(3 - 2*k); return 0.16*(1 - k) + 0.1*k
+        return 0.1 + rnd.uniform(-0.003, 0.003)
+    vs = [[bm.verts.new((i/N - 0.5, j/N - 0.5, 0)) for j in range(N+1)] for i in range(N+1)]
+    for row in vs:
+        for v in row: v.co.z = h(v.co.x, v.co.y)
+    for i in range(N):
+        for j in range(N):
+            f = bm.faces.new((vs[i][j], vs[i+1][j], vs[i+1][j+1], vs[i][j+1])); f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    new_obj("Bed", bm, [m['mud']])
+    w = prim("grid", m['water'], smooth=False, x_subdivisions=4, y_subdivisions=4, size=0.8); place(w, (0, 0, 0.13))
+
+def rice_hill(m, rnd, n, L0, L1, e0, e1, mats, W=0.013):
+    for i in range(n):
+        f = i/max(1, n-1); yaw = i*2.4 + rnd.uniform(-.3, .3)
+        card(L0 + (L1-L0)*f, W, m[mats[i % len(mats)]], Vector((0.006*math.cos(yaw), 0.006*math.sin(yaw), 0)),
+             yaw, e0 + (e1-e0)*f, rnd.uniform(-.3, .3), segs=4, curl=0.35, fold=0.3)
+
+def panicle(m, rnd, yaw, H, droop, grain):
+    d = Vector((math.cos(yaw), math.sin(yaw), 0))
+    pts = [d*0.01, d*0.03 + Vector((0, 0, H*0.5)), d*(0.04 + 0.08*droop) + Vector((0, 0, H*(0.95 - 0.1*droop))),
+           d*(0.06 + 0.16*droop) + Vector((0, 0, H*(1.0 - 0.35*droop)))]
+    tube("Culm", pts, [0.003, 0.0026, 0.002, 0.0012], m['rice_stem'], 4)
+    for k in range(5):  # grain branches hanging off the head
+        t = 0.25 + 0.15*k
+        a = pts[2].lerp(pts[3], min(1, t*1.2)) if k else pts[2]
+        side = Vector((-d.y, d.x, 0))*(0.02 if k % 2 else -0.02)
+        b = a + d*0.025 + side + Vector((0, 0, -0.03 - 0.05*droop))
+        tube("Grains", [a, a.lerp(b, 0.5) + Vector((0, 0, 0.005)), b], [0.004, 0.0045, 0.0015], m[grain], 4)
+
+def rice_stage01(m, rnd):  # seedlings standing in the water
+    rice_hill(m, rnd, 5, 0.1, 0.14, 1.35, 1.1, ['rice_young'], W=0.008)
+
+def rice_stage02(m, rnd):  # tillering: arching green clump
+    rice_hill(m, rnd, 9, 0.3, 0.42, 1.4, 0.95, ['rice_leaf', 'rice_young'])
+
+def rice_stage03(m, rnd):  # heading: green panicles
+    rice_hill(m, rnd, 9, 0.45, 0.6, 1.45, 1.0, ['rice_leaf'])
+    for k in range(3): panicle(m, rnd, k*2.1 + 0.4, 0.62, 0.2, 'rice_grain_green')
+
+def rice_stage04(m, rnd):  # ripe: golden, heavy drooping heads
+    rice_hill(m, rnd, 9, 0.42, 0.55, 1.4, 0.85, ['rice_ripe', 'rice_ripe', 'rice_leaf'])
+    for k in range(3): panicle(m, rnd, k*2.1 + 0.4, 0.62, 1.0, 'rice_grain_gold')
+
+def rice_harvest(m, rnd):  # tied sheaf lying flat, heads to one side
+    for i in range(20):
+        a = (i % 5 - 2)*0.01; b = (i // 5 - 1.5)*0.01
+        y, z = a + rnd.uniform(-.003, .003), 0.02 + b + rnd.uniform(-.003, .003)
+        fan = (i % 5 - 2)*0.01
+        pts = [Vector((-0.22, y - fan, z)), Vector((0.0, y, z)), Vector((0.16, y + fan, z + 0.004)), Vector((0.22, y + fan*1.8, z - 0.01))]
+        tube("Straw", pts, [0.0025, 0.0025, 0.0022, 0.0015], m['rice_ripe'], 3)
+        if i % 2 == 0:  # drooping grain head
+            g = prim("uv_sphere", m['rice_grain_gold'], radius=0.012, segments=6, ring_count=4)
+            place(g, tuple(pts[3] + Vector((0.028, 0, -0.008))), (0, 0.3, fan*4), (3.0, 0.9, 0.8))
+    t = prim("torus", m['twine'], major_radius=0.03, minor_radius=0.004, major_segments=14, minor_segments=4)
+    place(t, (-0.03, 0, 0.02), (0, math.pi/2, 0), (1, 1, 1))
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -534,9 +612,17 @@ CROPS = {
         ("SM_Farm_Carrot_Stage04", "Stage 4 · Orange tops showing, ready", multi(carrot_stage04), "plot"),
         ("SM_Farm_Carrot_Harvest", "Harvested carrot", carrot_harvest, ""),
     ],
+    "rice": [
+        ("SM_Farm_Rice_Stage01", "Stage 1 · Seedlings in water", multi(rice_stage01, GRID9), "paddy"),
+        ("SM_Farm_Rice_Stage02", "Stage 2 · Green clumps", multi(rice_stage02, GRID9), "paddy"),
+        ("SM_Farm_Rice_Stage03", "Stage 3 · Heading, green grain", multi(rice_stage03, GRID9), "paddy"),
+        ("SM_Farm_Rice_Stage04", "Stage 4 · Golden, ready to cut", multi(rice_stage04, GRID9), "paddy"),
+        ("SM_Farm_Rice_Harvest", "Harvested rice sheaf", rice_harvest, ""),
+    ],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
-SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake)]
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
+SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
+          ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None)]
 
 def finish(name, d):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -600,20 +686,22 @@ if __name__ == "__main__":
     crop, OUT = sys.argv[-2], sys.argv[-1]
     cdir = os.path.join(OUT, crop.capitalize()); sdir = os.path.join(OUT, "Shared"); pdir = os.path.join(cdir, "Previews")
     os.makedirs(pdir, exist_ok=True)
-    report = {"shared": [make(n, fn, sdir, 11) | {"label": l} for n, l, fn in SHARED], crop: []}
+    shared = [(n, l, fn or paddy_plot) for n, l, fn in SHARED]
+    report = {"shared": [make(n, fn, sdir, 11) | {"label": l} for n, l, fn in shared], crop: []}
     for i, (n, l, fn, plot) in enumerate(CROPS[crop]):
         report[crop].append(make(n, fn, cdir, 100 + i) | {"label": l, "on_plot": plot})
     json.dump(report, open(os.path.join(cdir, "report.json"), "w"), indent=1)
     blend = lambda d, n: os.path.join(d, n + ".blend")
     stages = [r for r in report[crop] if r["on_plot"]]
     needs_stake = lambda r: "stake" in r["on_plot"]
+    plot_of = lambda r: "SM_Farm_PaddyPlot" if "paddy" in r["on_plot"] else "SM_Farm_SoilPlot"
     # close-ups
     for k, r in enumerate(report[crop]):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        small = "Stage01" in r["name"]
+        small = "Stage01" in r["name"] and "paddy" not in r["on_plot"]
         objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small else 0))]
         if r["on_plot"] and not small:
-            objs.append(append(blend(sdir, "SM_Farm_SoilPlot"), "SM_Farm_SoilPlot", (0, 0, 0)))
+            objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (0, 0, 0)))
             if needs_stake(r): objs.append(append(blend(sdir, "SM_Farm_CropStake"), "SM_Farm_CropStake", (0, 0, 0.1)))
         frame = objs[:1] if VIEW.get(crop, (0, 0, False))[2] else objs
         render(frame, os.path.join(pdir, f"{k+1}_{r['name']}.png"), scale=1.08 if frame is objs else 1.4, elev=25 if small else VIEW.get(crop, (14, 12))[0])
@@ -622,7 +710,7 @@ if __name__ == "__main__":
     for k, r in enumerate(stages):
         x = k*1.15
         objs.append(append(blend(cdir, r["name"]), r["name"], (x, 0, 0.1)))
-        objs.append(append(blend(sdir, "SM_Farm_SoilPlot"), "SM_Farm_SoilPlot", (x, 0, 0)))
+        objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (x, 0, 0)))
         if needs_stake(r): objs.append(append(blend(sdir, "SM_Farm_CropStake"), "SM_Farm_CropStake", (x, 0, 0.1)))
     render(objs, os.path.join(pdir, "0_lineup.png"), elev=VIEW.get(crop, (14, 12))[1], az=-12, res=(1600, 640), scale=1.05)
     print(json.dumps(report, indent=1))
