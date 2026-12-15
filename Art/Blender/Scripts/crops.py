@@ -14,6 +14,9 @@ def cmats():
         flower=M("M_Plant_FlowerYellow", "#F2C531", 0.5, sss=0.2),
         tomato=M("M_Food_Tomato", "#C9372A", 0.25, sss=0.1), tomato_o=M("M_Food_TomatoTurning", "#E0782F", 0.3),
         tomato_g=M("M_Food_TomatoUnripe", "#8FA83A", 0.3),
+        cab=M("M_Plant_CabbageLeaf", "#4F8A63", 0.5, sss=0.1), cab_light=M("M_Plant_CabbageLeafLight", "#7FAF6A", 0.45, sss=0.1),
+        head_out=M("M_Food_CabbageOuter", "#A6CC72", 0.4, sss=0.15), head_in=M("M_Food_CabbageInner", "#CBE292", 0.4, sss=0.15),
+        rib=M("M_Plant_CabbageRib", "#D3E6B0", 0.45),
     )
 
 # ---------- plant parts ----------
@@ -160,6 +163,93 @@ def soil_plot(m, rnd):  # 1 x 1 m raised tilled bed with furrows, top centre at 
         c = prim("ico_sphere", m['soil'], subdivisions=1, radius=rnd.uniform(0.018, 0.03))
         place(c, (x, y, h(x, y)), (0, 0, rnd.uniform(0, TAU)), (1.2, 1, 0.7)); jitter(c, 0.004, i)
 
+# ---------- cabbage ----------
+def broad_leaf(name, L, W, mat, nl=6, nw=3, cup=0.3, curl=0.2, wave=0.0, seed=0):
+    """Broad rounded leaf along +X: zero width at the petiole, rounded tip, edges cupped up, optional wavy edge."""
+    bm = bmesh.new(); rows = []
+    for s_ in range(nl+1):
+        t = s_/nl; w = W*0.5*(math.sin(math.pi*t)**0.45)
+        row = []
+        for k in range(-nw, nw+1):
+            u = k/nw
+            z = -curl*L*t*t + cup*W*u*u + wave*W*math.sin(t*9 + u*3 + seed)*abs(u)**1.5
+            row.append(bm.verts.new((t*L, u*w, z)))
+        rows.append(row)
+    for i in range(nl):
+        for k in range(2*nw):
+            f = bm.faces.new((rows[i][k], rows[i+1][k], rows[i+1][k+1], rows[i][k+1])); f.smooth = True
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return new_obj(name, bm, [mat])
+
+def cabbage_leaf(m, pos, yaw, elev, L, W, mat, cup=0.3, curl=0.2, wave=0.0, rib=True, seed=0):
+    o = broad_leaf("CLeaf", L, W, mat, cup=cup, curl=curl, wave=wave, seed=seed)
+    place(o, tuple(pos), (0, -elev, yaw))
+    if rib:  # pale midrib along the leaf, follows the same bend
+        R = Euler((0, -elev, yaw), 'XYZ').to_matrix()
+        pts = [pos + R @ Vector((t*L*0.85, 0, -curl*L*(t*0.85)**2 + 0.002)) for t in (0, 0.3, 0.6, 1.0)]
+        tube("Rib", pts, [0.0065*L/0.3, 0.005*L/0.3, 0.0035*L/0.3, 0.001], m['rib'], 4)
+
+def shell(name, c, r, mat, th0, th1, ph0, span, n_th=6, n_ph=9, sz=0.9, wave=0.06):
+    """Part of a sphere surface: one wrapped leaf of the head (theta from the top)."""
+    bm = bmesh.new(); g = []
+    for i in range(n_th+1):
+        th = th0 + (th1-th0)*i/n_th; row = []
+        for j in range(n_ph+1):
+            ph = ph0 + span*j/n_ph
+            rr = r*(1 + (wave*math.sin(j/n_ph*math.pi*3) if i == 0 else 0))
+            row.append(bm.verts.new(c + Vector((rr*math.sin(th)*math.cos(ph), rr*math.sin(th)*math.sin(ph), rr*math.cos(th)*sz))))
+        g.append(row)
+    for i in range(n_th):
+        for j in range(n_ph):
+            f = bm.faces.new((g[i][j], g[i+1][j], g[i+1][j+1], g[i][j+1])); f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return new_obj(name, bm, [mat])
+
+def cabbage_head(m, c, r, layers, rnd):
+    s = prim("uv_sphere", m['head_in'], radius=r*0.97, segments=20, ring_count=12); place(s, tuple(c), scale=(1, 1, 0.9))
+    for i in range(layers):
+        rr = r*(0.97 + 0.035*i); a = i*2.4 + rnd.uniform(-.2, .2)
+        th0 = math.pi*(0.05 + 0.07*i); span = math.radians(170 + 15*i)
+        shell("HeadLeaf", c, rr, m['head_out'] if i >= layers - 2 else m['head_in'], th0, math.pi*0.9, a - span/2, span, wave=0.05)
+
+def cabbage_rosette(m, rnd, n, L0, L1, e0, e1, z=0.02, cup=0.3, curl=0.2, wave=0.0, mat='cab'):
+    for i in range(n):
+        f = i/max(1, n-1)  # 0 = innermost (young, upright), 1 = outer (big, open)
+        L = L0 + (L1-L0)*f; yaw = i*2.4 + rnd.uniform(-.15, .15)
+        cabbage_leaf(m, Vector((0, 0, z + 0.01*(1-f))), yaw, e0 + (e1-e0)*f, L, L*0.85, m[mat],
+                     cup=cup, curl=curl, wave=wave, seed=i)
+
+def cabbage_stage01(m, rnd):  # seedling
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.002, 0, 0.03)), Vector((0, 0, 0.05))], [0.004, 0.0035, 0.003], m['rib'], 5)
+    for side in (0, math.pi):
+        cabbage_leaf(m, Vector((0, 0, 0.05)), side, 0.25, 0.04, 0.042, m['seedleaf'], cup=0.15, curl=0.1, rib=False)
+    for side in (math.pi/2, 3*math.pi/2):
+        cabbage_leaf(m, Vector((0, 0, 0.05)), side, 0.8, 0.065, 0.055, m['cab'], cup=0.25, curl=0.15)
+
+def cabbage_stage02(m, rnd):  # young rosette
+    cabbage_rosette(m, rnd, 8, 0.12, 0.22, 1.1, 0.45, cup=0.3, curl=0.25)
+
+def cabbage_stage03(m, rnd):  # head forming
+    cabbage_rosette(m, rnd, 11, 0.24, 0.32, 0.6, 0.2, cup=0.32, curl=0.35, wave=0.04)
+    cabbage_head(m, Vector((0, 0, 0.09)), 0.075, 3, rnd)
+    for i in range(3):
+        cabbage_leaf(m, Vector((0, 0, 0.03)), i*2.1 + 0.5, 1.25, 0.13, 0.15, m['cab'], cup=0.6, curl=0.5, seed=i+20)
+
+def cabbage_stage04(m, rnd):  # mature head, ready
+    cabbage_rosette(m, rnd, 12, 0.3, 0.36, 0.45, 0.05, cup=0.3, curl=0.45, wave=0.06)
+    cabbage_head(m, Vector((0, 0, 0.135)), 0.125, 5, rnd)
+    for i in range(4):
+        cabbage_leaf(m, Vector((0, 0, 0.03)), i*1.57 + 0.4, 1.2, 0.19, 0.22, m['cab_light'], cup=0.7, curl=0.55, wave=0.03, seed=i+30)
+
+def cabbage_harvest(m, rnd):  # trimmed head with loose wrapper leaves hugging the lower half
+    tube("Stalk", [Vector((0, 0, 0)), Vector((0, 0, 0.03))], [0.018, 0.02], m['rib'], 8)
+    c = Vector((0, 0, 0.115)); cabbage_head(m, c, 0.11, 4, rnd)
+    for i in range(3):
+        span = math.radians(150); a = i*2.1 + 0.3
+        shell("Wrapper", c, 0.11*(1.12 + 0.03*i), m['cab_light'], math.pi*(0.32 + 0.05*i), math.pi*0.86, a - span/2, span, wave=0.09)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -168,7 +258,15 @@ CROPS = {
         ("SM_Farm_Tomato_Stage04", "Stage 4 · Ripe, ready to pick", tomato_stage04, "plot+stake"),
         ("SM_Farm_Tomato_Harvest", "Harvested tomato", tomato_harvest, ""),
     ],
+    "cabbage": [
+        ("SM_Farm_Cabbage_Stage01", "Stage 1 · Seedling", cabbage_stage01, "plot"),
+        ("SM_Farm_Cabbage_Stage02", "Stage 2 · Leafy rosette", cabbage_stage02, "plot"),
+        ("SM_Farm_Cabbage_Stage03", "Stage 3 · Head forming", cabbage_stage03, "plot"),
+        ("SM_Farm_Cabbage_Stage04", "Stage 4 · Mature, ready to cut", cabbage_stage04, "plot"),
+        ("SM_Farm_Cabbage_Harvest", "Harvested cabbage", cabbage_harvest, ""),
+    ],
 }
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake)]
 
 def finish(name, d):
@@ -209,8 +307,8 @@ def render(objs, path, elev=14, az=-28, res=(640, 640), scale=1.08):
     e, a = math.radians(elev), math.radians(az)
     dv = Vector((math.cos(e)*math.sin(-a), -math.cos(e)*math.cos(a), math.sin(e)))
     cam_d = bpy.data.cameras.new("C"); cam = bpy.data.objects.new("C", cam_d); sc.collection.objects.link(cam)
-    cam.location = ctr + dv*rad*6; cam.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler()
-    cam_d.type = 'ORTHO'; cam_d.clip_end = rad*20; sc.camera = cam
+    cam.location = ctr + dv*max(rad*6, 5); cam.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler()
+    cam_d.type = 'ORTHO'; cam_d.clip_start = 0.01; cam_d.clip_end = 1000; sc.camera = cam
     # fit ortho scale to the projected bounding box
     inv = cam.matrix_world.inverted(); bpy.context.view_layer.update(); inv = cam.matrix_world.inverted()
     pp = [inv @ p for p in pts]
@@ -220,7 +318,8 @@ def render(objs, path, elev=14, az=-28, res=(640, 640), scale=1.08):
     aspect = res[0]/res[1]; cam_d.ortho_scale = max(w, h*aspect)*scale
     sun_d = bpy.data.lights.new("S", 'SUN'); sun = bpy.data.objects.new("S", sun_d); sc.collection.objects.link(sun)
     sun.rotation_euler = (math.radians(45), math.radians(-10), math.radians(-40)); sun_d.energy = 3.5; sun_d.angle = math.radians(12)
-    bpy.ops.mesh.primitive_plane_add(size=rad*30, location=(ctr.x, ctr.y, lo.z + 0.0005)); bpy.context.active_object.is_shadow_catcher = True
+    ground = min((o.matrix_world @ Vector(c)).z for o in sc.objects if o.type == 'MESH' for c in o.bound_box)
+    bpy.ops.mesh.primitive_plane_add(size=50, location=(ctr.x, ctr.y, ground - 0.001)); bpy.context.active_object.is_shadow_catcher = True
     wd = bpy.data.worlds.new("W"); sc.world = wd; wd.use_nodes = True
     wd.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.92, 1.0, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = 0.6
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 64
@@ -242,13 +341,13 @@ if __name__ == "__main__":
     # close-ups
     for k, r in enumerate(report[crop]):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        small = r["dims_m"][2] < 0.3
+        small = "Stage01" in r["name"]
         objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small else 0))]
         if r["on_plot"] and not small:
             objs.append(append(blend(sdir, "SM_Farm_SoilPlot"), "SM_Farm_SoilPlot", (0, 0, 0)))
             if needs_stake(r): objs.append(append(blend(sdir, "SM_Farm_CropStake"), "SM_Farm_CropStake", (0, 0, 0.1)))
-        frame = objs
-        render(frame, os.path.join(pdir, f"{k+1}_{r['name']}.png"), elev=25 if small else 14)
+        frame = objs[:1] if VIEW.get(crop, (0, 0, False))[2] else objs
+        render(frame, os.path.join(pdir, f"{k+1}_{r['name']}.png"), scale=1.08 if frame is objs else 1.4, elev=25 if small else VIEW.get(crop, (14, 12))[0])
     # growth line-up at true scale
     bpy.ops.wm.read_factory_settings(use_empty=True); objs = []
     for k, r in enumerate(stages):
@@ -256,5 +355,5 @@ if __name__ == "__main__":
         objs.append(append(blend(cdir, r["name"]), r["name"], (x, 0, 0.1)))
         objs.append(append(blend(sdir, "SM_Farm_SoilPlot"), "SM_Farm_SoilPlot", (x, 0, 0)))
         if needs_stake(r): objs.append(append(blend(sdir, "SM_Farm_CropStake"), "SM_Farm_CropStake", (x, 0, 0.1)))
-    render(objs, os.path.join(pdir, "0_lineup.png"), elev=12, az=-12, res=(1600, 640), scale=1.05)
+    render(objs, os.path.join(pdir, "0_lineup.png"), elev=VIEW.get(crop, (14, 12))[1], az=-12, res=(1600, 640), scale=1.05)
     print(json.dumps(report, indent=1))
