@@ -1,0 +1,178 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "grapevarieties": [
+  {
+   "name": "SM_Farm_Grapevine_Stage04_Sangiovese",
+   "tris": 7803,
+   "dims_m": [
+    1.126,
+    0.287,
+    1.41
+   ],
+   "label": "Stage 4 \u00b7 Sangiovese \u00b7 red \u00b7 Tuscany",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage04_NeroDAvola",
+   "tris": 9099,
+   "dims_m": [
+    1.108,
+    0.301,
+    1.404
+   ],
+   "label": "Stage 4 \u00b7 Nero d'Avola \u00b7 red \u00b7 Sicily",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage04_Primitivo",
+   "tris": 8739,
+   "dims_m": [
+    1.106,
+    0.355,
+    1.391
+   ],
+   "label": "Stage 4 \u00b7 Primitivo \u00b7 red \u00b7 Puglia",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage04_Vermentino",
+   "tris": 9891,
+   "dims_m": [
+    1.126,
+    0.385,
+    1.391
+   ],
+   "label": "Stage 4 \u00b7 Vermentino \u00b7 white \u00b7 coast",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage04_Trebbiano",
+   "tris": 12987,
+   "dims_m": [
+    1.129,
+    0.317,
+    1.404
+   ],
+   "label": "Stage 4 \u00b7 Trebbiano \u00b7 white \u00b7 classic",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grapevine_Stage04_Moscato",
+   "tris": 6363,
+   "dims_m": [
+    1.101,
+    0.337,
+    1.409
+   ],
+   "label": "Stage 4 \u00b7 Moscato \u00b7 white \u00b7 sweet",
+   "on_plot": "plot+trellis"
+  },
+  {
+   "name": "SM_Farm_Grape_Sangiovese_Harvest",
+   "tris": 3734,
+   "dims_m": [
+    0.239,
+    0.114,
+    0.121
+   ],
+   "label": "Sangiovese bunch",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Grape_NeroDAvola_Harvest",
+   "tris": 4566,
+   "dims_m": [
+    0.256,
+    0.116,
+    0.123
+   ],
+   "label": "Nero d'Avola bunch",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Grape_Primitivo_Harvest",
+   "tris": 3952,
+   "dims_m": [
+    0.218,
+    0.114,
+    0.139
+   ],
+   "label": "Primitivo bunch",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Grape_Vermentino_Harvest",
+   "tris": 4912,
+   "dims_m": [
+    0.267,
+    0.165,
+    0.13
+   ],
+   "label": "Vermentino bunch",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Grape_Trebbiano_Harvest",
+   "tris": 6870,
+   "dims_m": [
+    0.294,
+    0.114,
+    0.136
+   ],
+   "label": "Trebbiano bunch",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Grape_Moscato_Harvest",
+   "tris": 2454,
+   "dims_m": [
+    0.233,
+    0.114,
+    0.117
+   ],
+   "label": "Moscato bunch",
+   "on_plot": ""
+  }
+ ]
+}

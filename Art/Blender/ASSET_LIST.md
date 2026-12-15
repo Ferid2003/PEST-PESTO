@@ -22,6 +22,7 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Carrot**: seedlings, feathery tops, root filling out, orange tops showing, harvested carrot (4 plants per plot)
 - [x] **Rice**: seedlings in water, green clumps, heading, golden drooping heads, harvested sheaf (3 x 3 clumps in the new flooded paddy plot)
 - [x] **Grapevine** (shared stages): rooted cutting, trunk on the wire, leafy and flowering, on the new vine trellis
+- [x] **Grape varieties**: ripe vine and harvested bunch for Sangiovese, Nero d'Avola, Primitivo, Vermentino, Trebbiano, Moscato (heavy: vines 6–13k tris, bunches 2.5–7k; LODs to do)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
@@ -41,13 +42,14 @@ in wine racks and gets better with age. There are also crates, bags and bottle-s
 Our version uses real Mediterranean varieties instead of biome variants:
 
 **Grape varieties** (cluster model and stage colours each):
-- [ ] Red: Sangiovese (Tuscany), Nero d'Avola (Sicily), Primitivo (Puglia)
-- [ ] White: Vermentino (coast), Trebbiano (classic), Moscato (sweet)
+- [x] Red: Sangiovese (Tuscany), Nero d'Avola (Sicily), Primitivo (Puglia)
+- [x] White: Vermentino (coast), Trebbiano (classic), Moscato (sweet)
 
 **Growth**: trained vines on a trellis row
 - [x] `SM_Farm_Grapevine_Stage01`–`Stage03` (shared by all varieties): rooted cutting, trunk on the wire, leafy and flowering with green bunches
-- [ ] `SM_Farm_Grapevine_Stage04_<Variety>`: ripe vine for each variety (re-harvestable, goes back to Stage03)
-- [ ] Harvest items: grape cluster for each variety, grape crate or picking basket
+- [x] `SM_Farm_Grapevine_Stage04_<Variety>`: ripe vine for each variety (re-harvestable, goes back to Stage03)
+- [x] Harvest items: `SM_Farm_Grape_<Variety>_Harvest` grape bunch for each variety
+- [ ] Grape crate or picking basket
 
 **Wine making** (kitchen/cellar equipment):
 - [ ] Grape crushing tub or wine press: grapes become juice (red/white juice bottles)
