@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "cucumber": [
+  {
+   "name": "SM_Farm_Cucumber_Stage01",
+   "tris": 117,
+   "dims_m": [
+    0.087,
+    0.061,
+    0.071
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cucumber_Stage02",
+   "tris": 581,
+   "dims_m": [
+    0.268,
+    0.323,
+    0.159
+   ],
+   "label": "Stage 2 \u00b7 Young plant",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cucumber_Stage03",
+   "tris": 2198,
+   "dims_m": [
+    0.37,
+    0.351,
+    0.901
+   ],
+   "label": "Stage 3 \u00b7 Flowers, baby cucumbers",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Cucumber_Stage04",
+   "tris": 3535,
+   "dims_m": [
+    0.425,
+    0.399,
+    1.178
+   ],
+   "label": "Stage 4 \u00b7 Ripe, ready to pick",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Cucumber_Harvest",
+   "tris": 439,
+   "dims_m": [
+    0.225,
+    0.044,
+    0.046
+   ],
+   "label": "Harvested cucumber",
+   "on_plot": ""
+  }
+ ]
+}

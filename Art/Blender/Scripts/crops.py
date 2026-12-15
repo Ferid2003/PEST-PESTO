@@ -43,7 +43,9 @@ def cmats():
         vine_leaf=M("M_Plant_VineLeaf", "#4F8A3C", 0.5, sss=0.15), vine_leaf_dark=M("M_Plant_VineLeafDark", "#3E7432", 0.5, sss=0.1),
         vine_leaf_young=M("M_Plant_VineLeafYoung", "#86B04C", 0.5, sss=0.15), vine_leaf_autumn=M("M_Plant_VineLeafAutumn", "#C9A13E", 0.6, sss=0.1),
         grape_red=M("M_Food_GrapeRed", "#4B2440", 0.3, sss=0.1), grape_green=M("M_Food_GrapeUnripe", "#9BBF5A", 0.35, sss=0.1), basil=M("M_Food_Basil", "#3F7D2F", 0.4, sss=0.15), basil_young=M("M_Plant_BasilYoung", "#6FA64A", 0.4, sss=0.15),
-        basil_stem=M("M_Plant_BasilStem", "#6B8F42", 0.55), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
+        basil_stem=M("M_Plant_BasilStem", "#6B8F42", 0.55), cuc_leaf=M("M_Plant_CucumberLeaf", "#3D7A35", 0.6, sss=0.1), cuc_stem=M("M_Plant_CucumberStem", "#6E9A48", 0.6),
+        cucumber=M("M_Food_Cucumber", "#2F5E2A", 0.45), cuc_young=M("M_Food_CucumberYoung", "#6E9E48", 0.45),
+        onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -576,7 +578,7 @@ def rice_harvest(m, rnd):  # tied sheaf lying flat, heads to one side
     place(t, (-0.03, 0, 0.02), (0, math.pi/2, 0), (1, 1, 1))
 
 # ---------- grapevine ----------
-def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0):
+def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0, depth=0.5, sharp=0.7):
     """Palmate five-lobed grape leaf, tip along +X, cupped and slightly drooping."""
     bm = bmesh.new(); N = 20
     c = bm.verts.new((0.12*R, 0, 0.004)); rings = []
@@ -584,7 +586,7 @@ def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0):
         ring = []
         for i in range(N):
             th = TAU*i/N
-            r = R*(0.5 + 0.5*abs(math.cos(2.5*th))**0.7)*scale
+            r = R*((1 - depth) + depth*abs(math.cos(2.5*th))**sharp)*scale
             if abs(math.atan2(math.sin(th - math.pi), math.cos(th - math.pi))) < 0.25: r *= 0.6  # petiole sinus
             x, y = 0.12*R + r*math.cos(th), r*math.sin(th)
             ring.append(bm.verts.new((x, y, -0.25*(x*x + y*y)/R + 0.06*R*scale*abs(math.sin(th)))))
@@ -776,6 +778,120 @@ def basil_harvest(m, rnd):  # bunch of cut sprigs tied with twine, lying flat
     for o in bpy.context.scene.objects:
         if o not in before: o.matrix_world = R @ o.matrix_world
 
+
+# ---------- cucumber ----------
+def cuc_body(m, top, d, L, R, mat, seed=0, seg=12, rings=9):
+    """Cucumber fruit hanging from top along direction d: ribbed, bumpy, rounded at both ends."""
+    rr = random.Random(seed); bm = bmesh.new(); vs = []
+    for k in range(rings + 1):
+        t = k/rings
+        prof = (math.sin(math.pi*min(1, t*1.08 + 0.02))**0.45)*(0.82 + 0.18*t)
+        ring = []
+        for i in range(seg):
+            th = TAU*i/seg
+            r = R*prof*(1 + 0.05*math.cos(4*th))*(1 + (rr.uniform(-.06, .06) if 0 < k < rings else 0))
+            ring.append(bm.verts.new((r*math.cos(th), r*math.sin(th), -L*t)))
+        vs.append(ring)
+    for k in range(rings):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])); f.smooth = True
+    for ring, z in ((vs[0], 0.0), (vs[-1], -L)):  # close the ends
+        c = bm.verts.new((0, 0, z + (0.004 if z == 0 else -0.004)))
+        for i in range(seg):
+            f = bm.faces.new((ring[i], ring[(i+1) % seg], c)); f.smooth = True
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("Cucumber", bm, [m[mat]])
+    o.matrix_world = Matrix.Translation(top) @ d.normalized().to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+    return o
+
+def cuc_flower(m, c, d, size=0.018):
+    """Yellow five-petal flower facing along d."""
+    R = Matrix.Translation(c) @ d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    for k in range(5):
+        o = card(size, size*0.8, m['flower'], Vector((0, 0, 0)), TAU*k/5, 0.35, segs=2, curl=-0.25, fold=0.1)
+        o.matrix_basis = R @ o.matrix_basis
+    ctr = prim("ico_sphere", m['flower'], subdivisions=1, radius=size*0.18); ctr.matrix_basis = R @ ctr.matrix_basis
+
+def tendril(m, node, yaw, rnd, L=0.07):
+    pts = []; base = node
+    for i in range(14):
+        t = i/13
+        if t < 0.45: p = base + Vector((math.cos(yaw)*L*t*1.6, math.sin(yaw)*L*t*1.6, L*t*0.5))
+        else:
+            a = (t - 0.45)*TAU*2.2; r = 0.012*(1.2 - t)
+            q = pts[6] if len(pts) > 6 else base
+            p = q + Vector((math.cos(yaw)*(0.01 + r*math.cos(a)), math.sin(yaw)*(0.01 + r*math.cos(a)), r*math.sin(a) - 0.01*(t - 0.45)))
+        pts.append(p)
+    tube("Tendril", pts, [0.0012]*13 + [0.0005], m['cuc_stem'], 3)
+
+def cuc_leaf(m, node, yaw, R, rnd, pet=None, elev=0.85):
+    """Big shallow-lobed cucumber leaf on a long petiole."""
+    pet = pet or R*0.9
+    d = Vector((math.cos(yaw), math.sin(yaw), 0.35)).normalized()
+    end = node + d*pet
+    tube("Petiole", [node, node + d*pet*0.5 + Vector((0, 0, 0.01)), end], [0.0035*R/0.08 + 0.001, 0.003*R/0.08 + 0.001, 0.0025*R/0.08 + 0.0008], m['cuc_stem'], 4)
+    vine_leaf(m, end, yaw + rnd.uniform(-.2, .2), elev + rnd.uniform(-.15, .1), R, 'cuc_leaf', roll=rnd.uniform(-.2, .2), depth=0.2, sharp=4.0)
+
+def cuc_climber(m, rnd, H, nodes, leafR, fruit=None, flowers=(), babies=(), extra=False):
+    pts = vine_path(H, nodes, rnd, x0=0.035)
+    tube("Vine", pts, [0.008 - 0.004*i/nodes for i in range(nodes+1)], m['cuc_stem'], 5)
+    for i in range(1, nodes+1):
+        yaw = i*2.3 + 0.9
+        if abs(math.atan2(math.sin(yaw), math.cos(yaw))) < 0.6: yaw += 1.3  # keep leaves off the stake side
+        cuc_leaf(m, pts[i], yaw, leafR*(1 - 0.3*i/nodes)*rnd.uniform(0.92, 1.08), rnd)
+        if extra and i % 2 == 0 and i < nodes:  # second leaf from a side shoot, for a fuller vine
+            cuc_leaf(m, pts[i], yaw + 2.2, leafR*0.85*(1 - 0.3*i/nodes), rnd)
+        tendril(m, pts[i], 0.0 + rnd.uniform(-.4, .4), rnd)  # tendrils reach toward the stake
+        side = math.pi + ((i % 3) - 1)*0.95 + rnd.uniform(-.2, .2)  # fruit and flowers hang away from the stake
+        out = Vector((math.cos(side), math.sin(side), 0))
+        if i in flowers:
+            c = pts[i] + out*0.04 + Vector((0, 0, 0.01)); tube("Pedicel", [pts[i], c], [0.0018, 0.0015], m['cuc_stem'], 3)
+            cuc_flower(m, c, out + Vector((0, 0, 0.5)), 0.026)
+        if i in babies:  # female flower: baby cucumber with the flower at its tip
+            c = pts[i] + out*0.045; d = out*0.5 + Vector((0, 0, -1))
+            tube("Peduncle", [pts[i], c], [0.002, 0.0018], m['cuc_stem'], 3)
+            b = cuc_body(m, c, d, 0.06, 0.009, 'cuc_young', seed=i, seg=8, rings=5)
+            cuc_flower(m, c + d.normalized()*0.062, d.normalized(), 0.02)
+        if fruit and i in fruit:
+            L, R = fruit[i]; c = pts[i] + out*0.06 + Vector((0, 0, -0.01)); d = out*0.3 + Vector((0, 0, -1))
+            tube("Peduncle", [pts[i], c], [0.0028, 0.0024], m['cuc_stem'], 4)
+            cuc_body(m, c, d, L, R, 'cucumber', seed=i)
+    cuc_leaf(m, pts[-1], 2.0, leafR*0.45, rnd, elev=0.6)
+    return pts
+
+def cucumber_stage01(m, rnd):  # sprout: two oblong seed leaves and the first rough true leaf
+    pts = [Vector((0, 0, 0)), Vector((0.003, 0, 0.03)), Vector((0, 0.002, 0.05))]
+    tube("Stem", pts, [0.004, 0.0035, 0.003], m['cuc_stem'], 5)
+    for side in (0.3, 0.3 + math.pi):
+        card(0.045, 0.022, m['seedleaf'], pts[-1], side, 0.2, segs=3, curl=0.15, fold=0.25)
+    cuc_leaf(m, pts[-1], 1.9, 0.022, rnd, pet=0.015, elev=0.7)
+
+def cucumber_stage02(m, rnd):  # young plant: a few big leaves and the first tendrils, not yet climbing
+    pts = [Vector((0, 0, 0)), Vector((0.01, 0.004, 0.04)), Vector((0.025, 0, 0.07)), Vector((0.04, -0.004, 0.09))]
+    tube("Vine", pts, [0.0065, 0.006, 0.005, 0.004], m['cuc_stem'], 5)
+    for i, (k, yaw, R) in enumerate(((1, 2.0, 0.085), (1, 4.2, 0.08), (2, 1.0, 0.075), (2, 5.4, 0.07), (3, 3.1, 0.06))):
+        cuc_leaf(m, pts[k], yaw, R, rnd)
+    tendril(m, pts[3], 0.0, rnd, 0.06)
+    tendril(m, pts[2], -0.5, rnd, 0.05)
+
+def cucumber_stage03(m, rnd):  # climbing the stake, yellow flowers and baby cucumbers
+    cuc_climber(m, rnd, 0.8, 7, 0.105, flowers=(3, 5, 7), babies=(2, 4, 6), extra=True)
+    ties(m, (0.3, 0.62))
+
+def cucumber_stage04(m, rnd):  # full vine with ripe cucumbers, ready to pick
+    cuc_climber(m, rnd, 1.08, 9, 0.115, flowers=(8, 9), babies=(7,), extra=True,
+                fruit={2: (0.19, 0.022), 3: (0.17, 0.021), 4: (0.2, 0.023), 5: (0.16, 0.02), 6: (0.15, 0.019)})
+    ties(m, (0.35, 0.7, 0.98))
+
+def cucumber_harvest(m, rnd):  # one cucumber lying on its side with a stalk stub
+    o = cuc_body(m, Vector((0, 0, 0)), Vector((1, 0, 0)), 0.2, 0.023, 'cucumber', seed=5, seg=16, rings=14)
+    tube("Stalk", [Vector((0.004, 0, 0)), Vector((-0.012, 0, 0.002)), Vector((-0.02, 0.002, 0.006))], [0.003, 0.0026, 0.0022], m['cuc_stem'], 5)
+    bpy.context.view_layer.update()
+    before = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in before for v in ob.data.vertices)
+    for ob in before: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -833,6 +949,13 @@ CROPS = {
         ("SM_Farm_Basil_Stage04", "Stage 4 · Full bush, ready to pick", multi(basil_stage04), "plot"),
         ("SM_Farm_Basil_Harvest", "Harvested basil bunch", basil_harvest, ""),
     ],
+    "cucumber": [
+        ("SM_Farm_Cucumber_Stage01", "Stage 1 · Sprout", cucumber_stage01, "plot"),
+        ("SM_Farm_Cucumber_Stage02", "Stage 2 · Young plant", cucumber_stage02, "plot"),
+        ("SM_Farm_Cucumber_Stage03", "Stage 3 · Flowers, baby cucumbers", cucumber_stage03, "plot+stake"),
+        ("SM_Farm_Cucumber_Stage04", "Stage 4 · Ripe, ready to pick", cucumber_stage04, "plot+stake"),
+        ("SM_Farm_Cucumber_Harvest", "Harvested cucumber", cucumber_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -842,7 +965,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]

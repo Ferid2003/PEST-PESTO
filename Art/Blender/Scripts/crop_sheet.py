@@ -23,5 +23,6 @@ for i, r in enumerate(items):
     t = Image.new("RGBA", (T, T), BG); t.alpha_composite(im); sheet.paste(t.convert("RGB"), (x, y + 70))
     dr.text((x, y), r["label"], font=f, fill="#20504A")
     w, dp, h = r["dims_m"]
-    dr.text((x, y + 30), f'{r["tris"]:,} tris · {h*100:.0f} cm {"tall" if h >= max(w, dp) else "long"}', font=f, fill="#75412B")
+    tall = h >= max(w, dp); size = h if tall else max(w, dp)
+    dr.text((x, y + 30), f'{r["tris"]:,} tris · {size*100:.0f} cm {"tall" if tall else "long"}', font=f, fill="#75412B")
 sheet.save(os.path.join(p, "sheet.png"))
