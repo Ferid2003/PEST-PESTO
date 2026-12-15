@@ -28,6 +28,7 @@ Stage design rules (from the Farmer's Delight analysis):
 | Crop | Stage notes | Harvested item |
 |---|---|---|
 | [ ] Basil | sprout, young, then bushy and ready to harvest (re-harvestable) | basil bunch |
+| [ ] Cucumber | sprout, vine climbing the stake or trellis with lobed leaves, yellow flowers with baby cucumbers, then full green cucumbers (re-harvestable, goes back to stage 3) | cucumber |
 | [ ] Bell pepper | sprout, bush, white flowers, then red/yellow/green peppers (re-harvestable) | pepper (3 colours) |
 | [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
 | [ ] Mushroom | grows on a log or bed: pins, buttons, then caps open | mushroom |
@@ -66,6 +67,7 @@ Our version uses real Mediterranean varieties instead of biome variants:
 ## Ingredients and cooking states
 - [ ] Tomato, pepper, potato, mushroom, lemon, cabbage, beet, onion, carrot: raw, chopped, cooked, burned
 - [ ] Basil: bunch, chopped
+- [ ] Cucumber: whole, sliced
 - [ ] Egg: whole, cracked, fried, burned
 - [ ] Milk, honey, flour: bottle, jar, sack
 - [ ] Cheese: wheel, wedge, grated
