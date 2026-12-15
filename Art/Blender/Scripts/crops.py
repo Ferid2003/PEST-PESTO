@@ -25,7 +25,9 @@ def cmats():
         potato=M("M_Food_Potato", "#C9A06A", 0.7),
         onion_leaf=M("M_Plant_OnionLeaf", "#5E8F55", 0.45, sss=0.1), onion_leaf_dry=M("M_Plant_OnionLeafDry", "#A88452", 0.75),
         onion_neck=M("M_Plant_OnionNeck", "#DCE6B8", 0.45), onion_young=M("M_Food_OnionYoung", "#E8DFB0", 0.4, sss=0.1),
-        onion_skin=M("M_Food_OnionSkin", "#C98A3A", 0.5), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
+        onion_skin=M("M_Food_OnionSkin", "#C98A3A", 0.5),
+        carrot_leaf=M("M_Plant_CarrotLeaf", "#4E8A3A", 0.5, sss=0.15), carrot_stalk=M("M_Plant_CarrotStalk", "#6E9A45", 0.55),
+        carrot=M("M_Food_Carrot", "#E8792A", 0.45), onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -372,6 +374,7 @@ def multi(fn, layout=GRID4):
     def build(m, rnd):
         before = set(bpy.context.scene.objects); fn(m, rnd)
         new = [o for o in bpy.context.scene.objects if o not in before]
+        bpy.context.view_layer.update()  # make matrix_world reflect location/rotation set after creation
         for x, y, rz, sc in layout[1:]:
             T = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(sc, 4)
             for o in new:
@@ -423,11 +426,11 @@ def onion_stage02(m, rnd):  # taller fan
     tube("Neck", [Vector((0, 0, -0.01)), Vector((0, 0, 0.03))], [0.008, 0.007], m['onion_neck'], 8)
 
 def onion_stage03(m, rnd):  # bulb swelling at the surface
-    onion_bulb(m, Vector((0, 0, -0.025)), 0.032, 'onion_young', roots=0)
+    onion_bulb(m, Vector((0, 0, 0.0)), 0.032, 'onion_young', roots=0)
     onion_fan(m, rnd, Vector((0, 0, 0.03)), 7, 0.28, 0.42, 0.008, 0.35)
 
 def onion_stage04(m, rnd):  # golden bulb on the soil, tops fallen over
-    onion_bulb(m, Vector((0, 0, -0.02)), 0.05, 'onion_skin', roots=4)
+    onion_bulb(m, Vector((0, 0, 0.0)), 0.05, 'onion_skin', roots=4)
     onion_fan(m, rnd, Vector((0, 0, 0.065)), 7, 0.3, 0.4, 0.008, 0.3,
               mats=('onion_leaf', 'potato_leaf_y', 'potato_leaf_y', 'onion_leaf_dry'), flop=0.9)
 
@@ -435,6 +438,58 @@ def onion_harvest(m, rnd):  # cured onion with papery tip
     R = 0.045; c = Vector((0, 0, 0.03)); onion_bulb(m, c, R, 'onion_skin', roots=8, hi=True)
     tip = c + Vector((0, 0, 1.78*R))
     tube("DryNeck", [tip, tip + Vector((0.003, 0, 0.02)), tip + Vector((0.01, 0.002, 0.035))], [0.006, 0.004, 0.0015], m['onion_leaf_dry'], 6)
+
+# ---------- carrot ----------
+def frond(m, base, yaw, elev, L, rnd, mat='carrot_leaf', pairs=5):
+    """Feathery carrot leaf: a thin stalk with pairs of small narrow leaflets and a forked tip."""
+    d = Vector((math.cos(elev)*math.cos(yaw), math.cos(elev)*math.sin(yaw), math.sin(elev)))
+    P = lambda t: base + d*L*t + Vector((0, 0, -0.3*L*t*t))
+    tube("Stalk", [P(i/4) for i in range(5)], [0.0022, 0.002, 0.0016, 0.0012, 0.0006], m['carrot_stalk'], 4)
+    for i in range(pairs):
+        t = 0.3 + 0.65*i/pairs; tang = (P(t + 0.05) - P(t)).normalized(); e = math.asin(max(-1, min(1, tang.z)))
+        sz = L*(0.4 - 0.06*i)
+        for side in (-1, 1):  # each leaflet is a small fan of 3 narrow lobes
+            for lobe in (-0.4, 0.0, 0.4):
+                card(sz*(1 - abs(lobe)*0.4), sz*0.42, m[mat], P(t), yaw + side*(0.8 + lobe), e*0.5 + 0.1, side*0.9, segs=2, curl=0.2, fold=0.2)
+    for side in (-0.4, 0.0, 0.4):
+        card(L*0.3, L*0.14, m[mat], P(1), yaw + side, -0.2, segs=2, curl=0.1, fold=0.2)
+
+def carrot_root(m, top, length, r, rnd, sides=8):
+    n = 7; pts = [top + Vector((0.003*math.sin(i*1.7), 0.003*math.cos(i*1.3), -length*i/n)) for i in range(n+1)]
+    radii = [r*(0.78 if i == 0 else (1 - (i/n)**1.4)*(1 + 0.04*math.sin(i*2.3))) + 0.0008 for i in range(n+1)]
+    tube("Carrot", pts, radii, m['carrot'], sides)
+    cap = prim("uv_sphere", m['carrot'], radius=r*0.8, segments=sides, ring_count=5); place(cap, tuple(top), scale=(1, 1, 0.35))
+
+def carrot_tuft(m, rnd, crown, n, L0, L1, e0, e1, pairs=3):
+    for i in range(n):
+        f = i/max(1, n-1)
+        frond(m, crown, i*2.4 + rnd.uniform(-.2, .2), e0 + (e1-e0)*f, L0 + (L1-L0)*f, rnd, pairs=pairs)
+
+def carrot_stage01(m, rnd):  # two grass-like seed leaves and a first tiny frond
+    tube("Stem", [Vector((0, 0, 0)), Vector((0, 0, 0.025))], [0.0022, 0.002], m['carrot_stalk'], 4)
+    for side in (0.3, 0.3 + math.pi):
+        card(0.075, 0.01, m['seedleaf'], Vector((0, 0, 0.025)), side, 0.55, segs=4, curl=0.3, fold=0.2)
+    frond(m, Vector((0, 0, 0.025)), 1.9, 1.2, 0.05, rnd, pairs=2)
+
+def carrot_stage02(m, rnd):
+    carrot_root(m, Vector((0, 0, -0.03)), 0.05, 0.006, rnd, sides=6)
+    carrot_tuft(m, rnd, Vector((0, 0, 0)), 5, 0.14, 0.18, 1.3, 0.9)
+
+def carrot_stage03(m, rnd):  # orange shoulder just showing
+    carrot_root(m, Vector((0, 0, 0.008)), 0.12, 0.014, rnd)
+    carrot_tuft(m, rnd, Vector((0, 0, 0.01)), 7, 0.22, 0.28, 1.35, 0.85)
+
+def carrot_stage04(m, rnd):  # mature: wide orange shoulder above the soil
+    carrot_root(m, Vector((0, 0, 0.022)), 0.17, 0.021, rnd)
+    carrot_tuft(m, rnd, Vector((0, 0, 0.024)), 8, 0.27, 0.35, 1.35, 0.8)
+
+def carrot_harvest(m, rnd):  # pulled carrot with trimmed tops, lying flat
+    before = set(bpy.context.scene.objects)
+    carrot_root(m, Vector((0, 0, 0)), 0.17, 0.022, rnd, sides=12)
+    carrot_tuft(m, rnd, Vector((0, 0, 0.004)), 5, 0.08, 0.11, 1.35, 1.0, pairs=3)
+    R = Matrix.Translation((0.06, 0, 0.022)) @ Matrix.Rotation(-math.pi/2, 4, 'Y')
+    for o in bpy.context.scene.objects:
+        if o not in before: o.matrix_world = R @ o.matrix_world
 
 CROPS = {
     "tomato": [
@@ -472,8 +527,15 @@ CROPS = {
         ("SM_Farm_Onion_Stage04", "Stage 4 · Tops fallen, ready to lift", multi(onion_stage04), "plot"),
         ("SM_Farm_Onion_Harvest", "Harvested onion", onion_harvest, ""),
     ],
+    "carrot": [
+        ("SM_Farm_Carrot_Stage01", "Stage 1 · Seedlings", multi(carrot_stage01), "plot"),
+        ("SM_Farm_Carrot_Stage02", "Stage 2 · Feathery tops", multi(carrot_stage02), "plot"),
+        ("SM_Farm_Carrot_Stage03", "Stage 3 · Root filling out", multi(carrot_stage03), "plot"),
+        ("SM_Farm_Carrot_Stage04", "Stage 4 · Orange tops showing, ready", multi(carrot_stage04), "plot"),
+        ("SM_Farm_Carrot_Harvest", "Harvested carrot", carrot_harvest, ""),
+    ],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake)]
 
 def finish(name, d):

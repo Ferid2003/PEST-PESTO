@@ -1,0 +1,81 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  }
+ ],
+ "carrot": [
+  {
+   "name": "SM_Farm_Carrot_Stage01",
+   "tris": 512,
+   "dims_m": [
+    0.458,
+    0.456,
+    0.06
+   ],
+   "label": "Stage 1 \u00b7 Seedlings",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Carrot_Stage02",
+   "tris": 2904,
+   "dims_m": [
+    0.636,
+    0.619,
+    0.185
+   ],
+   "label": "Stage 2 \u00b7 Feathery tops",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Carrot_Stage03",
+   "tris": 4032,
+   "dims_m": [
+    0.8,
+    0.698,
+    0.291
+   ],
+   "label": "Stage 3 \u00b7 Root filling out",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Carrot_Stage04",
+   "tris": 4504,
+   "dims_m": [
+    0.939,
+    0.996,
+    0.38
+   ],
+   "label": "Stage 4 \u00b7 Orange tops showing, ready",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Carrot_Harvest",
+   "tris": 584,
+   "dims_m": [
+    0.235,
+    0.071,
+    0.103
+   ],
+   "label": "Harvested carrot",
+   "on_plot": ""
+  }
+ ]
+}
