@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "garlic": [
+  {
+   "name": "SM_Farm_Garlic_Stage01",
+   "tris": 540,
+   "dims_m": [
+    0.615,
+    0.601,
+    0.092
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Garlic_Stage02",
+   "tris": 1332,
+   "dims_m": [
+    0.775,
+    0.735,
+    0.225
+   ],
+   "label": "Stage 2 \u00b7 Flat leaf fan",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Garlic_Stage03",
+   "tris": 2781,
+   "dims_m": [
+    0.873,
+    0.851,
+    0.414
+   ],
+   "label": "Stage 3 \u00b7 Curly scapes",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Garlic_Stage04",
+   "tris": 2250,
+   "dims_m": [
+    0.862,
+    0.842,
+    0.298
+   ],
+   "label": "Stage 4 \u00b7 Leaves dry, ready to lift",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Garlic_Harvest",
+   "tris": 844,
+   "dims_m": [
+    0.07,
+    0.07,
+    0.072
+   ],
+   "label": "Harvested garlic head",
+   "on_plot": ""
+  }
+ ]
+}

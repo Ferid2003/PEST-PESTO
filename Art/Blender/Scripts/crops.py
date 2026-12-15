@@ -45,6 +45,9 @@ def cmats():
         grape_red=M("M_Food_GrapeRed", "#4B2440", 0.3, sss=0.1), grape_green=M("M_Food_GrapeUnripe", "#9BBF5A", 0.35, sss=0.1), basil=M("M_Food_Basil", "#3F7D2F", 0.4, sss=0.15), basil_young=M("M_Plant_BasilYoung", "#6FA64A", 0.4, sss=0.15),
         basil_stem=M("M_Plant_BasilStem", "#6B8F42", 0.55), cuc_leaf=M("M_Plant_CucumberLeaf", "#3D7A35", 0.6, sss=0.1), cuc_stem=M("M_Plant_CucumberStem", "#6E9A48", 0.6),
         cucumber=M("M_Food_Cucumber", "#2F5E2A", 0.45), cuc_young=M("M_Food_CucumberYoung", "#6E9E48", 0.45),
+        garlic_leaf=M("M_Plant_GarlicLeaf", "#5B8A5E", 0.55, sss=0.1), garlic_scape=M("M_Plant_GarlicScape", "#7FA65A", 0.5),
+        garlic_spathe=M("M_Plant_GarlicSpathe", "#D2DDB0", 0.5, sss=0.15), garlic_skin=M("M_Food_GarlicSkin", "#EFE6D6", 0.6, sss=0.1),
+        garlic_streak=M("M_Food_GarlicStreak", "#C7A3B9", 0.6),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -892,6 +895,94 @@ def cucumber_harvest(m, rnd):  # one cucumber lying on its side with a stalk stu
     zmin = min((ob.matrix_world @ v.co).z for ob in before for v in ob.data.vertices)
     for ob in before: ob.location.z -= zmin
 
+
+# ---------- garlic ----------
+def strap(m, base, yaw, L, W, rise, mat, droop=0.5, n=6):
+    """Flat strap leaf with a shallow V-fold, rising at angle rise and arching over by droop."""
+    d = Vector((math.cos(yaw), math.sin(yaw), 0)); side = Vector((-math.sin(yaw), math.cos(yaw), 0))
+    bm = bmesh.new(); rows = []
+    for i in range(n + 1):
+        t = i/n
+        a = rise - droop*t*t*2.0  # angle above horizontal falls along the leaf
+        if i == 0: p = base.copy()
+        else: p = prev + (d*math.cos(a) + Vector((0, 0, math.sin(a))))*L/n
+        prev = p
+        w = W*0.5*(1 - t**3)*(0.75 + 0.25*min(1, t*5)); up = Vector((0, 0, 1))
+        rows.append((bm.verts.new(p + side*w), bm.verts.new(p + up*w*0.35), bm.verts.new(p - side*w)))
+    for i in range(n):
+        for a, b in ((0, 1), (1, 2)):
+            f = bm.faces.new((rows[i][a], rows[i+1][a], rows[i+1][b], rows[i][b])); f.smooth = True
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return new_obj("GarlicLeaf", bm, [m[mat]])
+
+def garlic_plant(m, rnd, stemH, n, L0, L1, W, r0, mats=('garlic_leaf',), droop=0.5):
+    tube("Stem", [Vector((0, 0, 0)), Vector((0, 0, stemH))], [r0, r0*0.8], m['garlic_leaf'], 6)
+    a0 = rnd.uniform(0, TAU)
+    for i in range(n):
+        f = i/max(1, n-1)
+        yaw = a0 + (i % 2)*math.pi + 0.25*i + rnd.uniform(-.15, .15)  # two-ranked fan, slowly twisting
+        strap(m, Vector((0, 0, stemH*(0.35 + 0.65*f))), yaw, L0 + (L1-L0)*f, W*(1 - 0.25*f), 1.25 - 0.35*(1 - f),
+              mats[min(len(mats)-1, int((1 - f)*len(mats)))], droop=droop*(0.6 + 0.6*(1 - f)))
+
+def garlic_scape(m, top, yaw, H, rnd):
+    """Curly flower stalk: rises, makes one loop, ends in a pointed papery spathe."""
+    d = Vector((math.cos(yaw), math.sin(yaw), 0)); pts = [top, top + Vector((0, 0, H*0.6))]
+    c = pts[-1] + d*0.035; R = 0.035
+    for k in range(1, 9):
+        a = math.pi + TAU*0.85*k/8
+        pts.append(c + d*R*math.cos(a) + Vector((0, 0, R*math.sin(a) + 0.01*k/8)))
+    end = pts[-1] + (d*0.4 + Vector((0, 0, 1))).normalized()*H*0.15; pts.append(end)
+    tube("Scape", pts, [0.0035]*len(pts[:-1]) + [0.003], m['garlic_scape'], 5)
+    tang = (pts[-1] - pts[-2]).normalized()
+    sp = prim("cone", m['garlic_spathe'], vertices=8, radius1=0.006, radius2=0.0, depth=0.06)
+    sp.matrix_basis = Matrix.Translation(end + tang*0.028) @ tang.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+
+def garlic_bulb(m, c, R, roots=10, seg=12, rings=7, neck=0.25):
+    """Garlic head: cloves bulge as lobes, white papery skin with purple streaks, neck on top."""
+    bm = bmesh.new(); vs = []; cl = 8
+    for k in range(rings + 1):
+        ph = math.pi*k/rings
+        ring = []
+        for i in range(seg):
+            th = TAU*i/seg
+            lobe = 1 + 0.2*abs(math.cos(cl*th/2))**0.6 - 0.1
+            r = R*math.sin(ph)*lobe*(1 - 0.55*max(0, -math.cos(ph))**1.6)
+            z = -R*(0.55 if math.cos(ph) > 0 else 0.95)*math.cos(ph)
+            ring.append(bm.verts.new((r*math.cos(th), r*math.sin(th), z)))
+        vs.append(ring)
+    for k in range(rings):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])); f.smooth = True
+            f.material_index = 1 if (i % 4 == 2 and 0 < k < rings*0.55 and seg >= 24) else 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("Bulb", bm, [m['garlic_skin'], m['garlic_streak']]); o.location = c + Vector((0, 0, R*0.55))
+    top = c + Vector((0, 0, R*1.5))
+    if neck: tube("Neck", [c + Vector((0, 0, R*1.3)), top + Vector((0, 0, R*neck*0.5)), top + Vector((R*0.04, 0, R*neck))], [R*0.17, R*0.1, R*0.07], m['onion_leaf_dry'], 6)
+    for i in range(roots):
+        a = i*TAU/roots
+        rr = 0.12*R + 0.1*R*(i % 3)
+        tube("Root", [c + Vector((rr*math.cos(a), rr*math.sin(a), 0.1*R)),
+                      c + Vector(((rr + 0.12*R)*math.cos(a+0.3), (rr + 0.12*R)*math.sin(a+0.3), -0.02*R))], [0.0013, 0.0008], m['onion_root'], 3)
+
+def garlic_stage01(m, rnd):  # sprout: two flat blades from the clove
+    garlic_plant(m, rnd, 0.02, 2, 0.06, 0.08, 0.008, 0.0035, mats=('seedleaf',), droop=0.25)
+
+def garlic_stage02(m, rnd):  # flat leaf fan
+    garlic_plant(m, rnd, 0.06, 6, 0.14, 0.2, 0.022, 0.006)
+
+def garlic_stage03(m, rnd):  # tall fan with curly scape, bulb swelling underground
+    garlic_plant(m, rnd, 0.1, 8, 0.2, 0.28, 0.028, 0.008)
+    garlic_scape(m, Vector((0, 0, 0.1)), rnd.uniform(0, TAU), 0.3, rnd)
+
+def garlic_stage04(m, rnd):  # lower leaves dried, white bulb showing, ready to lift
+    garlic_bulb(m, Vector((0, 0, -0.03)), 0.03, roots=0, seg=10, rings=5, neck=0)
+    garlic_plant(m, rnd, 0.09, 7, 0.18, 0.25, 0.026, 0.008, mats=('garlic_leaf', 'potato_leaf_y', 'onion_leaf_dry', 'onion_leaf_dry'), droop=0.8)
+
+def garlic_harvest(m, rnd):  # cured head with a short cut neck and root tuft
+    garlic_bulb(m, Vector((0, 0, 0.003)), 0.032, roots=16, seg=32, rings=12, neck=0.7)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -956,6 +1047,13 @@ CROPS = {
         ("SM_Farm_Cucumber_Stage04", "Stage 4 · Ripe, ready to pick", cucumber_stage04, "plot+stake"),
         ("SM_Farm_Cucumber_Harvest", "Harvested cucumber", cucumber_harvest, ""),
     ],
+    "garlic": [
+        ("SM_Farm_Garlic_Stage01", "Stage 1 · Sprout", multi(garlic_stage01, GRID9), "plot"),
+        ("SM_Farm_Garlic_Stage02", "Stage 2 · Flat leaf fan", multi(garlic_stage02, GRID9), "plot"),
+        ("SM_Farm_Garlic_Stage03", "Stage 3 · Curly scapes", multi(garlic_stage03, GRID9), "plot"),
+        ("SM_Farm_Garlic_Stage04", "Stage 4 · Leaves dry, ready to lift", multi(garlic_stage04, GRID9), "plot"),
+        ("SM_Farm_Garlic_Harvest", "Harvested garlic head", garlic_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -965,7 +1063,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
