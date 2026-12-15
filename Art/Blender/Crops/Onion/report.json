@@ -1,0 +1,81 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  }
+ ],
+ "onion": [
+  {
+   "name": "SM_Farm_Onion_Stage01",
+   "tris": 1056,
+   "dims_m": [
+    0.38,
+    0.384,
+    0.109
+   ],
+   "label": "Stage 1 \u00b7 Green shoots",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Onion_Stage02",
+   "tris": 1848,
+   "dims_m": [
+    0.488,
+    0.469,
+    0.294
+   ],
+   "label": "Stage 2 \u00b7 Leafy fan",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Onion_Stage03",
+   "tris": 3360,
+   "dims_m": [
+    0.607,
+    0.557,
+    0.473
+   ],
+   "label": "Stage 3 \u00b7 Bulb swelling",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Onion_Stage04",
+   "tris": 3568,
+   "dims_m": [
+    0.913,
+    0.902,
+    0.318
+   ],
+   "label": "Stage 4 \u00b7 Tops fallen, ready to lift",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Onion_Harvest",
+   "tris": 916,
+   "dims_m": [
+    0.09,
+    0.09,
+    0.148
+   ],
+   "label": "Harvested onion",
+   "on_plot": ""
+  }
+ ]
+}
