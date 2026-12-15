@@ -19,6 +19,10 @@ def cmats():
         rib=M("M_Plant_CabbageRib", "#D3E6B0", 0.45),
         beet_leaf=M("M_Plant_BeetLeaf", "#2E5E3A", 0.35, sss=0.1), beet_stem=M("M_Plant_BeetStem", "#A3273F", 0.4),
         beet_root=M("M_Food_BeetRoot", "#9B2348", 0.4),
+        potato_leaf=M("M_Plant_PotatoLeaf", "#3F7436", 0.5, sss=0.1), potato_stem=M("M_Plant_PotatoStem", "#5C7A3A", 0.6),
+        potato_leaf_y=M("M_Plant_LeafYellowing", "#B3A442", 0.6, sss=0.1), potato_leaf_dry=M("M_Plant_LeafDry", "#9A7A45", 0.75),
+        potato_flower=M("M_Plant_FlowerLilac", "#E8DDF3", 0.5, sss=0.2),
+        potato=M("M_Food_Potato", "#C9A06A", 0.7), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
 # ---------- plant parts ----------
@@ -39,16 +43,16 @@ def tube(name, pts, radii, mat, sides=6):
 def card(L, W, mat, pos, yaw, elev, roll=0.0, segs=4, curl=0.25, fold=0.25):
     return place(leaf("Leaf", L, W, mat, segs=segs, curl=curl, fold=fold), tuple(pos), (roll, -elev, yaw))
 
-def compound_leaf(m, base, yaw, elev, L, rnd, droop=0.35):
+def compound_leaf(m, base, yaw, elev, L, rnd, droop=0.35, mat='leaf', wr=1.0):
     d = Vector((math.cos(elev)*math.cos(yaw), math.cos(elev)*math.sin(yaw), math.sin(elev)))
     P = lambda t: base + d*L*t + Vector((0, 0, -droop*L*t*t))
     tube("Rachis", [P(i/4) for i in range(5)], [0.0032*L/0.12]*4 + [0.0012], m['stem'], 4)
     for t, s in ((0.3, 0.3), (0.55, 0.38), (0.78, 0.4)):
         tang = (P(t+0.05) - P(t)).normalized(); e = math.asin(max(-1, min(1, tang.z)))
         for side in (-1, 1):
-            card(s*L, s*L*0.62, m['leaf'], P(t), yaw + side*rnd.uniform(0.9, 1.25), e - 0.15, side*0.35)
+            card(s*L, s*L*0.62*wr, m[mat], P(t), yaw + side*rnd.uniform(0.9, 1.25), e - 0.15, side*0.35)
     tang = (P(1) - P(0.9)).normalized()
-    card(0.5*L, 0.32*L, m['leaf'], P(1), yaw, math.asin(tang.z) - 0.1)
+    card(0.5*L, 0.32*L*wr, m[mat], P(1), yaw, math.asin(tang.z) - 0.1)
 
 def flower_cluster(m, node, yaw, n, rnd):
     tip = node + Vector((0.05*math.cos(yaw), 0.05*math.sin(yaw), 0.015))
@@ -297,6 +301,66 @@ def beet_harvest(m, rnd):  # pulled beet with trimmed tops
     for i in range(5):
         beet_leaf(m, crown, i*2.4, 1.2 - 0.08*i, 0.06, 0.09 - 0.008*i, seed=i+50)
 
+# ---------- potato ----------
+def tuber(m, c, size, rnd, subdiv=1, eyes=3, flat=False):
+    t = prim("ico_sphere", m['potato'], subdivisions=subdiv, radius=size)
+    rot = (0, 0, rnd.uniform(0, TAU)) if flat else (rnd.uniform(0, .5), rnd.uniform(0, .5), rnd.uniform(0, TAU))
+    place(t, tuple(c), rot, (1.3, 1.0, 0.8)); jitter(t, size*(0.07 if subdiv < 2 else 0.012), rnd.randint(0, 999))
+    for k in range(eyes):  # small dark eyes on the skin
+        a = rnd.uniform(0, TAU); b = rnd.uniform(-0.6, 0.8)
+        d = Vector((math.cos(a)*math.cos(b)*1.3, math.sin(a)*math.cos(b), math.sin(b)*0.85))
+        e = prim("uv_sphere", m['potato_eye'], radius=size*0.09, segments=6, ring_count=4)
+        place(e, tuple(c + Euler(t.rotation_euler).to_matrix() @ (d*size*0.97)), scale=(1, 1, 0.5))
+
+def potato_flowers(m, tip, n, rnd):
+    for i in range(n):
+        a = i*TAU/n + rnd.uniform(-.3, .3)
+        c = tip + Vector((0.045*math.cos(a), 0.045*math.sin(a), 0.05 + rnd.uniform(0, 0.02)))
+        tube("Pedicel", [tip, tip + Vector((0, 0, 0.03)), c], [0.002, 0.0018, 0.0014], m['stem'], 3)
+        for k in range(5):
+            card(0.026, 0.018, m['potato_flower'], c, TAU*k/5 + a, 0.2, segs=2, curl=0.1, fold=0)
+        prim("cone", m['flower'], vertices=5, radius1=0.006, radius2=0.001, depth=0.015, location=tuple(c + Vector((0, 0, 0.006))))
+
+def potato_stem(m, rnd, base, yaw, lean, H, nleaf, L0, L1, mat='potato_leaf', flowers=0, droop=0.35):
+    d = Vector((math.sin(lean)*math.cos(yaw), math.sin(lean)*math.sin(yaw), math.cos(lean)))
+    pts = [base + d*H*t + Vector((math.cos(yaw), math.sin(yaw), 0))*0.12*H*t*t + Vector((0, 0, -0.1*H*t*t)) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+    tube("Stem", pts, [0.008*H/0.4 + 0.002, 0.0065*H/0.4 + 0.002, 0.005*H/0.4 + 0.0015, 0.004*H/0.4 + 0.001, 0.002], m['potato_stem'], 5)
+    for i in range(nleaf):
+        t = 0.3 + 0.7*i/max(1, nleaf-1); k = min(3, int(t*4)); f = t*4 - k
+        p = pts[k].lerp(pts[min(4, k+1)], f)
+        compound_leaf(m, p, yaw + (i*2.4) % TAU - math.pi*0.4, 0.45, L0 + (L1-L0)*i/max(1, nleaf-1), rnd, droop=droop, mat=mat, wr=1.35)
+    if flowers: potato_flowers(m, pts[-1], flowers, rnd)
+    return pts[-1]
+
+def potato_stage01(m, rnd):  # sprout: thick curled shoot unfolding
+    pts = [Vector((0, 0, 0)), Vector((0.004, 0, 0.035)), Vector((0.01, 0.003, 0.065)), Vector((0.02, 0.004, 0.08))]
+    tube("Shoot", pts, [0.007, 0.006, 0.005, 0.003], m['potato_stem'], 6)
+    compound_leaf(m, pts[2], 2.2, 0.7, 0.06, rnd, droop=0.2, mat='potato_leaf', wr=1.35)
+    compound_leaf(m, pts[3], 0.3, 0.4, 0.05, rnd, droop=0.3, mat='seedleaf', wr=1.35)
+    compound_leaf(m, pts[1], 4.4, 0.5, 0.05, rnd, droop=0.2, mat='potato_leaf', wr=1.35)
+
+def potato_stage02(m, rnd):  # young bush
+    for i in range(3):
+        potato_stem(m, rnd, Vector((0, 0, 0)), i*TAU/3 + 0.3, 0.3, 0.2, 3, 0.13, 0.09)
+
+def potato_stage03(m, rnd):  # full bush in flower
+    for i in range(6):
+        H = rnd.uniform(0.42, 0.52) if i % 2 == 0 else rnd.uniform(0.32, 0.4)
+        potato_stem(m, rnd, Vector((0, 0, 0)), i*TAU/6 + 0.2, 0.42 if i % 2 else 0.25, H, 5, 0.2, 0.12,
+                    flowers=rnd.choice((4, 5)) if i % 2 == 0 else 3)
+
+def potato_stage04(m, rnd):  # dying back: yellow flopped foliage, tubers showing
+    for i in range(6):
+        mat = 'potato_leaf_y' if i % 3 else 'potato_leaf_dry'
+        potato_stem(m, rnd, Vector((0, 0, 0)), i*TAU/6 + 0.2, 0.9 + 0.1*(i % 2), rnd.uniform(0.3, 0.38), 4, 0.17, 0.11, mat=mat, droop=0.55)
+    for i in range(3):  # tubers pushing out of the soil
+        a = i*TAU/3 + 0.7; tuber(m, Vector((0.24*math.cos(a), 0.24*math.sin(a), 0.012)), 0.05, rnd, flat=True)
+    for i in range(4):  # the rest of the crop underground (for the dig-up)
+        a = i*TAU/4; tuber(m, Vector((0.09*math.cos(a), 0.09*math.sin(a), -0.06)), 0.04, rnd)
+
+def potato_harvest(m, rnd):  # single potato
+    tuber(m, Vector((0, 0, 0.036)), 0.045, rnd, subdiv=3, eyes=6, flat=True)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -319,8 +383,15 @@ CROPS = {
         ("SM_Farm_Beet_Stage04", "Stage 4 · Mature, ready to pull", beet_stage04, "plot"),
         ("SM_Farm_Beet_Harvest", "Harvested beet", beet_harvest, ""),
     ],
+    "potato": [
+        ("SM_Farm_Potato_Stage01", "Stage 1 · Sprout", potato_stage01, "plot"),
+        ("SM_Farm_Potato_Stage02", "Stage 2 · Young bush", potato_stage02, "plot"),
+        ("SM_Farm_Potato_Stage03", "Stage 3 · Flowering", potato_stage03, "plot"),
+        ("SM_Farm_Potato_Stage04", "Stage 4 · Dying back, ready to dig", potato_stage04, "plot"),
+        ("SM_Farm_Potato_Harvest", "Harvested potato", potato_harvest, ""),
+    ],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True)}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake)]
 
 def finish(name, d):
