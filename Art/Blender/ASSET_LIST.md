@@ -29,9 +29,22 @@ Stage design rules (from the Farmer's Delight analysis):
 |---|---|---|
 | [ ] Basil | sprout, young, then bushy and ready to harvest (re-harvestable) | basil bunch |
 | [ ] Cucumber | sprout, vine climbing the stake or trellis with lobed leaves, yellow flowers with baby cucumbers, then full green cucumbers (re-harvestable, goes back to stage 3) | cucumber |
-| [ ] Bell pepper | sprout, bush, white flowers, then red/yellow/green peppers (re-harvestable) | pepper (3 colours) |
+| [ ] Garlic | sprout, flat leaf fan, then scapes and a swelling bulb, then dry tops with the bulb showing | garlic bulb |
+| [ ] Pepper, 3 varieties: Bell pepper, Peperoncino (chili), Friggitello (sweet Italian) | sprout, bush, white flowers, then green peppers ripening to colour (re-harvestable) | bell pepper (red/yellow/green), peperoncino, friggitello |
+| [ ] Eggplant | sprout, bush with broad fuzzy leaves, purple flowers, then hanging glossy eggplants (re-harvestable) | eggplant |
+| [ ] Watermelon | sprout, spreading vine, yellow flowers and small striped fruit, then big ripe watermelon on the ground | watermelon, slice |
+| [ ] Melon | sprout, spreading vine, yellow flowers, then netted cantaloupe-style melon | melon, slice |
+| [ ] Red cabbage | same stages as cabbage, purple leaves and head | red cabbage head |
+| [ ] Lettuce | sprout, small rosette, loose open head, then full head | lettuce head |
+| [ ] Spring onion | sprout, thin tubes, then tall bunch ready to pull | spring onion bunch |
+| [ ] Radish | sprout, small leaves, then red shoulders showing above the soil | radish bunch |
+| [ ] Sweet potato | sprout, trailing heart-shaped leaves, then dense vine with tubers peeking out | sweet potato |
+| [ ] Pumpkin | sprout, spreading vine, yellow flowers and small green fruit, then orange pumpkin | pumpkin |
+| [ ] Beans | sprout, climbing the stake, white/purple flowers, then hanging pods (re-harvestable) | bean pods, beans |
+| [ ] Corn | sprout, leafy stalk, tassels and silks, then ripe ears in husks | corn ear |
+| [ ] Mushroom, 3 varieties: Champignon (button), Porcini, Chanterelle | grows on a log or shaded bed: pins, buttons, then caps open | mushroom per variety |
+| [ ] Truffle | not planted: found under oak trees by digging (later with a truffle dog/pig); dig spot, then soil mound with the truffle showing | black truffle |
 | [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
-| [ ] Mushroom | grows on a log or bed: pins, buttons, then caps open | mushroom |
 | [ ] Lemon / olive orchard trees | young, mature, then fruiting | lemon, olive |
 
 Possible later addition (Farmer's Delight idea): wild versions of each crop with flowers, found around the map as a source of seeds.
@@ -65,14 +78,18 @@ Our version uses real Mediterranean varieties instead of biome variants:
 - [ ] Limoncello (lemons + sugar, not grape-based, uses lemons from our orchard)
 
 ## Ingredients and cooking states
-- [ ] Tomato, pepper, potato, mushroom, lemon, cabbage, beet, onion, carrot: raw, chopped, cooked, burned
+- [ ] Tomato, pepper (3), potato, sweet potato, mushroom (3), lemon, cabbage, red cabbage, beet, onion, spring onion, carrot, eggplant, pumpkin, corn, garlic: raw, chopped, cooked, burned
+- [ ] Lettuce, radish: whole, chopped
+- [ ] Watermelon, melon: whole, slice, cubes
+- [ ] Beans: pods, shelled, cooked
+- [ ] Truffle: whole, shaved
 - [ ] Basil: bunch, chopped
 - [ ] Cucumber: whole, sliced
 - [ ] Egg: whole, cracked, fried, burned
 - [ ] Milk, honey, flour: bottle, jar, sack
 - [ ] Cheese: wheel, wedge, grated
 - [ ] Dough, pasta, bread, rice: raw, boiled, loaf, sliced
-- [ ] Olive oil, garlic, pine nuts (pesto)
+- [ ] Olive oil, pine nuts (pesto)
 
 ## More dishes
 - [ ] Tiramisu, bruschetta, mushroom risotto, lemon tart, lemonade, bread basket, omelette
