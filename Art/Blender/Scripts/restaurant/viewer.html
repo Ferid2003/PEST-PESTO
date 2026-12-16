@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pest &amp; Pesto · Restaurant collection</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#174a42;font-family:Arial,sans-serif;background:#f7f2e7}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:262px 1fr}
+aside{display:flex;flex-direction:column;background:#163f38;color:#faf0d7;overflow:hidden}
+header{padding:27px 25px 24px;border-bottom:1px solid #ffffff26}
+header div{font:italic 30px Georgia,serif;margin-bottom:8px}header b{color:#ffbf48}
+small,h3{font-size:10px;font-weight:bold;text-transform:uppercase;letter-spacing:1.9px}
+nav{padding:0 12px 22px;overflow:auto;scrollbar-color:#65837a transparent;scrollbar-width:thin}
+h3{margin:24px 12px 10px;color:#edbc70}
+button,select{cursor:pointer;background:none;font:inherit;font-size:14px;color:inherit;border:0;border-radius:6px;padding:10px 12px}
+nav button{display:flex;width:100%;align-items:center;text-align:left;justify-content:space-between}
+nav button span{font-size:11px;opacity:.5}
+nav button:hover{background:#ffffff19}
+nav button[aria-pressed=true]{background:#f9edcd;color:#163f38}
+main{position:relative;min-width:0;background:radial-gradient(ellipse at 48% 45%,#fffdf7,#f3ebdc);overflow:hidden}
+article{position:absolute;left:5%;top:5%;pointer-events:none}
+article small{color:#ab4f2c}
+h1{font:normal clamp(27px,4.2vw,56px) Georgia,serif;letter-spacing:-.04em;margin:8px 0 9px}
+#stats{font-size:14px;color:#526960}
+canvas{display:block;width:100%;height:68%;position:absolute;top:18%;cursor:grab;touch-action:none;filter:drop-shadow(3px 11px 9px #46260820)}
+canvas:active{cursor:grabbing}
+footer{position:absolute;bottom:4%;left:0;right:0;text-align:center}
+section{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px}
+section button:hover{background:#e8dfce}
+section button[aria-pressed=true]{background:#20504a;color:ivory}
+p{font-size:12px;color:#617669;margin:12px 0 0}
+#select{display:none}
+#warning{position:absolute;top:49%;left:10%;width:80%;text-align:center}
+@media(max-width:750px){
+body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+header{padding:14px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+header div{font-size:21px;margin:0} header small,nav{display:none}
+#select{display:block;background:#f9edcd;color:#163f38;max-width:48vw;padding:9px 5px}
+section button{padding:9px 7px;font-size:13px}
+article{top:4%}footer{bottom:3%}canvas{height:64%;top:19%}
+}
+</style>
+<aside><header><div>Pest <b>&amp;</b> Pesto</div><small>Restaurant collection</small><select id="select" aria-label="Choose model"></select></header><nav></nav></aside>
+<main>
+<article><small id="category"></small><h1></h1><div id="stats"></div></article>
+<canvas aria-label="Interactive 3D model"></canvas>
+<div id="warning">Loading the collection…</div>
+<footer><section></section><p>Drag to rotate &nbsp; · &nbsp; Scroll or pinch to zoom</p></footer>
+</main>
+<script>
+const entries=/*MODELS*/[];
+const $=s=>document.querySelector(s), canvas=$('canvas'), gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+if(!gl){$('#warning').textContent='Turn on WebGL 2 or open Trattoria.blend to inspect these models.';throw Error('WebGL 2 unavailable')}
+const vs=`#version 300 es
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+uniform vec3 right, up, center;
+uniform vec2 scale;
+uniform float dx;
+out vec3 N;
+out vec2 tex;
+void main(){
+ vec3 p=position+vec3(dx,0,0)-center;
+ gl_Position=vec4(vec2(dot(p,right),dot(p,up))*scale,-dot(p,cross(right,up)),1.);
+ N=normal; tex=uv;
+}`;
+const fs=`#version 300 es
+precision highp float;
+in vec3 N;
+in vec2 tex;
+out vec4 outColor;
+uniform sampler2D col, orm;
+uniform vec3 right, up;
+void main(){
+ vec3 n=normalize(N), eye=cross(right,up);
+ vec3 a=pow(texture(col,tex).rgb,vec3(2.2));
+ vec2 rm=texture(orm,tex).gb;
+ vec3 L=normalize(vec3(-.6,.92,.6));
+ float diffuse=.34+.22*n.y+.59*max(dot(L,n),0.)+.19*max(dot(normalize(vec3(1.,.6,-.6)),n),0.);
+ vec3 r=reflect(-eye,n);
+ float metal=.145+.24*(r.y+1.)+.31*smoothstep(-.4,.1,r.x)-.43*smoothstep(.15,.55,r.x);
+ metal+=.78*exp(-120.*pow(abs(r.x+.27),2.))+.6*exp(-80.*pow(abs(r.z-.47),2.));
+ float spec=pow(max(0.,dot(r,L)),5./max(.02,rm.x*rm.x));
+ float rim=pow(1.-clamp(dot(n,eye),0.,1.),4.);
+ vec3 c=mix(a*diffuse,a*metal,rm.y)+(.15+.65*rm.y)*spec+rim*.075;
+ outColor=vec4(pow(c,vec3(1./2.2)),1.);
+}`;
+const program=gl.createProgram();
+function compile(kind,source){
+ const shader=gl.createShader(kind);gl.shaderSource(shader,source);gl.compileShader(shader);
+ if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+ gl.attachShader(program,shader)
+}
+compile(gl.VERTEX_SHADER,vs);compile(gl.FRAGMENT_SHADER,fs);gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+const loc=s=>gl.getUniformLocation(program,s);
+async function load(unit,key,image){
+ const img=new Image();img.src='data:image/png;base64,'+image;await img.decode();
+ gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.uniform1i(loc(key),unit)
+}
+function buffer(r){
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ r.data.forEach((v,i)=>{
+  const t=i===3?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;
+  gl.bindBuffer(t,gl.createBuffer());gl.bufferData(t,Uint8Array.from(atob(v),c=>c.charCodeAt(0)),gl.STATIC_DRAW);
+  if(i<3){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,0,0)}
+ });r.vao=vao;delete r.data
+}
+const views={'¾ view':[23,38],Front:[0,0],Rear:[180,0],Left:[-90,0],Right:[90,0],Top:[0,90]};
+let current,az,el,zoom;
+function draw(){
+ if(!current)return;
+ const w=canvas.width,h=canvas.height;
+ gl.viewport(0,0,w,h); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const a=az*Math.PI/180,e=el*Math.PI/180;
+ gl.uniform3f(loc('right'),Math.cos(a),0,-Math.sin(a));
+ gl.uniform3f(loc('up'),-Math.sin(a)*Math.sin(e),Math.cos(e),-Math.cos(a)*Math.sin(e));
+ gl.uniform3f(loc('center'),0,current.dims[2]/2,0);
+ const fit=1.61*zoom*Math.min(w,h)/Math.max(...current.dims);
+ gl.uniform2f(loc('scale'),fit/w,fit/h);
+ current.parts.forEach((r,i)=>{
+  gl.uniform1f(loc('dx'),(i-(current.parts.length-1)/2)*current.step);
+  gl.bindVertexArray(r.vao);gl.drawElements(gl.TRIANGLES,r.tris*3,gl.UNSIGNED_SHORT,0)
+ });
+}
+function preset(v){
+ [az,el]=views[v];zoom=1;
+ if(v==='¾ view'&&['Cutlery','Sets','Kitchen'].includes(current.cat)){el=62;az=-13}
+ for(const b of document.querySelectorAll('section button'))b.setAttribute('aria-pressed',b.textContent===v);
+ draw()
+}
+for(const v of Object.keys(views)){
+ const b=document.createElement('button');b.textContent=v;b.onclick=()=>preset(v);$('section').append(b)
+}
+const choices=[];
+function choice(cat,label,parts,step=0){
+ const dims=parts.length===1?parts[0].dims_m:[step*parts.length,Math.max(...parts.map(p=>p.dims_m[1])),Math.max(...parts.map(p=>p.dims_m[2]))];
+ const id=choices.length, b=document.createElement('button');
+ b.textContent=label;b.onclick=()=>select(id);$('nav').append(b);
+ const num=document.createElement('span');num.textContent=String(id+1).padStart(2,'0');b.append(num);
+ const opt=new Option(label,id);$('#select').lastElementChild.append(opt);
+ choices.push({cat,label,parts,step,dims,b})
+}
+for(const [cat,title] of Object.entries({Plated:'Plated dishes',Food:'Portions',Ceramics:'Plates & bowls',Sets:'Utensil sets',Cutlery:'Cutlery',Kitchen:'Kitchen tools'})){
+ const h=document.createElement('h3');h.textContent=title;$('nav').append(h);
+ const group=document.createElement('optgroup');group.label=title;$('#select').append(group);
+ if(cat==='Sets'){
+  for(const s of ['Osteria','Limone','Festa'])choice(cat,s,entries.filter(r=>r.name.endsWith('_'+s)),.05);
+  choice(cat,'Cucina',entries.filter(r=>r.category==='Kitchen'),.098)
+ }else for(const r of entries.filter(r=>r.category===cat))choice(cat,r.label,[r])
+}
+function select(id){
+ current=choices[id];$('#select').value=id;
+ for(const c of choices)c.b.setAttribute('aria-pressed',c===current);
+ $('#category').textContent=current.cat+'   /   '+String(+id+1).padStart(2,'0');
+ $('h1').textContent=current.label;
+ const size=current.parts.length>1?current.parts.length+' pieces':current.dims.map(v=>+(v*100).toFixed(1)).join(' × ')+' cm';
+ $('#stats').textContent=size+'   ·   '+current.parts.reduce((n,r)=>n+r.tris,0).toLocaleString('en-US')+' triangles';
+ preset('¾ view')
+}
+$('#select').onchange=e=>select(e.target.value);
+let touches=new Map();
+const distance=()=>{const [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+function scale(k){zoom=Math.max(.4,Math.min(5,zoom*k));draw()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)};
+canvas.onpointermove=e=>{
+ const last=touches.get(e.pointerId);if(!last||!current)return;
+ if(touches.size===2){const initial=distance();touches.set(e.pointerId,e);scale(distance()/Math.max(1,initial));return}
+ az-=(e.x-last.x)*.5;el=Math.max(-90,Math.min(90,el+(e.y-last.y)*.5));
+ touches.set(e.pointerId,e);document.querySelectorAll('section button').forEach(b=>b.setAttribute('aria-pressed',false));draw()
+};
+canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();if(current)scale(Math.exp(-e.deltaY*.0015))};
+function resize(){const d=Math.min(2,Math.max(1.5,devicePixelRatio));canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;draw()}
+new ResizeObserver(resize).observe(canvas);
+Promise.all([load(0,'col','@@BaseColor@@'),load(1,'orm','@@ORM@@')]).then(()=>{
+ entries.forEach(buffer);$('#warning').hidden=true;resize();select(4)
+});
+</script></html>

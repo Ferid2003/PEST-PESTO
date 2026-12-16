@@ -1,0 +1,359 @@
+[
+  {
+    "name": "SM_Restaurant_DinnerPlate",
+    "label": "DinnerPlate",
+    "category": "Ceramics",
+    "tris": 936,
+    "dims_m": [
+      0.272,
+      0.272,
+      0.022
+    ],
+    "surface_mm": 6
+  },
+  {
+    "name": "SM_Restaurant_SidePlate",
+    "label": "SidePlate",
+    "category": "Ceramics",
+    "tris": 936,
+    "dims_m": [
+      0.196,
+      0.196,
+      0.018
+    ],
+    "surface_mm": 6
+  },
+  {
+    "name": "SM_Restaurant_OvalPlatter",
+    "label": "OvalPlatter",
+    "category": "Ceramics",
+    "tris": 936,
+    "dims_m": [
+      0.33696,
+      0.216,
+      0.025
+    ],
+    "surface_mm": 7
+  },
+  {
+    "name": "SM_Restaurant_PastaBowl",
+    "label": "PastaBowl",
+    "category": "Ceramics",
+    "tris": 936,
+    "dims_m": [
+      0.232,
+      0.232,
+      0.048
+    ],
+    "surface_mm": 8
+  },
+  {
+    "name": "SM_Restaurant_SoupBowl",
+    "label": "SoupBowl",
+    "category": "Ceramics",
+    "tris": 832,
+    "dims_m": [
+      0.172,
+      0.172,
+      0.069
+    ],
+    "surface_mm": 9
+  },
+  {
+    "name": "SM_Restaurant_OliveBowl",
+    "label": "OliveBowl",
+    "category": "Ceramics",
+    "tris": 832,
+    "dims_m": [
+      0.112,
+      0.112,
+      0.038
+    ],
+    "surface_mm": 7
+  },
+  {
+    "name": "SM_Restaurant_Fork_Osteria",
+    "label": "Osteria Fork",
+    "category": "Cutlery",
+    "tris": 860,
+    "dims_m": [
+      0.023,
+      0.194,
+      0.013
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Knife_Osteria",
+    "label": "Osteria Knife",
+    "category": "Cutlery",
+    "tris": 656,
+    "dims_m": [
+      0.0227,
+      0.216,
+      0.013
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Spoon_Osteria",
+    "label": "Osteria Spoon",
+    "category": "Cutlery",
+    "tris": 840,
+    "dims_m": [
+      0.04,
+      0.18996,
+      0.013
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Teaspoon_Osteria",
+    "label": "Osteria Teaspoon",
+    "category": "Cutlery",
+    "tris": 840,
+    "dims_m": [
+      0.02864,
+      0.13601,
+      0.00931
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Fork_Limone",
+    "label": "Limone Fork",
+    "category": "Cutlery",
+    "tris": 920,
+    "dims_m": [
+      0.023,
+      0.195,
+      0.0125
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Knife_Limone",
+    "label": "Limone Knife",
+    "category": "Cutlery",
+    "tris": 716,
+    "dims_m": [
+      0.0237,
+      0.217,
+      0.01252
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Spoon_Limone",
+    "label": "Limone Spoon",
+    "category": "Cutlery",
+    "tris": 900,
+    "dims_m": [
+      0.04,
+      0.19096,
+      0.01277
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Teaspoon_Limone",
+    "label": "Limone Teaspoon",
+    "category": "Cutlery",
+    "tris": 900,
+    "dims_m": [
+      0.02864,
+      0.13672,
+      0.00915
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Fork_Festa",
+    "label": "Festa Fork",
+    "category": "Cutlery",
+    "tris": 908,
+    "dims_m": [
+      0.023,
+      0.197,
+      0.01214
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Knife_Festa",
+    "label": "Festa Knife",
+    "category": "Cutlery",
+    "tris": 704,
+    "dims_m": [
+      0.0242,
+      0.219,
+      0.01075
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Spoon_Festa",
+    "label": "Festa Spoon",
+    "category": "Cutlery",
+    "tris": 888,
+    "dims_m": [
+      0.04,
+      0.19296,
+      0.01179
+    ]
+  },
+  {
+    "name": "SM_Restaurant_Teaspoon_Festa",
+    "label": "Festa Teaspoon",
+    "category": "Cutlery",
+    "tris": 888,
+    "dims_m": [
+      0.02864,
+      0.13816,
+      0.00844
+    ]
+  },
+  {
+    "name": "SM_Kitchen_CookingSpoon",
+    "label": "CookingSpoon",
+    "category": "Kitchen",
+    "tris": 704,
+    "dims_m": [
+      0.058,
+      0.3146,
+      0.018
+    ]
+  },
+  {
+    "name": "SM_Kitchen_Spatula",
+    "label": "Spatula",
+    "category": "Kitchen",
+    "tris": 464,
+    "dims_m": [
+      0.062,
+      0.31,
+      0.018
+    ]
+  },
+  {
+    "name": "SM_Kitchen_Ladle",
+    "label": "Ladle",
+    "category": "Kitchen",
+    "tris": 960,
+    "dims_m": [
+      0.082,
+      0.2997,
+      0.046
+    ]
+  },
+  {
+    "name": "SM_Food_Bruschetta",
+    "label": "Bruschetta",
+    "category": "Food",
+    "tris": 2652,
+    "dims_m": [
+      0.20303,
+      0.10255,
+      0.04451
+    ],
+    "vessel": "SM_Restaurant_OvalPlatter",
+    "offset_mm": 7
+  },
+  {
+    "name": "SM_Food_Bruschetta_Plated",
+    "label": "Bruschetta",
+    "category": "Plated",
+    "tris": 3588,
+    "dims_m": [
+      0.33696,
+      0.216,
+      0.05151
+    ]
+  },
+  {
+    "name": "SM_Food_MushroomRisotto",
+    "label": "Mushroom Risotto",
+    "category": "Food",
+    "tris": 2452,
+    "dims_m": [
+      0.15305,
+      0.15299,
+      0.04951
+    ],
+    "vessel": "SM_Restaurant_PastaBowl",
+    "offset_mm": 8
+  },
+  {
+    "name": "SM_Food_MushroomRisotto_Plated",
+    "label": "Mushroom Risotto",
+    "category": "Plated",
+    "tris": 3388,
+    "dims_m": [
+      0.232,
+      0.232,
+      0.05751
+    ]
+  },
+  {
+    "name": "SM_Food_HerbOmelette",
+    "label": "Herb Omelette",
+    "category": "Food",
+    "tris": 2616,
+    "dims_m": [
+      0.16138,
+      0.13762,
+      0.03758
+    ],
+    "vessel": "SM_Restaurant_DinnerPlate",
+    "offset_mm": 6
+  },
+  {
+    "name": "SM_Food_HerbOmelette_Plated",
+    "label": "Herb Omelette",
+    "category": "Plated",
+    "tris": 3552,
+    "dims_m": [
+      0.272,
+      0.272,
+      0.04358
+    ]
+  },
+  {
+    "name": "SM_Food_Tiramisu",
+    "label": "Tiramisu",
+    "category": "Food",
+    "tris": 2304,
+    "dims_m": [
+      0.10556,
+      0.07105,
+      0.06551
+    ],
+    "vessel": "SM_Restaurant_SidePlate",
+    "offset_mm": 6
+  },
+  {
+    "name": "SM_Food_Tiramisu_Plated",
+    "label": "Tiramisu",
+    "category": "Plated",
+    "tris": 3240,
+    "dims_m": [
+      0.196,
+      0.196,
+      0.07151
+    ]
+  },
+  {
+    "name": "SM_Food_LemonTart",
+    "label": "Lemon Tart",
+    "category": "Food",
+    "tris": 2592,
+    "dims_m": [
+      0.11308,
+      0.11308,
+      0.0379
+    ],
+    "vessel": "SM_Restaurant_SidePlate",
+    "offset_mm": 6
+  },
+  {
+    "name": "SM_Food_LemonTart_Plated",
+    "label": "Lemon Tart",
+    "category": "Plated",
+    "tris": 3528,
+    "dims_m": [
+      0.196,
+      0.196,
+      0.0439
+    ]
+  }
+]

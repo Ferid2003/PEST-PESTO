@@ -5,6 +5,7 @@ Assets made in Blender for Pest & Pesto, following the master art direction.
 | Folder | Contents |
 |---|---|
 | `Dishes/` | Finished dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad |
+| `Restaurant/` | [Trattoria collection](Restaurant/README.md) with five new dishes, separate portions, six ceramics, three cutlery sets and three kitchen tools |
 | `Plants/` | Potted basil, lemon tree, olive tree, fruiting tomato plant |
 | `Crops/` | Crop growth stages (`Tomato/`, `Cabbage/`, `Beet/`, `Potato/`, `Onion/`, `Carrot/`, `Rice/`, `Grapevine/` with `Grapevine/Varieties/`, `Basil/`, `Cucumber/`), plus shared soil plot, paddy, stake and vine trellis (`Shared/`). Each crop has a `Previews/sheet.png` |
 | `Previews/` | `design_sheet.png` (all assets side by side) and `report.json` (triangle counts, sizes, materials) |
@@ -13,7 +14,7 @@ Assets made in Blender for Pest & Pesto, following the master art direction.
 
 Each asset folder has `.blend` (editable source), `.glb`, `.fbx` and `preview.png`.
 Scale is real-world metres, pivot at the bottom centre. Meshes are UV-unwrapped and use
-PBR materials with flat palette colours (no texture maps yet).
+PBR materials. The restaurant collection uses a shared texture atlas. The original dishes, plants and crops use flat palette colours.
 
 ## Rebuilding
 

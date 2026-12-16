@@ -92,6 +92,8 @@ Our version uses real Mediterranean varieties instead of biome variants:
 - [ ] Olive oil, pine nuts (pesto)
 
 ## More dishes
+The [Trattoria collection](Restaurant/README.md) has review models for tiramisu, bruschetta, mushroom risotto, lemon tart and herb omelette. See the [render sheet](Restaurant/Previews/Collection.png) for the matching ceramics and utensils.
+
 - [ ] Tiramisu, bruschetta, mushroom risotto, lemon tart, lemonade, bread basket, omelette
 - [ ] Cooking and burned versions of every dish
 
