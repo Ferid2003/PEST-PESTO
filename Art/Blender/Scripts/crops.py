@@ -78,6 +78,9 @@ def cmats():
         pumpkin=M("M_Food_Pumpkin", "#E07A26", 0.45), pumpkin_young=M("M_Food_PumpkinYoung", "#5E7A35", 0.4),
         pumpkin_young_stripe=M("M_Food_PumpkinYoungStripe", "#9DB46A", 0.4), pumpkin_stem=M("M_Plant_PumpkinStem", "#8A7E4E", 0.75),
         pumpkin_leaf=M("M_Plant_PumpkinLeaf", "#4A7F3E", 0.65, sss=0.1), pumpkin_flower=M("M_Plant_FlowerPumpkin", "#F4A72A", 0.5, sss=0.2),
+        bean_leaf=M("M_Plant_BeanLeaf", "#3D7A3A", 0.55, sss=0.1), bean_stem=M("M_Plant_BeanStem", "#6E9A45", 0.6),
+        bean_flower=M("M_Plant_FlowerBeanLilac", "#A673CF", 0.5, sss=0.2), bean_flower_w=M("M_Plant_FlowerBeanWhite", "#F6EEF7", 0.5, sss=0.2),
+        bean_pod=M("M_Food_BeanPod", "#8CBF45", 0.4, sss=0.1), bean_seed=M("M_Plant_BeanSeedLeaf", "#9DB85A", 0.45),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1709,6 +1712,99 @@ def pumpkin_harvest(m, rnd):  # one ripe pumpkin with its stalk
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- beans (pole beans twining up the stake) ----------
+SX = 0.07  # stake axis x
+
+def bean_helix(H, turns, rnd, r=0.022, start=0.1):
+    """Stem from the plant base to the stake, then twining anticlockwise up it."""
+    pts = [Vector((0, 0, 0)), Vector((0.02, 0.004, start*0.5))]
+    n = max(4, int(turns*8))
+    for i in range(n + 1):
+        t = i/n; a = math.pi + t*turns*TAU
+        pts.append(Vector((SX + r*math.cos(a), r*math.sin(a), start + (H - start)*t + rnd.uniform(-.005, .005))))
+    return pts
+
+def trifoliate(m, node, yaw, L, rnd, mat='bean_leaf', pet=None):
+    """Bean leaf: three pointed-oval leaflets on a petiole, terminal one on a short stalk."""
+    pet = pet or L*0.8
+    d = Vector((math.cos(yaw), math.sin(yaw), 0.45)).normalized()
+    j = node + d*pet; e = j + Vector((math.cos(yaw), math.sin(yaw), -0.1))*L*0.22
+    tube("Petiole", [node, node + d*pet*0.5 + Vector((0, 0, 0.006)), j, e], [0.0024, 0.002, 0.0018, 0.0012], m['bean_stem'], 3)
+    card(L, L*0.78, m[mat], e, yaw + rnd.uniform(-.2, .2), -0.15 + rnd.uniform(-.1, .1), roll=rnd.uniform(-.2, .2), segs=4, curl=0.2, fold=0.3)
+    for side in (-1, 1):
+        card(L*0.85, L*0.7, m[mat], j, yaw + side*1.25 + rnd.uniform(-.15, .15), -0.3 + rnd.uniform(-.1, .1), roll=side*0.3, segs=4, curl=0.2, fold=0.3)
+
+def bean_flowers(m, node, yaw, rnd, n=5):
+    """Short raceme of small pea-type flowers: lilac banner petal over a white keel."""
+    out = Vector((math.cos(yaw), math.sin(yaw), 0))
+    tip = node + out*0.08 + Vector((0, 0, 0.03))
+    tube("Raceme", [node, node + out*0.04 + Vector((0, 0, 0.022)), tip], [0.0016, 0.0014, 0.0011], m['bean_stem'], 3)
+    for i in range(n):
+        t = 0.4 + 0.6*i/max(1, n - 1)
+        c = node.lerp(tip, t) + Vector((0, 0, -0.006)); a = yaw + (1 if i % 2 else -1)*rnd.uniform(0.7, 1.2)
+        card(0.026, 0.026, m['bean_flower'], c, a, 1.1, segs=2, curl=-0.3, fold=0.0)
+        card(0.022, 0.014, m['bean_flower_w'], c, a, -0.35, segs=2, curl=0.2, fold=0.4)
+
+def bean_pods(m, node, yaw, rnd, n, L, R, mat='bean_pod'):
+    """Cluster of slim pods hanging from a short stalk."""
+    out = Vector((math.cos(yaw), math.sin(yaw), 0))
+    c = node + out*0.085 - Vector((0, 0, 0.012))
+    tube("Pedicel", [node, node + out*0.05 + Vector((0, 0, 0.006)), c], [0.002, 0.0018, 0.0015], m['bean_stem'], 3)
+    for i in range(n):
+        a = yaw + (i - (n - 1)/2)*0.6
+        d = Vector((math.cos(a), math.sin(a), 0))*0.3 + Vector((0, 0, -1))
+        cuc_body(m, c, d, L*rnd.uniform(0.85, 1.05), R, mat, seed=i + int(node.z*100), seg=6, rings=7)
+
+def bean_vine(m, rnd, H, turns, nodes, L, flowers=(), pods=None, young=(), extra=True):
+    pts = bean_helix(H, turns, rnd)
+    tube("Vine", pts, [0.0045 - 0.0025*i/len(pts) for i in range(len(pts))], m['bean_stem'], 4)
+    k0 = 3  # first node on the stake
+    for i in range(nodes):
+        k = k0 + int(i*(len(pts) - k0 - 2)/max(1, nodes - 1)); q = pts[k]
+        yaw = math.atan2(q.y, q.x - SX) + rnd.uniform(-.4, .4)
+        if abs(math.atan2(math.sin(yaw), math.cos(yaw))) < 0.7: yaw += 1.4*(1 if i % 2 else -1)
+        trifoliate(m, q, yaw, L*(1 - 0.35*i/nodes)*rnd.uniform(0.9, 1.1), rnd, mat=young[i % len(young)] if young else 'bean_leaf')
+        if extra and i < nodes - 1:  # leaf from a side shoot for a fuller vine
+            trifoliate(m, q + Vector((0, 0, 0.02)), yaw + 2.5*(1 if i % 2 else -1), L*0.8*(1 - 0.35*i/nodes), rnd)
+        radial = math.atan2(q.y, q.x - SX)
+        side = radial + (0.9 if i % 2 else -0.9)
+        if i in flowers: bean_flowers(m, q, side, rnd)
+        if pods and i in pods: bean_pods(m, q, side, rnd, *pods[i])
+    tip = pts[-1]  # curling searching tip above the stake
+    tendril(m, tip, 2.5, rnd, 0.05)
+    return pts
+
+def beans_stage01(m, rnd):  # sprout: two fleshy seed halves and the first pair of heart-shaped leaves
+    pts = [Vector((0, 0, 0)), Vector((0.003, 0, 0.04)), Vector((0.0, 0.002, 0.075))]
+    tube("Stem", pts, [0.0042, 0.0038, 0.003], m['bean_stem'], 5)
+    for side in (0.2, 0.2 + math.pi):
+        s = prim("uv_sphere", m['bean_seed'], radius=0.011, segments=8, ring_count=5)
+        place(s, tuple(pts[1] + Vector((0.009*math.cos(side), 0.009*math.sin(side), 0))), (0, 0, side), (1.0, 0.6, 0.45))
+    for side in (1.8, 1.8 + math.pi):
+        card(0.05, 0.046, m['bean_leaf'], pts[-1], side, 0.25, segs=3, curl=0.15, fold=0.3)
+
+def beans_stage02(m, rnd):  # young vine reaching the stake and making its first turns
+    bean_vine(m, rnd, 0.42, 1.6, 5, 0.1, young=('bean_leaf', 'seedleaf'), extra=False)
+
+def beans_stage03(m, rnd):  # up the stake, lilac and white flowers
+    bean_vine(m, rnd, 0.95, 3.6, 10, 0.12, flowers=(2, 4, 5, 7, 8))
+
+def beans_stage04(m, rnd):  # full vine hung with green pods (pick again after harvest)
+    bean_vine(m, rnd, 1.1, 4.2, 11, 0.125, flowers=(9,),
+              pods={1: (3, 0.17, 0.0078), 3: (3, 0.18, 0.008), 4: (2, 0.16, 0.0075), 6: (3, 0.17, 0.008), 7: (2, 0.15, 0.0075), 8: (3, 0.14, 0.007)})
+
+def beans_harvest(m, rnd):  # handful of three pods lying flat, slightly fanned
+    for i, a in enumerate((-0.18, 0.0, 0.16)):
+        d = Vector((math.cos(a), math.sin(a), 0))
+        top = Vector((0, 0.004*i, 0.006*i))
+        cuc_body(m, top, d, (0.15, 0.16, 0.14)[i], 0.0058, 'bean_pod', seed=i + 3, seg=8, rings=12)
+        tube("Stalk", [top + d*0.004, top - d*0.012 + Vector((0, 0, 0.002))], [0.0018, 0.0014], m['bean_stem'], 4)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1856,6 +1952,13 @@ CROPS = {
         ("SM_Farm_Pumpkin_Stage04", "Stage 4 · Orange, ready to cut", pk(pumpkin_stage04), "plot"),
         ("SM_Farm_Pumpkin_Harvest", "Harvested pumpkin", pumpkin_harvest, ""),
     ],
+    "beans": [
+        ("SM_Farm_Beans_Stage01", "Stage 1 · Sprout", beans_stage01, "plot"),
+        ("SM_Farm_Beans_Stage02", "Stage 2 · Climbing the stake", beans_stage02, "plot+stake"),
+        ("SM_Farm_Beans_Stage03", "Stage 3 · Flowering", beans_stage03, "plot+stake"),
+        ("SM_Farm_Beans_Stage04", "Stage 4 · Pods, ready to pick", beans_stage04, "plot+stake"),
+        ("SM_Farm_Beans_Harvest", "Harvested bean pods", beans_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1865,7 +1968,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
