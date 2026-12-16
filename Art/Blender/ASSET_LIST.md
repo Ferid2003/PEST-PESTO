@@ -43,11 +43,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Vanilla**: rooted cutting tied to the stake, climbing vine with fleshy leaves and aerial roots, vine looped over the stake top in flower, hanging bunches of green pods (re-harvestable: revert to stage 3), harvested green pods
 - [x] **Cocoa**: sapling with red leaf flush, young tree with a fan of branches, flowering tree with flower cushions on the trunk, pods ripening green/yellow/orange on the trunk (re-harvestable: revert to stage 3), harvested pod, opened pod with beans
 - [x] **Wheat**: sprouts, green tillers, heading with green bearded ears, golden ripe stalks with nodding ears, tied wheat sheaf (9 clumps per plot)
+- [x] **Lemon / olive orchard trees**: young tree, mature tree in blossom, fruiting tree ready to pick (re-harvestable: revert to stage 2), harvested lemon and olive sprig
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Lemon / olive orchard trees | young, mature, then fruiting | lemon, olive |
 
 Possible later addition (Farmer's Delight idea): wild versions of each crop with flowers, found around the map as a source of seeds.
 
