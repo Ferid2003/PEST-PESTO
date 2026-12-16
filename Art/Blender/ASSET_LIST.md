@@ -39,11 +39,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Beans**: sprout with seed halves, young vine twining up the stake, leafy vine with lilac and white flowers, full vine hung with green pods (re-harvestable: revert to stage 3), harvested bean pods (one pole bean per stake)
 - [x] **Corn**: sprouts with rolled spike, knee-high leafy clumps, tall stalks with tassels and silked ears, ripe ears in husks with dried tassels and yellowing lower leaves, harvested ear with husk peeled back (4 plants per plot)
 - [x] **Mushroom (3 varieties)**: champignon, porcini and chanterelle growing on and around a mossy oak log (new shared SM_Farm_MushroomLog): pins, buttons, open caps, plus a harvest item for each
+- [x] **Truffle**: not planted; dig spot under an oak (cracked bump, oak leaves and acorns on a flat forest-soil patch), dug pit with the truffle showing, harvested black truffle
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Truffle | not planted: found under oak trees by digging (later with a truffle dog/pig); dig spot, then soil mound with the truffle showing | black truffle |
 | [ ] Vanilla | climbing orchid on a support post (stake or trellis): cutting, vine with thick fleshy leaves, pale yellow-green flowers, then hanging clusters of long green pods (re-harvestable) | green vanilla pod (cured into a dark pod, see ingredients) |
 | [ ] Cocoa | small orchard tree: sapling, young tree, tiny flowers on the trunk, then ridged pods growing straight from the trunk and branches, ripening green to yellow/orange (re-harvestable) | cocoa pod, opened pod with beans |
 | [ ] Wheat | sprout, green, heading, golden | wheat sheaf |

@@ -91,6 +91,9 @@ def cmats():
         champ_cap=M("M_Food_ChampignonCap", "#EFE6D6", 0.55), champ_gill=M("M_Food_ChampignonGill", "#7B5148", 0.8),
         porcini_cap=M("M_Food_PorciniCap", "#7A4728", 0.5), porcini_pore=M("M_Food_PorciniPore", "#E3CC82", 0.8), porcini_stem=M("M_Food_PorciniStem", "#E9DCC0", 0.7),
         chant=M("M_Food_Chanterelle", "#F0A532", 0.55, sss=0.1), chant_under=M("M_Food_ChanterelleRidge", "#F7C467", 0.7),
+        truffle=M("M_Food_TruffleBlack", "#2B211D", 0.8), forest_soil=M("M_Soil_Forest", "#4A3526", 0.95), soil_loose=M("M_Soil_Loose", "#5E4130", 0.95), soil_pit=M("M_Soil_Pit", "#2E2119", 0.95),
+        oak_leaf=M("M_Plant_OakLeafDry", "#A0672F", 0.8), oak_leaf2=M("M_Plant_OakLeafDry2", "#7E5A2E", 0.85), oak_leaf_g=M("M_Plant_OakLeafGreen", "#6E7F3A", 0.75),
+        acorn=M("M_Plant_Acorn", "#8A5A2B", 0.5), acorn_cap=M("M_Plant_AcornCap", "#6B5435", 0.9),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -2014,6 +2017,99 @@ def shroom_rows(kind, label):
             (f"SM_Farm_{K}_Stage03", "Stage 3 · Caps open, ready to pick", shroom_stage(kind, 2), "plot+log"),
             (f"SM_Farm_{K}_Harvest", label, shroom_harvest(kind), "")]
 
+
+# ---------- truffle (not planted: dug up under oak trees) ----------
+def truffle_body(m, c, R, seed=0, sub=3):
+    """Black truffle: lumpy rounded tuber with small faceted warts (flat shaded)."""
+    o = prim("ico_sphere", m['truffle'], smooth=False, subdivisions=sub, radius=R)
+    rr = random.Random(seed); lumps = [Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))).normalized() for _ in range(4)]
+    for v in o.data.vertices:
+        n = v.co.normalized(); k = 1 + sum(0.12*max(0, n.dot(l))**3 for l in lumps)
+        v.co = v.co*k*(1 + rr.uniform(-0.04, 0.06))
+    o.scale = (1.0, 0.9, 0.82); o.location = c + Vector((0, 0, R*0.8))
+    return o
+
+def oak_leaf(m, pos, yaw, L, mat, roll=0.0, curl=0.12):
+    """Flat lobed oak leaf lying on the ground, tip along yaw."""
+    bm = bmesh.new(); n = 12; C, Lt, Rt = [], [], []
+    for i in range(n + 1):
+        t = i/n; w = L*0.32*(math.sin(math.pi*min(1, t*1.02))**0.7)*(0.55 + 0.45*abs(math.sin(4.5*math.pi*t)))
+        z = curl*L*(t - 0.5)**2
+        C.append(bm.verts.new((t*L, 0, z + 0.002))); Lt.append(bm.verts.new((t*L, w, z + w*0.15))); Rt.append(bm.verts.new((t*L, -w, z + w*0.15)))
+    for i in range(n):
+        for a, b in ((Lt, C), (C, Rt)): bm.faces.new((a[i], a[i+1], b[i+1], b[i])).smooth = True
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0: f.normal_flip()
+    o = new_obj("OakLeaf", bm, [m[mat]]); o.location = pos; o.rotation_euler = (roll, 0, yaw)
+    tube("LeafStalk", [pos, pos + Vector((-math.cos(yaw), -math.sin(yaw), 0.1))*L*0.12], [0.0012, 0.001], m[mat], 3)
+    return o
+
+def acorn(m, pos, yaw, lying=True):
+    d = Vector((math.cos(yaw), math.sin(yaw), 0)) if lying else Vector((0, 0, 1))
+    q = d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    nut = prim("uv_sphere", m['acorn'], segments=8, ring_count=6, radius=0.008)
+    nut.matrix_world = Matrix.Translation(pos + Vector((0, 0, 0.008 if lying else 0.011))) @ q @ Matrix.Diagonal((1, 1, 1.45, 1))
+    cap = prim("uv_sphere", m['acorn_cap'], segments=8, ring_count=4, radius=0.0092, smooth=False)
+    cap.matrix_world = Matrix.Translation(pos + Vector((0, 0, 0.008 if lying else 0.011)) + d*0.007) @ q @ Matrix.Diagonal((1, 1, 0.8, 1))
+
+def ground_patch(m, R, mat, h, seed, sub=2, sx=1.0):
+    """Flat irregular patch of forest soil lying on the ground: edge at z = 0, gently raised inside."""
+    rr = random.Random(seed); bm = bmesh.new(); seg = 18; rings = []
+    edge = [1 + rr.uniform(-0.12, 0.1) for _ in range(seg)]
+    for k, f in enumerate((1.0, 0.75, 0.45)):
+        rings.append([bm.verts.new((R*sx*f*edge[i]*math.cos(TAU*i/seg), R*f*edge[i]*math.sin(TAU*i/seg), (0.0, h*0.2, h*0.3)[k] + (rr.uniform(0, h*0.08) if k else 0))) for i in range(seg)])
+    for k in range(2):
+        for i in range(seg):
+            j = (i+1) % seg; bm.faces.new((rings[k][i], rings[k][j], rings[k+1][j], rings[k+1][i])).smooth = True
+    c = bm.verts.new((0, 0, h*0.32))
+    for i in range(seg): bm.faces.new((rings[2][i], rings[2][(i+1) % seg], c)).smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0: f.normal_flip()
+    return new_obj("Patch", bm, [m[mat]])
+
+def leaf_litter(m, rnd, n, R, acorns=3, green=0):
+    mats = ['oak_leaf', 'oak_leaf2'] + ['oak_leaf_g']*green
+    for i in range(n):
+        a = rnd.uniform(0, TAU); r = R*math.sqrt(rnd.uniform(0.15, 1))
+        oak_leaf(m, Vector((r*math.cos(a), r*math.sin(a), 0.004 + 0.002*(i % 3))), rnd.uniform(0, TAU), rnd.uniform(0.07, 0.1), mats[i % len(mats)], roll=rnd.uniform(-.15, .15))
+    for i in range(acorns):
+        a = rnd.uniform(0, TAU); r = R*rnd.uniform(0.3, 0.9)
+        acorn(m, Vector((r*math.cos(a), r*math.sin(a), 0)), rnd.uniform(0, TAU))
+
+def truffle_spot(m, rnd):  # hint on the forest floor under an oak: cracked bump, scratched earth, fallen leaves and acorns
+    ground_patch(m, 0.26, 'forest_soil', 0.03, 3, sx=1.15, sub=3)
+    bump = prim("ico_sphere", m['soil_loose'], subdivisions=2, radius=1.0); jitter(bump, 0.1, 5); place(bump, (0, 0, -0.01), scale=(0.1, 0.09, 0.05))
+    for a in (0.3, 1.5, 2.6, 4.0, 5.2):  # cracks radiating over the bump
+        d = Vector((math.cos(a), math.sin(a), 0))
+        tube("Crack", [d*0.01 + Vector((0, 0, 0.041)), d*0.045 + Vector((0, 0, 0.032)), d*0.08 + Vector((0.004, -0.004, 0.012))], [0.003, 0.0025, 0.0012], m['soil_pit'], 3)
+    for k in range(5):  # loose crumbs
+        a = k*1.3 + 0.4; prim("ico_sphere", m['soil_loose'], subdivisions=1, radius=0.008 + 0.003*(k % 2), location=(0.1*math.cos(a), 0.1*math.sin(a), 0.002))
+    leaf_litter(m, random.Random(4), 9, 0.24, acorns=4, green=1)
+
+def truffle_dug(m, rnd):  # dug pit with a ring of loose soil, black truffle showing in the hole
+    ground_patch(m, 0.26, 'forest_soil', 0.03, 3, sx=1.15, sub=3)
+    pit = prim("cylinder", m['soil_pit'], vertices=12, radius=0.075, depth=0.004, location=(0, 0, 0.003)); jitter(pit, 0.006, 2)
+    rr = random.Random(9)
+    for k in range(10):  # heap of dug-out soil around the pit, piled higher on one side
+        a = TAU*k/10 + rr.uniform(-.1, .1); heap = max(0, math.cos(a - 0.9))
+        r = 0.105 + 0.03*heap; s = 0.04 + 0.03*heap + rr.uniform(0, 0.01)
+        c = prim("ico_sphere", m['soil_loose'], subdivisions=2, radius=1.0, location=(r*math.cos(a), r*math.sin(a), -s*0.25)); c.scale = (s*1.3, s*1.1, s*0.7)
+        c.rotation_euler.z = a; jitter(c, 0.1, k)
+    for k in range(7):  # crumbs
+        a = rr.uniform(0, TAU); r = rr.uniform(0.16, 0.22)
+        prim("ico_sphere", m['soil_loose'], subdivisions=1, radius=0.007 + 0.004*rr.random(), location=(r*math.cos(a), r*math.sin(a), 0.002))
+    truffle_body(m, Vector((0.005, -0.01, -0.012)), 0.034, seed=3, sub=3)
+    leaf_litter(m, random.Random(11), 6, 0.25, acorns=2)
+
+def truffle_harvest(m, rnd):  # one black truffle with a few soil crumbs stuck on
+    truffle_body(m, Vector((0, 0, 0)), 0.03, seed=7, sub=4)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -2178,6 +2274,11 @@ CROPS = {
     "champignon": shroom_rows('champignon', "Harvested champignons"),
     "porcini": shroom_rows('porcini', "Harvested porcini"),
     "chanterelle": shroom_rows('chanterelle', "Harvested chanterelles"),
+    "truffle": [
+        ("SM_Farm_Truffle_DigSpot", "Dig spot under an oak", truffle_spot, "ground"),
+        ("SM_Farm_Truffle_Dug", "Dug up, truffle showing", truffle_dug, "ground"),
+        ("SM_Food_Truffle_Black", "Black truffle", truffle_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -2187,7 +2288,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None),
@@ -2243,6 +2344,7 @@ def render(objs, path, elev=14, az=-28, res=(640, 640), scale=1.08):
     sun_d = bpy.data.lights.new("S", 'SUN'); sun = bpy.data.objects.new("S", sun_d); sc.collection.objects.link(sun)
     sun.rotation_euler = (math.radians(45), math.radians(-10), math.radians(-40)); sun_d.energy = 3.5; sun_d.angle = math.radians(12)
     ground = min((o.matrix_world @ Vector(c)).z for o in sc.objects if o.type == 'MESH' for c in o.bound_box)
+    ground = max(ground, 0.0)  # parts sunk below the ground (truffle pit, mounds) stay hidden under the catcher
     bpy.ops.mesh.primitive_plane_add(size=50, location=(ctr.x, ctr.y, ground - 0.001)); bpy.context.active_object.is_shadow_catcher = True
     wd = bpy.data.worlds.new("W"); sc.world = wd; wd.use_nodes = True
     wd.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.92, 1.0, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = 0.6
@@ -2270,8 +2372,9 @@ if __name__ == "__main__":
     for k, r in enumerate(report[crop]):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         small = "Stage01" in r["name"] and "paddy" not in r["on_plot"] and "log" not in r["on_plot"]
-        objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small else 0))]
-        if r["on_plot"] and not small:
+        gnd = r["on_plot"] == "ground"
+        objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small and not gnd else 0))]
+        if r["on_plot"] and not small and not gnd:
             objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (0, 0, 0)))
             if needs_stake(r): objs.append(append(blend(sdir, support_of(r)), support_of(r), (0, 0, 0.1)))
         frame = objs[:1] if VIEW.get(crop, (0, 0, False))[2] else objs
@@ -2280,6 +2383,8 @@ if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); objs = []
     for k, r in enumerate(stages):
         x = k*1.15
+        if r["on_plot"] == "ground":
+            objs.append(append(blend(cdir, r["name"]), r["name"], (k*0.7, 0, 0))); continue
         objs.append(append(blend(cdir, r["name"]), r["name"], (x, 0, 0.1)))
         objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (x, 0, 0)))
         if needs_stake(r): objs.append(append(blend(sdir, support_of(r)), support_of(r), (x, 0, 0.1)))
