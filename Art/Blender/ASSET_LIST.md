@@ -35,11 +35,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Spring onion**: hooked shoots, thin tubes, clumps with short white shanks, tall clumps ready to pull, harvested bunch tied with twine (3 x 3 clumps per plot)
 - [x] **Radish**: heart-shaped seed leaves, small rosette, red shoulder showing, scarlet radishes half out of the soil, harvested bunch of five tied with twine (3 x 3 per plot)
 - [x] **Sweet potato**: rooted slip, trailing runners with heart-shaped leaves, vines spreading, yellowing vines with rose-skinned tubers showing, harvested sweet potato (one trailing plant per plot)
+- [x] **Pumpkin**: sprout with seed leaves, spreading vine with big lobed leaves, orange-yellow flowers and young striped green fruit, two ribbed orange pumpkins among the leaves, harvested pumpkin with woody stalk (one spreading plant per plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Pumpkin | sprout, spreading vine, yellow flowers and small green fruit, then orange pumpkin | pumpkin |
 | [ ] Beans | sprout, climbing the stake, white/purple flowers, then hanging pods (re-harvestable) | bean pods, beans |
 | [ ] Corn | sprout, leafy stalk, tassels and silks, then ripe ears in husks | corn ear |
 | [ ] Mushroom, 3 varieties: Champignon (button), Porcini, Chanterelle | grows on a log or shaded bed: pins, buttons, then caps open | mushroom per variety |
