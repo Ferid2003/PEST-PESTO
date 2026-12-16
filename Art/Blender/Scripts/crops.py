@@ -70,6 +70,7 @@ def cmats():
         rcab_white=M("M_Food_RedCabbageWhite", "#EEE6EE", 0.5),
         lettuce=M("M_Plant_LettuceLeaf", "#5FA03F", 0.5, sss=0.15), lettuce_light=M("M_Food_LettuceHeart", "#A6CF63", 0.45, sss=0.15),
         lettuce_rib=M("M_Plant_LettuceRib", "#E4F0C2", 0.45),
+        scallion=M("M_Plant_SpringOnionLeaf", "#4E9A45", 0.45, sss=0.15), scallion_white=M("M_Food_SpringOnionWhite", "#EEF1DC", 0.45, sss=0.15), scallion_pale=M("M_Food_SpringOnionPale", "#B9D58A", 0.45, sss=0.15),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1477,6 +1478,55 @@ def lettuce_harvest(m, rnd):  # cut romaine head with a pale stump
         lettuce_leaf(m, Vector((r*math.cos(yaw), r*math.sin(yaw), 0.012)), yaw, 1.48 - 0.06*(i % 2), 0.24, 'lettuce_light' if i % 2 == 0 else 'lettuce',
                      wr=0.55, cup=0.65, curl=-0.08, wave=0.05, rib=i % 2 == 1, seed=i + 10)
 
+
+# ---------- spring onion ----------
+def scallion(m, base, yaw, H, r, shank, nleaves=3, lean=0.06, rnd=None, sides=4):
+    """One spring onion: straight white shank, then a few hollow green tubes fanning slightly."""
+    top = base + Vector((0, 0, H*shank))
+    mid = base + Vector((0, 0, H*shank*0.6))
+    tube("Shank", [base, mid], [r*1.18, r*1.08], m['scallion_white'], 6)
+    tube("Neck", [mid, top], [r*1.08, r], m['scallion_pale'], 6)
+    for k in range(nleaves):
+        a = yaw + k*TAU/nleaves + (rnd.uniform(-.3, .3) if rnd else 0)
+        h = H*(1 - shank)*(1 - 0.15*k)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        pts = [top + d*lean*h*(i/5)**1.8 + Vector((0, 0, h*i/5*(1 - 0.12*(i/5)**2))) for i in range(6)]
+        tube("Leaf", pts, [r*0.85, r*0.8, r*0.72, r*0.6, r*0.4, r*0.12], m['scallion'], sides)
+
+def scallion_clump(m, rnd, n, H, r, shank, nleaves=3, spread=0.012):
+    for i in range(n):
+        a = i*TAU/n + rnd.uniform(-.3, .3)
+        b = Vector((spread*math.cos(a), spread*math.sin(a), 0)) if n > 1 else Vector((0, 0, 0))
+        scallion(m, b, a + rnd.uniform(0, TAU), H*rnd.uniform(0.9, 1.05), r, shank, nleaves, lean=0.22, rnd=rnd)
+
+def springonion_stage01(m, rnd):  # thin hooked shoots
+    for i in range(2):
+        a = i*math.pi + 0.4; b = Vector((0.008*math.cos(a), 0.008*math.sin(a), 0))
+        pts = [b, b + Vector((0, 0, 0.03)), b + Vector((0.004*math.cos(a), 0.004*math.sin(a), 0.05)), b + Vector((0.012*math.cos(a), 0.012*math.sin(a), 0.055))]
+        tube("Shoot", pts, [0.0018, 0.0016, 0.0013, 0.0005], m['scallion'], 4)
+
+def springonion_stage02(m, rnd):  # thin green tubes
+    scallion_clump(m, rnd, 2, 0.13, 0.0028, 0.12, nleaves=2)
+
+def springonion_stage03(m, rnd):  # taller tubes, white shanks showing
+    scallion_clump(m, rnd, 3, 0.25, 0.0042, 0.14, nleaves=3)
+
+def springonion_stage04(m, rnd):  # tall dense clump ready to pull: long white shanks, dark green tops
+    scallion_clump(m, rnd, 4, 0.38, 0.0058, 0.2, nleaves=3, spread=0.018)
+
+def springonion_harvest(m, rnd):  # bunch of six pulled spring onions tied with twine, lying flat
+    before = set(bpy.context.scene.objects)
+    for i in range(6):
+        a = i*TAU/6; b = Vector((0.009*math.cos(a), 0.009*math.sin(a), 0))
+        scallion(m, b, a, 0.3*rnd.uniform(0.92, 1.05), 0.0058, 0.25, 3, lean=0.08, rnd=rnd, sides=6)
+        for k in range(5):  # little root tuft
+            ra = k*TAU/5 + i
+            tube("Root", [b, b + Vector((0.005*math.cos(ra), 0.005*math.sin(ra), -0.012))], [0.0008, 0.0004], m['onion_root'], 3)
+    tw = prim("torus", m['twine'], major_radius=0.017, minor_radius=0.0022, major_segments=14, minor_segments=4); place(tw, (0, 0, 0.06))
+    R = Matrix.Translation((-0.12, 0, 0.022)) @ Matrix.Rotation(math.pi/2, 4, 'Y')
+    for o in bpy.context.scene.objects:
+        if o not in before: o.matrix_world = R @ o.matrix_world
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1596,6 +1646,13 @@ CROPS = {
         ("SM_Farm_Lettuce_Stage04", "Stage 4 · Full head, ready to cut", multi(lettuce_stage04), "plot"),
         ("SM_Farm_Lettuce_Harvest", "Harvested romaine", lettuce_harvest, ""),
     ],
+    "springonion": [
+        ("SM_Farm_SpringOnion_Stage01", "Stage 1 · Sprout", multi(springonion_stage01, GRID9), "plot"),
+        ("SM_Farm_SpringOnion_Stage02", "Stage 2 · Thin tubes", multi(springonion_stage02, GRID9), "plot"),
+        ("SM_Farm_SpringOnion_Stage03", "Stage 3 · White shanks showing", multi(springonion_stage03, GRID9), "plot"),
+        ("SM_Farm_SpringOnion_Stage04", "Stage 4 · Tall bunch, ready to pull", multi(springonion_stage04, GRID9), "plot"),
+        ("SM_Farm_SpringOnion_Harvest", "Harvested bunch", springonion_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1605,8 +1662,8 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
-DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage"}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
 

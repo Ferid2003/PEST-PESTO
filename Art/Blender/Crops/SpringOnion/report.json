@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "springonion": [
+  {
+   "name": "SM_Farm_SpringOnion_Stage01",
+   "tris": 468,
+   "dims_m": [
+    0.578,
+    0.575,
+    0.055
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SpringOnion_Stage02",
+   "tris": 2088,
+   "dims_m": [
+    0.597,
+    0.587,
+    0.122
+   ],
+   "label": "Stage 2 \u00b7 Thin tubes",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SpringOnion_Stage03",
+   "tris": 4266,
+   "dims_m": [
+    0.631,
+    0.623,
+    0.215
+   ],
+   "label": "Stage 3 \u00b7 White shanks showing",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SpringOnion_Stage04",
+   "tris": 5688,
+   "dims_m": [
+    0.668,
+    0.687,
+    0.352
+   ],
+   "label": "Stage 4 \u00b7 Tall bunch, ready to pull",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SpringOnion_Harvest",
+   "tris": 1666,
+   "dims_m": [
+    0.298,
+    0.048,
+    0.055
+   ],
+   "label": "Harvested bunch",
+   "on_plot": ""
+  }
+ ]
+}
