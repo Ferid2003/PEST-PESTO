@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "corn": [
+  {
+   "name": "SM_Farm_Corn_Stage01",
+   "tris": 240,
+   "dims_m": [
+    0.47,
+    0.46,
+    0.168
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Corn_Stage02",
+   "tris": 928,
+   "dims_m": [
+    0.896,
+    0.966,
+    0.385
+   ],
+   "label": "Stage 2 \u00b7 Leafy stalk",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Corn_Stage03",
+   "tris": 2776,
+   "dims_m": [
+    1.225,
+    1.24,
+    1.733
+   ],
+   "label": "Stage 3 \u00b7 Tassels and silks",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Corn_Stage04",
+   "tris": 3488,
+   "dims_m": [
+    1.214,
+    1.294,
+    1.838
+   ],
+   "label": "Stage 4 \u00b7 Ripe ears, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Corn_Harvest",
+   "tris": 1370,
+   "dims_m": [
+    0.32,
+    0.173,
+    0.088
+   ],
+   "label": "Harvested corn ear",
+   "on_plot": ""
+  }
+ ]
+}

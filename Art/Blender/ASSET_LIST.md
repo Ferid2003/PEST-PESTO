@@ -37,11 +37,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Sweet potato**: rooted slip, trailing runners with heart-shaped leaves, vines spreading, yellowing vines with rose-skinned tubers showing, harvested sweet potato (one trailing plant per plot)
 - [x] **Pumpkin**: sprout with seed leaves, spreading vine with big lobed leaves, orange-yellow flowers and young striped green fruit, two ribbed orange pumpkins among the leaves, harvested pumpkin with woody stalk (one spreading plant per plot)
 - [x] **Beans**: sprout with seed halves, young vine twining up the stake, leafy vine with lilac and white flowers, full vine hung with green pods (re-harvestable: revert to stage 3), harvested bean pods (one pole bean per stake)
+- [x] **Corn**: sprouts with rolled spike, knee-high leafy clumps, tall stalks with tassels and silked ears, ripe ears in husks with dried tassels and yellowing lower leaves, harvested ear with husk peeled back (4 plants per plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Corn | sprout, leafy stalk, tassels and silks, then ripe ears in husks | corn ear |
 | [ ] Mushroom, 3 varieties: Champignon (button), Porcini, Chanterelle | grows on a log or shaded bed: pins, buttons, then caps open | mushroom per variety |
 | [ ] Truffle | not planted: found under oak trees by digging (later with a truffle dog/pig); dig spot, then soil mound with the truffle showing | black truffle |
 | [ ] Vanilla | climbing orchid on a support post (stake or trellis): cutting, vine with thick fleshy leaves, pale yellow-green flowers, then hanging clusters of long green pods (re-harvestable) | green vanilla pod (cured into a dark pod, see ingredients) |
