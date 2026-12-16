@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "eggplant": [
+  {
+   "name": "SM_Farm_Eggplant_Stage01",
+   "tris": 220,
+   "dims_m": [
+    0.398,
+    0.399,
+    0.071
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Eggplant_Stage02",
+   "tris": 756,
+   "dims_m": [
+    0.593,
+    0.57,
+    0.258
+   ],
+   "label": "Stage 2 \u00b7 Young bush",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Eggplant_Stage03",
+   "tris": 3268,
+   "dims_m": [
+    0.804,
+    0.788,
+    0.513
+   ],
+   "label": "Stage 3 \u00b7 Purple flowers",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Eggplant_Stage04",
+   "tris": 4560,
+   "dims_m": [
+    0.961,
+    0.945,
+    0.741
+   ],
+   "label": "Stage 4 \u00b7 Ripe, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Eggplant_Harvest",
+   "tris": 599,
+   "dims_m": [
+    0.203,
+    0.085,
+    0.084
+   ],
+   "label": "Harvested eggplant",
+   "on_plot": ""
+  }
+ ]
+}
