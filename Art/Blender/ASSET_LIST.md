@@ -36,11 +36,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Radish**: heart-shaped seed leaves, small rosette, red shoulder showing, scarlet radishes half out of the soil, harvested bunch of five tied with twine (3 x 3 per plot)
 - [x] **Sweet potato**: rooted slip, trailing runners with heart-shaped leaves, vines spreading, yellowing vines with rose-skinned tubers showing, harvested sweet potato (one trailing plant per plot)
 - [x] **Pumpkin**: sprout with seed leaves, spreading vine with big lobed leaves, orange-yellow flowers and young striped green fruit, two ribbed orange pumpkins among the leaves, harvested pumpkin with woody stalk (one spreading plant per plot)
+- [x] **Beans**: sprout with seed halves, young vine twining up the stake, leafy vine with lilac and white flowers, full vine hung with green pods (re-harvestable: revert to stage 3), harvested bean pods (one pole bean per stake)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Beans | sprout, climbing the stake, white/purple flowers, then hanging pods (re-harvestable) | bean pods, beans |
 | [ ] Corn | sprout, leafy stalk, tassels and silks, then ripe ears in husks | corn ear |
 | [ ] Mushroom, 3 varieties: Champignon (button), Porcini, Chanterelle | grows on a log or shaded bed: pins, buttons, then caps open | mushroom per variety |
 | [ ] Truffle | not planted: found under oak trees by digging (later with a truffle dog/pig); dig spot, then soil mound with the truffle showing | black truffle |
