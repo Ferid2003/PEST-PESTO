@@ -81,6 +81,12 @@ def cmats():
         bean_leaf=M("M_Plant_BeanLeaf", "#3D7A3A", 0.55, sss=0.1), bean_stem=M("M_Plant_BeanStem", "#6E9A45", 0.6),
         bean_flower=M("M_Plant_FlowerBeanLilac", "#A673CF", 0.5, sss=0.2), bean_flower_w=M("M_Plant_FlowerBeanWhite", "#F6EEF7", 0.5, sss=0.2),
         bean_pod=M("M_Food_BeanPod", "#8CBF45", 0.4, sss=0.1), bean_seed=M("M_Plant_BeanSeedLeaf", "#9DB85A", 0.45),
+        corn_leaf=M("M_Plant_CornLeaf", "#4E8A3F", 0.55, sss=0.1), corn_stalk=M("M_Plant_CornStalk", "#7FA04A", 0.55),
+        corn_tassel=M("M_Plant_CornTassel", "#D2C27A", 0.7), corn_tassel_dry=M("M_Plant_CornTasselDry", "#A8875A", 0.8),
+        corn_husk=M("M_Plant_CornHusk", "#8DB25A", 0.55, sss=0.1), corn_husk_ripe=M("M_Plant_CornHuskRipe", "#B5B867", 0.6),
+        corn_husk_pale=M("M_Food_CornHusk", "#D6D39A", 0.7), corn_silk=M("M_Plant_CornSilk", "#E3B87F", 0.6, sss=0.2),
+        corn_silk_dry=M("M_Plant_CornSilkDry", "#7A4B2A", 0.8), corn_kernel=M("M_Food_CornKernel", "#F2C14E", 0.35, sss=0.1),
+        corn_kernel_gap=M("M_Food_CornKernelGap", "#B9852B", 0.6),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1805,6 +1811,93 @@ def beans_harvest(m, rnd):  # handful of three pods lying flat, slightly fanned
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- corn ----------
+def corn_cob(m, c, d, L, R, seg=12, rings=10):
+    """Ear of corn along d from c: rows of raised kernels, blunt base, rounded tip."""
+    bm = bmesh.new(); vs = []
+    for k in range(rings + 1):
+        t = k/rings; r = R*(1 - 0.38*t**2.5)*(0.85 + 0.15*math.sin(math.pi*min(1, t*4)/2))
+        vs.append([bm.verts.new((r*math.cos(TAU*i/seg), r*math.sin(TAU*i/seg), L*t)) for i in range(seg)])
+    body = []
+    for k in range(rings):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])); f.smooth = True; body.append(f)
+    for ring, z in ((vs[0], -R*0.15), (vs[-1], L + R*0.5)):
+        cc = bm.verts.new((0, 0, z))
+        for i in range(seg): bm.faces.new((ring[i], ring[(i+1) % seg], cc)).material_index = 1 if z < 0 else 0
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    res = bmesh.ops.inset_individual(bm, faces=body, thickness=R*0.07, depth=R*0.09)
+    for f in res['faces']: f.material_index = 1; f.smooth = False
+    o = new_obj("Cob", bm, [m['corn_kernel'], m['corn_kernel_gap']])
+    o.matrix_world = Matrix.Translation(c) @ d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    return o
+
+def corn_ear(m, node, yaw, L, R, ripe=False, rnd=None):
+    """Ear in its husk on the stalk: leaning out, husk tips and a tuft of silk at the top."""
+    d = Vector((math.cos(yaw)*0.45, math.sin(yaw)*0.45, 1)).normalized()
+    base = node + Vector((math.cos(yaw), math.sin(yaw), 0))*R*0.6
+    tube("Shank", [node, base], [R*0.35, R*0.4], m['corn_stalk'], 5)
+    pts = [base + d*L*t for t in (0, 0.08, 0.35, 0.7, 0.92, 1.0)]
+    tube("Husk", pts, [R*0.55, R*0.95, R, R*0.85, R*0.45, R*0.12], m['corn_husk_ripe' if ripe else 'corn_husk'], 7)
+    tip = pts[-1]
+    for k in range(3):  # loose husk tips
+        card(L*0.22, R*0.9, m['corn_husk_ripe' if ripe else 'corn_husk'], pts[-2], yaw + TAU*k/3, 1.2, segs=2, curl=0.3, fold=0.2)
+    silk = 'corn_silk_dry' if ripe else 'corn_silk'
+    for k in range(6):
+        a = TAU*k/6 + 0.3; out = Vector((math.cos(a), math.sin(a), 0))
+        hang = -0.03 if ripe else 0.0
+        tube("Silk", [tip, tip + d*0.02 + out*0.012, tip + d*0.03 + out*0.03 + Vector((0, 0, hang - 0.012))], [0.0016, 0.0012, 0.0006], m[silk], 3)
+
+def corn_tassel(m, top, rnd, dry=False):
+    mat = m['corn_tassel_dry' if dry else 'corn_tassel']
+    tube("TasselSpike", [top, top + Vector((0.004, 0, 0.12)), top + Vector((0.01, 0.004, 0.2))], [0.0035, 0.0028, 0.0012], mat, 4)
+    for k in range(6):
+        a = TAU*k/6 + rnd.uniform(-.3, .3); out = Vector((math.cos(a), math.sin(a), 0)); b = top + Vector((0, 0, 0.02 + 0.012*k))
+        tube("TasselBranch", [b, b + out*0.06 + Vector((0, 0, 0.04)), b + out*0.11 + Vector((0, 0, 0.02)), b + out*0.14 + Vector((0, 0, -0.025))],
+             [0.0025, 0.0022, 0.0018, 0.001], mat, 3)
+
+def corn_plant(m, rnd, H, n, L0, L1, W, r0, tassel=None, ears=(), mats=None):
+    """Stalk with two-ranked arching strap leaves; optional tassel and ears (z fraction, L, R, ripe)."""
+    nodes = [Vector((0.004*math.sin(i*1.3), 0.004*math.cos(i*0.9), H*(i/n)**1.15)) for i in range(n + 1)]
+    tube("Stalk", nodes, [r0*(1 - 0.55*i/n) for i in range(n + 1)], m['corn_stalk'], 6)
+    a0 = rnd.uniform(0, TAU)
+    for i in range(n):
+        f = i/max(1, n - 1); yaw = a0 + (i % 2)*math.pi + 0.3*i + rnd.uniform(-.2, .2)
+        L = L0 + (L1 - L0)*math.sin(math.pi*(0.25 + 0.6*f)); mat = mats[i] if mats and i < len(mats) else 'corn_leaf'
+        b = nodes[i] + Vector((math.cos(yaw), math.sin(yaw), 0))*r0*0.8 + Vector((0, 0, 0.01))
+        strap(m, b, yaw, L, W*(1 - 0.3*f), 1.15 - 0.15*f, mat, droop=0.42 + 0.15*(1 - f), n=7)
+    if tassel is not None: corn_tassel(m, nodes[-1], rnd, dry=tassel)
+    for z, L, R, ripe in ears:
+        k = int(z*n); corn_ear(m, nodes[k] + Vector((0, 0, 0.02)), a0 + (k % 2)*math.pi + 0.3*k + 1.7, L, R, ripe, rnd)
+
+def corn_stage01(m, rnd):  # sprout: rolled spike and two narrow first leaves
+    tube("Spike", [Vector((0, 0, 0)), Vector((0, 0, 0.1)), Vector((0.004, 0, 0.16))], [0.005, 0.0035, 0.001], m['corn_leaf'], 4)
+    for yaw, L in ((0.3, 0.14), (0.3 + math.pi, 0.12), (1.9, 0.1)):
+        strap(m, Vector((0, 0, 0.02)), yaw, L, 0.024, 1.2, 'seedleaf', droop=0.4, n=4)
+
+def corn_stage02(m, rnd):  # knee-high leafy plant, stalk still short
+    corn_plant(m, rnd, 0.18, 6, 0.3, 0.42, 0.05, 0.011)
+
+def corn_stage03(m, rnd):  # tall stalk, pale tassel on top, young ear with blond silks
+    corn_plant(m, rnd, 1.45, 10, 0.42, 0.62, 0.065, 0.016, tassel=False, ears=((0.5, 0.17, 0.022, False),))
+
+def corn_stage04(m, rnd):  # dried tassel, plump ears with brown silks, lower leaves yellowing
+    corn_plant(m, rnd, 1.55, 10, 0.42, 0.64, 0.066, 0.017, tassel=True, ears=((0.45, 0.22, 0.03, True), (0.62, 0.18, 0.026, True)),
+               mats=('potato_leaf_dry', 'potato_leaf_y', 'potato_leaf_y'))
+
+def corn_harvest(m, rnd):  # ear with its husk peeled back, lying on its side
+    d = Vector((1, 0, 0)); c = Vector((0, 0, 0))
+    corn_cob(m, c, d, 0.18, 0.025, seg=14, rings=9)
+    tube("Stalk", [c + Vector((0.004, 0, 0)), c - Vector((0.025, 0, 0)), c - Vector((0.04, 0, -0.003))], [0.011, 0.009, 0.008], m['corn_husk_pale'], 6)
+    for yaw, L, rise, off in ((math.pi - 0.45, 0.15, 0.05, Vector((0.012, 0.02, -0.012))), (math.pi + 0.45, 0.16, 0.05, Vector((0.012, -0.02, -0.012))),
+                              (math.pi + 0.1, 0.14, 0.35, Vector((0.012, 0.0, 0.02)))):  # husk leaves peeled back past the base
+        strap(m, c + off, yaw, L, 0.06, rise, 'corn_husk_ripe', droop=0.25, n=5)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1959,6 +2052,13 @@ CROPS = {
         ("SM_Farm_Beans_Stage04", "Stage 4 · Pods, ready to pick", beans_stage04, "plot+stake"),
         ("SM_Farm_Beans_Harvest", "Harvested bean pods", beans_harvest, ""),
     ],
+    "corn": [
+        ("SM_Farm_Corn_Stage01", "Stage 1 · Sprout", multi(corn_stage01), "plot"),
+        ("SM_Farm_Corn_Stage02", "Stage 2 · Leafy stalk", multi(corn_stage02), "plot"),
+        ("SM_Farm_Corn_Stage03", "Stage 3 · Tassels and silks", multi(corn_stage03), "plot"),
+        ("SM_Farm_Corn_Stage04", "Stage 4 · Ripe ears, ready to pick", multi(corn_stage04), "plot"),
+        ("SM_Farm_Corn_Harvest", "Harvested corn ear", corn_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1968,7 +2068,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
