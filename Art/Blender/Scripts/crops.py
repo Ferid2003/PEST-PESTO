@@ -75,6 +75,9 @@ def cmats():
         radish_leaf=M("M_Plant_RadishLeaf", "#5E9A43", 0.6, sss=0.1), radish_stem=M("M_Plant_RadishStem", "#8DB565", 0.55),
         sp_leaf=M("M_Plant_SweetPotatoLeaf", "#4F8A3F", 0.55, sss=0.1), sp_stem=M("M_Plant_SweetPotatoStem", "#7A5A5A", 0.6),
         sweet_potato=M("M_Food_SweetPotato", "#93463F", 0.7), sp_flesh=M("M_Food_SweetPotatoFlesh", "#EE8A3A", 0.5),
+        pumpkin=M("M_Food_Pumpkin", "#E07A26", 0.45), pumpkin_young=M("M_Food_PumpkinYoung", "#5E7A35", 0.4),
+        pumpkin_young_stripe=M("M_Food_PumpkinYoungStripe", "#9DB46A", 0.4), pumpkin_stem=M("M_Plant_PumpkinStem", "#8A7E4E", 0.75),
+        pumpkin_leaf=M("M_Plant_PumpkinLeaf", "#4A7F3E", 0.65, sss=0.1), pumpkin_flower=M("M_Plant_FlowerPumpkin", "#F4A72A", 0.5, sss=0.2),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1232,18 +1235,19 @@ def runner(m, rnd, start, yaw, length, leafR, nodes, flowers=(), fruits=None, de
         f = 1 - 0.4*n/nodes
         d = (Vector((math.cos(a + side*1.2), math.sin(a + side*1.2), 0))*0.35 + Vector((0, 0, 1))).normalized()
         top = q + d*leafR*0.9
-        tube("Petiole", [q, q + d*leafR*0.5 + Vector((0, 0, 0.005)), top], [0.0028, 0.0025, 0.0022], m[stem_mat], 3)
+        tube("Petiole", [q, q + d*leafR*0.5 + Vector((0, 0, 0.005)), top], [w*(1.8 if kind == 'pumpkin' else 1) for w in (0.0028, 0.0025, 0.0022)], m[stem_mat], 3)
         vine_leaf(m, top, a + side*1.4 + rnd.uniform(-.3, .3), rnd.uniform(0.15, 0.45), leafR*f*rnd.uniform(0.9, 1.1), leaf_mat if isinstance(leaf_mat, str) else leaf_mat[n % len(leaf_mat)],
                   roll=rnd.uniform(-.25, .25), depth=depth, sharp=sharp, tip=tip)
         if tendrils and n % 2 == 0: tendril(m, q + Vector((0, 0, 0.005)), a - side*1.2, rnd, 0.04)
         if n in flowers:
             c = q + Vector((0, 0, 0.035)); tube("Pedicel", [q, c], [0.0015, 0.0013], m['melon_stem'], 3)
-            cuc_flower(m, c, Vector((math.cos(a - side), math.sin(a - side), 1.2)), 0.024)
+            cuc_flower(m, c, Vector((math.cos(a - side), math.sin(a - side), 1.2)), 0.045 if kind == 'pumpkin' else 0.024)
         if fruits and n in fruits:
             L, R = fruits[n]; off = Vector((math.cos(a - side*1.4), math.sin(a - side*1.4), 0))
             c = q + off*(R*1.1); c.z = start.z - 0.012
             tube("Peduncle", [q + Vector((0, 0, 0.004)), c + off*(-R*0.6) + Vector((0, 0, R*0.6))], [0.003, 0.0028], m['melon_stem'], 4)
             if kind == 'wm': wm_body(m, c, a + rnd.uniform(-.4, .4), L, R, seg=18 if L < 0.15 else 24, rings=8 if L < 0.15 else 10, spot=L > 0.2)
+            elif kind == 'pumpkin': pumpkin_body(m, c, R, ripe=R > 0.07, seed=n, yaw=rnd.uniform(0, TAU))
             else: melon_body(m, c, a + rnd.uniform(-.4, .4), R, ripe=R > 0.05, seed=n)
     return pts
 
@@ -1638,6 +1642,73 @@ def sweetpotato_harvest(m, rnd):  # one sweet potato lying on its side
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- pumpkin ----------
+def pumpkin_body(m, c, R, ripe=True, seed=0, yaw=0.0, seg=24, rings=10, ribs=10):
+    """Ribbed pumpkin sitting on the ground at c, with a woody curling stalk on top."""
+    rr = random.Random(seed); bm = bmesh.new(); vs = []
+    sq = 0.72 if ripe else 0.85
+    for k in range(rings + 1):
+        ph = math.pi*k/rings; ring = []
+        for i in range(seg):
+            th = TAU*i/seg
+            groove = 1 - 0.14*abs(math.sin(ribs*th/2))**0.6 if ripe else 1 - 0.03*abs(math.sin(ribs*th/2))
+            dimple = 1 - 0.35*max(0.0, math.cos(ph))**6  # sunken top and bottom
+            r = R*math.sin(ph)*groove
+            ring.append(bm.verts.new((r*math.cos(th), r*math.sin(th), R*sq*math.cos(ph)*dimple)))
+        vs.append(ring)
+    for k in range(rings):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])); f.smooth = True
+            if not ripe: f.material_index = 1 if (i*ribs//seg) % 2 and abs(math.sin(ribs*TAU*(i + 0.5)/seg/2)) < 0.5 else 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("Pumpkin", bm, [m['pumpkin']] if ripe else [m['pumpkin_young'], m['pumpkin_young_stripe']])
+    z0 = R*sq*(1 - 0.35)  # bottom is dimpled
+    o.location = c + Vector((0, 0, R*sq*0.78)); o.rotation_euler = (0, 0, yaw)
+    top = c + Vector((0, 0, R*sq*0.78 + R*sq*0.62))
+    d = Vector((math.cos(yaw), math.sin(yaw), 0))
+    sr = R*0.1 + 0.002
+    tube("Stalk", [top - Vector((0, 0, R*0.05)), top + Vector((0, 0, R*0.18)), top + d*R*0.12 + Vector((0, 0, R*0.3))],
+         [sr*1.25, sr, sr*0.85], m['pumpkin_stem'], 6 if R < 0.1 else 8)
+    return o
+
+PK = dict(depth=0.3, sharp=1.2, kind='pumpkin', leaf_mat='pumpkin_leaf')
+
+def pk(fn):  # pumpkin flowers are orange-yellow
+    def build(m, rnd):
+        m2 = dict(m); m2['flower'] = m['pumpkin_flower']; return fn(m2, rnd)
+    return build
+
+def pumpkin_stage01(m, rnd):  # sprout: big oval seed leaves and a first lobed leaf
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.002, 0, 0.03)), Vector((0, 0, 0.05))], [0.0045, 0.004, 0.0036], m['melon_stem'], 5)
+    for side in (0.3, 0.3 + math.pi):
+        card(0.045, 0.028, m['seedleaf'], Vector((0, 0, 0.05)), side, 0.15, segs=3, curl=0.15, fold=0.2)
+    vine_leaf(m, Vector((0, 0, 0.055)), 1.9, 0.55, 0.032, 'pumpkin_leaf', depth=0.3, sharp=1.2)
+
+def pumpkin_stage02(m, rnd):  # short runners with big leaves
+    for yaw in (0.4, 2.5, 4.5):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.24, 0.11, 3, **PK)
+
+def pumpkin_stage03(m, rnd):  # runners spread, big orange-yellow flowers, small green pumpkins
+    for k, yaw in enumerate((0.4, 2.0, 3.6, 5.1)):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.38, 0.15, 4, flowers=(2, 4) if k % 2 == 0 else (1,),
+               fruits={4: (0, 0.065)} if k in (1, 3) else None, **PK)
+
+def pumpkin_stage04(m, rnd):  # two big orange pumpkins among the leaves
+    for k, yaw in enumerate((0.3, 1.55, 2.8, 4.05, 5.3)):
+        kw = dict(PK)
+        if k == 2: kw['leaf_mat'] = ('pumpkin_leaf', 'potato_leaf_y')
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.44, 0.17, 5, flowers=(4,) if k % 2 else (),
+               fruits={3: (0, 0.14)} if k in (0, 3) else None, **kw)
+
+def pumpkin_harvest(m, rnd):  # one ripe pumpkin with its stalk
+    pumpkin_body(m, Vector((0, 0, 0)), 0.15, ripe=True, seed=2, yaw=0.6, seg=40, rings=16)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1778,6 +1849,13 @@ CROPS = {
         ("SM_Farm_SweetPotato_Stage04", "Stage 4 · Tubers showing, ready to dig", sweetpotato_stage04, "plot"),
         ("SM_Farm_SweetPotato_Harvest", "Harvested sweet potato", sweetpotato_harvest, ""),
     ],
+    "pumpkin": [
+        ("SM_Farm_Pumpkin_Stage01", "Stage 1 · Sprout", pk(pumpkin_stage01), "plot"),
+        ("SM_Farm_Pumpkin_Stage02", "Stage 2 · Spreading vine", pk(pumpkin_stage02), "plot"),
+        ("SM_Farm_Pumpkin_Stage03", "Stage 3 · Flowers, small green fruit", pk(pumpkin_stage03), "plot"),
+        ("SM_Farm_Pumpkin_Stage04", "Stage 4 · Orange, ready to cut", pk(pumpkin_stage04), "plot"),
+        ("SM_Farm_Pumpkin_Harvest", "Harvested pumpkin", pumpkin_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1787,7 +1865,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
