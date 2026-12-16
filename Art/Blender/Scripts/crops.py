@@ -53,6 +53,9 @@ def cmats():
         bell_red=M("M_Food_BellPepperRed", "#C42F25", 0.2), bell_yellow=M("M_Food_BellPepperYellow", "#F2B425", 0.2),
         bell_green=M("M_Food_BellPepperGreen", "#3F7A2A", 0.2), chili_red=M("M_Food_PeperoncinoRed", "#B8231C", 0.25),
         chili_green=M("M_Food_PeperoncinoGreen", "#4E8A2E", 0.3), friggi=M("M_Food_Friggitello", "#A9BF55", 0.25),
+        egg_leaf=M("M_Plant_EggplantLeaf", "#557A4E", 0.75, sss=0.1), egg_stem=M("M_Plant_EggplantStem", "#5E4A5A", 0.6),
+        egg_flower=M("M_Plant_FlowerPurple", "#B9A0E6", 0.5, sss=0.2), egg_calyx=M("M_Plant_EggplantCalyx", "#5F7F45", 0.7),
+        eggplant=M("M_Food_Eggplant", "#3A1E3C", 0.15), eggplant_young=M("M_Food_EggplantYoung", "#6E3F78", 0.2),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1037,26 +1040,28 @@ def pepper_fruit(m, node, kind, mat, rnd, d=None, seed=0, hi=False):
     cal.matrix_basis = Matrix.Translation(c) @ (-d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
     return pepper_body(m, c + d*R*0.1, d, L, R, mat, prof, seed=seed, **kw)
 
-def pepper_flower(m, node, rnd, size=0.012):
+def pepper_flower(m, node, rnd, size=0.012, mat='pepper_flower', center=None):
     d = Vector((rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), -1)).normalized()  # nodding flower
     c = node + d*0.015 + Vector((0, 0, 0.012))
     tube("Pedicel", [node, node + Vector((0, 0, 0.014)), c], [0.0012, 0.0011, 0.001], m['pepper_stem'], 3)
     R = Matrix.Translation(c) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
     for k in range(5):
-        o = card(size, size*0.7, m['pepper_flower'], Vector((0, 0, 0)), TAU*k/5, 0.45, segs=2, curl=-0.2, fold=0.1)
+        o = card(size, size*0.7, m[mat], Vector((0, 0, 0)), TAU*k/5, 0.45, segs=2, curl=-0.2, fold=0.1)
         o.matrix_basis = R @ o.matrix_basis
+    if center:
+        cc = prim("cone", m[center], vertices=5, radius1=size*0.22, radius2=0.0, depth=size*0.5); cc.matrix_basis = R @ Matrix.Translation((0, 0, size*0.2))
 
-def pepper_branch(m, rnd, p, d, l, level, leafL, r, forks, tips, leaf_mat='pepper_leaf'):
+def pepper_branch(m, rnd, p, d, l, level, leafL, r, forks, tips, leaf_mat='pepper_leaf', stem_mat='pepper_stem', wr=0.5):
     end = p + d*l
-    tube("Branch", [p, (p + end)/2 + Vector((0, 0, 0.004)), end], [r, r*0.9, r*0.8], m['pepper_stem'], 4)
+    tube("Branch", [p, (p + end)/2 + Vector((0, 0, 0.004)), end], [r, r*0.9, r*0.8], m[stem_mat], 4)
     y0 = rnd.uniform(0, TAU)
     for k, t in enumerate((0.3, 0.6, 0.92)):  # alternate glossy leaves along the branch
         yaw = y0 + k*2.4
-        card(leafL*rnd.uniform(0.9, 1.1), leafL*0.5, m[leaf_mat], p + (end - p)*t, yaw, rnd.uniform(-0.25, 0.25), segs=2, curl=0.3, fold=0.4)
+        card(leafL*rnd.uniform(0.9, 1.1), leafL*wr, m[leaf_mat], p + (end - p)*t, yaw, rnd.uniform(-0.25, 0.25), segs=2 if wr < 0.6 else 3, curl=0.3, fold=0.4)
     if level == 0:
         tips.append(end)
         for k in range(4):  # terminal tuft
-            card(leafL*0.75, leafL*0.38, m[leaf_mat], end, y0 + k*1.6, 0.45, segs=2, curl=0.25, fold=0.4)
+            card(leafL*0.75, leafL*wr*0.76, m[leaf_mat], end, y0 + k*1.6, 0.45, segs=2, curl=0.25, fold=0.4)
         return
     forks.append(end)
     az = rnd.uniform(0, TAU)
@@ -1065,17 +1070,17 @@ def pepper_branch(m, rnd, p, d, l, level, leafL, r, forks, tips, leaf_mat='peppe
         if axis.length < 1e-4: axis = Vector((1, 0, 0))
         nd = (Matrix.Rotation(sgn*rnd.uniform(0.6, 0.85), 3, axis.normalized()) @ d)
         nd = (nd + Vector((0, 0, 0.05))).normalized()
-        pepper_branch(m, rnd, end, nd, l*0.78, level - 1, leafL, r*0.72, forks, tips, leaf_mat)
+        pepper_branch(m, rnd, end, nd, l*0.78, level - 1, leafL, r*0.72, forks, tips, leaf_mat, stem_mat, wr)
 
-def pepper_bush(m, rnd, H, levels, leafL, r0=0.007):
+def pepper_bush(m, rnd, H, levels, leafL, r0=0.007, leaf_mat='pepper_leaf', stem_mat='pepper_stem', wr=0.5):
     """Pepper plant: a short main stem that forks in two again and again (Y-shaped branching)."""
     stem = H*0.18
-    tube("Stem", [Vector((0, 0, 0)), Vector((0.003, 0, stem*0.5)), Vector((0, 0, stem))], [r0, r0*0.92, r0*0.85], m['pepper_stem'], 5)
-    card(leafL*0.9, leafL*0.45, m['pepper_leaf'], Vector((0, 0, stem*0.55)), rnd.uniform(0, TAU), 0.0, segs=3, curl=0.3, fold=0.35)
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.003, 0, stem*0.5)), Vector((0, 0, stem))], [r0, r0*0.92, r0*0.85], m[stem_mat], 5)
+    card(leafL*0.9, leafL*wr*0.9, m[leaf_mat], Vector((0, 0, stem*0.55)), rnd.uniform(0, TAU), 0.0, segs=3, curl=0.3, fold=0.35)
     forks, tips = [Vector((0, 0, stem))], []
     if levels < 1: return forks, tips
     l = (H - stem)/(1 + 0.78 + 0.78**2)*1.25 if levels >= 3 else (H - stem)/(1 + 0.78)*1.15
-    pepper_branch(m, rnd, Vector((0, 0, stem)), Vector((0.08, 0, 1)).normalized(), l, levels - 1, leafL, r0*0.8, forks, tips)
+    pepper_branch(m, rnd, Vector((0, 0, stem)), Vector((0.08, 0, 1)).normalized(), l, levels - 1, leafL, r0*0.8, forks, tips, leaf_mat, stem_mat, wr)
     return forks, tips
 
 def pepper_stage01(m, rnd):  # sprout: two narrow seed leaves and the first pair of true leaves
@@ -1120,6 +1125,56 @@ def pepper_harvest(kind, mat):
         zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
         for ob in obs: ob.location.z -= zmin
     return build
+
+
+# ---------- eggplant ----------
+def egg_prof(t):  # teardrop: narrow shoulder, full rounded bottom
+    r = 0.5 + 0.5*math.sin(min(1, t/0.72)*math.pi/2)
+    if t > 0.72: r *= math.sqrt(max(0.0, 1 - ((t - 0.72)/0.28)**2))
+    return max(r, 0.04)
+
+def eggplant_fruit(m, node, L, R, mat, rnd, d=None, seed=0, hi=False):
+    d = (d or Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), -1))).normalized(); up = Vector((0, 0, 1))
+    c = node + (d*0.5 + up*0.5).normalized()*0.03
+    tube("Stalk", [node, (node + c)/2 + up*0.01, c], [0.005, 0.0048, 0.0045], m['egg_calyx'], 5)
+    body = pepper_body(m, c + d*R*0.15, d, L, R, mat, egg_prof, seed=seed, wrinkle=0.0, seg=20 if hi else 10, rings=12 if hi else 7)
+    Rm = Matrix.Translation(c) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    cap = prim("cone", m['egg_calyx'], vertices=10 if hi else 6, radius1=R*0.62, radius2=R*0.18, depth=R*0.5)
+    cap.matrix_basis = Rm @ Matrix.Translation((0, 0, R*0.3)) @ Matrix.Rotation(math.pi, 4, 'X')
+    for k in range(5):  # spiky sepals folding down over the shoulder
+        o = card(R*1.15, R*0.42, m['egg_calyx'], Vector((0, 0, 0)), TAU*k/5 + seed, 0.55, segs=2, curl=0.45, fold=0.2)
+        o.matrix_basis = Rm @ Matrix.Translation((0, 0, R*0.35)) @ Matrix.Rotation(math.pi, 4, 'X') @ o.matrix_basis
+    return body
+
+def eggplant_stage01(m, rnd):  # sprout: two oval seed leaves on a purple stem
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.002, 0, 0.03)), Vector((0, 0, 0.05))], [0.003, 0.0027, 0.0024], m['egg_stem'], 5)
+    for side in (0.3, 0.3 + math.pi):
+        card(0.035, 0.018, m['seedleaf'], Vector((0, 0, 0.05)), side, 0.2, segs=3, curl=0.2, fold=0.2)
+    for side in (0.3 + math.pi/2, 0.3 - math.pi/2):
+        card(0.035, 0.024, m['egg_leaf'], Vector((0, 0, 0.052)), side, 0.65, segs=3, curl=0.2, fold=0.35)
+
+EGG = dict(leaf_mat='egg_leaf', stem_mat='egg_stem', wr=0.68)
+
+def eggplant_stage02(m, rnd):  # young bush with broad leaves
+    pepper_bush(m, rnd, 0.22, 2, 0.09, r0=0.006, **EGG)
+
+def eggplant_stage03(m, rnd):  # purple star flowers and a first small fruit
+    forks, tips = pepper_bush(m, rnd, 0.42, 3, 0.12, r0=0.008, **EGG)
+    for f in forks[1:] + tips[::2]: pepper_flower(m, f, rnd, 0.042, 'egg_flower', 'flower')
+    eggplant_fruit(m, forks[1], 0.06, 0.014, 'eggplant_young', rnd, seed=1)
+
+def eggplant_stage04(m, rnd):  # glossy dark fruits hanging under the leaves, ready to pick
+    forks, tips = pepper_bush(m, rnd, 0.6, 3, 0.14, r0=0.01, **EGG)
+    for i, f in enumerate(forks[1:4]):
+        eggplant_fruit(m, f, (0.17, 0.15, 0.14)[i], (0.034, 0.031, 0.03)[i], 'eggplant', rnd, seed=i)
+    for t in tips[::3]: pepper_flower(m, t, rnd, 0.032, 'egg_flower', 'flower')
+
+def eggplant_harvest(m, rnd):  # one eggplant lying on its side, cap and stalk on
+    eggplant_fruit(m, Vector((-0.1, 0, 0.04)), 0.17, 0.036, 'eggplant', random.Random(2), d=Vector((1, 0, -0.08)), seed=4, hi=True)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
 
 CROPS = {
     "tomato": [
@@ -1202,6 +1257,13 @@ CROPS = {
          ("SM_Farm_Pepper_Bell_Green_Harvest", "Bell pepper · green", pepper_harvest("bell", "bell_green"), ""),
          ("SM_Farm_Pepper_Peperoncino_Harvest", "Peperoncino", pepper_harvest("chili", "chili_red"), ""),
          ("SM_Farm_Pepper_Friggitello_Harvest", "Friggitello", pepper_harvest("friggi", "friggi"), "")],
+    "eggplant": [
+        ("SM_Farm_Eggplant_Stage01", "Stage 1 · Sprout", multi(eggplant_stage01), "plot"),
+        ("SM_Farm_Eggplant_Stage02", "Stage 2 · Young bush", multi(eggplant_stage02), "plot"),
+        ("SM_Farm_Eggplant_Stage03", "Stage 3 · Purple flowers", multi(eggplant_stage03), "plot"),
+        ("SM_Farm_Eggplant_Stage04", "Stage 4 · Ripe, ready to pick", multi(eggplant_stage04), "plot"),
+        ("SM_Farm_Eggplant_Harvest", "Harvested eggplant", eggplant_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1211,7 +1273,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
