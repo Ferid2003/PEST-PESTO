@@ -1,0 +1,111 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "vanilla": [
+  {
+   "name": "SM_Farm_Vanilla_Stage01",
+   "tris": 227,
+   "dims_m": [
+    0.145,
+    0.181,
+    0.293
+   ],
+   "label": "Stage 1 \u00b7 Rooted cutting",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Vanilla_Stage02",
+   "tris": 379,
+   "dims_m": [
+    0.152,
+    0.198,
+    0.603
+   ],
+   "label": "Stage 2 \u00b7 Climbing vine",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Vanilla_Stage03",
+   "tris": 1833,
+   "dims_m": [
+    0.38,
+    0.296,
+    1.202
+   ],
+   "label": "Stage 3 \u00b7 Looped vine in flower",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Vanilla_Stage04",
+   "tris": 2987,
+   "dims_m": [
+    0.374,
+    0.292,
+    1.202
+   ],
+   "label": "Stage 4 \u00b7 Green pods, ready to pick",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Vanilla_Harvest",
+   "tris": 558,
+   "dims_m": [
+    0.194,
+    0.055,
+    0.017
+   ],
+   "label": "Harvested green vanilla pods",
+   "on_plot": ""
+  }
+ ]
+}

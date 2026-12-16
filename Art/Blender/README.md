@@ -6,7 +6,7 @@ Assets made in Blender for Pest & Pesto, following the master art direction.
 |---|---|
 | `Dishes/` | Finished dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad |
 | `Plants/` | Potted basil, lemon tree, olive tree, fruiting tomato plant |
-| `Crops/` | Crop growth stages (`Tomato/`, `Cabbage/`, `Beet/`, `Potato/`, `Onion/`, `Carrot/`, `Rice/`, `Grapevine/` with `Grapevine/Varieties/`, `Basil/`, `Cucumber/`, `Garlic/`, `Pepper/`, `Eggplant/`, `Watermelon/`, `Melon/`, `RedCabbage/`, `Lettuce/`, `SpringOnion/`, `Radish/`, `SweetPotato/`, `Pumpkin/`, `Beans/`, `Corn/`, `Mushroom/` with `Champignon/`, `Porcini/`, `Chanterelle/`, `Truffle/`), plus shared soil plot, paddy, stake, vine trellis and mushroom log (`Shared/`). Each crop has a `Previews/sheet.png` |
+| `Crops/` | Crop growth stages (`Tomato/`, `Cabbage/`, `Beet/`, `Potato/`, `Onion/`, `Carrot/`, `Rice/`, `Grapevine/` with `Grapevine/Varieties/`, `Basil/`, `Cucumber/`, `Garlic/`, `Pepper/`, `Eggplant/`, `Watermelon/`, `Melon/`, `RedCabbage/`, `Lettuce/`, `SpringOnion/`, `Radish/`, `SweetPotato/`, `Pumpkin/`, `Beans/`, `Corn/`, `Mushroom/` with `Champignon/`, `Porcini/`, `Chanterelle/`, `Truffle/`, `Vanilla/`), plus shared soil plot, paddy, stake, vine trellis and mushroom log (`Shared/`). Each crop has a `Previews/sheet.png` |
 | `Previews/` | `design_sheet.png` (all assets side by side) and `report.json` (triangle counts, sizes, materials) |
 | `Scripts/` | Python scripts that build, export and render the assets |
 | `ASSET_LIST.md` | The plan: what's done and what's next |
@@ -22,6 +22,6 @@ pip install bpy pillow
 python Scripts/build_assets.py <output-folder>                 # all assets
 ONLY=P2,P3 python Scripts/build_assets.py <output-folder>      # selected assets
 python Scripts/contact_sheet.py <output-folder>
-python Scripts/crops.py <tomato|cabbage|beet|potato|onion|carrot|rice|grapevine|grapevarieties|basil|cucumber|garlic|pepper|eggplant|watermelon|melon|redcabbage|lettuce|springonion|radish|sweetpotato|pumpkin|beans|corn|champignon|porcini|chanterelle|truffle> <output-folder>       # one crop: stages, shared plot/stake, previews
+python Scripts/crops.py <tomato|cabbage|beet|potato|onion|carrot|rice|grapevine|grapevarieties|basil|cucumber|garlic|pepper|eggplant|watermelon|melon|redcabbage|lettuce|springonion|radish|sweetpotato|pumpkin|beans|corn|champignon|porcini|chanterelle|truffle|vanilla> <output-folder>       # one crop: stages, shared plot/stake, previews
 python Scripts/crop_sheet.py <output-folder>/Tomato
 ```
