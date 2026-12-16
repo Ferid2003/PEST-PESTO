@@ -64,6 +64,10 @@ def cmats():
         melon_rib=M("M_Food_MelonRib", "#9DA562", 0.65), melon_young=M("M_Food_MelonYoung", "#7FA04E", 0.45),
         melon_flesh=M("M_Food_MelonFlesh", "#F0913A", 0.45, sss=0.15), melon_seedbed=M("M_Food_MelonSeedbed", "#E8B366", 0.6),
         melon_seed=M("M_Food_MelonSeed", "#F1E3BE", 0.5),
+        rcab=M("M_Plant_RedCabbageLeaf", "#5E5A86", 0.5, sss=0.1), rcab_light=M("M_Plant_RedCabbageLeafLight", "#7A6E9E", 0.45, sss=0.1),
+        rhead_out=M("M_Food_RedCabbageOuter", "#6A3E7E", 0.4, sss=0.1), rhead_in=M("M_Food_RedCabbageInner", "#823F86", 0.4, sss=0.1),
+        rrib=M("M_Plant_RedCabbageRib", "#CDB9DA", 0.45), rcab_seed=M("M_Plant_RedCabbageSeedleaf", "#7E8E5A", 0.5, sss=0.1),
+        rcab_white=M("M_Food_RedCabbageWhite", "#EEE6EE", 0.5),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1383,6 +1387,51 @@ def melon_slice(m, rnd):  # crescent wedge lying on its rind: orange flesh, seed
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- red cabbage ----------
+RED = {'cab': 'rcab', 'cab_light': 'rcab_light', 'head_out': 'rhead_out', 'head_in': 'rhead_in', 'rib': 'rrib', 'seedleaf': 'rcab_seed'}
+
+def recolor(fn, swap=RED):
+    """Build with the cabbage functions, but with every cabbage material swapped for its red-cabbage one."""
+    def build(m, rnd):
+        m2 = dict(m)
+        for a, b in swap.items(): m2[a] = m[b]
+        return fn(m2, rnd)
+    return build
+
+def red_cabbage_half(m, rnd):  # head cut in half, cut face up: thin wavy white veins on purple
+    r, S = 0.11, 40
+    bm = bmesh.new(); mats = ['rhead_out', 'rhead_in', 'rcab_white']
+    c = bm.verts.new((0, 0, 0)); rim = [bm.verts.new((r*math.cos(TAU*i/S), r*math.sin(TAU*i/S)*0.95, 0)) for i in range(S)]
+    for i in range(S):  # flat purple cut face
+        f = bm.faces.new((c, rim[i], rim[(i+1) % S])); f.material_index = 1
+    dome = [rim]
+    for k in range(1, 7):  # rounded back, below the cut face
+        ph = math.pi/2*k/6
+        dome.append([bm.verts.new((r*math.cos(ph)*math.cos(TAU*i/S), r*math.cos(ph)*math.sin(TAU*i/S)*0.95, -r*0.85*math.sin(ph))) for i in range(S)])
+    for k in range(6):
+        for i in range(S):
+            j = (i+1) % S; f = bm.faces.new((dome[k][j], dome[k][i], dome[k+1][i], dome[k+1][j])); f.smooth = True; f.material_index = 0
+    rr = random.Random(11)
+    for k in range(9):  # nested leaf layers: wavy white arcs, each with a gap
+        base = 0.17 + 0.088*k; w = 0.02 + 0.002*k; gap = rr.uniform(0, TAU); span = TAU*rr.uniform(0.7, 0.92); n = 36
+        ph1, ph2 = rr.uniform(0, TAU), rr.uniform(0, TAU)
+        rows = []
+        for i in range(n + 1):
+            th = gap + span*i/n
+            rad = r*base*(1 + 0.08*math.sin(3*th + ph1) + 0.04*math.sin(7*th + ph2))
+            a = Vector((math.cos(th), math.sin(th)*0.95, 0))
+            rows.append((bm.verts.new(a*rad + Vector((0, 0, 0.0006))), bm.verts.new(a*(rad + r*w) + Vector((0, 0, 0.0006)))))
+        for i in range(n):
+            f = bm.faces.new((rows[i][0], rows[i][1], rows[i+1][1], rows[i+1][0])); f.material_index = 2
+    core = [Vector((-0.012, -0.004, 0)), Vector((0.03, -0.01, 0)), Vector((0.03, 0.01, 0)), Vector((-0.012, 0.004, 0))]
+    f = bm.faces.new([bm.verts.new(v + Vector((0, 0, 0.0008))) for v in core]); f.material_index = 2
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:  # cut face and veins must face up
+        if f.material_index in (1, 2) and f.normal.z < 0: f.normal_flip()
+    o = new_obj("Half", bm, [m[k] for k in mats]); o.location = (0, 0, r*0.85 - 0.004)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1487,6 +1536,14 @@ CROPS = {
         ("SM_Farm_Melon_Harvest", "Harvested melon", melon_harvest, ""),
         ("SM_Food_Melon_Slice", "Melon slice", melon_slice, ""),
     ],
+    "redcabbage": [
+        ("SM_Farm_RedCabbage_Stage01", "Stage 1 · Seedling", recolor(cabbage_stage01), "plot"),
+        ("SM_Farm_RedCabbage_Stage02", "Stage 2 · Leafy rosette", recolor(cabbage_stage02), "plot"),
+        ("SM_Farm_RedCabbage_Stage03", "Stage 3 · Head forming", recolor(cabbage_stage03), "plot"),
+        ("SM_Farm_RedCabbage_Stage04", "Stage 4 · Mature, ready to cut", recolor(cabbage_stage04), "plot"),
+        ("SM_Farm_RedCabbage_Harvest", "Harvested red cabbage", recolor(cabbage_harvest), ""),
+        ("SM_Food_RedCabbage_Half", "Red cabbage, cut in half", red_cabbage_half, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1496,8 +1553,8 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
-DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
 
