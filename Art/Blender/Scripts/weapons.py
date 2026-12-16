@@ -50,11 +50,11 @@ def worn(name, hexc, edge_hex, rough, metal, chip=0.5, grain=0.04):
 
 def wmats():
     MATS.clear()
-    return dict(
+    d = dict(
         metal=worn("M_Weapon_Gunmetal", "#16181B", "#6E737A", 0.34, 0.85),
         dark=worn("M_Weapon_SteelDark", "#0C0D0F", "#5A5F66", 0.28, 0.9, chip=0.35),
         steel=worn("M_Weapon_SteelPolished", "#5E636A", "#B5BAC0", 0.2, 1.0, chip=0.2, grain=0.01),
-        poly=worn("M_Weapon_Polymer", "#050506", "#26272A", 0.42, 0.0, chip=0.6, grain=0.12),
+        poly=worn("M_Weapon_Polymer", "#050506", "#26272A", 0.55, 0.0, chip=0.6, grain=0.12),
         rubber=M("M_Weapon_Rubber", "#08090A", 0.9),
         cut=M("M_Weapon_Interior", "#050506", 0.6, 0.5),
         brass=worn("M_Weapon_Brass", "#8C6230", "#E0A556", 0.32, 1.0, chip=0.8, grain=0.01),
@@ -65,6 +65,8 @@ def wmats():
         glass=glassm("M_Weapon_CellGlass"),
         glowdim=emis("M_Weapon_GlowCore", "#C00C06", 1.6),
     )
+    d['poly'].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.22
+    return d
 
 def glassm(name):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
