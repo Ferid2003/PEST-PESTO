@@ -1,0 +1,112 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "melon": [
+  {
+   "name": "SM_Farm_Melon_Stage01",
+   "tris": 99,
+   "dims_m": [
+    0.058,
+    0.047,
+    0.058
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Melon_Stage02",
+   "tris": 1044,
+   "dims_m": [
+    0.45,
+    0.454,
+    0.089
+   ],
+   "label": "Stage 2 \u00b7 Runners creeping",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Melon_Stage03",
+   "tris": 4274,
+   "dims_m": [
+    0.828,
+    0.759,
+    0.126
+   ],
+   "label": "Stage 3 \u00b7 Flowers, small fruit",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Melon_Stage04",
+   "tris": 5754,
+   "dims_m": [
+    0.928,
+    0.871,
+    0.145
+   ],
+   "label": "Stage 4 \u00b7 Ripe, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Melon_Harvest",
+   "tris": 1111,
+   "dims_m": [
+    0.183,
+    0.147,
+    0.142
+   ],
+   "label": "Harvested melon",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_Melon_Slice",
+   "tris": 776,
+   "dims_m": [
+    0.162,
+    0.065,
+    0.075
+   ],
+   "label": "Melon slice",
+   "on_plot": ""
+  }
+ ]
+}
