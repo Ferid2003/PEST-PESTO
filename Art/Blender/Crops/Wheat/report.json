@@ -1,0 +1,111 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "wheat": [
+  {
+   "name": "SM_Farm_Wheat_Stage01",
+   "tris": 324,
+   "dims_m": [
+    0.705,
+    0.669,
+    0.1
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Wheat_Stage02",
+   "tris": 756,
+   "dims_m": [
+    0.991,
+    0.971,
+    0.239
+   ],
+   "label": "Stage 2 \u00b7 Green tillers",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Wheat_Stage03",
+   "tris": 4428,
+   "dims_m": [
+    1.02,
+    1.042,
+    0.948
+   ],
+   "label": "Stage 3 \u00b7 Heading, green ears",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Wheat_Stage04",
+   "tris": 4428,
+   "dims_m": [
+    1.036,
+    1.013,
+    0.996
+   ],
+   "label": "Stage 4 \u00b7 Golden, ready to cut",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Wheat_Harvest",
+   "tris": 1486,
+   "dims_m": [
+    0.482,
+    0.455,
+    0.522
+   ],
+   "label": "Wheat sheaf",
+   "on_plot": ""
+  }
+ ]
+}
