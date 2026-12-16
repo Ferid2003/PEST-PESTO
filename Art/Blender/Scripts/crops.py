@@ -71,6 +71,8 @@ def cmats():
         lettuce=M("M_Plant_LettuceLeaf", "#5FA03F", 0.5, sss=0.15), lettuce_light=M("M_Food_LettuceHeart", "#A6CF63", 0.45, sss=0.15),
         lettuce_rib=M("M_Plant_LettuceRib", "#E4F0C2", 0.45),
         scallion=M("M_Plant_SpringOnionLeaf", "#4E9A45", 0.45, sss=0.15), scallion_white=M("M_Food_SpringOnionWhite", "#EEF1DC", 0.45, sss=0.15), scallion_pale=M("M_Food_SpringOnionPale", "#B9D58A", 0.45, sss=0.15),
+        radish=M("M_Food_Radish", "#D7304A", 0.35), radish_white=M("M_Food_RadishWhite", "#F3EEE6", 0.45, sss=0.1),
+        radish_leaf=M("M_Plant_RadishLeaf", "#5E9A43", 0.6, sss=0.1), radish_stem=M("M_Plant_RadishStem", "#8DB565", 0.55),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -238,8 +240,8 @@ def broad_leaf(name, L, W, mat, nl=6, nw=3, cup=0.3, curl=0.2, wave=0.0, seed=0)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return new_obj(name, bm, [mat])
 
-def cabbage_leaf(m, pos, yaw, elev, L, W, mat, cup=0.3, curl=0.2, wave=0.0, rib=True, seed=0, rib_mat='rib'):
-    o = broad_leaf("CLeaf", L, W, mat, cup=cup, curl=curl, wave=wave, seed=seed)
+def cabbage_leaf(m, pos, yaw, elev, L, W, mat, cup=0.3, curl=0.2, wave=0.0, rib=True, seed=0, rib_mat='rib', nl=6, nw=3):
+    o = broad_leaf("CLeaf", L, W, mat, nl=nl, nw=nw, cup=cup, curl=curl, wave=wave, seed=seed)
     place(o, tuple(pos), (0, -elev, yaw))
     if rib:  # pale midrib along the leaf, follows the same bend
         R = Euler((0, -elev, yaw), 'XYZ').to_matrix()
@@ -1527,6 +1529,67 @@ def springonion_harvest(m, rnd):  # bunch of six pulled spring onions tied with 
     for o in bpy.context.scene.objects:
         if o not in before: o.matrix_world = R @ o.matrix_world
 
+
+# ---------- radish ----------
+def radish_root(m, c, r, hi=False):
+    """Round scarlet radish with a white tip and a thin white tail; c is the centre of the ball."""
+    s = prim("uv_sphere", m['radish'], radius=r, segments=14 if hi else 10, ring_count=9 if hi else 7); place(s, tuple(c), scale=(1, 1, 0.92))
+    tip = prim("uv_sphere", m['radish_white'], radius=r*0.55, segments=10 if hi else 8, ring_count=5 if hi else 4)
+    place(tip, tuple(c + Vector((0, 0, -r*0.6))), scale=(1, 1, 0.8))
+    tail = [c + Vector((0, 0, -r*0.95)), c + Vector((0.002, 0, -r*1.8)), c + Vector((0.004, 0.002, -r*2.8))]
+    tube("Tail", tail, [r*0.18, r*0.07, r*0.02], m['radish_white'], 5 if hi else 4)
+
+def radish_leaf(m, crown, yaw, elev, L, seed=0, nl=4, nw=2):
+    """Rough lobed radish leaf: green stalk, two small side lobes, a big rounded end lobe."""
+    d = Vector((math.cos(elev)*math.cos(yaw), math.cos(elev)*math.sin(yaw), math.sin(elev)))
+    P = lambda t: crown + d*L*t + Vector((0, 0, -0.25*L*t*t))
+    tube("Stalk", [P(0), P(0.25), P(0.5)], [0.0022*L/0.1 + 0.0006, 0.0018*L/0.1 + 0.0005, 0.0014*L/0.1 + 0.0004], m['radish_stem'], 4)
+    tang = (P(0.5) - P(0.4)).normalized(); e = math.asin(max(-1, min(1, tang.z)))
+    for side in (-1, 1):
+        card(L*0.16, L*0.12, m['radish_leaf'], P(0.32), yaw + side*1.2, e, segs=2, curl=0.1, fold=0.2)
+    cabbage_leaf(m, P(0.45), yaw, e - 0.1, L*0.6, L*0.42, m['radish_leaf'], cup=0.2, curl=0.25, wave=0.1, rib=False, seed=seed, nl=nl, nw=nw)
+
+def radish_rosette(m, rnd, crown, n, L0, L1, e0, e1):
+    for i in range(n):
+        f = i/max(1, n-1)
+        radish_leaf(m, crown, i*2.4 + rnd.uniform(-.2, .2), e0 + (e1-e0)*f, L0 + (L1-L0)*f, seed=i)
+
+def radish_stage01(m, rnd):  # sprout: two heart-shaped seed leaves
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.001, 0, 0.018)), Vector((0, 0, 0.03))], [0.0018, 0.0016, 0.0015], m['radish_stem'], 4)
+    for side in (0.4, 0.4 + math.pi):
+        for lobe in (-0.35, 0.35):  # two rounded halves make the heart
+            cabbage_leaf(m, Vector((0, 0, 0.03)), side + lobe, 0.25, 0.018, 0.016, m['seedleaf'], cup=0.15, curl=0.1, rib=False, nl=3, nw=1)
+
+def radish_stage02(m, rnd):  # small rosette, root still hidden
+    radish_rosette(m, rnd, Vector((0, 0, 0.005)), 4, 0.05, 0.065, 1.1, 0.7)
+
+def radish_stage03(m, rnd):  # bigger rosette, red shoulder just showing
+    radish_root(m, Vector((0, 0, -0.002)), 0.011)
+    radish_rosette(m, rnd, Vector((0, 0, 0.009)), 6, 0.075, 0.095, 1.1, 0.6)
+
+def radish_stage04(m, rnd):  # round scarlet radish half out of the soil, ready to pull
+    radish_root(m, Vector((0, 0, 0.012)), 0.02)
+    radish_rosette(m, rnd, Vector((0, 0, 0.03)), 7, 0.09, 0.12, 1.15, 0.55)
+
+def radish_harvest(m, rnd):  # bunch of five radishes with their leaves, tied with twine, lying flat
+    before = set(bpy.context.scene.objects)
+    for i in range(5):
+        a = i*TAU/5 + 0.3; off = Vector((0.016*math.cos(a), 0.016*math.sin(a), 0))
+        radish_root(m, off + Vector((0, 0, -0.012)), 0.017, hi=True)
+        top = off + Vector((0, 0, 0.004))
+        fan = Vector((0.03*math.cos(a), 0.03*math.sin(a), 0.085))
+        tube("Stalks", [top, Vector((0.006*math.cos(a), 0.006*math.sin(a), 0.05)), fan], [0.004, 0.0035, 0.003], m['radish_stem'], 5)
+        for k in range(3):
+            radish_leaf(m, fan, a + (k - 1)*0.6, 1.0 + 0.15*(k % 2), 0.11, seed=i*3 + k, nl=5, nw=2)
+    tw = prim("torus", m['twine'], major_radius=0.008, minor_radius=0.0022, major_segments=12, minor_segments=4); place(tw, (0, 0, 0.05))
+    R = Matrix.Translation((-0.06, 0, 0.03)) @ Matrix.Rotation(math.pi/2, 4, 'Y')
+    for o in bpy.context.scene.objects:
+        if o not in before: o.matrix_world = R @ o.matrix_world
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1653,6 +1716,13 @@ CROPS = {
         ("SM_Farm_SpringOnion_Stage04", "Stage 4 · Tall bunch, ready to pull", multi(springonion_stage04, GRID9), "plot"),
         ("SM_Farm_SpringOnion_Harvest", "Harvested bunch", springonion_harvest, ""),
     ],
+    "radish": [
+        ("SM_Farm_Radish_Stage01", "Stage 1 · Sprout", multi(radish_stage01, GRID9), "plot"),
+        ("SM_Farm_Radish_Stage02", "Stage 2 · Small rosette", multi(radish_stage02, GRID9), "plot"),
+        ("SM_Farm_Radish_Stage03", "Stage 3 · Red shoulder showing", multi(radish_stage03, GRID9), "plot"),
+        ("SM_Farm_Radish_Stage04", "Stage 4 · Ready to pull", multi(radish_stage04, GRID9), "plot"),
+        ("SM_Farm_Radish_Harvest", "Harvested radish bunch", radish_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1662,7 +1732,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]

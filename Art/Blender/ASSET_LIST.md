@@ -33,11 +33,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Red cabbage**: same stages as cabbage in blue-purple leaves and a deep purple head, harvested head, plus `SM_Food_RedCabbage_Half` showing the white leaf layers
 - [x] **Lettuce** (romaine): sprout, small frilly rosette, loose head with the heart standing up, tall full head, harvested romaine (4 plants per plot)
 - [x] **Spring onion**: hooked shoots, thin tubes, clumps with short white shanks, tall clumps ready to pull, harvested bunch tied with twine (3 x 3 clumps per plot)
+- [x] **Radish**: heart-shaped seed leaves, small rosette, red shoulder showing, scarlet radishes half out of the soil, harvested bunch of five tied with twine (3 x 3 per plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Radish | sprout, small leaves, then red shoulders showing above the soil | radish bunch |
 | [ ] Sweet potato | sprout, trailing heart-shaped leaves, then dense vine with tubers peeking out | sweet potato |
 | [ ] Pumpkin | sprout, spreading vine, yellow flowers and small green fruit, then orange pumpkin | pumpkin |
 | [ ] Beans | sprout, climbing the stake, white/purple flowers, then hanging pods (re-harvestable) | bean pods, beans |
