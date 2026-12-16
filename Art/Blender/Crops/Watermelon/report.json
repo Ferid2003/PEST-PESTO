@@ -1,0 +1,112 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "watermelon": [
+  {
+   "name": "SM_Farm_Watermelon_Stage01",
+   "tris": 99,
+   "dims_m": [
+    0.062,
+    0.044,
+    0.057
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Watermelon_Stage02",
+   "tris": 1044,
+   "dims_m": [
+    0.447,
+    0.461,
+    0.095
+   ],
+   "label": "Stage 2 \u00b7 Runners creeping",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Watermelon_Stage03",
+   "tris": 3898,
+   "dims_m": [
+    0.875,
+    0.837,
+    0.13
+   ],
+   "label": "Stage 3 \u00b7 Flowers, small fruit",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Watermelon_Stage04",
+   "tris": 5288,
+   "dims_m": [
+    0.978,
+    0.897,
+    0.226
+   ],
+   "label": "Stage 4 \u00b7 Ripe, ready to cut",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Watermelon_Harvest",
+   "tris": 1103,
+   "dims_m": [
+    0.327,
+    0.24,
+    0.226
+   ],
+   "label": "Harvested watermelon",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_Watermelon_Slice",
+   "tris": 576,
+   "dims_m": [
+    0.24,
+    0.12,
+    0.03
+   ],
+   "label": "Watermelon slice",
+   "on_plot": ""
+  }
+ ]
+}
