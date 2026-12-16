@@ -98,6 +98,11 @@ def cmats():
         van_root=M("M_Plant_AerialRoot", "#9C8F72", 0.8), van_flower=M("M_Plant_FlowerVanilla", "#E6E39C", 0.45, sss=0.2),
         van_lip=M("M_Plant_FlowerVanillaLip", "#F2D86A", 0.45, sss=0.2), van_pod=M("M_Food_VanillaPodGreen", "#5E8A2E", 0.45),
         van_pod_y=M("M_Food_VanillaPodTurning", "#9DA63A", 0.5),
+        cocoa_bark=M("M_Wood_CocoaBark", "#6E5A48", 0.85), cocoa_leaf=M("M_Plant_CocoaLeaf", "#3F6B33", 0.4, sss=0.1),
+        cocoa_flush=M("M_Plant_CocoaLeafYoung", "#B0603F", 0.45, sss=0.15), cocoa_flower=M("M_Plant_FlowerCocoa", "#F3E2DC", 0.5, sss=0.2),
+        pod_green=M("M_Food_CocoaPodUnripe", "#7A9A3A", 0.45), pod_yellow=M("M_Food_CocoaPodYellow", "#E0B43A", 0.4),
+        pod_orange=M("M_Food_CocoaPodOrange", "#D9782E", 0.4), cocoa_pulp=M("M_Food_CocoaPulp", "#F1E9D8", 0.35, sss=0.2),
+        cocoa_bean=M("M_Food_CocoaBeanRaw", "#B88A8A", 0.4), pod_inner=M("M_Food_CocoaPodInner", "#E7D8A8", 0.6),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -2211,6 +2216,128 @@ def vanilla_harvest(m, rnd):  # three green pods lying side by side
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- cocoa (small orchard tree; flowers and pods grow straight from trunk and branches) ----------
+def cocoa_pod(m, c, d, L, R, mat, seg=10, rings=8, half=False):
+    """Ridged cocoa pod along d from its stalk end c: ten ridges (five strong), blunt shoulder, pointed tip."""
+    bm = bmesh.new(); vs = []
+    th0, th1, n = (0, TAU, seg) if not half else (math.pi, TAU, seg//2)
+    for k in range(rings + 1):
+        t = k/rings; prof = math.sin(math.pi*(0.06 + t*0.86))**0.62*(1 - 0.18*t)
+        ring = []
+        for i in range(n + (1 if half else 0)):
+            th = th0 + (th1 - th0)*i/n
+            r = R*prof*(0.8 + 0.24*abs(math.cos(5*th))**0.6 + 0.04*abs(math.cos(10*th)))
+            ring.append(bm.verts.new((r*math.cos(th), r*math.sin(th), -L*t)))
+        vs.append(ring)
+    m_ = len(vs[0])
+    for k in range(rings):
+        for i in range(m_ - (1 if half else 0)):
+            j = (i+1) % m_; f = bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])); f.smooth = True
+    tipv = bm.verts.new((0, 0, -L*1.06)); basev = bm.verts.new((0, 0, R*0.05))
+    for ring, cv in ((vs[-1], tipv), (vs[0], basev)):
+        for i in range(m_ - (1 if half else 0)): bm.faces.new((ring[i], ring[(i+1) % m_], cv)).smooth = True
+    if half:  # flat cut face along the pod, inner flesh colour
+        outline = [vs[k][0] for k in range(rings + 1)] + [tipv] + [vs[k][-1] for k in range(rings, -1, -1)] + [basev]
+        f = bm.faces.new(outline); f.material_index = 1
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("CocoaPod", bm, [m[mat], m['pod_inner']])
+    o.matrix_world = Matrix.Translation(c) @ d.normalized().to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+    return o
+
+def cocoa_flowers(m, c, out, rnd, n=3):
+    for i in range(n):
+        p = c + out*0.016 + Vector((rnd.uniform(-.016, .016), rnd.uniform(-.016, .016), rnd.uniform(-.02, .02)))
+        tube("Pedicel", [c, p], [0.0014, 0.0012], m['cocoa_bark'], 3)
+        for k in range(5):
+            card(0.022, 0.012, m['cocoa_flower'], p, TAU*k/5 + i, -0.2, segs=2, curl=0.0, fold=0.0)
+        prim("ico_sphere", m['cocoa_flush'], subdivisions=1, radius=0.0045, location=tuple(p))
+
+def cocoa_leaf(m, node, yaw, L, rnd, mat='cocoa_leaf', droop=-0.55):
+    out = Vector((math.cos(yaw), math.sin(yaw), 0))
+    b = node + out*0.02 + Vector((0, 0, -0.004))
+    tube("Petiole", [node, b], [0.0022, 0.0018], m['cocoa_bark'], 3)
+    card(L, L*0.36, m[mat], b, yaw + rnd.uniform(-.2, .2), droop + rnd.uniform(-.2, .15), roll=rnd.uniform(-.25, .25), segs=4, curl=0.15, fold=0.2)
+
+def cocoa_tree(m, J, blen, leafL, nb=4, nleaf=7, flowers=False, pods=(), flush=True):
+    """Trunk up to the jorquette at height J, then a fan of nb branches with drooping leaves."""
+    rnd = random.Random(5)
+    trunk = [Vector((0.004*math.sin(i), 0.003*math.cos(i*1.3), J*i/5)) for i in range(6)]
+    tube("Trunk", trunk, [0.032*J + 0.008, 0.028*J + 0.007, 0.026*J + 0.006, 0.024*J + 0.006, 0.022*J + 0.005, 0.02*J + 0.005], m['cocoa_bark'], 7)
+    top = trunk[-1]; tips = []
+    for b in range(nb):
+        yaw = TAU*b/nb + 0.4 + rnd.uniform(-.2, .2); out = Vector((math.cos(yaw), math.sin(yaw), 0))
+        pts = [top + out*blen*t + Vector((0, 0, blen*(0.55*t - 0.35*t*t))) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+        tube("Branch", pts, [0.016*J + 0.004, 0.012*J + 0.003, 0.009*J + 0.003, 0.006*J + 0.002, 0.003], m['cocoa_bark'], 5)
+        for i in range(nleaf):  # leaves along the outer two thirds, the newest at the tip flushing red
+            t = 0.35 + 0.65*i/max(1, nleaf - 1); k = min(3, int(t*4)); p = pts[k].lerp(pts[k + 1], t*4 - k)
+            side = 1 if i % 2 else -1
+            mat = 'cocoa_flush' if flush and i >= nleaf - 2 and b % 2 == 0 else 'cocoa_leaf'
+            cocoa_leaf(m, p, yaw + side*rnd.uniform(1.0, 1.5), leafL*(0.75 + 0.35*math.sin(math.pi*t)), rnd, mat, droop=-0.35 if mat == 'cocoa_flush' else -0.6)
+        cocoa_leaf(m, pts[-1], yaw, leafL*0.7, rnd, 'cocoa_flush' if flush else 'cocoa_leaf', droop=-0.2)
+        for k, side in ((2, 1), (3, -1)):  # side twigs filling out the crown
+            ty = yaw + side*0.8; tout = Vector((math.cos(ty), math.sin(ty), 0))
+            tw = [pts[k], pts[k] + tout*blen*0.22 + Vector((0, 0, blen*0.08)), pts[k] + tout*blen*0.42 + Vector((0, 0, blen*0.06))]
+            tube("Twig", tw, [0.006*J + 0.002, 0.004*J + 0.0015, 0.002], m['cocoa_bark'], 4)
+            for i in range(nleaf//2 + 1):
+                p = tw[1].lerp(tw[2], i/(nleaf//2 + 0.01)) if i else tw[1]
+                cocoa_leaf(m, p, ty + (1 if i % 2 else -1)*rnd.uniform(0.9, 1.4), leafL*0.85, rnd, droop=-0.55)
+        tips.append(pts)
+    if flowers:  # tiny pale flowers in cushions on the trunk and branch bases
+        for i in range(12):
+            z = J*(0.25 + 0.68*i/11); a = i*2.4
+            cocoa_flowers(m, Vector((0, 0, z)) + Vector((math.cos(a), math.sin(a), 0))*(0.024*J + 0.005), Vector((math.cos(a), math.sin(a), 0)), rnd)
+        for pts in tips: cocoa_flowers(m, pts[1], Vector((0, 0, -1)), rnd, 2)
+    for z, a, L, mat in pods:  # pods hang on short stalks straight from the trunk
+        out = Vector((math.cos(a), math.sin(a), 0)); c = Vector((0, 0, z)) + out*(0.024*J + 0.006)
+        st = c + out*0.018 + Vector((0, 0, -0.006))
+        tube("PodStalk", [c, st], [0.004, 0.0035], m['cocoa_bark'], 4)
+        cocoa_pod(m, st, out*0.45 + Vector((0, 0, -1)), L, L*0.29, mat, seg=15, rings=7)
+    return tips
+
+def cocoa_stage01(m, rnd):  # sapling: one stem with a tuft of leaves, red new leaves at the top
+    rr = random.Random(3)
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.004, 0, 0.2)), Vector((0, 0.003, 0.38))], [0.008, 0.006, 0.004], m['cocoa_bark'], 5)
+    for i in range(7):
+        z = 0.16 + 0.035*i; mat = 'cocoa_flush' if i >= 5 else 'cocoa_leaf'
+        cocoa_leaf(m, Vector((0, 0, z)), i*2.4, 0.13 - 0.008*i, rr, mat, droop=-0.4 if mat == 'cocoa_leaf' else 0.1)
+
+def cocoa_stage02(m, rnd):  # young tree: first fan of branches
+    cocoa_tree(m, 0.75, 0.34, 0.18, nb=4, nleaf=5)
+
+def cocoa_stage03(m, rnd):  # flowering: cushions of tiny pale flowers on the trunk
+    cocoa_tree(m, 0.95, 0.5, 0.23, nb=5, nleaf=8, flowers=True)
+
+def cocoa_stage04(m, rnd):  # pods on the trunk ripening green to yellow and orange (pick again after harvest)
+    cocoa_tree(m, 0.95, 0.5, 0.23, nb=5, nleaf=8, flowers=False, flush=False,
+               pods=((0.32, 0.4, 0.17, 'pod_orange'), (0.45, 2.6, 0.18, 'pod_yellow'), (0.58, 4.6, 0.15, 'pod_green'),
+                     (0.7, 1.3, 0.17, 'pod_yellow'), (0.82, 3.5, 0.16, 'pod_orange'), (0.5, 5.6, 0.12, 'pod_green')))
+
+def cocoa_harvest(m, rnd):  # whole ripe pod lying on its side
+    cocoa_pod(m, Vector((0, 0, 0)), Vector((1, 0, 0)), 0.18, 0.05, 'pod_orange', seg=30, rings=12)
+    tube("Stalk", [Vector((0.004, 0, 0)), Vector((-0.022, 0, 0.003))], [0.006, 0.005], m['cocoa_bark'], 6)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
+def cocoa_opened(m, rnd):  # pod split lengthwise: half shell holding a row of pulp-covered beans
+    o = cocoa_pod(m, Vector((0, 0, 0)), Vector((1, 0, 0)), 0.18, 0.05, 'pod_orange', seg=20, rings=12, half=True)
+    o.matrix_world = Matrix.Rotation(math.pi/2, 4, 'X') @ o.matrix_world  # cut face up
+    bpy.context.view_layer.update()
+    rr = random.Random(4)
+    for i in range(9):  # beans packed in a mound of slimy white pulp
+        t = 0.14 + 0.72*i/8; x = 0.18*t; w = 0.05*math.sin(math.pi*min(1, 0.06 + t*0.94))**0.62*(1 - 0.18*t)
+        rows = (-0.55, 0.0, 0.55) if 0.2 < t < 0.85 else (-0.3, 0.3)
+        for j, y in enumerate(rows):
+            b = prim("uv_sphere", m['cocoa_bean'] if (i*3 + j) % 5 == 0 else m['cocoa_pulp'], segments=7, ring_count=4, radius=1.0)
+            b.scale = (0.016, 0.013, 0.01); b.location = (x + rr.uniform(-.003, .003), y*w*0.85, 0.004 + w*0.12*(1 - abs(y))); b.rotation_euler = (rr.uniform(-.3, .3), 0, rr.uniform(-.4, .4))
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.matrix_world = Matrix.Translation((0, 0, -zmin)) @ ob.matrix_world
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -2387,6 +2514,14 @@ CROPS = {
         ("SM_Farm_Vanilla_Stage04", "Stage 4 · Green pods, ready to pick", vanilla_stage04, "plot+stake"),
         ("SM_Farm_Vanilla_Harvest", "Harvested green vanilla pods", vanilla_harvest, ""),
     ],
+    "cocoa": [
+        ("SM_Farm_Cocoa_Stage01", "Stage 1 · Sapling", cocoa_stage01, "plot"),
+        ("SM_Farm_Cocoa_Stage02", "Stage 2 · Young tree", cocoa_stage02, "plot"),
+        ("SM_Farm_Cocoa_Stage03", "Stage 3 · Flowers on the trunk", cocoa_stage03, "plot"),
+        ("SM_Farm_Cocoa_Stage04", "Stage 4 · Pods, ready to pick", cocoa_stage04, "plot"),
+        ("SM_Farm_Cocoa_Harvest", "Harvested cocoa pod", cocoa_harvest, ""),
+        ("SM_Food_Cocoa_PodOpened", "Opened pod with beans", cocoa_opened, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -2396,7 +2531,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "cocoa": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None),
