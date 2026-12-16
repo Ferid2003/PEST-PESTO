@@ -29,11 +29,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Pepper** (3 varieties): shared sprout, young bush and flowering stages; ripe Stage04 for Bell pepper, Peperoncino and Friggitello; harvested bell pepper (red/yellow/green), peperoncino, friggitello (4 plants per plot, re-harvestable: goes back to Stage03)
 - [x] **Eggplant**: sprout, young bush, purple flowers with a first small fruit, ripe glossy eggplants with spiky caps, harvested eggplant (4 plants per plot, re-harvestable: goes back to Stage03)
 - [x] **Watermelon**: sprout, creeping runners, flowers with small striped fruit, two big ripe watermelons, harvested watermelon with yellow ground spot, plus `SM_Food_Watermelon_Slice` (one spreading plant per plot)
+- [x] **Melon**: sprout, creeping runners with round leaves, flowers with small green melons, three ripe tan melons with green ribs, harvested melon, plus `SM_Food_Melon_Slice` (one spreading plant per plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Melon | sprout, spreading vine, yellow flowers, then netted cantaloupe-style melon | melon, slice |
 | [ ] Red cabbage | same stages as cabbage, purple leaves and head | red cabbage head |
 | [ ] Lettuce | sprout, small rosette, loose open head, then full head | lettuce head |
 | [ ] Spring onion | sprout, thin tubes, then tall bunch ready to pull | spring onion bunch |
