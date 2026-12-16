@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "lettuce": [
+  {
+   "name": "SM_Farm_Lettuce_Stage01",
+   "tris": 1204,
+   "dims_m": [
+    0.389,
+    0.393,
+    0.053
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Lettuce_Stage02",
+   "tris": 2352,
+   "dims_m": [
+    0.512,
+    0.479,
+    0.067
+   ],
+   "label": "Stage 2 \u00b7 Small rosette",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Lettuce_Stage03",
+   "tris": 4104,
+   "dims_m": [
+    0.618,
+    0.569,
+    0.139
+   ],
+   "label": "Stage 3 \u00b7 Loose open head",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Lettuce_Stage04",
+   "tris": 4680,
+   "dims_m": [
+    0.733,
+    0.679,
+    0.275
+   ],
+   "label": "Stage 4 \u00b7 Full head, ready to cut",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Lettuce_Harvest",
+   "tris": 898,
+   "dims_m": [
+    0.206,
+    0.21,
+    0.266
+   ],
+   "label": "Harvested romaine",
+   "on_plot": ""
+  }
+ ]
+}
