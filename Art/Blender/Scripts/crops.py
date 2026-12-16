@@ -68,6 +68,8 @@ def cmats():
         rhead_out=M("M_Food_RedCabbageOuter", "#6A3E7E", 0.4, sss=0.1), rhead_in=M("M_Food_RedCabbageInner", "#823F86", 0.4, sss=0.1),
         rrib=M("M_Plant_RedCabbageRib", "#CDB9DA", 0.45), rcab_seed=M("M_Plant_RedCabbageSeedleaf", "#7E8E5A", 0.5, sss=0.1),
         rcab_white=M("M_Food_RedCabbageWhite", "#EEE6EE", 0.5),
+        lettuce=M("M_Plant_LettuceLeaf", "#5FA03F", 0.5, sss=0.15), lettuce_light=M("M_Food_LettuceHeart", "#A6CF63", 0.45, sss=0.15),
+        lettuce_rib=M("M_Plant_LettuceRib", "#E4F0C2", 0.45),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1432,6 +1434,49 @@ def red_cabbage_half(m, rnd):  # head cut in half, cut face up: thin wavy white 
         if f.material_index in (1, 2) and f.normal.z < 0: f.normal_flip()
     o = new_obj("Half", bm, [m[k] for k in mats]); o.location = (0, 0, r*0.85 - 0.004)
 
+
+# ---------- lettuce (romaine) ----------
+def lettuce_leaf(m, base, yaw, elev, L, mat='lettuce', wr=0.5, cup=0.35, curl=0.15, wave=0.06, rib=True, seed=0):
+    cabbage_leaf(m, base, yaw, elev, L, L*wr, m[mat], cup=cup, curl=curl, wave=wave, rib=rib, seed=seed, rib_mat='lettuce_rib')
+
+def romaine(m, rnd, outer, L0, L1, e0, e1, heart=0, H=0.0, open_=0.0):
+    """Romaine head: open outer leaves around an upright heart of cupped leaves."""
+    for i in range(outer):
+        f = i/max(1, outer-1); yaw = i*2.4 + rnd.uniform(-.15, .15)
+        lettuce_leaf(m, Vector((0, 0, 0.01)), yaw, e0 + (e1 - e0)*f, L0 + (L1 - L0)*f, wave=0.08, seed=i)
+    for i in range(heart):  # upright heart: leaves stand around the centre, edges cupped inward
+        yaw = i*TAU/heart*1.0 + rnd.uniform(-.2, .2) + (0.4 if i % 2 else 0)
+        r = 0.012 + 0.006*(i % 2)
+        pos = Vector((r*math.cos(yaw), r*math.sin(yaw), 0.006))
+        lettuce_leaf(m, pos, yaw, 1.48 - open_ - 0.06*(i % 2), H*rnd.uniform(0.92, 1.05), 'lettuce_light' if i % 2 == 0 else 'lettuce',
+                     wr=0.55, cup=0.65, curl=-0.08 + open_*0.3, wave=0.05, rib=i % 2 == 1, seed=i + 10)
+
+def lettuce_stage01(m, rnd):  # sprout: two round seed leaves and two small true leaves
+    tube("Stem", [Vector((0, 0, 0)), Vector((0, 0, 0.02))], [0.0025, 0.0022], m['lettuce_rib'], 5)
+    for side in (0.3, 0.3 + math.pi):
+        cabbage_leaf(m, Vector((0, 0, 0.02)), side, 0.25, 0.025, 0.02, m['seedleaf'], cup=0.15, curl=0.1, rib=False)
+    for side in (0.3 + math.pi/2, 0.3 - math.pi/2):
+        lettuce_leaf(m, Vector((0, 0, 0.02)), side, 0.8, 0.04, wr=0.6, rib=False, wave=0.03)
+
+def lettuce_stage02(m, rnd):  # small open rosette
+    romaine(m, rnd, 6, 0.07, 0.1, 1.0, 0.5)
+
+def lettuce_stage03(m, rnd):  # loose open head, heart starting to stand up
+    romaine(m, rnd, 7, 0.12, 0.16, 0.8, 0.35, heart=4, H=0.12, open_=0.25)
+
+def lettuce_stage04(m, rnd):  # full tall romaine head, ready to cut
+    romaine(m, rnd, 6, 0.17, 0.21, 0.75, 0.3, heart=7, H=0.24)
+
+def lettuce_harvest(m, rnd):  # cut romaine head with a pale stump
+    tube("Stump", [Vector((0, 0, 0)), Vector((0, 0, 0.015))], [0.014, 0.015], m['lettuce_rib'], 8)
+    for i in range(3):
+        yaw = i*2.1 + 0.3
+        lettuce_leaf(m, Vector((0.01*math.cos(yaw), 0.01*math.sin(yaw), 0.012)), yaw, 1.15, 0.2, wave=0.08, seed=i)
+    for i in range(7):
+        yaw = i*TAU/7 + (0.4 if i % 2 else 0); r = 0.01 + 0.005*(i % 2)
+        lettuce_leaf(m, Vector((r*math.cos(yaw), r*math.sin(yaw), 0.012)), yaw, 1.48 - 0.06*(i % 2), 0.24, 'lettuce_light' if i % 2 == 0 else 'lettuce',
+                     wr=0.55, cup=0.65, curl=-0.08, wave=0.05, rib=i % 2 == 1, seed=i + 10)
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1544,6 +1589,13 @@ CROPS = {
         ("SM_Farm_RedCabbage_Harvest", "Harvested red cabbage", recolor(cabbage_harvest), ""),
         ("SM_Food_RedCabbage_Half", "Red cabbage, cut in half", red_cabbage_half, ""),
     ],
+    "lettuce": [
+        ("SM_Farm_Lettuce_Stage01", "Stage 1 · Sprout", multi(lettuce_stage01), "plot"),
+        ("SM_Farm_Lettuce_Stage02", "Stage 2 · Small rosette", multi(lettuce_stage02), "plot"),
+        ("SM_Farm_Lettuce_Stage03", "Stage 3 · Loose open head", multi(lettuce_stage03), "plot"),
+        ("SM_Farm_Lettuce_Stage04", "Stage 4 · Full head, ready to cut", multi(lettuce_stage04), "plot"),
+        ("SM_Farm_Lettuce_Harvest", "Harvested romaine", lettuce_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1553,7 +1605,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
