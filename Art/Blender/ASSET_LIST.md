@@ -44,6 +44,8 @@ Stage design rules (from the Farmer's Delight analysis):
 | [ ] Corn | sprout, leafy stalk, tassels and silks, then ripe ears in husks | corn ear |
 | [ ] Mushroom, 3 varieties: Champignon (button), Porcini, Chanterelle | grows on a log or shaded bed: pins, buttons, then caps open | mushroom per variety |
 | [ ] Truffle | not planted: found under oak trees by digging (later with a truffle dog/pig); dig spot, then soil mound with the truffle showing | black truffle |
+| [ ] Vanilla | climbing orchid on a support post (stake or trellis): cutting, vine with thick fleshy leaves, pale yellow-green flowers, then hanging clusters of long green pods (re-harvestable) | green vanilla pod (cured into a dark pod, see ingredients) |
+| [ ] Cocoa | small orchard tree: sapling, young tree, tiny flowers on the trunk, then ridged pods growing straight from the trunk and branches, ripening green to yellow/orange (re-harvestable) | cocoa pod, opened pod with beans |
 | [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
 | [ ] Lemon / olive orchard trees | young, mature, then fruiting | lemon, olive |
 
@@ -83,6 +85,8 @@ Our version uses real Mediterranean varieties instead of biome variants:
 - [ ] Watermelon, melon: whole, slice, cubes
 - [ ] Beans: pods, shelled, cooked
 - [ ] Truffle: whole, shaved
+- [ ] Vanilla: green pod, cured dark pod, split pod with seeds, vanilla extract bottle
+- [ ] Cocoa: pod, opened pod, raw beans, roasted beans, cocoa powder (jar/sack), chocolate bar, melted chocolate
 - [ ] Basil: bunch, chopped
 - [ ] Cucumber: whole, sliced
 - [ ] Egg: whole, cracked, fried, burned
