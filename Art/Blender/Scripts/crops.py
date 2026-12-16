@@ -87,6 +87,10 @@ def cmats():
         corn_husk_pale=M("M_Food_CornHusk", "#D6D39A", 0.7), corn_silk=M("M_Plant_CornSilk", "#E3B87F", 0.6, sss=0.2),
         corn_silk_dry=M("M_Plant_CornSilkDry", "#7A4B2A", 0.8), corn_kernel=M("M_Food_CornKernel", "#F2C14E", 0.35, sss=0.1),
         corn_kernel_gap=M("M_Food_CornKernelGap", "#B9852B", 0.6),
+        log_bark=M("M_Wood_Bark", "#5C4030", 0.9), log_cut=M("M_Wood_LogCut", "#C9A06A", 0.75), moss=M("M_Plant_Moss", "#5E7F3A", 0.95),
+        champ_cap=M("M_Food_ChampignonCap", "#EFE6D6", 0.55), champ_gill=M("M_Food_ChampignonGill", "#7B5148", 0.8),
+        porcini_cap=M("M_Food_PorciniCap", "#7A4728", 0.5), porcini_pore=M("M_Food_PorciniPore", "#E3CC82", 0.8), porcini_stem=M("M_Food_PorciniStem", "#E9DCC0", 0.7),
+        chant=M("M_Food_Chanterelle", "#F0A532", 0.55, sss=0.1), chant_under=M("M_Food_ChanterelleRidge", "#F7C467", 0.7),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1898,6 +1902,118 @@ def corn_harvest(m, rnd):  # ear with its husk peeled back, lying on its side
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- mushrooms (grow on and around an oak log on the soil plot) ----------
+LOG_R, LOG_Z, LOG_L, LOG_Y = 0.11, 0.075, 0.86, 0.24
+
+def mushroom_log(m, rnd):  # shared support: mossy oak log lying along X; pivot at plot-top level like the stake
+    bm = bmesh.new(); seg = 12; rings = []
+    for k in range(5):
+        x = -LOG_L/2 + LOG_L*k/4
+        rings.append([bm.verts.new((x, LOG_Y + LOG_R*(1 + rnd.uniform(-.06, .06))*math.cos(TAU*i/seg), LOG_Z + LOG_R*(1 + rnd.uniform(-.06, .06))*math.sin(TAU*i/seg))) for i in range(seg)])
+    for k in range(4):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((rings[k][i], rings[k][j], rings[k+1][j], rings[k+1][i])); f.smooth = False
+    for ring, x in ((rings[0], -LOG_L/2), (rings[-1], LOG_L/2)):  # cut ends with a lighter inset face
+        f = bm.faces.new(ring if x > 0 else ring[::-1])
+        r = bmesh.ops.inset_individual(bm, faces=[f], thickness=0.012, depth=-0.006)
+        f.material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    new_obj("Log", bm, [m['log_bark'], m['log_cut']])
+    for x, a, sx in ((-0.22, 1.75, 0.09), (0.12, 1.35, 0.12), (0.3, 1.9, 0.07)):  # moss patches on top
+        mo = prim("ico_sphere", m['moss'], subdivisions=1, radius=1.0)
+        place(mo, (x, LOG_Y + LOG_R*0.92*math.cos(a), LOG_Z + LOG_R*0.92*math.sin(a)), (a - math.pi/2, 0, 0), (sx, sx*0.6, 0.025)); jitter(mo, 0.004, int(x*100))
+    tube("Branch", [Vector((0.05, LOG_Y + 0.06, LOG_Z + 0.08)), Vector((0.08, LOG_Y + 0.13, LOG_Z + 0.13))], [0.022, 0.018], m['log_bark'], 6)
+
+def shroom_lathe(name, prof, mats, idx, seg, M4, wob=None):
+    bm = bmesh.new(); rings = []
+    for k, (r, z) in enumerate(prof):
+        rings.append([bm.verts.new((r*(wob(k, TAU*i/seg) if wob else 1)*math.cos(TAU*i/seg), r*(wob(k, TAU*i/seg) if wob else 1)*math.sin(TAU*i/seg), z)) for i in range(seg)])
+    for k in range(len(prof) - 1):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((rings[k][i], rings[k][j], rings[k+1][j], rings[k+1][i])); f.smooth = True; f.material_index = idx[k]
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj(name, bm, mats); o.matrix_world = M4; return o
+
+def mushroom(m, kind, base, up, R, stage, spin=0.0, seg=10, seed=0):
+    """One mushroom of kind champignon / porcini / chanterelle; stage 0 pin, 1 button, 2 open; R = full-size cap radius."""
+    M4 = Matrix.Translation(base) @ up.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(spin, 4, 'Z')
+    sz = (0.4, 0.68, 1.0)[stage]; c = R*sz
+    if kind == 'champignon':
+        H = c*(0.55, 0.7, 1.05)[stage]; rs = c*0.32
+        shroom_lathe("Stem", [(rs*1.1, -0.01), (rs, H*0.5), (rs*0.95, H)], [m['champ_cap']], [0, 0], seg, M4)
+        h = c*(0.85, 0.8, 0.55)[stage]
+        cap = ([(0, H + h), (c*0.5, H + h*0.92), (c*0.85, H + h*0.62), (c, H + h*0.25), (c*0.93, H - h*0.06), (c*0.72, H - h*0.12), (rs*1.05, H)] if stage < 2 else
+               [(0, H + h), (c*0.45, H + h*0.93), (c*0.78, H + h*0.7), (c*0.96, H + h*0.38), (c, H + h*0.1), (c*0.92, H), (c*0.5, H + h*0.12), (rs, H + h*0.15)])
+        shroom_lathe("Cap", cap, [m['champ_cap'], m['champ_gill']], [0]*5 + [1]*2 if stage < 2 else [0]*5 + [1]*2, seg, M4)
+    elif kind == 'porcini':
+        H = c*(0.9, 1.15, 1.25)[stage]; rs = c*(0.7, 0.6, 0.45)[stage]
+        shroom_lathe("Stem", [(rs*0.8, -0.012), (rs*1.12, H*0.3), (rs, H*0.65), (rs*0.75, H)], [m['porcini_stem']], [0]*3, seg, M4)
+        h = c*(0.6, 0.62, 0.55)[stage]
+        cap = [(0, H + h), (c*0.5, H + h*0.93), (c*0.82, H + h*0.68), (c, H + h*0.32), (c*0.98, H + h*0.02), (c*0.85, H - h*0.08), (c*0.4, H - h*0.02), (rs*0.72, H)]
+        shroom_lathe("Cap", cap, [m['porcini_cap'], m['porcini_pore']], [0]*5 + [1]*2, seg, M4)
+    else:  # chanterelle: one piece, stem flaring into a wavy funnel
+        H = c*(1.1, 1.05, 1.0)[stage]; rr = random.Random(seed); ph = rr.uniform(0, TAU)
+        prof = [(c*0.22, -0.008), (c*0.24, H*0.3), (c*0.32, H*0.58), (c*0.55, H*0.8), (c*0.82, H*0.94), (c, H*1.0), (c*0.92, H*1.06), (c*0.55, H*1.02), (c*0.2, H*0.95), (0, H*(0.9 if stage == 2 else 1.02))]
+        flare = (0.2, 0.6, 1.0)[stage]
+        prof = [(r if k < 2 else c*0.24 + (r - c*0.24)*flare, z) for k, (r, z) in enumerate(prof)]
+        wob = lambda k, th: 1 + (0.09 if 4 <= k <= 7 else 0.03 if k == 3 else 0)*(math.sin(4*th + ph) + 0.5*math.sin(7*th + 2*ph))*flare
+        shroom_lathe("Chanterelle", prof, [m['chant'], m['chant_under']], [1, 1, 1, 1, 1, 0, 0, 0, 0], seg, M4, wob)
+
+def log_spot(x, a):  # point on the log surface at angle a from +Y around the X axis; mushrooms lean outward
+    p = Vector((x, LOG_Y + LOG_R*math.cos(a)*0.97, LOG_Z + LOG_R*math.sin(a)*0.97)); n = Vector((0, math.cos(a), math.sin(a)))
+    return p, (n + Vector((0, 0, 1.2))).normalized()
+
+SPOTS = {  # (on_log, x, y or angle, size factor); log lies at the back, mushrooms cluster in front of it and on it
+    'champignon': [(0, -0.3, -0.05, 1.0), (0, -0.22, -0.1, 0.8), (0, -0.36, -0.14, 0.7), (0, -0.27, -0.2, 0.9),
+                   (0, 0.05, -0.2, 1.05), (0, 0.13, -0.15, 0.85), (0, 0.0, -0.3, 0.75), (0, 0.1, -0.33, 0.95),
+                   (0, 0.33, -0.05, 0.9), (0, 0.27, -0.12, 0.75), (0, -0.15, -0.38, 0.8), (0, -0.08, -0.42, 0.65),
+                   (1, -0.2, 1.5, 0.8), (1, -0.13, 1.25, 0.7), (1, 0.25, 1.4, 0.75)],
+    'porcini': [(0, -0.25, -0.1, 1.0), (0, -0.16, -0.17, 0.6), (0, 0.12, -0.25, 1.05), (0, 0.24, -0.05, 0.75),
+                (0, -0.05, -0.4, 0.8), (0, -0.33, -0.33, 0.65), (0, 0.32, -0.36, 0.7)],
+    'chanterelle': [(0, -0.3, -0.05, 1.0), (0, -0.23, -0.1, 0.8), (0, -0.35, -0.13, 0.75), (0, -0.28, -0.18, 0.9),
+                    (0, 0.05, -0.18, 1.0), (0, 0.12, -0.13, 0.8), (0, 0.08, -0.26, 0.85), (0, 0.0, -0.24, 0.7),
+                    (0, 0.32, -0.06, 0.95), (0, 0.27, -0.13, 0.8), (0, -0.12, -0.37, 0.85), (0, -0.05, -0.41, 0.75), (0, -0.17, -0.42, 0.7),
+                    (1, -0.25, 1.1, 0.75), (1, 0.2, 1.0, 0.7)],
+}
+SHROOM_R = {'champignon': 0.052, 'porcini': 0.08, 'chanterelle': 0.045}
+
+def shroom_stage(kind, stage):
+    def build(m, rnd):
+        rr = random.Random(7)
+        for i, (on_log, a, b, f) in enumerate(SPOTS[kind]):
+            if on_log: p, up = log_spot(a, b)
+            else: p, up = Vector((a, b, 0)), Vector((rr.uniform(-.15, .15), rr.uniform(-.15, .15), 1))
+            st = max(0, stage - (1 if (i % 4 == 3 and stage > 0) else 0))  # a few lag one stage behind
+            mushroom(m, kind, p, up, SHROOM_R[kind]*f*rr.uniform(0.9, 1.1), st, spin=rr.uniform(0, TAU), seg=10 if stage else 8, seed=i)
+    return build
+
+def shroom_harvest(kind):
+    def build(m, rnd):
+        R = SHROOM_R[kind]
+        if kind == 'champignon':
+            mushroom(m, kind, Vector((0, 0, 0)), Vector((0, 0, 1)), R, 2, seg=16)
+            mushroom(m, kind, Vector((0.055, 0.02, 0)), Vector((0, 0, 1)), R, 1, seg=16)
+        elif kind == 'porcini':
+            mushroom(m, kind, Vector((0, 0, 0)), Vector((0, 0, 1)), R*1.1, 2, seg=18)
+        else:
+            for i, (x, y, f) in enumerate(((0, 0, 0.8), (0.045, 0.03, 0.62), (-0.02, 0.05, 0.55))):
+                mushroom(m, kind, Vector((x, y, 0)), Vector((x*3, y*3, 1)), R*f, 2, seg=18, seed=i, spin=i*2.0)
+        bpy.context.view_layer.update()
+        obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+        zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+        for ob in obs: ob.matrix_world = Matrix.Translation((0, 0, -zmin)) @ ob.matrix_world
+    return build
+
+def shroom_rows(kind, label):
+    K = kind.capitalize()
+    return [(f"SM_Farm_{K}_Stage01", "Stage 1 · Pins", shroom_stage(kind, 0), "plot+log"),
+            (f"SM_Farm_{K}_Stage02", "Stage 2 · Buttons", shroom_stage(kind, 1), "plot+log"),
+            (f"SM_Farm_{K}_Stage03", "Stage 3 · Caps open, ready to pick", shroom_stage(kind, 2), "plot+log"),
+            (f"SM_Farm_{K}_Harvest", label, shroom_harvest(kind), "")]
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -2059,6 +2175,9 @@ CROPS = {
         ("SM_Farm_Corn_Stage04", "Stage 4 · Ripe ears, ready to pick", multi(corn_stage04), "plot"),
         ("SM_Farm_Corn_Harvest", "Harvested corn ear", corn_harvest, ""),
     ],
+    "champignon": shroom_rows('champignon', "Harvested champignons"),
+    "porcini": shroom_rows('porcini', "Harvested porcini"),
+    "chanterelle": shroom_rows('chanterelle', "Harvested chanterelles"),
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -2068,10 +2187,11 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
-DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+DIRS = {"champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
-          ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
+          ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None),
+          ("SM_Farm_MushroomLog", "Mushroom log 86 cm", None)]
 
 def finish(name, d):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -2135,7 +2255,7 @@ if __name__ == "__main__":
     crop, OUT = sys.argv[-2], sys.argv[-1]
     cdir = os.path.join(OUT, DIRS.get(crop, crop.capitalize())); sdir = os.path.join(OUT, "Shared"); pdir = os.path.join(cdir, "Previews")
     os.makedirs(pdir, exist_ok=True)
-    later = {"SM_Farm_PaddyPlot": paddy_plot, "SM_Farm_VineTrellis": trellis}
+    later = {"SM_Farm_PaddyPlot": paddy_plot, "SM_Farm_VineTrellis": trellis, "SM_Farm_MushroomLog": mushroom_log}
     shared = [(n, l, fn or later[n]) for n, l, fn in SHARED]
     report = {"shared": [make(n, fn, sdir, 11) | {"label": l} for n, l, fn in shared], crop: []}
     for i, (n, l, fn, plot) in enumerate(CROPS[crop]):
@@ -2143,13 +2263,13 @@ if __name__ == "__main__":
     json.dump(report, open(os.path.join(cdir, "report.json"), "w"), indent=1)
     blend = lambda d, n: os.path.join(d, n + ".blend")
     stages = [r for r in report[crop] if r["on_plot"]]
-    support_of = lambda r: "SM_Farm_VineTrellis" if "trellis" in r["on_plot"] else "SM_Farm_CropStake"
-    needs_stake = lambda r: "stake" in r["on_plot"] or "trellis" in r["on_plot"]
+    support_of = lambda r: "SM_Farm_VineTrellis" if "trellis" in r["on_plot"] else "SM_Farm_MushroomLog" if "log" in r["on_plot"] else "SM_Farm_CropStake"
+    needs_stake = lambda r: any(k in r["on_plot"] for k in ("stake", "trellis", "log"))
     plot_of = lambda r: "SM_Farm_PaddyPlot" if "paddy" in r["on_plot"] else "SM_Farm_SoilPlot"
     # close-ups
     for k, r in enumerate(report[crop]):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        small = "Stage01" in r["name"] and "paddy" not in r["on_plot"]
+        small = "Stage01" in r["name"] and "paddy" not in r["on_plot"] and "log" not in r["on_plot"]
         objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small else 0))]
         if r["on_plot"] and not small:
             objs.append(append(blend(sdir, plot_of(r)), plot_of(r), (0, 0, 0)))
