@@ -30,11 +30,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Eggplant**: sprout, young bush, purple flowers with a first small fruit, ripe glossy eggplants with spiky caps, harvested eggplant (4 plants per plot, re-harvestable: goes back to Stage03)
 - [x] **Watermelon**: sprout, creeping runners, flowers with small striped fruit, two big ripe watermelons, harvested watermelon with yellow ground spot, plus `SM_Food_Watermelon_Slice` (one spreading plant per plot)
 - [x] **Melon**: sprout, creeping runners with round leaves, flowers with small green melons, three ripe tan melons with green ribs, harvested melon, plus `SM_Food_Melon_Slice` (one spreading plant per plot)
+- [x] **Red cabbage**: same stages as cabbage in blue-purple leaves and a deep purple head, harvested head, plus `SM_Food_RedCabbage_Half` showing the white leaf layers
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Red cabbage | same stages as cabbage, purple leaves and head | red cabbage head |
 | [ ] Lettuce | sprout, small rosette, loose open head, then full head | lettuce head |
 | [ ] Spring onion | sprout, thin tubes, then tall bunch ready to pull | spring onion bunch |
 | [ ] Radish | sprout, small leaves, then red shoulders showing above the soil | radish bunch |
