@@ -41,11 +41,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Mushroom (3 varieties)**: champignon, porcini and chanterelle growing on and around a mossy oak log (new shared SM_Farm_MushroomLog): pins, buttons, open caps, plus a harvest item for each
 - [x] **Truffle**: not planted; dig spot under an oak (cracked bump, oak leaves and acorns on a flat forest-soil patch), dug pit with the truffle showing, harvested black truffle
 - [x] **Vanilla**: rooted cutting tied to the stake, climbing vine with fleshy leaves and aerial roots, vine looped over the stake top in flower, hanging bunches of green pods (re-harvestable: revert to stage 3), harvested green pods
+- [x] **Cocoa**: sapling with red leaf flush, young tree with a fan of branches, flowering tree with flower cushions on the trunk, pods ripening green/yellow/orange on the trunk (re-harvestable: revert to stage 3), harvested pod, opened pod with beans
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Cocoa | small orchard tree: sapling, young tree, tiny flowers on the trunk, then ridged pods growing straight from the trunk and branches, ripening green to yellow/orange (re-harvestable) | cocoa pod, opened pod with beans |
 | [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
 | [ ] Lemon / olive orchard trees | young, mature, then fruiting | lemon, olive |
 

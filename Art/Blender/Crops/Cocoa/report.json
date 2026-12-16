@@ -1,0 +1,122 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "cocoa": [
+  {
+   "name": "SM_Farm_Cocoa_Stage01",
+   "tris": 156,
+   "dims_m": [
+    0.229,
+    0.222,
+    0.38
+   ],
+   "label": "Stage 1 \u00b7 Sapling",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cocoa_Stage02",
+   "tris": 1303,
+   "dims_m": [
+    0.874,
+    0.902,
+    0.856
+   ],
+   "label": "Stage 2 \u00b7 Young tree",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cocoa_Stage03",
+   "tris": 4437,
+   "dims_m": [
+    1.261,
+    1.259,
+    1.104
+   ],
+   "label": "Stage 3 \u00b7 Flowers on the trunk",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cocoa_Stage04",
+   "tris": 3775,
+   "dims_m": [
+    1.261,
+    1.259,
+    1.104
+   ],
+   "label": "Stage 4 \u00b7 Pods, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Cocoa_Harvest",
+   "tris": 796,
+   "dims_m": [
+    0.213,
+    0.098,
+    0.093
+   ],
+   "label": "Harvested cocoa pod",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_Cocoa_PodOpened",
+   "tris": 1336,
+   "dims_m": [
+    0.193,
+    0.081,
+    0.098
+   ],
+   "label": "Opened pod with beans",
+   "on_plot": ""
+  }
+ ]
+}
