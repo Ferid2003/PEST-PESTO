@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "radish": [
+  {
+   "name": "SM_Farm_Radish_Stage01",
+   "tris": 594,
+   "dims_m": [
+    0.575,
+    0.574,
+    0.035
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Radish_Stage02",
+   "tris": 2088,
+   "dims_m": [
+    0.637,
+    0.634,
+    0.04
+   ],
+   "label": "Stage 2 \u00b7 Small rosette",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Radish_Stage03",
+   "tris": 4806,
+   "dims_m": [
+    0.709,
+    0.697,
+    0.099
+   ],
+   "label": "Stage 3 \u00b7 Red shoulder showing",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Radish_Stage04",
+   "tris": 5328,
+   "dims_m": [
+    0.745,
+    0.72,
+    0.146
+   ],
+   "label": "Stage 4 \u00b7 Ready to pull",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Radish_Harvest",
+   "tris": 2836,
+   "dims_m": [
+    0.235,
+    0.213,
+    0.223
+   ],
+   "label": "Harvested radish bunch",
+   "on_plot": ""
+  }
+ ]
+}

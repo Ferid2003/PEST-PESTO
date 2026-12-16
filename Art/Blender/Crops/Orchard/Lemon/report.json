@@ -1,0 +1,100 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "lemon": [
+  {
+   "name": "SM_Farm_LemonTree_Stage01",
+   "tris": 475,
+   "dims_m": [
+    0.466,
+    0.419,
+    0.823
+   ],
+   "label": "Stage 1 \u00b7 Young tree",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_LemonTree_Stage02",
+   "tris": 2721,
+   "dims_m": [
+    0.931,
+    0.904,
+    1.304
+   ],
+   "label": "Stage 2 \u00b7 Mature, in blossom",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_LemonTree_Stage03",
+   "tris": 4081,
+   "dims_m": [
+    0.942,
+    0.898,
+    1.294
+   ],
+   "label": "Stage 3 \u00b7 Fruiting, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Lemon_Harvest",
+   "tris": 437,
+   "dims_m": [
+    0.163,
+    0.095,
+    0.07
+   ],
+   "label": "Harvested lemon",
+   "on_plot": ""
+  }
+ ]
+}

@@ -30,24 +30,24 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Eggplant**: sprout, young bush, purple flowers with a first small fruit, ripe glossy eggplants with spiky caps, harvested eggplant (4 plants per plot, re-harvestable: goes back to Stage03)
 - [x] **Watermelon**: sprout, creeping runners, flowers with small striped fruit, two big ripe watermelons, harvested watermelon with yellow ground spot, plus `SM_Food_Watermelon_Slice` (one spreading plant per plot)
 - [x] **Melon**: sprout, creeping runners with round leaves, flowers with small green melons, three ripe tan melons with green ribs, harvested melon, plus `SM_Food_Melon_Slice` (one spreading plant per plot)
+- [x] **Red cabbage**: same stages as cabbage in blue-purple leaves and a deep purple head, harvested head, plus `SM_Food_RedCabbage_Half` showing the white leaf layers
+- [x] **Lettuce** (romaine): sprout, small frilly rosette, loose head with the heart standing up, tall full head, harvested romaine (4 plants per plot)
+- [x] **Spring onion**: hooked shoots, thin tubes, clumps with short white shanks, tall clumps ready to pull, harvested bunch tied with twine (3 x 3 clumps per plot)
+- [x] **Radish**: heart-shaped seed leaves, small rosette, red shoulder showing, scarlet radishes half out of the soil, harvested bunch of five tied with twine (3 x 3 per plot)
+- [x] **Sweet potato**: rooted slip, trailing runners with heart-shaped leaves, vines spreading, yellowing vines with rose-skinned tubers showing, harvested sweet potato (one trailing plant per plot)
+- [x] **Pumpkin**: sprout with seed leaves, spreading vine with big lobed leaves, orange-yellow flowers and young striped green fruit, two ribbed orange pumpkins among the leaves, harvested pumpkin with woody stalk (one spreading plant per plot)
+- [x] **Beans**: sprout with seed halves, young vine twining up the stake, leafy vine with lilac and white flowers, full vine hung with green pods (re-harvestable: revert to stage 3), harvested bean pods (one pole bean per stake)
+- [x] **Corn**: sprouts with rolled spike, knee-high leafy clumps, tall stalks with tassels and silked ears, ripe ears in husks with dried tassels and yellowing lower leaves, harvested ear with husk peeled back (4 plants per plot)
+- [x] **Mushroom (3 varieties)**: champignon, porcini and chanterelle growing on and around a mossy oak log (new shared SM_Farm_MushroomLog): pins, buttons, open caps, plus a harvest item for each
+- [x] **Truffle**: not planted; dig spot under an oak (cracked bump, oak leaves and acorns on a flat forest-soil patch), dug pit with the truffle showing, harvested black truffle
+- [x] **Vanilla**: rooted cutting tied to the stake, climbing vine with fleshy leaves and aerial roots, vine looped over the stake top in flower, hanging bunches of green pods (re-harvestable: revert to stage 3), harvested green pods
+- [x] **Cocoa**: sapling with red leaf flush, young tree with a fan of branches, flowering tree with flower cushions on the trunk, pods ripening green/yellow/orange on the trunk (re-harvestable: revert to stage 3), harvested pod, opened pod with beans
+- [x] **Wheat**: sprouts, green tillers, heading with green bearded ears, golden ripe stalks with nodding ears, tied wheat sheaf (9 clumps per plot)
+- [x] **Lemon / olive orchard trees**: young tree, mature tree in blossom, fruiting tree ready to pick (re-harvestable: revert to stage 2), harvested lemon and olive sprig
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Red cabbage | same stages as cabbage, purple leaves and head | red cabbage head |
-| [ ] Lettuce | sprout, small rosette, loose open head, then full head | lettuce head |
-| [ ] Spring onion | sprout, thin tubes, then tall bunch ready to pull | spring onion bunch |
-| [ ] Radish | sprout, small leaves, then red shoulders showing above the soil | radish bunch |
-| [ ] Sweet potato | sprout, trailing heart-shaped leaves, then dense vine with tubers peeking out | sweet potato |
-| [ ] Pumpkin | sprout, spreading vine, yellow flowers and small green fruit, then orange pumpkin | pumpkin |
-| [ ] Beans | sprout, climbing the stake, white/purple flowers, then hanging pods (re-harvestable) | bean pods, beans |
-| [ ] Corn | sprout, leafy stalk, tassels and silks, then ripe ears in husks | corn ear |
-| [ ] Mushroom, 3 varieties: Champignon (button), Porcini, Chanterelle | grows on a log or shaded bed: pins, buttons, then caps open | mushroom per variety |
-| [ ] Truffle | not planted: found under oak trees by digging (later with a truffle dog/pig); dig spot, then soil mound with the truffle showing | black truffle |
-| [ ] Vanilla | climbing orchid on a support post (stake or trellis): cutting, vine with thick fleshy leaves, pale yellow-green flowers, then hanging clusters of long green pods (re-harvestable) | green vanilla pod (cured into a dark pod, see ingredients) |
-| [ ] Cocoa | small orchard tree: sapling, young tree, tiny flowers on the trunk, then ridged pods growing straight from the trunk and branches, ripening green to yellow/orange (re-harvestable) | cocoa pod, opened pod with beans |
-| [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
-| [ ] Lemon / olive orchard trees | young, mature, then fruiting | lemon, olive |
 
 Possible later addition (Farmer's Delight idea): wild versions of each crop with flowers, found around the map as a source of seeds.
 

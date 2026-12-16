@@ -1,0 +1,100 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "olive": [
+  {
+   "name": "SM_Farm_OliveTree_Stage01",
+   "tris": 714,
+   "dims_m": [
+    0.594,
+    0.552,
+    0.838
+   ],
+   "label": "Stage 1 \u00b7 Young tree",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_OliveTree_Stage02",
+   "tris": 2702,
+   "dims_m": [
+    0.913,
+    0.962,
+    1.321
+   ],
+   "label": "Stage 2 \u00b7 Mature, in blossom",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_OliveTree_Stage03",
+   "tris": 4070,
+   "dims_m": [
+    0.934,
+    0.956,
+    1.321
+   ],
+   "label": "Stage 3 \u00b7 Fruiting, ready to pick",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Olive_Harvest",
+   "tris": 853,
+   "dims_m": [
+    0.238,
+    0.142,
+    0.022
+   ],
+   "label": "Harvested olive sprig",
+   "on_plot": ""
+  }
+ ]
+}

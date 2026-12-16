@@ -1,0 +1,100 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "champignon": [
+  {
+   "name": "SM_Farm_Champignon_Stage01",
+   "tris": 1800,
+   "dims_m": [
+    0.722,
+    0.724,
+    0.217
+   ],
+   "label": "Stage 1 \u00b7 Pins",
+   "on_plot": "plot+log"
+  },
+  {
+   "name": "SM_Farm_Champignon_Stage02",
+   "tris": 2250,
+   "dims_m": [
+    0.744,
+    0.737,
+    0.238
+   ],
+   "label": "Stage 2 \u00b7 Buttons",
+   "on_plot": "plot+log"
+  },
+  {
+   "name": "SM_Farm_Champignon_Stage03",
+   "tris": 2490,
+   "dims_m": [
+    0.77,
+    0.761,
+    0.264
+   ],
+   "label": "Stage 3 \u00b7 Caps open, ready to pick",
+   "on_plot": "plot+log"
+  },
+  {
+   "name": "SM_Farm_Champignon_Harvest",
+   "tris": 512,
+   "dims_m": [
+    0.142,
+    0.107,
+    0.093
+   ],
+   "label": "Harvested champignons",
+   "on_plot": ""
+  }
+ ]
+}

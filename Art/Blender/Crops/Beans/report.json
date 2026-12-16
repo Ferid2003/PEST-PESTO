@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "beans": [
+  {
+   "name": "SM_Farm_Beans_Stage01",
+   "tris": 167,
+   "dims_m": [
+    0.053,
+    0.098,
+    0.084
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Beans_Stage02",
+   "tris": 468,
+   "dims_m": [
+    0.324,
+    0.317,
+    0.428
+   ],
+   "label": "Stage 2 \u00b7 Climbing the stake",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Beans_Stage03",
+   "tris": 1631,
+   "dims_m": [
+    0.362,
+    0.432,
+    0.959
+   ],
+   "label": "Stage 3 \u00b7 Flowering",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Beans_Stage04",
+   "tris": 2991,
+   "dims_m": [
+    0.383,
+    0.447,
+    1.112
+   ],
+   "label": "Stage 4 \u00b7 Pods, ready to pick",
+   "on_plot": "plot+stake"
+  },
+  {
+   "name": "SM_Farm_Beans_Harvest",
+   "tris": 558,
+   "dims_m": [
+    0.176,
+    0.059,
+    0.023
+   ],
+   "label": "Harvested bean pods",
+   "on_plot": ""
+  }
+ ]
+}

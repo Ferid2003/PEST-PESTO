@@ -1,0 +1,89 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  },
+  {
+   "name": "SM_Farm_MushroomLog",
+   "tris": 192,
+   "dims_m": [
+    0.86,
+    0.257,
+    0.261
+   ],
+   "label": "Mushroom log 86 cm"
+  }
+ ],
+ "truffle": [
+  {
+   "name": "SM_Farm_Truffle_DigSpot",
+   "tris": 1342,
+   "dims_m": [
+    0.61,
+    0.522,
+    0.101
+   ],
+   "label": "Dig spot under an oak",
+   "on_plot": "ground"
+  },
+  {
+   "name": "SM_Farm_Truffle_Dug",
+   "tris": 1980,
+   "dims_m": [
+    0.636,
+    0.522,
+    0.119
+   ],
+   "label": "Dug up, truffle showing",
+   "on_plot": "ground"
+  },
+  {
+   "name": "SM_Food_Truffle_Black",
+   "tris": 1280,
+   "dims_m": [
+    0.068,
+    0.06,
+    0.055
+   ],
+   "label": "Black truffle",
+   "on_plot": ""
+  }
+ ]
+}
