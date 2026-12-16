@@ -26,11 +26,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Basil**: sprout, young plant, bushy, full bush with pale young tips, harvested bunch tied with twine (4 plants per plot, re-harvestable: goes back to Stage03)
 - [x] **Cucumber**: sprout, young plant with first tendrils, climbing the stake with flowers and baby cucumbers, ripe vine, harvested cucumber (re-harvestable: goes back to Stage03)
 - [x] **Garlic**: sprout, flat leaf fan, curly scapes, dry leaves with white bulbs showing, harvested head with cloves (3 x 3 plants per plot)
+- [x] **Pepper** (3 varieties): shared sprout, young bush and flowering stages; ripe Stage04 for Bell pepper, Peperoncino and Friggitello; harvested bell pepper (red/yellow/green), peperoncino, friggitello (4 plants per plot, re-harvestable: goes back to Stage03)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Pepper, 3 varieties: Bell pepper, Peperoncino (chili), Friggitello (sweet Italian) | sprout, bush, white flowers, then green peppers ripening to colour (re-harvestable) | bell pepper (red/yellow/green), peperoncino, friggitello |
 | [ ] Eggplant | sprout, bush with broad fuzzy leaves, purple flowers, then hanging glossy eggplants (re-harvestable) | eggplant |
 | [ ] Watermelon | sprout, spreading vine, yellow flowers and small striped fruit, then big ripe watermelon on the ground | watermelon, slice |
 | [ ] Melon | sprout, spreading vine, yellow flowers, then netted cantaloupe-style melon | melon, slice |
