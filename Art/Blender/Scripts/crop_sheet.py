@@ -13,7 +13,7 @@ BG = "#F8F2E6"; T = 380; pad = 20; COLS = min(6, len(items)); ROWS = (len(items)
 W = COLS*T + (COLS+1)*pad
 line = Image.open(os.path.join(p, "0_lineup.png")); lh = int(line.height * (W - 2*pad) / line.width)
 sheet = Image.new("RGB", (W, 70 + lh + ROWS*(T + 80 + pad) + pad), "#EFE6D3"); dr = ImageDraw.Draw(sheet)
-title = {"grapevarieties": "Grape varieties · ripe vines and harvested bunches", "redcabbage": "Red cabbage · growth stages (true scale, 1 × 1 m plots)", "springonion": "Spring onion · growth stages (true scale, 1 × 1 m plots)"}.get(crop, f"{re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', crop[0].upper() + crop[1:]).capitalize()} · growth stages (true scale, 1 × 1 m plots)")
+title = {"grapevarieties": "Grape varieties · ripe vines and harvested bunches", "redcabbage": "Red cabbage · growth stages (true scale, 1 × 1 m plots)", "springonion": "Spring onion · growth stages (true scale, 1 × 1 m plots)", "sweetpotato": "Sweet potato · growth stages (true scale, 1 × 1 m plots)"}.get(crop, f"{re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', crop[0].upper() + crop[1:]).capitalize()} · growth stages (true scale, 1 × 1 m plots)")
 dr.text((pad, 18), title, font=F, fill="#20504A")
 bg = Image.new("RGBA", (W - 2*pad, lh), BG); bg.alpha_composite(line.resize((W - 2*pad, lh), Image.LANCZOS))
 sheet.paste(bg.convert("RGB"), (pad, 70))

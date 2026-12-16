@@ -1,0 +1,101 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "sweetpotato": [
+  {
+   "name": "SM_Farm_SweetPotato_Stage01",
+   "tris": 203,
+   "dims_m": [
+    0.099,
+    0.105,
+    0.079
+   ],
+   "label": "Stage 1 \u00b7 Rooted slip",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SweetPotato_Stage02",
+   "tris": 807,
+   "dims_m": [
+    0.388,
+    0.399,
+    0.067
+   ],
+   "label": "Stage 2 \u00b7 Trailing runners",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SweetPotato_Stage03",
+   "tris": 2680,
+   "dims_m": [
+    0.738,
+    0.804,
+    0.088
+   ],
+   "label": "Stage 3 \u00b7 Vines spreading",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SweetPotato_Stage04",
+   "tris": 4278,
+   "dims_m": [
+    0.952,
+    0.873,
+    0.123
+   ],
+   "label": "Stage 4 \u00b7 Tubers showing, ready to dig",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_SweetPotato_Harvest",
+   "tris": 500,
+   "dims_m": [
+    0.2,
+    0.064,
+    0.066
+   ],
+   "label": "Harvested sweet potato",
+   "on_plot": ""
+  }
+ ]
+}
