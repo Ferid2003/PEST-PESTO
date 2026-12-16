@@ -107,6 +107,12 @@ def cmats():
         wheat_stem=M("M_Plant_WheatStem", "#8FAE5A", 0.55), wheat_ear=M("M_Plant_WheatEarGreen", "#A3B85E", 0.55),
         wheat_gold=M("M_Plant_WheatStraw", "#D2AE55", 0.6), wheat_ear_gold=M("M_Food_WheatEarGold", "#E2B85C", 0.55),
         wheat_dry=M("M_Plant_WheatLeafDry", "#BFA05A", 0.7),
+        lemon_leaf=M("M_Plant_LemonLeaf", "#3E7A3A", 0.4, sss=0.1), lemon_fruit=M("M_Food_Lemon", "#FBB320", 0.35),
+        lemon_green=M("M_Food_LemonUnripe", "#A2B83E", 0.4), lemon_bark=M("M_Wood_LemonBark", "#7A6450", 0.8),
+        blossom=M("M_Plant_FlowerCitrus", "#FFF1D0", 0.5, sss=0.2),
+        olive_leaf2=M("M_Plant_OliveLeafSilver", "#7E9466", 0.6), olive_under=M("M_Plant_OliveLeafUnder", "#A7B193", 0.65),
+        olive_bark=M("M_Wood_OliveBark", "#8C8070", 0.9), olive_green=M("M_Food_OliveGreen", "#8E9B3C", 0.35),
+        olive_black=M("M_Food_OliveBlack", "#3B2A3A", 0.3),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -2407,6 +2413,126 @@ def wheat_harvest(m, rnd):  # standing sheaf: straws tied at the waist, ears fan
     t2 = prim("torus", m['wheat_gold'], major_radius=0.022, minor_radius=0.003, major_segments=10, minor_segments=3)
     place(t2, (0, 0, 0.18), (0.2, 0, 0))
 
+
+# ---------- orchard trees: lemon and olive (blob canopies, like the potted restaurant trees) ----------
+def blob_canopy(m, rnd, blobs, mats, sz=1.0, sub=2, jit=0.025, seed=0):
+    out = []
+    for i, (c, r) in enumerate(blobs):
+        b = prim("ico_sphere", m[mats[i % len(mats)]], subdivisions=sub, radius=r)
+        b.location = c; b.scale = (1, 1, sz); jitter(b, jit*r/0.25, seed + i); out.append((c, r))
+    return out
+
+def on_canopy(rnd, blobs, n, sz=1.0, zmin=-0.9, zmax=0.7, tries=6000, gap=0.05):
+    """Points on the outer surface of the canopy blobs (not buried inside a neighbour)."""
+    pts = []
+    for _ in range(tries):
+        if len(pts) >= n: break
+        c, r = rnd.choice(blobs)
+        dv = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(zmin, zmax))).normalized()
+        p = c + Vector((dv.x*r, dv.y*r, dv.z*r*sz))*1.02
+        if any(((p - c2)*Vector((1, 1, 1/sz))).length < r2*0.92 for c2, r2 in blobs if c2 != c): continue
+        if any((p - q).length < gap for q, _ in pts): continue
+        pts.append((p, dv))
+    return pts
+
+def tree_trunk(m, rnd, H, r0, mat, lean=0.0, wob=0.01, n=5, sides=8):
+    pts = [Vector((wob*math.sin(i*1.9), wob*math.cos(i*1.3), H*i/n)) + Vector((lean*H*i/n, 0, 0)) for i in range(n + 1)]
+    tube("Trunk", pts, [r0*(1.25 if i == 0 else 1 - 0.45*i/n) for i in range(n + 1)], m[mat], sides)
+    return pts
+
+def lemon_fruit(m, p, r, mat, rnd, seg=8, rings=6, tip=True):
+    q = Vector((rnd.uniform(-.4, .4), rnd.uniform(-.4, .4), -1)).normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    o = prim("uv_sphere", m[mat], segments=seg, ring_count=rings, radius=r); o.matrix_world = Matrix.Translation(p) @ q @ Matrix.Diagonal((1, 1, 1.28, 1))
+    if tip:
+        t = prim("cone", m[mat], vertices=6, radius1=r*0.28, radius2=r*0.05, depth=r*0.35)
+        t.matrix_world = Matrix.Translation(p) @ q @ Matrix.Translation((0, 0, r*1.32))
+
+def lemon_tree(m, rnd, H, cr, nb, fruit=0, green=0.25, flowers=0):
+    rnd = random.Random(21)
+    pts = tree_trunk(m, rnd, H, 0.012 + 0.03*H/0.75, 'lemon_bark')
+    top = pts[-1]; blobs = []
+    for i in range(nb):  # scaffold branches with leafy blobs
+        a = TAU*i/nb + 0.5 + rnd.uniform(-.2, .2); d = Vector((math.cos(a), math.sin(a), 0))
+        tip = top + d*cr*0.75 + Vector((0, 0, cr*0.55 + rnd.uniform(-.05, .08)))
+        tube("Branch", [top - Vector((0, 0, 0.04)), top.lerp(tip, 0.5) + Vector((0, 0, 0.03)), tip], [0.012*H/0.75 + 0.005, 0.008*H/0.75 + 0.004, 0.004], m['lemon_bark'], 5)
+        blobs.append((tip, cr*rnd.uniform(0.62, 0.75)))
+    blobs.append((top + Vector((0, 0, cr*1.05)), cr*0.8))
+    blob_canopy(m, rnd, blobs, ['lemon_leaf'], seed=3)
+    for p, dv in on_canopy(rnd, blobs, fruit, zmin=-0.8, zmax=0.35, gap=0.1):
+        lemon_fruit(m, p - Vector((0, 0, 0.01)), 0.036, 'lemon_green' if rnd.random() < green else 'lemon_fruit', rnd)
+    for p, dv in on_canopy(rnd, blobs, flowers, zmin=-0.3, zmax=1.0, gap=0.1):
+        for k in range(3):
+            f = prim("ico_sphere", m['blossom'], subdivisions=1, radius=0.016); f.location = p + Vector((rnd.uniform(-.02, .02), rnd.uniform(-.02, .02), rnd.uniform(-.012, .012)))
+
+def lemon_stage01(m, rnd):  # young tree: slim trunk, small rounded head
+    lemon_tree(m, rnd, 0.5, 0.17, 3)
+
+def lemon_stage02(m, rnd):  # mature tree in blossom
+    lemon_tree(m, rnd, 0.72, 0.32, 5, flowers=34)
+
+def lemon_stage03(m, rnd):  # fruiting: yellow lemons all over, a few still green (pick again after harvest)
+    lemon_tree(m, rnd, 0.72, 0.32, 5, fruit=34, green=0.2)
+
+def lemon_harvest(m, rnd):  # one lemon with a short stalk and a leaf
+    rr = random.Random(2)
+    o = prim("uv_sphere", m['lemon_fruit'], segments=16, ring_count=12, radius=0.035); place(o, (0, 0, 0.035), (0, math.pi/2, 0), (1, 1, 1.3))
+    for x, s in ((0.045, 1), (-0.045, -1)):
+        t = prim("cone", m['lemon_fruit'], vertices=8, radius1=0.01, radius2=0.002, depth=0.012); place(t, (x + s*0.004, 0, 0.035), (0, s*math.pi/2, 0))
+    tube("Stalk", [Vector((-0.05, 0, 0.035)), Vector((-0.062, 0.004, 0.04))], [0.0025, 0.002], m['lemon_bark'], 5)
+    card(0.075, 0.034, m['lemon_leaf'], Vector((-0.058, 0.004, 0.04)), 2.3, 0.05, segs=5, curl=0.15, fold=0.25)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
+def olive_tree(m, rnd, H, cr, leaders, fruit=0, ripe=0.5, flowers=0, gnarl=1.0):
+    """Twisted grey trunk splitting into leaning leaders, flat silvery canopy clumps."""
+    rnd = random.Random(31)
+    pts = [Vector((0.03*gnarl*math.sin(i*1.6), 0.025*gnarl*math.cos(i*1.4 + 0.5), H*0.5*i/4)) for i in range(5)]
+    tube("Trunk", pts, [0.05*H*gnarl/1.1 + 0.012, 0.042*H*gnarl/1.1 + 0.01, 0.04*H*gnarl/1.1 + 0.01, 0.036*H*gnarl/1.1 + 0.009, 0.032*H*gnarl/1.1 + 0.008], m['olive_bark'], 8)
+    base = pts[-1]; blobs = []
+    for i in range(leaders):
+        a = TAU*i/leaders + 0.3 + rnd.uniform(-.25, .25); d = Vector((math.cos(a), math.sin(a), 0))
+        lp = [base - Vector((0, 0, H*0.08)), base + d*cr*0.22 + Vector((0, 0, H*0.17)), base + d*cr*0.55 + Vector((0.02*math.sin(i*3), 0.02*math.cos(i*2), H*0.38))]
+        tube("Leader", lp, [0.03*H*gnarl/1.1 + 0.007, 0.017*H/1.1 + 0.005, 0.007], m['olive_bark'], 6)
+        for k in range(2):
+            c = lp[-1] + d*cr*0.2*k + Vector((rnd.uniform(-.06, .06), rnd.uniform(-.06, .06), 0.04 + 0.05*k))
+            blobs.append((c, cr*rnd.uniform(0.42, 0.52)))
+    blobs.append((base + Vector((0, 0, H*0.5)), cr*0.55))
+    blob_canopy(m, rnd, blobs, ['olive_leaf2', 'olive_under', 'olive_leaf2'], sz=0.62, seed=8)
+    for p, dv in on_canopy(rnd, blobs, fruit, sz=0.62, zmin=-1.0, zmax=0.2):
+        for k in range(rnd.choice((1, 2, 2, 3))):  # small hanging bunches
+            o = prim("uv_sphere", m['olive_black' if rnd.random() < ripe else 'olive_green'], segments=6, ring_count=5, radius=0.014)
+            o.location = p + Vector((rnd.uniform(-.015, .015), rnd.uniform(-.015, .015), -0.02*k - 0.008)); o.scale = (1, 1, 1.35)
+    for p, dv in on_canopy(rnd, blobs, flowers, sz=0.62, zmin=-0.4, zmax=1.0):
+        for k in range(3):
+            f = prim("ico_sphere", m['blossom'], subdivisions=1, radius=0.008); f.location = p + Vector((rnd.uniform(-.015, .015), rnd.uniform(-.015, .015), rnd.uniform(-.008, .008)))
+
+def olive_stage01(m, rnd):  # young tree: slim trunk, a few small clumps
+    olive_tree(m, rnd, 0.75, 0.26, 3, gnarl=0.5)
+
+def olive_stage02(m, rnd):  # mature tree in tiny cream blossom
+    olive_tree(m, rnd, 1.15, 0.42, 4, flowers=30)
+
+def olive_stage03(m, rnd):  # fruiting: bunches of green and ripe dark olives (pick again after harvest)
+    olive_tree(m, rnd, 1.15, 0.42, 4, fruit=30, ripe=0.55)
+
+def olive_harvest(m, rnd):  # sprig: twig with narrow silver leaves and a few olives
+    rr = random.Random(5)
+    tw = [Vector((-0.1, 0, 0.012)), Vector((-0.02, 0.006, 0.014)), Vector((0.06, -0.004, 0.012)), Vector((0.11, 0.004, 0.01))]
+    tube("Twig", tw, [0.0035, 0.003, 0.0025, 0.0015], m['olive_bark'], 5)
+    for i, t in enumerate((0.1, 0.3, 0.5, 0.7, 0.9)):
+        k = min(2, int(t*3)); p = tw[k].lerp(tw[k + 1], t*3 - k)
+        for side in (1, -1):
+            card(0.075, 0.017, m['olive_leaf2' if side > 0 else 'olive_under'], p, side*1.0 + rr.uniform(-.2, .2), 0.05, roll=side*0.3, segs=4, curl=0.1, fold=0.2)
+    for i, (x, y, mat) in enumerate(((-0.05, 0.022, 'olive_black'), (-0.035, -0.024, 'olive_green'), (0.02, 0.026, 'olive_black'), (0.04, -0.02, 'olive_black'))):
+        o = prim("uv_sphere", m[mat], segments=12, ring_count=8, radius=0.011); place(o, (x, y, 0.011), (0, math.pi/2, rr.uniform(-.5, .5)), (1, 1, 1.35))
+        tube("Pedicel", [Vector((x*0.8, 0, 0.013)), Vector((x, y*0.6, 0.012))], [0.0012, 0.001], m['olive_bark'], 3)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -2598,6 +2724,18 @@ CROPS = {
         ("SM_Farm_Wheat_Stage04", "Stage 4 · Golden, ready to cut", multi(wheat_stage04, GRID9), "plot"),
         ("SM_Farm_Wheat_Harvest", "Wheat sheaf", wheat_harvest, ""),
     ],
+    "lemon": [
+        ("SM_Farm_LemonTree_Stage01", "Stage 1 · Young tree", lemon_stage01, "plot"),
+        ("SM_Farm_LemonTree_Stage02", "Stage 2 · Mature, in blossom", lemon_stage02, "plot"),
+        ("SM_Farm_LemonTree_Stage03", "Stage 3 · Fruiting, ready to pick", lemon_stage03, "plot"),
+        ("SM_Farm_Lemon_Harvest", "Harvested lemon", lemon_harvest, ""),
+    ],
+    "olive": [
+        ("SM_Farm_OliveTree_Stage01", "Stage 1 · Young tree", olive_stage01, "plot"),
+        ("SM_Farm_OliveTree_Stage02", "Stage 2 · Mature, in blossom", olive_stage02, "plot"),
+        ("SM_Farm_OliveTree_Stage03", "Stage 3 · Fruiting, ready to pick", olive_stage03, "plot"),
+        ("SM_Farm_Olive_Harvest", "Harvested olive sprig", olive_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -2607,8 +2745,8 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "cocoa": (14, 12, False), "wheat": (18, 14, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
-DIRS = {"champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "cocoa": (14, 12, False), "wheat": (18, 14, False), "lemon": (14, 12, False), "olive": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+DIRS = {"lemon": "Orchard/Lemon", "olive": "Orchard/Olive", "champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None),
           ("SM_Farm_MushroomLog", "Mushroom log 86 cm", None)]
