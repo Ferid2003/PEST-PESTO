@@ -73,6 +73,8 @@ def cmats():
         scallion=M("M_Plant_SpringOnionLeaf", "#4E9A45", 0.45, sss=0.15), scallion_white=M("M_Food_SpringOnionWhite", "#EEF1DC", 0.45, sss=0.15), scallion_pale=M("M_Food_SpringOnionPale", "#B9D58A", 0.45, sss=0.15),
         radish=M("M_Food_Radish", "#D7304A", 0.35), radish_white=M("M_Food_RadishWhite", "#F3EEE6", 0.45, sss=0.1),
         radish_leaf=M("M_Plant_RadishLeaf", "#5E9A43", 0.6, sss=0.1), radish_stem=M("M_Plant_RadishStem", "#8DB565", 0.55),
+        sp_leaf=M("M_Plant_SweetPotatoLeaf", "#4F8A3F", 0.55, sss=0.1), sp_stem=M("M_Plant_SweetPotatoStem", "#7A5A5A", 0.6),
+        sweet_potato=M("M_Food_SweetPotato", "#93463F", 0.7), sp_flesh=M("M_Food_SweetPotatoFlesh", "#EE8A3A", 0.5),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -606,7 +608,7 @@ def rice_harvest(m, rnd):  # tied sheaf lying flat, heads to one side
     place(t, (-0.03, 0, 0.02), (0, math.pi/2, 0), (1, 1, 1))
 
 # ---------- grapevine ----------
-def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0, depth=0.5, sharp=0.7):
+def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0, depth=0.5, sharp=0.7, tip=0.0):
     """Palmate five-lobed grape leaf, tip along +X, cupped and slightly drooping."""
     bm = bmesh.new(); N = 20
     c = bm.verts.new((0.12*R, 0, 0.004)); rings = []
@@ -614,7 +616,7 @@ def vine_leaf(m, pos, yaw, elev, R, mat, roll=0.0, depth=0.5, sharp=0.7):
         ring = []
         for i in range(N):
             th = TAU*i/N
-            r = R*((1 - depth) + depth*abs(math.cos(2.5*th))**sharp)*scale
+            r = R*((1 - depth) + depth*abs(math.cos(2.5*th))**sharp)*scale*(1 + tip*max(0.0, math.cos(th))**6)
             if abs(math.atan2(math.sin(th - math.pi), math.cos(th - math.pi))) < 0.25: r *= 0.6  # petiole sinus
             x, y = 0.12*R + r*math.cos(th), r*math.sin(th)
             ring.append(bm.verts.new((x, y, -0.25*(x*x + y*y)/R + 0.06*R*scale*abs(math.sin(th)))))
@@ -1217,23 +1219,23 @@ def wm_body(m, c, yaw, L, R, seg=16, rings=10, spot=True):
     o.location = c + Vector((0, 0, R*0.9)); o.rotation_euler = (0, 0, yaw)
     return o
 
-def runner(m, rnd, start, yaw, length, leafR, nodes, flowers=(), fruits=None, depth=0.5, sharp=0.9, kind='wm', leaf_mat='melon_leaf'):
+def runner(m, rnd, start, yaw, length, leafR, nodes, flowers=(), fruits=None, depth=0.5, sharp=0.9, kind='wm', leaf_mat='melon_leaf', stem_mat='melon_stem', tendrils=True, tip=0.0):
     """Vine creeping over the soil with lobed leaves on upright petioles, tendrils and flowers."""
     pts = []; p = start.copy(); a = yaw
     for i in range(nodes*2 + 1):
         pts.append(p.copy())
         a += rnd.uniform(-0.25, 0.25)
         p = p + Vector((math.cos(a), math.sin(a), 0))*length/(nodes*2); p.z = start.z + 0.006
-    tube("Runner", pts, [0.0055 - 0.003*i/len(pts) for i in range(len(pts))], m['melon_stem'], 4)
+    tube("Runner", pts, [0.0055 - 0.003*i/len(pts) for i in range(len(pts))], m[stem_mat], 4)
     for n in range(1, nodes + 1):
         q = pts[n*2]; side = 1 if n % 2 else -1
         f = 1 - 0.4*n/nodes
         d = (Vector((math.cos(a + side*1.2), math.sin(a + side*1.2), 0))*0.35 + Vector((0, 0, 1))).normalized()
         top = q + d*leafR*0.9
-        tube("Petiole", [q, q + d*leafR*0.5 + Vector((0, 0, 0.005)), top], [0.0028, 0.0025, 0.0022], m['melon_stem'], 3)
-        vine_leaf(m, top, a + side*1.4 + rnd.uniform(-.3, .3), rnd.uniform(0.15, 0.45), leafR*f*rnd.uniform(0.9, 1.1), leaf_mat,
-                  roll=rnd.uniform(-.25, .25), depth=depth, sharp=sharp)
-        if n % 2 == 0: tendril(m, q + Vector((0, 0, 0.005)), a - side*1.2, rnd, 0.04)
+        tube("Petiole", [q, q + d*leafR*0.5 + Vector((0, 0, 0.005)), top], [0.0028, 0.0025, 0.0022], m[stem_mat], 3)
+        vine_leaf(m, top, a + side*1.4 + rnd.uniform(-.3, .3), rnd.uniform(0.15, 0.45), leafR*f*rnd.uniform(0.9, 1.1), leaf_mat if isinstance(leaf_mat, str) else leaf_mat[n % len(leaf_mat)],
+                  roll=rnd.uniform(-.25, .25), depth=depth, sharp=sharp, tip=tip)
+        if tendrils and n % 2 == 0: tendril(m, q + Vector((0, 0, 0.005)), a - side*1.2, rnd, 0.04)
         if n in flowers:
             c = q + Vector((0, 0, 0.035)); tube("Pedicel", [q, c], [0.0015, 0.0013], m['melon_stem'], 3)
             cuc_flower(m, c, Vector((math.cos(a - side), math.sin(a - side), 1.2)), 0.024)
@@ -1590,6 +1592,52 @@ def radish_harvest(m, rnd):  # bunch of five radishes with their leaves, tied wi
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- sweet potato ----------
+SP = dict(depth=0.12, sharp=6.0, tip=0.35, leaf_mat='sp_leaf', stem_mat='sp_stem', tendrils=False)
+
+def sp_tuber(m, c, yaw, L, R, seed=0, hi=False, dip=0.0):
+    """Spindle-shaped sweet potato lying along yaw, centre c, slightly lumpy, with thin root tails."""
+    d = Vector((math.cos(yaw), math.sin(yaw), -dip)).normalized()
+    start = c - d*L*0.5
+    prof = lambda t: max(0.12, math.sin(math.pi*min(1, max(0, t)))**0.6)
+    rr = random.Random(seed)
+    o = pepper_body(m, start, d, L, R, 'sweet_potato', prof, wrinkle=0.06, bend=rr.uniform(-.12, .12), seed=seed,
+                    seg=16 if hi else 8, rings=14 if hi else 6)
+    for end, sgn in ((start, -1), (start + d*L, 1)):
+        tube("Tail", [end, end + d*sgn*R*0.45 + Vector((0, 0, -R*0.35))], [R*0.1, R*0.03], m['sweet_potato'], 4)
+    return o
+
+def sweetpotato_stage01(m, rnd):  # rooted slip: short stem with a few heart-shaped leaves
+    pts = [Vector((0, 0, 0)), Vector((0.004, 0, 0.03)), Vector((0.002, 0.003, 0.06))]
+    tube("Slip", pts, [0.003, 0.0028, 0.0025], m['sp_stem'], 5)
+    for k, (z, yaw) in enumerate(((0.025, 0.4), (0.042, 2.6), (0.06, 4.7))):
+        p = Vector((0.003, 0.001, z))
+        vine_leaf(m, p + Vector((0.01*math.cos(yaw), 0.01*math.sin(yaw), 0.005)), yaw, 0.5, 0.022 + 0.004*k, 'sp_leaf', depth=0.12, sharp=6.0, tip=0.35)
+
+def sweetpotato_stage02(m, rnd):  # short trailing runners
+    for yaw in (0.3, 2.4, 4.4):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.2, 0.05, 3, **SP)
+
+def sweetpotato_stage03(m, rnd):  # vines spreading over the bed
+    for yaw in (0.2, 1.45, 2.7, 3.95, 5.2):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.38, 0.065, 6, **SP)
+
+def sweetpotato_stage04(m, rnd):  # dense vine, some leaves yellowing, tubers cracking out of the soil
+    for k, yaw in enumerate((0.1, 1.15, 2.2, 3.25, 4.3, 5.35)):
+        kw = dict(SP); kw['leaf_mat'] = ('sp_leaf', 'sp_leaf', 'potato_leaf_y') if k % 2 else ('sp_leaf',)
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.44, 0.07, 7, **kw)
+    for i, (a, r_) in enumerate(((0.65, 0.22), (2.75, 0.2), (3.8, 0.24), (5.85, 0.21))):  # in the gaps between runners
+        c = Vector((r_*math.cos(a), r_*math.sin(a), -0.002))
+        sp_tuber(m, c, a + 1.3, 0.14, 0.03, seed=i, dip=0.05)
+
+def sweetpotato_harvest(m, rnd):  # one sweet potato lying on its side
+    sp_tuber(m, Vector((0, 0, 0)), 0.0, 0.17, 0.032, seed=7, hi=True)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1723,6 +1771,13 @@ CROPS = {
         ("SM_Farm_Radish_Stage04", "Stage 4 · Ready to pull", multi(radish_stage04, GRID9), "plot"),
         ("SM_Farm_Radish_Harvest", "Harvested radish bunch", radish_harvest, ""),
     ],
+    "sweetpotato": [
+        ("SM_Farm_SweetPotato_Stage01", "Stage 1 · Rooted slip", sweetpotato_stage01, "plot"),
+        ("SM_Farm_SweetPotato_Stage02", "Stage 2 · Trailing runners", sweetpotato_stage02, "plot"),
+        ("SM_Farm_SweetPotato_Stage03", "Stage 3 · Vines spreading", sweetpotato_stage03, "plot"),
+        ("SM_Farm_SweetPotato_Stage04", "Stage 4 · Tubers showing, ready to dig", sweetpotato_stage04, "plot"),
+        ("SM_Farm_SweetPotato_Harvest", "Harvested sweet potato", sweetpotato_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1732,8 +1787,8 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
-DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion"}  # close-up elev, line-up elev, frame close-ups on the plant only
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+DIRS = {"grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
 
