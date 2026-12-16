@@ -1,0 +1,167 @@
+{
+ "shared": [
+  {
+   "name": "SM_Farm_SoilPlot",
+   "tris": 2080,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.117
+   ],
+   "label": "Soil plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_CropStake",
+   "tris": 18,
+   "dims_m": [
+    0.026,
+    0.026,
+    1.332
+   ],
+   "label": "Crop stake"
+  },
+  {
+   "name": "SM_Farm_PaddyPlot",
+   "tris": 1832,
+   "dims_m": [
+    1.0,
+    1.0,
+    0.164
+   ],
+   "label": "Flooded paddy plot 1x1 m"
+  },
+  {
+   "name": "SM_Farm_VineTrellis",
+   "tris": 68,
+   "dims_m": [
+    1.045,
+    0.085,
+    1.522
+   ],
+   "label": "Vine trellis 1 m module"
+  }
+ ],
+ "pepper": [
+  {
+   "name": "SM_Farm_Pepper_Stage01",
+   "tris": 220,
+   "dims_m": [
+    0.404,
+    0.403,
+    0.07
+   ],
+   "label": "Stage 1 \u00b7 Sprout",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Pepper_Stage02",
+   "tris": 612,
+   "dims_m": [
+    0.542,
+    0.524,
+    0.229
+   ],
+   "label": "Stage 2 \u00b7 Young bush",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Pepper_Stage03",
+   "tris": 2012,
+   "dims_m": [
+    0.711,
+    0.696,
+    0.435
+   ],
+   "label": "Stage 3 \u00b7 Flowering",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Pepper_Stage04_Bell",
+   "tris": 5472,
+   "dims_m": [
+    0.836,
+    0.814,
+    0.613
+   ],
+   "label": "Stage 4 \u00b7 Bell pepper",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Pepper_Stage04_Peperoncino",
+   "tris": 5572,
+   "dims_m": [
+    0.831,
+    0.937,
+    0.608
+   ],
+   "label": "Stage 4 \u00b7 Peperoncino",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Pepper_Stage04_Friggitello",
+   "tris": 4072,
+   "dims_m": [
+    0.876,
+    0.848,
+    0.577
+   ],
+   "label": "Stage 4 \u00b7 Friggitello",
+   "on_plot": "plot"
+  },
+  {
+   "name": "SM_Farm_Pepper_Bell_Red_Harvest",
+   "tris": 582,
+   "dims_m": [
+    0.085,
+    0.085,
+    0.097
+   ],
+   "label": "Bell pepper \u00b7 red",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Pepper_Bell_Yellow_Harvest",
+   "tris": 582,
+   "dims_m": [
+    0.085,
+    0.085,
+    0.097
+   ],
+   "label": "Bell pepper \u00b7 yellow",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Pepper_Bell_Green_Harvest",
+   "tris": 582,
+   "dims_m": [
+    0.085,
+    0.085,
+    0.097
+   ],
+   "label": "Bell pepper \u00b7 green",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Pepper_Peperoncino_Harvest",
+   "tris": 234,
+   "dims_m": [
+    0.067,
+    0.016,
+    0.017
+   ],
+   "label": "Peperoncino",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Farm_Pepper_Friggitello_Harvest",
+   "tris": 318,
+   "dims_m": [
+    0.128,
+    0.029,
+    0.031
+   ],
+   "label": "Friggitello",
+   "on_plot": ""
+  }
+ ]
+}
