@@ -94,6 +94,10 @@ def cmats():
         truffle=M("M_Food_TruffleBlack", "#2B211D", 0.8), forest_soil=M("M_Soil_Forest", "#4A3526", 0.95), soil_loose=M("M_Soil_Loose", "#5E4130", 0.95), soil_pit=M("M_Soil_Pit", "#2E2119", 0.95),
         oak_leaf=M("M_Plant_OakLeafDry", "#A0672F", 0.8), oak_leaf2=M("M_Plant_OakLeafDry2", "#7E5A2E", 0.85), oak_leaf_g=M("M_Plant_OakLeafGreen", "#6E7F3A", 0.75),
         acorn=M("M_Plant_Acorn", "#8A5A2B", 0.5), acorn_cap=M("M_Plant_AcornCap", "#6B5435", 0.9),
+        van_leaf=M("M_Plant_VanillaLeaf", "#4C8A34", 0.3, sss=0.1), van_stem=M("M_Plant_VanillaStem", "#5F9A3C", 0.35),
+        van_root=M("M_Plant_AerialRoot", "#9C8F72", 0.8), van_flower=M("M_Plant_FlowerVanilla", "#E6E39C", 0.45, sss=0.2),
+        van_lip=M("M_Plant_FlowerVanillaLip", "#F2D86A", 0.45, sss=0.2), van_pod=M("M_Food_VanillaPodGreen", "#5E8A2E", 0.45),
+        van_pod_y=M("M_Food_VanillaPodTurning", "#9DA63A", 0.5),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -2110,6 +2114,103 @@ def truffle_harvest(m, rnd):  # one black truffle with a few soil crumbs stuck o
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- vanilla (climbing orchid on the stake, looped back down over the top) ----------
+def vanilla_path(H, n, loop=False):
+    pts = [Vector((0, 0, -0.01)), Vector((0.022, 0.006, 0.05))]
+    for i in range(n):
+        z = 0.1 + (H - 0.1)*i/max(1, n - 1)
+        pts.append(Vector((SX - 0.03 + 0.004*math.sin(i*1.7), 0.02*(1 if i % 2 else -1), z)))
+    if loop:  # over the top of the stake and hanging back down
+        for dx, dz in ((0.0, 0.07), (0.075, 0.045), (0.11, -0.06), (0.125, -0.2), (0.12, -0.34), (0.105, -0.44)):
+            pts.append(Vector((SX + dx, 0.012, H + dz)))
+    return pts
+
+def van_leaf(m, node, yaw, L, rnd, elev=0.25):
+    out = Vector((math.cos(yaw), math.sin(yaw), 0))
+    b = node + out*0.012
+    tube("Petiole", [node, b], [0.003, 0.0028], m['van_stem'], 4)
+    card(L, L*0.46, m['van_leaf'], b, yaw + rnd.uniform(-.15, .15), elev + rnd.uniform(-.1, .1), roll=rnd.uniform(-.15, .15), segs=5, curl=0.18, fold=0.18)
+
+def van_root(m, node, rnd):  # short aerial root gripping the stake
+    t = Vector((SX + rnd.uniform(-.01, .01), node.y*0.3, node.z - 0.03))
+    tube("AerialRoot", [node, node.lerp(t, 0.5) + Vector((0, 0, -0.008)), t], [0.0018, 0.0015, 0.001], m['van_root'], 3)
+
+def van_flower(m, c, d, size=0.03):
+    """Pale orchid flower: five narrow tepals in a star around a trumpet-shaped yellow lip, facing d."""
+    R = Matrix.Translation(c) @ d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    for k in range(5):
+        o = card(size, size*0.28, m['van_flower'], Vector((0, 0, 0)), TAU*k/5 + 0.3, 0.25, segs=2, curl=-0.2, fold=0.2)
+        o.matrix_basis = R @ o.matrix_basis
+    lip = prim("cone", m['van_lip'], vertices=8, radius1=size*0.3, radius2=size*0.1, depth=size*0.65)
+    lip.matrix_basis = R @ Matrix.Translation((0, 0, size*0.22)) @ Matrix.Rotation(math.pi, 4, 'X')
+
+def van_raceme(m, node, yaw, rnd, n=4):
+    out = Vector((math.cos(yaw), math.sin(yaw), 0))
+    tip = node + out*0.06 + Vector((0, 0, -0.02))
+    tube("Raceme", [node, node + out*0.035 + Vector((0, 0, 0.005)), tip], [0.0028, 0.0024, 0.0018], m['van_stem'], 4)
+    for i in range(n):
+        p = node.lerp(tip, 0.45 + 0.55*i/max(1, n - 1)); a = yaw + (0.9 if i % 2 else -0.9)
+        c = p + Vector((math.cos(a), math.sin(a), 0))*0.03 + Vector((0, 0, 0.006))
+        tube("Ovary", [p, c], [0.0022, 0.002], m['van_stem'], 3)
+        van_flower(m, c, Vector((math.cos(a), math.sin(a), 0.5)), 0.04 if i < n - 1 else 0.03)
+
+def van_pods(m, node, yaw, rnd, n, L, R=0.0075):
+    """Bunch of long slim pods hanging like fingers from a short stalk."""
+    out = Vector((math.cos(yaw), math.sin(yaw), 0))
+    c = node + out*0.05 - Vector((0, 0, 0.01))
+    tube("Raceme", [node, node + out*0.03 + Vector((0, 0, 0.004)), c], [0.0028, 0.0025, 0.002], m['van_stem'], 4)
+    for i in range(n):
+        a = yaw + TAU*i/n + rnd.uniform(-.2, .2)
+        d = Vector((math.cos(a), math.sin(a), 0))*0.06 + Vector((0, 0, -1))
+        cuc_body(m, c + Vector((math.cos(a), math.sin(a), 0))*0.009, d, L*rnd.uniform(0.88, 1.05), R, 'van_pod_y' if i == n - 1 and n > 4 else 'van_pod',
+                 seed=i + int(node.z*100), seg=6, rings=7)
+
+def vanilla_vine(m, rnd, H, n, L, loop=False, flowers=(), pods=None, roots=True):
+    pts = vanilla_path(H, n, loop)
+    tube("Vine", pts, [0.0065 - 0.002*i/len(pts) for i in range(len(pts))], m['van_stem'], 6)
+    for i in range(2, len(pts)):
+        q = pts[i]; hanging = q.x > SX + 0.05
+        side = 1 if i % 2 else -1
+        yaw = (0.0 if hanging else math.pi) + side*rnd.uniform(0.7, 1.1)
+        van_leaf(m, q, yaw, L*rnd.uniform(0.85, 1.1)*(0.8 if i == len(pts) - 1 else 1), rnd, elev=-0.1 if hanging else 0.25)
+        if roots and not hanging and i % 2 == 0 and q.z < H - 0.05: van_root(m, q, rnd)
+        out = (0.0 if hanging else math.pi) - side*1.3
+        if i in flowers: van_raceme(m, q, out, rnd)
+        if pods and i in pods: van_pods(m, q, out, rnd, *pods[i])
+    return pts
+
+def vanilla_stage01(m, rnd):  # rooted cutting tied to the stake
+    pts = [Vector((0.01, 0, -0.02)), Vector((0.03, 0.004, 0.08)), Vector((SX - 0.028, 0.008, 0.18)), Vector((SX - 0.03, -0.004, 0.26))]
+    tube("Cutting", pts, [0.006, 0.006, 0.0058, 0.005], m['van_stem'], 6)
+    for i, yaw, L in ((1, math.pi + 0.8, 0.1), (2, math.pi - 0.9, 0.12), (3, math.pi + 0.6, 0.1)):
+        van_leaf(m, pts[i], yaw, L, rnd)
+    van_root(m, pts[2], rnd)
+    ties(m, (0.16,))
+
+def vanilla_stage02(m, rnd):  # vine climbing with thick fleshy leaves and aerial roots
+    vanilla_vine(m, rnd, 0.58, 6, 0.14)
+    ties(m, (0.22,))
+
+def vanilla_stage03(m, rnd):  # trained over the top of the stake and looped down, pale orchid flowers
+    vanilla_vine(m, rnd, 1.1, 10, 0.16, loop=True, flowers=(7, 9, 13, 15))
+    ties(m, (0.3, 0.75))
+
+def vanilla_stage04(m, rnd):  # bunches of long green pods hanging from the vine (pick again after harvest)
+    vanilla_vine(m, rnd, 1.1, 10, 0.16, loop=True,
+                 pods={6: (5, 0.16), 8: (4, 0.15), 10: (5, 0.17), 13: (6, 0.17), 15: (4, 0.15)})
+    ties(m, (0.3, 0.75))
+
+def vanilla_harvest(m, rnd):  # three green pods lying side by side
+    for i, a in enumerate((-0.08, 0.0, 0.1)):
+        d = Vector((math.cos(a), math.sin(a), 0)); top = Vector((0, 0.012*i, 0.006*(i == 1)))
+        cuc_body(m, top, d, (0.17, 0.18, 0.16)[i], 0.0058, 'van_pod', seed=i + 11, seg=8, rings=12)
+        tube("Stalk", [top + d*0.003, top - d*0.01 + Vector((0, 0, 0.001))], [0.0022, 0.0018], m['van_stem'], 4)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -2279,6 +2380,13 @@ CROPS = {
         ("SM_Farm_Truffle_Dug", "Dug up, truffle showing", truffle_dug, "ground"),
         ("SM_Food_Truffle_Black", "Black truffle", truffle_harvest, ""),
     ],
+    "vanilla": [
+        ("SM_Farm_Vanilla_Stage01", "Stage 1 · Rooted cutting", vanilla_stage01, "plot+stake"),
+        ("SM_Farm_Vanilla_Stage02", "Stage 2 · Climbing vine", vanilla_stage02, "plot+stake"),
+        ("SM_Farm_Vanilla_Stage03", "Stage 3 · Looped vine in flower", vanilla_stage03, "plot+stake"),
+        ("SM_Farm_Vanilla_Stage04", "Stage 4 · Green pods, ready to pick", vanilla_stage04, "plot+stake"),
+        ("SM_Farm_Vanilla_Harvest", "Harvested green vanilla pods", vanilla_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -2288,7 +2396,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None),
@@ -2371,7 +2479,7 @@ if __name__ == "__main__":
     # close-ups
     for k, r in enumerate(report[crop]):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        small = "Stage01" in r["name"] and "paddy" not in r["on_plot"] and "log" not in r["on_plot"]
+        small = "Stage01" in r["name"] and r["on_plot"] == "plot"
         gnd = r["on_plot"] == "ground"
         objs = [append(blend(cdir, r["name"]), r["name"], (0, 0, 0.1 if r["on_plot"] and not small and not gnd else 0))]
         if r["on_plot"] and not small and not gnd:
