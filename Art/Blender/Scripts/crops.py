@@ -103,6 +103,10 @@ def cmats():
         pod_green=M("M_Food_CocoaPodUnripe", "#7A9A3A", 0.45), pod_yellow=M("M_Food_CocoaPodYellow", "#E0B43A", 0.4),
         pod_orange=M("M_Food_CocoaPodOrange", "#D9782E", 0.4), cocoa_pulp=M("M_Food_CocoaPulp", "#F1E9D8", 0.35, sss=0.2),
         cocoa_bean=M("M_Food_CocoaBeanRaw", "#B88A8A", 0.4), pod_inner=M("M_Food_CocoaPodInner", "#E7D8A8", 0.6),
+        wheat_leaf=M("M_Plant_WheatLeaf", "#6A9A4C", 0.55, sss=0.1), wheat_young=M("M_Plant_WheatLeafYoung", "#8CBA5A", 0.5, sss=0.1),
+        wheat_stem=M("M_Plant_WheatStem", "#8FAE5A", 0.55), wheat_ear=M("M_Plant_WheatEarGreen", "#A3B85E", 0.55),
+        wheat_gold=M("M_Plant_WheatStraw", "#D2AE55", 0.6), wheat_ear_gold=M("M_Food_WheatEarGold", "#E2B85C", 0.55),
+        wheat_dry=M("M_Plant_WheatLeafDry", "#BFA05A", 0.7),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -2338,6 +2342,71 @@ def cocoa_opened(m, rnd):  # pod split lengthwise: half shell holding a row of p
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.matrix_world = Matrix.Translation((0, 0, -zmin)) @ ob.matrix_world
 
+
+# ---------- wheat ----------
+def wheat_ear(m, base, d, L, R, mat, awns=True, seg=5, rings=6):
+    """Wheat spike: flattened, stepped spikelets along the axis, bearded with awns at the top."""
+    bm = bmesh.new(); vs = []
+    for k in range(rings + 1):
+        t = k/rings; r = R*(0.55 + 0.45*math.sin(math.pi*min(1, 0.15 + t*0.95)))*(1.15 if k % 2 else 0.9)
+        vs.append([bm.verts.new((r*math.cos(TAU*i/seg), r*0.62*math.sin(TAU*i/seg), L*t)) for i in range(seg)])
+    for k in range(rings):
+        for i in range(seg):
+            j = (i+1) % seg; bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])).smooth = True
+    tip = bm.verts.new((0, 0, L*1.08))
+    for i in range(seg): bm.faces.new((vs[-1][i], vs[-1][(i+1) % seg], tip)).smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    M4 = Matrix.Translation(base) @ d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    o = new_obj("Ear", bm, [m[mat]]); o.matrix_world = M4
+    if awns:
+        for a, h in ((-0.35, 0.55), (0.35, 0.75), (0.0, 1.0)):
+            p0 = Vector((R*0.6*math.sin(a)*2, 0, L*h)); p1 = p0 + Vector((math.sin(a)*0.35, 0, 1))*L*0.75
+            t = tube("Awn", [p0, p1], [0.0009, 0.0003], m[mat], 3); t.matrix_world = M4 @ t.matrix_world
+
+def wheat_stem(m, rnd, yaw, lean, H, ear=None, ear_mat='wheat_ear', stem_mat='wheat_stem', leaf_mat='wheat_leaf', nod=0.0, leaf=True):
+    d = Vector((math.cos(yaw), math.sin(yaw), 0))
+    top = d*H*lean + Vector((0, 0, H))
+    pts = [d*0.004, d*H*lean*0.35 + Vector((0, 0, H*0.5)), top]
+    tube("Stalk", pts, [0.0026, 0.0021, 0.0016], m[stem_mat], 4)
+    if leaf: strap(m, pts[0].lerp(pts[1], 0.5), yaw + rnd.uniform(1.5, 2.5), H*0.4, 0.012, 0.95, leaf_mat, droop=0.45, n=3)
+    if ear:
+        L, R = ear; ed = (d*(lean + nod) + Vector((0, 0, 1)))
+        wheat_ear(m, top - ed.normalized()*0.004, ed, L, R, ear_mat)
+
+def wheat_clump(m, rnd, n, H, ear=None, ear_mat='wheat_ear', stem_mat='wheat_stem', leaf_mat='wheat_leaf', nod=0.0):
+    a0 = rnd.uniform(0, TAU)
+    for i in range(n):
+        yaw = a0 + TAU*i/n + rnd.uniform(-.3, .3)
+        wheat_stem(m, rnd, yaw, rnd.uniform(0.04, 0.12), H*rnd.uniform(0.9, 1.06), ear, ear_mat, stem_mat, leaf_mat if i % 2 == 0 else 'wheat_leaf' if leaf_mat == 'wheat_leaf' else leaf_mat, nod)
+
+def wheat_stage01(m, rnd):  # sprout: a few thin blades
+    rice_hill(m, rnd, 3, 0.1, 0.13, 1.3, 1.15, ['wheat_young'], W=0.007)
+
+def wheat_stage02(m, rnd):  # green tillers, still all leaf
+    rice_hill(m, rnd, 7, 0.24, 0.34, 1.35, 1.05, ['wheat_leaf', 'wheat_young'], W=0.011)
+
+def wheat_stage03(m, rnd):  # heading: tall stems with green bearded ears
+    rice_hill(m, rnd, 3, 0.22, 0.28, 1.2, 0.9, ['wheat_leaf'], W=0.011)
+    wheat_clump(m, rnd, 4, 0.78, ear=(0.085, 0.009))
+
+def wheat_stage04(m, rnd):  # golden, ears slightly nodding, ready to cut
+    rice_hill(m, rnd, 3, 0.2, 0.26, 1.1, 0.8, ['wheat_dry'], W=0.011)
+    wheat_clump(m, rnd, 4, 0.82, ear=(0.09, 0.0098), ear_mat='wheat_ear_gold', stem_mat='wheat_gold', leaf_mat='wheat_dry', nod=0.35)
+
+def wheat_harvest(m, rnd):  # standing sheaf: straws tied at the waist, ears fanned out on top
+    rr = random.Random(6); n = 14
+    for i in range(n):
+        a = TAU*i/n*3.1 + rr.uniform(-.2, .2); r = 0.012 + 0.014*((i*7) % 5)/4
+        out = Vector((math.cos(a), math.sin(a), 0))
+        pts = [out*(r*2.4) , out*r*0.45 + Vector((0, 0, 0.16)), out*(r*2.4 + 0.03) + Vector((0, 0, 0.35)), out*(r*3.2 + 0.06) + Vector((0, 0, 0.42))]
+        tube("Straw", pts, [0.004, 0.0036, 0.0032, 0.0024], m['wheat_gold'], 3)
+        ed = (pts[3] - pts[2]).normalized()
+        wheat_ear(m, pts[3] - ed*0.004, ed + out*0.4, 0.085, 0.0105, 'wheat_ear_gold', seg=5, rings=5)
+    t = prim("torus", m['twine'], major_radius=0.026, minor_radius=0.0045, major_segments=12, minor_segments=4)
+    place(t, (0, 0, 0.16))
+    t2 = prim("torus", m['wheat_gold'], major_radius=0.022, minor_radius=0.003, major_segments=10, minor_segments=3)
+    place(t2, (0, 0, 0.18), (0.2, 0, 0))
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -2522,6 +2591,13 @@ CROPS = {
         ("SM_Farm_Cocoa_Harvest", "Harvested cocoa pod", cocoa_harvest, ""),
         ("SM_Food_Cocoa_PodOpened", "Opened pod with beans", cocoa_opened, ""),
     ],
+    "wheat": [
+        ("SM_Farm_Wheat_Stage01", "Stage 1 · Sprout", multi(wheat_stage01, GRID9), "plot"),
+        ("SM_Farm_Wheat_Stage02", "Stage 2 · Green tillers", multi(wheat_stage02, GRID9), "plot"),
+        ("SM_Farm_Wheat_Stage03", "Stage 3 · Heading, green ears", multi(wheat_stage03, GRID9), "plot"),
+        ("SM_Farm_Wheat_Stage04", "Stage 4 · Golden, ready to cut", multi(wheat_stage04, GRID9), "plot"),
+        ("SM_Farm_Wheat_Harvest", "Wheat sheaf", wheat_harvest, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -2531,7 +2607,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "cocoa": (14, 12, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "melon": (24, 18, False), "redcabbage": (30, 24, True), "lettuce": (22, 16, True), "springonion": (18, 14, True), "radish": (22, 16, True), "sweetpotato": (24, 18, False), "pumpkin": (24, 18, False), "beans": (14, 12, False), "corn": (14, 12, False), "champignon": (30, 22, False), "porcini": (30, 22, False), "chanterelle": (30, 22, False), "truffle": (35, 30, False), "vanilla": (14, 12, False), "cocoa": (14, 12, False), "wheat": (18, 14, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"champignon": "Mushroom/Champignon", "porcini": "Mushroom/Porcini", "chanterelle": "Mushroom/Chanterelle", "grapevarieties": "Grapevine/Varieties", "redcabbage": "RedCabbage", "springonion": "SpringOnion", "sweetpotato": "SweetPotato"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None),

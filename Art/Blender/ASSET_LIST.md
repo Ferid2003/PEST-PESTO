@@ -42,11 +42,11 @@ Stage design rules (from the Farmer's Delight analysis):
 - [x] **Truffle**: not planted; dig spot under an oak (cracked bump, oak leaves and acorns on a flat forest-soil patch), dug pit with the truffle showing, harvested black truffle
 - [x] **Vanilla**: rooted cutting tied to the stake, climbing vine with fleshy leaves and aerial roots, vine looped over the stake top in flower, hanging bunches of green pods (re-harvestable: revert to stage 3), harvested green pods
 - [x] **Cocoa**: sapling with red leaf flush, young tree with a fan of branches, flowering tree with flower cushions on the trunk, pods ripening green/yellow/orange on the trunk (re-harvestable: revert to stage 3), harvested pod, opened pod with beans
+- [x] **Wheat**: sprouts, green tillers, heading with green bearded ears, golden ripe stalks with nodding ears, tied wheat sheaf (9 clumps per plot)
 
 ## Crops, in build order
 | Crop | Stage notes | Harvested item |
 |---|---|---|
-| [ ] Wheat | sprout, green, heading, golden | wheat sheaf |
 | [ ] Lemon / olive orchard trees | young, mature, then fruiting | lemon, olive |
 
 Possible later addition (Farmer's Delight idea): wild versions of each crop with flowers, found around the map as a source of seeds.
