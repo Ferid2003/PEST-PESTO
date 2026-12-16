@@ -56,6 +56,10 @@ def cmats():
         egg_leaf=M("M_Plant_EggplantLeaf", "#557A4E", 0.75, sss=0.1), egg_stem=M("M_Plant_EggplantStem", "#5E4A5A", 0.6),
         egg_flower=M("M_Plant_FlowerPurple", "#B9A0E6", 0.5, sss=0.2), egg_calyx=M("M_Plant_EggplantCalyx", "#5F7F45", 0.7),
         eggplant=M("M_Food_Eggplant", "#3A1E3C", 0.15), eggplant_young=M("M_Food_EggplantYoung", "#6E3F78", 0.2),
+        melon_leaf=M("M_Plant_MelonLeaf", "#4E7D45", 0.6, sss=0.1), melon_stem=M("M_Plant_MelonStem", "#79A050", 0.6),
+        wm_light=M("M_Food_WatermelonLight", "#79A84E", 0.35), wm_dark=M("M_Food_WatermelonDark", "#2E5A26", 0.35),
+        wm_spot=M("M_Food_WatermelonFieldSpot", "#E3CF86", 0.5), wm_flesh=M("M_Food_WatermelonFlesh", "#E2443F", 0.45, sss=0.15),
+        wm_rind=M("M_Food_WatermelonRind", "#E9F0C8", 0.5), wm_seed=M("M_Food_WatermelonSeed", "#241A14", 0.3),
         onion_root=M("M_Plant_RootFine", "#D8C8A0", 0.8), potato_eye=M("M_Food_PotatoEye", "#8A6A45", 0.8),
     )
 
@@ -1176,6 +1180,115 @@ def eggplant_harvest(m, rnd):  # one eggplant lying on its side, cap and stalk o
     zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
     for ob in obs: ob.location.z -= zmin
 
+
+# ---------- watermelon ----------
+def wm_body(m, c, yaw, L, R, seg=16, rings=10, spot=True):
+    """Striped watermelon lying on its side (long axis along yaw), with a pale field spot underneath."""
+    bm = bmesh.new(); vs = []
+    for k in range(rings + 1):
+        ph = math.pi*k/rings; ring = []
+        for i in range(seg):
+            th = TAU*i/seg
+            ring.append(bm.verts.new((-L*0.5*math.cos(ph), R*math.sin(ph)*math.cos(th), R*0.94*math.sin(ph)*math.sin(th))))
+        vs.append(ring)
+    for k in range(rings):
+        for i in range(seg):
+            j = (i+1) % seg; f = bm.faces.new((vs[k][i], vs[k][j], vs[k+1][j], vs[k+1][i])); f.smooth = True
+            th = TAU*(i + 0.5)/seg; x = (k + 0.5)/rings
+            zc = math.sin(th)
+            if spot and zc < -0.75 and 0.2 < x < 0.8: f.material_index = 2
+            else: f.material_index = 1 if math.cos(9*th + (0.6 if rings >= 14 else 0.0)*math.sin(x*TAU*1.5)) > 0.1 else 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = new_obj("Watermelon", bm, [m['wm_light'], m['wm_dark'], m['wm_spot']])
+    o.location = c + Vector((0, 0, R*0.9)); o.rotation_euler = (0, 0, yaw)
+    return o
+
+def runner(m, rnd, start, yaw, length, leafR, nodes, flowers=(), fruits=None, depth=0.5):
+    """Vine creeping over the soil with lobed leaves on upright petioles, tendrils and flowers."""
+    pts = []; p = start.copy(); a = yaw
+    for i in range(nodes*2 + 1):
+        pts.append(p.copy())
+        a += rnd.uniform(-0.25, 0.25)
+        p = p + Vector((math.cos(a), math.sin(a), 0))*length/(nodes*2); p.z = start.z + 0.006
+    tube("Runner", pts, [0.0055 - 0.003*i/len(pts) for i in range(len(pts))], m['melon_stem'], 4)
+    for n in range(1, nodes + 1):
+        q = pts[n*2]; side = 1 if n % 2 else -1
+        f = 1 - 0.4*n/nodes
+        d = (Vector((math.cos(a + side*1.2), math.sin(a + side*1.2), 0))*0.35 + Vector((0, 0, 1))).normalized()
+        top = q + d*leafR*0.9
+        tube("Petiole", [q, q + d*leafR*0.5 + Vector((0, 0, 0.005)), top], [0.0028, 0.0025, 0.0022], m['melon_stem'], 3)
+        vine_leaf(m, top, a + side*1.4 + rnd.uniform(-.3, .3), rnd.uniform(0.15, 0.45), leafR*f*rnd.uniform(0.9, 1.1), 'melon_leaf',
+                  roll=rnd.uniform(-.25, .25), depth=depth, sharp=0.9)
+        if n % 2 == 0: tendril(m, q + Vector((0, 0, 0.005)), a - side*1.2, rnd, 0.04)
+        if n in flowers:
+            c = q + Vector((0, 0, 0.035)); tube("Pedicel", [q, c], [0.0015, 0.0013], m['melon_stem'], 3)
+            cuc_flower(m, c, Vector((math.cos(a - side), math.sin(a - side), 1.2)), 0.024)
+        if fruits and n in fruits:
+            L, R = fruits[n]; off = Vector((math.cos(a - side*1.4), math.sin(a - side*1.4), 0))
+            c = q + off*(R*1.1); c.z = start.z - 0.012
+            tube("Peduncle", [q + Vector((0, 0, 0.004)), c + off*(-R*0.6) + Vector((0, 0, R*0.6))], [0.003, 0.0028], m['melon_stem'], 4)
+            wm_body(m, c, a + rnd.uniform(-.4, .4), L, R, seg=18 if L < 0.15 else 24, rings=8 if L < 0.15 else 10, spot=L > 0.2)
+    return pts
+
+def watermelon_stage01(m, rnd):  # sprout: two oval seed leaves and a first lobed leaf
+    tube("Stem", [Vector((0, 0, 0)), Vector((0.002, 0, 0.025)), Vector((0, 0, 0.04))], [0.003, 0.0027, 0.0024], m['melon_stem'], 5)
+    for side in (0.3, 0.3 + math.pi):
+        card(0.032, 0.018, m['seedleaf'], Vector((0, 0, 0.04)), side, 0.15, segs=3, curl=0.15, fold=0.2)
+    vine_leaf(m, Vector((0, 0, 0.045)), 1.9, 0.55, 0.022, 'melon_leaf', depth=0.5, sharp=0.9)
+
+def watermelon_stage02(m, rnd):  # short runners starting to creep
+    for k, yaw in enumerate((0.3, 2.4, 4.4)):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.22, 0.075, 3)
+
+def watermelon_stage03(m, rnd):  # runners spread, yellow flowers and small striped fruit
+    for k, yaw in enumerate((0.3, 1.9, 3.5, 5.0)):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.38, 0.095, 6, flowers=(2, 4) if k % 2 == 0 else (3,),
+               fruits={3: (0.09, 0.035)} if k in (1, 3) else None)
+
+def watermelon_stage04(m, rnd):  # vines across the bed, two big ripe watermelons
+    for k, yaw in enumerate((0.25, 1.5, 2.8, 4.0, 5.2)):
+        runner(m, rnd, Vector((0, 0, 0)), yaw, 0.44, 0.11, 7, flowers=(5,) if k % 2 else (),
+               fruits={3: (0.3, 0.12)} if k in (0, 3) else None)
+
+def watermelon_harvest(m, rnd):  # whole ripe watermelon with a short stalk
+    wm_body(m, Vector((0, 0, 0.012)), 0.0, 0.3, 0.12, seg=36, rings=16)
+    tube("Stalk", [Vector((0.148, 0, 0.12)), Vector((0.165, 0.003, 0.128)), Vector((0.175, 0.01, 0.14))], [0.004, 0.0035, 0.003], m['melon_stem'], 5)
+    bpy.context.view_layer.update()
+    obs = [ob for ob in bpy.context.scene.objects if ob.type == 'MESH']
+    zmin = min((ob.matrix_world @ v.co).z for ob in obs for v in ob.data.vertices)
+    for ob in obs: ob.location.z -= zmin
+
+def watermelon_slice(m, rnd):  # half-moon slice lying flat: green skin, pale rind, red flesh, black seeds
+    R, T, N = 0.12, 0.028, 20
+    bands = [(1.0, 'wm_dark'), (0.955, 'wm_rind'), (0.88, 'wm_flesh')]
+    bm = bmesh.new(); mats = ['wm_dark', 'wm_rind', 'wm_flesh', 'wm_light']; idx = {k: i for i, k in enumerate(mats)}
+    def arc(r, z): return [bm.verts.new((r*R*math.cos(math.pi*i/N), r*R*math.sin(math.pi*i/N), z)) for i in range(N + 1)]
+    for z, flip in ((0.0, True), (T, False)):
+        rings = [arc(b[0], z) for b in bands]; c = bm.verts.new((0, 0, z))
+        for b in range(len(bands)):
+            inner = rings[b+1] if b + 1 < len(bands) else None
+            for i in range(N):
+                vs = (rings[b][i], rings[b][i+1], inner[i+1], inner[i]) if inner else (rings[b][i], rings[b][i+1], c)
+                f = bm.faces.new(vs[::-1] if flip else vs); f.material_index = idx[bands[b][1]]
+        if z == 0.0: bottom = rings[0]
+        else: top = rings[0]
+    for i in range(N):  # outer skin
+        f = bm.faces.new((bottom[i], bottom[i+1], top[i+1], top[i])); f.material_index = idx['wm_dark']; f.smooth = True
+    # straight cut face along y = 0
+    prof = [-1.0, -0.955, -0.88, 0.0, 0.88, 0.955, 1.0]; mat_of = ['wm_dark', 'wm_rind', 'wm_flesh', 'wm_flesh', 'wm_rind', 'wm_dark']
+    lo = [bm.verts.new((x*R, 0, 0)) for x in prof]; hi = [bm.verts.new((x*R, 0, T)) for x in prof]
+    for i in range(len(prof) - 1):
+        f = bm.faces.new((lo[i], lo[i+1], hi[i+1], hi[i])); f.material_index = idx[mat_of[i]]
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    new_obj("Slice", bm, [m[k] for k in mats])
+    rr = random.Random(9)
+    for k in range(9):  # seeds on the top face, in a ring
+        a = math.pi*(0.12 + 0.76*k/8); r = R*rr.uniform(0.5, 0.68)
+        sd = prim("uv_sphere", m['wm_seed'], segments=6, ring_count=4, radius=0.004)
+        place(sd, (r*math.cos(a), r*math.sin(a), T + 0.0005), (0, 0, a), (1.0, 0.6, 0.25))
+
 CROPS = {
     "tomato": [
         ("SM_Farm_Tomato_Stage01", "Stage 1 · Sprout", tomato_stage01, "plot"),
@@ -1264,6 +1377,14 @@ CROPS = {
         ("SM_Farm_Eggplant_Stage04", "Stage 4 · Ripe, ready to pick", multi(eggplant_stage04), "plot"),
         ("SM_Farm_Eggplant_Harvest", "Harvested eggplant", eggplant_harvest, ""),
     ],
+    "watermelon": [
+        ("SM_Farm_Watermelon_Stage01", "Stage 1 · Sprout", watermelon_stage01, "plot"),
+        ("SM_Farm_Watermelon_Stage02", "Stage 2 · Runners creeping", watermelon_stage02, "plot"),
+        ("SM_Farm_Watermelon_Stage03", "Stage 3 · Flowers, small fruit", watermelon_stage03, "plot"),
+        ("SM_Farm_Watermelon_Stage04", "Stage 4 · Ripe, ready to cut", watermelon_stage04, "plot"),
+        ("SM_Farm_Watermelon_Harvest", "Harvested watermelon", watermelon_harvest, ""),
+        ("SM_Food_Watermelon_Slice", "Watermelon slice", watermelon_slice, ""),
+    ],
     "grapevine": [
         ("SM_Farm_Grapevine_Stage01", "Stage 1 · Rooted cutting", grapevine_stage01, "plot"),
         ("SM_Farm_Grapevine_Stage02", "Stage 2 · Trunk on the wire", grapevine_stage02, "plot+trellis"),
@@ -1273,7 +1394,7 @@ CROPS = {
         [(f"SM_Farm_Grapevine_Stage04_{v[0]}", "Stage 4 · " + v[1], grapevine_ripe(v), "plot+trellis") for v in VARIETIES] +
         [(f"SM_Farm_Grape_{v[0]}_Harvest", v[1].split(" · ")[0] + " bunch", grape_harvest(v), "") for v in VARIETIES],
 }
-VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
+VIEW = {"tomato": (14, 12, False), "cabbage": (30, 24, True), "beet": (24, 20, True), "potato": (20, 16, True), "onion": (18, 14, True), "carrot": (20, 16, True), "rice": (18, 14, True), "basil": (22, 16, True), "cucumber": (14, 12, False), "garlic": (20, 14, True), "pepper": (20, 14, True), "eggplant": (20, 14, True), "watermelon": (24, 18, False), "grapevine": (12, 10, False), "grapevarieties": (12, 8, False)}
 DIRS = {"grapevarieties": "Grapevine/Varieties"}  # close-up elev, line-up elev, frame close-ups on the plant only
 SHARED = [("SM_Farm_SoilPlot", "Soil plot 1x1 m", soil_plot), ("SM_Farm_CropStake", "Crop stake", stake),
           ("SM_Farm_PaddyPlot", "Flooded paddy plot 1x1 m", None), ("SM_Farm_VineTrellis", "Vine trellis 1 m module", None)]
