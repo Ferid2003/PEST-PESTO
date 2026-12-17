@@ -25,7 +25,7 @@ Status key: ✅ modelled · ⏳ next · ⬜ not started
 | **Goat** | Kid → Juvenile → Adult | Milk | Caprino (from milk), Goat meat* | ✅ stages + 3 product items |
 | **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ✅ stages + 3 product items |
 | **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ✅ stages + 2 product items |
-| **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ⬜ |
+| **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ✅ stages + 3 product items |
 | **Bee** | Hive stages: Swarm box → Small colony → Full hive | Honey (comb / jar) | Beeswax, honeycomb | ⬜ |
 
 \* **Meat items are modelled as food props only.** Since animals are not killed on the farm, the
@@ -117,3 +117,17 @@ Rig: root, pelvis, 2 spine, 3 neck, head, 2 wing, tail, and 3 bones per leg (thi
 
 Suggested timers: poult → juvenile 1 day, juvenile → adult 2 days; one egg every 2 days. Same bird
 rig as the chicken plus a tail-fan bone (or a separate fanned/closed mesh swap) and a snood bone.
+
+## Duck ✅
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Duck_Stage01_Duckling` | Duckling: fluffy yellow down, short orange bill | 2,856 | 12 × 6 × 9 cm |
+| `SM_Animal_Duck_Stage02_Juvenile` | Half-grown: off-white feathers, full bill | 8,468 | 30 × 14 × 20 cm |
+| `SM_Animal_Duck_Stage03_Adult` | **Producing adult** white duck, orange bill and webbed feet | 8,478 | 45 × 22 × 30 cm |
+| `SM_Food_DuckEgg` | Duck egg, pale green-white shell | 1,224 | 6 × 5 × 5 cm |
+| `SM_Food_DuckDown` | Linen pouch of down tied with twine, feathers spilling out, two loose feathers | 5,058 | 24 × 17 × 20 cm |
+| `SM_Food_DuckBreast` | Duck breast with a diamond-scored skin cap on butcher's paper (see the meat note) | 3,034 | 30 × 22 × 4 cm |
+
+Suggested timers: duckling → juvenile 1 day, juvenile → adult 1 day; one egg a day, down every
+3 days. Same bird rig as the chicken; a water-float idle only needs the body bones.

@@ -1,0 +1,70 @@
+{
+ "duck": [
+  {
+   "name": "SM_Animal_Duck_Stage01_Duckling",
+   "tris": 2856,
+   "dims_m": [
+    0.118,
+    0.06,
+    0.09
+   ],
+   "label": "Stage 1 \u00b7 Duckling",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Duck_Stage02_Juvenile",
+   "tris": 8468,
+   "dims_m": [
+    0.304,
+    0.14,
+    0.201
+   ],
+   "label": "Stage 2 \u00b7 Juvenile",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Duck_Stage03_Adult",
+   "tris": 8478,
+   "dims_m": [
+    0.453,
+    0.215,
+    0.301
+   ],
+   "label": "Stage 3 \u00b7 Adult duck (producing)",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Food_DuckEgg",
+   "tris": 1224,
+   "dims_m": [
+    0.064,
+    0.046,
+    0.046
+   ],
+   "label": "Duck egg",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_DuckDown",
+   "tris": 5058,
+   "dims_m": [
+    0.245,
+    0.171,
+    0.202
+   ],
+   "label": "Duck down and feathers",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_DuckBreast",
+   "tris": 3034,
+   "dims_m": [
+    0.296,
+    0.224,
+    0.037
+   ],
+   "label": "Duck meat \u00b7 breast",
+   "on_plot": ""
+  }
+ ]
+}
