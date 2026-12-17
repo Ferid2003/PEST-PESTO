@@ -24,7 +24,7 @@ Status key: ✅ modelled · ⏳ next · ⬜ not started
 | **Cow** | Calf → Heifer → Adult | Milk | Butter, ricotta, mozzarella (from milk), Beef* | ✅ stages + 5 product items |
 | **Goat** | Kid → Juvenile → Adult | Milk | Caprino (from milk), Goat meat* | ✅ stages + 3 product items |
 | **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ✅ stages + 3 product items |
-| **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ⬜ |
+| **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ✅ stages + 2 product items |
 | **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ⬜ |
 | **Bee** | Hive stages: Swarm box → Small colony → Full hive | Honey (comb / jar) | Beeswax, honeycomb | ⬜ |
 
@@ -104,3 +104,16 @@ body builder (`cow()` with the `GOAT` presets), so it takes the same quadruped s
 Suggested timers: chick → pullet 1 day, pullet → hen 1 day; one egg a day (the basket is the
 inventory/stack version). Built with the shared `bird()` builder that the turkey and duck also use.
 Rig: root, pelvis, 2 spine, 3 neck, head, 2 wing, tail, and 3 bones per leg (thigh, shank, foot).
+
+## Turkey ✅
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Turkey_Stage01_Poult` | Poult: fluffy buff down, pink legs | 3,254 | 15 × 8 × 12 cm |
+| `SM_Animal_Turkey_Stage02_Juvenile` | Half-grown: dark plumage, bronze wings, bare blue head, tail down | 10,138 | 41 × 19 × 34 cm |
+| `SM_Animal_Turkey_Stage03_Adult` | **Producing adult** with tail fanned (bronze and dark feathers with cream tips), blue head, red snood and wattle | 16,184 | 63 × 88 × 81 cm |
+| `SM_Food_TurkeyEgg` | Turkey egg: larger than a hen's, cream with brown speckles | 3,384 | 7 × 5 × 5 cm |
+| `SM_Food_TurkeyLeg` | One big raw turkey drumstick on butcher's paper (see the meat note) | 1,142 | 48 × 36 × 7 cm |
+
+Suggested timers: poult → juvenile 1 day, juvenile → adult 2 days; one egg every 2 days. Same bird
+rig as the chicken plus a tail-fan bone (or a separate fanned/closed mesh swap) and a snood bone.
