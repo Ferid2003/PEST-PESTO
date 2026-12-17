@@ -659,6 +659,8 @@ def bird(m, rnd, p):
          ((hx*0.75, 0, (bz + hz)/2), hr*1.05, (1.0, 0.95, 1.6)),                     # neck
          ((hx, 0, hz), hr, (1.15, 0.92, 1.0))]                                       # head
     body = blob("Body", E, feather, res=p.get('res', 0.006)*s**0.5, dec=6000)
+    if p.get('headmat'):  # bare skin on the head and upper neck (turkey)
+        blob("BareHead", [((hx*0.85, 0, hz - hr*0.9), hr*0.75, (1.0, 0.9, 1.6)), ((hx, 0, hz), hr*1.04, (1.15, 0.92, 1.0))], m[p['headmat']], res=0.004*s**0.5, dec=1500)
     if p.get('fluff', 0) > 0:
         body = locks(body, p['fluff']*s, p['fluff']*s*0.35, rnd, target=6000)
     # wings folded on the flanks
@@ -699,12 +701,12 @@ def bird(m, rnd, p):
     # tail
     tx = -L*s*0.85; tz = bz + Hh*s*p.get('rump', 0.25)
     if p['tail'] == 'fan':  # strutting turkey: big upright fan, banded tips
-        n = 15
+        n = 21
         for i in range(n):
-            a = math.radians(-80 + 160*i/(n - 1))
+            a = math.radians(-85 + 170*i/(n - 1))
             d = Vector((-0.15, math.sin(a), math.cos(a))).normalized()
             Lf = p['tail_len']*s
-            f = sphere(m['turkey'], 1.0, (0, 0, 0), (Lf*0.5, Lf*0.11, Lf*0.02), seg=14, rings=8)
+            f = sphere(m['turkey'] if i % 2 else m['turkey_bronze'], 1.0, (0, 0, 0), (Lf*0.5, Lf*0.12, Lf*0.02), seg=14, rings=8)
             tipb = sphere(m['turkey_band'], 1.0, (0, 0, 0), (Lf*0.1, Lf*0.1, Lf*0.022), seg=12, rings=6)
             bpy.context.view_layer.update()
             R = d.to_track_quat('X', 'Z').to_matrix().to_4x4()
@@ -742,9 +744,9 @@ BIRDS = {
     "chick":   dict(s=0.32, body=(0.12, 0.1, 0.1), legh=0.06, neck=0.02, neckx=0.03, head=0.075, coat='chick', beak='cone', tail='none', legmat='leg_y', legr=0.014, toe=0.045, fluff=0.03, eye=0.18),
     "pullet":  dict(s=0.7, body=(0.13, 0.085, 0.09), legh=0.08, neck=0.05, neckx=0.02, head=0.05, coat='hen_light', wing='hen', beak='cone', tail='sickle', tail_len=0.8, tailmat='hen_dark', legmat='leg_y', legr=0.011, toe=0.04, comb=0.35, eye=0.2),
     "hen":     dict(s=1.0, body=(0.15, 0.1, 0.105), legh=0.075, neck=0.055, neckx=0.02, head=0.052, coat='hen', wing='hen_dark', beak='cone', tail='sickle', tail_len=1.0, tailmat='hen_dark', legmat='leg_y', legr=0.011, toe=0.045, comb=0.8, eye=0.2, rump=0.4),
-    "poult":   dict(s=0.42, body=(0.13, 0.1, 0.1), legh=0.13, neck=0.03, neckx=0.03, head=0.075, coat='poult', beak='cone', tail='none', legmat='leg_pink', legr=0.014, toe=0.05, fluff=0.03, eye=0.17),
-    "turkey_j": dict(s=0.75, body=(0.22, 0.14, 0.15), legh=0.2, neck=0.1, neckx=0.03, head=0.055, coat='turkey', wing='turkey_bronze', beak='cone', tail='sickle', tail_len=1.2, tailmat='turkey', legmat='leg_pink', legr=0.016, toe=0.07, snood=0.5, eye=0.2, rump=0.3),
-    "turkey":  dict(s=1.0, body=(0.27, 0.19, 0.2), legh=0.24, neck=0.12, neckx=0.04, head=0.06, coat='turkey', wing='turkey_bronze', beak='cone', tail='fan', tail_len=0.42, legmat='leg_pink', legr=0.018, toe=0.08, snood=1.0, eye=0.2, rump=0.35),
+    "poult":   dict(s=0.42, body=(0.13, 0.1, 0.1), legh=0.08, neck=0.03, neckx=0.03, head=0.075, coat='poult', beak='cone', tail='none', legmat='leg_pink', legr=0.014, toe=0.05, fluff=0.03, eye=0.17),
+    "turkey_j": dict(s=0.75, body=(0.22, 0.14, 0.15), legh=0.13, headmat='turkey_head', neck=0.1, neckx=0.03, head=0.055, coat='turkey', wing='turkey_bronze', beak='cone', tail='sickle', tail_len=1.2, tailmat='turkey', legmat='leg_pink', legr=0.016, toe=0.07, snood=0.0, eye=0.2, rump=0.3),
+    "turkey":  dict(s=1.0, body=(0.27, 0.19, 0.2), legh=0.15, headmat='turkey_head', neck=0.12, neckx=0.04, head=0.06, coat='turkey', wing='turkey_bronze', beak='cone', tail='fan', tail_len=0.42, legmat='leg_pink', legr=0.018, toe=0.08, snood=1.0, eye=0.2, rump=0.35),
     "duckling": dict(s=0.35, body=(0.13, 0.095, 0.085), legh=0.06, neck=0.04, neckx=0.02, head=0.07, coat='duckling', beak='bill', tail='none', legmat='leg_o', legr=0.013, toe=0.05, webbed=True, fluff=0.03, eye=0.17),
     "duck_j":  dict(s=0.75, body=(0.17, 0.1, 0.085), legh=0.06, neck=0.07, neckx=0.03, head=0.05, coat='duck', wing='duck_shade', beak='bill', tail='duck', legmat='leg_o', legr=0.011, toe=0.05, webbed=True, eye=0.17, rump=0.2),
     "duck":    dict(s=1.0, body=(0.2, 0.115, 0.095), legh=0.06, neck=0.09, neckx=0.03, head=0.052, coat='duck', wing='duck_shade', beak='bill', tail='duck', legmat='leg_o', legr=0.012, toe=0.055, webbed=True, eye=0.17, rump=0.25),
@@ -792,10 +794,28 @@ def drumsticks(m, rnd, mat_key='skin', scale=1.0, n=2):
     for i, (x, y, a) in enumerate(((-0.02, 0.03, 0.2), (0.01, -0.035, -0.15))[:n]):
         rot = Matrix.Rotation(a, 3, 'Z'); o = Vector((x, y, 0))*scale
         P = lambda dx, dy, dz: tuple(o + rot @ (Vector((dx, dy, dz))*scale))
-        blob("Drum", [(P(-0.04, 0, 0.026), 0.05, (1.2, 0.9, 0.72)), (P(-0.005, 0, 0.022), 0.042, (1.2, 0.8, 0.66)),
-                      (P(0.03, 0, 0.018), 0.03, (1.3, 0.7, 0.6))], m[mat_key], res=0.004*scale, dec=1200)
+        blob("Drum", [(P(-0.04, 0, 0.026), 0.05*scale, (1.2, 0.9, 0.72)), (P(-0.005, 0, 0.022), 0.042*scale, (1.2, 0.8, 0.66)),
+                      (P(0.03, 0, 0.018), 0.03*scale, (1.3, 0.7, 0.6))], m[mat_key], res=0.004*scale, dec=1200)
         tube("Bone", [P(0.04, 0, 0.016), P(0.085, 0, 0.016)], [0.0065*scale, 0.0055*scale], m['bone'], sides=8)
         sphere(m['bone'], 0.009*scale, P(0.09, 0, 0.016), (1.0, 1.1, 0.9), seg=10, rings=6)
+
+
+def turkey_egg(m, rnd):
+    """Turkey egg: larger than a hen's, cream with brown speckles."""
+    m = bmats_add(m)
+    e = egg_shape("Egg", m['egg_cream'], 0.07, 0.025, (0.035, 0, 0.0245), (0, math.radians(-90), 0))
+    r2 = random.Random(9)
+    for _ in range(60):
+        t = r2.uniform(0.08, 0.92)*math.pi; a = r2.uniform(0, TAU)
+        rr = 0.025*math.sin(t)*(1 - 0.12*math.cos(t)) - 0.0006; z = 0.07*(1 - math.cos(t))/2
+        pt = Vector((rr*math.cos(a), rr*math.sin(a), z))
+        pt = Matrix.Rotation(math.radians(-90), 3, 'Y') @ pt + Vector((0.035, 0, 0.0245))
+        sphere(m['speckle'], r2.uniform(0.0009, 0.0016), pt, seg=6, rings=4)
+
+
+def turkey_leg(m, rnd):
+    """One big raw turkey drumstick on butcher's paper."""
+    drumsticks(m, rnd, 'skin', scale=1.6, n=1)
 
 
 # ---------- build ----------
@@ -827,6 +847,13 @@ ANIMALS = {
         ("SM_Food_ChickenEgg", "Hen's egg", chicken_egg, ""),
         ("SM_Food_EggBasket", "Basket of eggs", egg_basket, ""),
         ("SM_Food_ChickenDrumsticks", "Chicken meat · drumsticks", drumsticks, ""),
+    ],
+    "turkey": [
+        ("SM_Animal_Turkey_Stage01_Poult", "Stage 1 · Poult", bird_stage("poult"), "animal"),
+        ("SM_Animal_Turkey_Stage02_Juvenile", "Stage 2 · Juvenile", bird_stage("turkey_j"), "animal"),
+        ("SM_Animal_Turkey_Stage03_Adult", "Stage 3 · Adult, tail fanned (producing)", bird_stage("turkey"), "animal"),
+        ("SM_Food_TurkeyEgg", "Turkey egg", turkey_egg, ""),
+        ("SM_Food_TurkeyLeg", "Turkey meat · drumstick", turkey_leg, ""),
     ],
     "goat": [
         ("SM_Animal_Goat_Stage01_Kid", "Stage 1 · Kid", goat_stage("kid"), "animal"),
