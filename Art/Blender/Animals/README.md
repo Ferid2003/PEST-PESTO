@@ -21,7 +21,7 @@ Status key: ✅ modelled · ⏳ next · ⬜ not started
 | Animal | Growth stages | Timer products (from the adult) | Extra / processed | Model status |
 |---|---|---|---|---|
 | **Sheep** | Lamb → Juvenile → Adult | Wool (re-grows after shearing), Milk | Pecorino (from milk), Leg of lamb* | ✅ stages + shorn adult + 4 product items |
-| **Cow** | Calf → Heifer → Adult | Milk | Butter, cream, ricotta, mozzarella, Beef* | ⬜ |
+| **Cow** | Calf → Heifer → Adult | Milk | Butter, ricotta, mozzarella (from milk), Beef* | ✅ stages + 5 product items |
 | **Goat** | Kid → Juvenile → Adult | Milk | Goat cheese (caprino), Goat meat* | ⬜ |
 | **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ⬜ |
 | **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ⬜ |
@@ -58,3 +58,20 @@ The sheep are **static meshes** for now. To animate them in UE they need to beco
 - The shorn and full-fleece adults share proportions and leg/head positions, so one skeleton and
   one set of animations can drive both.
 - Idle grazing (head down), walk, sit/lie, and a "being sheared/milked" pose cover the farm needs.
+
+## Cow ✅
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Cow_Stage01_Calf` | Calf: pale fawn, big head, long legs, no horns | 14,910 | 127 × 52 × 75 cm |
+| `SM_Animal_Cow_Stage02_Heifer` | Young cow, budding horns | 15,054 | 176 × 62 × 104 cm |
+| `SM_Animal_Cow_Stage03_Adult` | **Producing adult** dairy cow: fawn coat, cream muzzle, short horns, udder, leather collar with an antique-brass bell | 17,174 | 221 × 71 × 130 cm |
+| `SM_Food_CowMilk` | 2 L sage-enamel milk can with brass lid and bail handle | 2,176 | 15 × 17 × 30 cm |
+| `SM_Food_Butter` | Butter block on unfolded parchment, one slice cut off | 302 | 26 × 22 × 7 cm |
+| `SM_Food_Ricotta` | Fresh ricotta turned out of its woven basket mould, basket beside it | 1,072 | 29 × 15 × 9 cm |
+| `SM_Food_Mozzarella` | Two knotted mozzarella balls in a house bowl (cream with bottle-green rim) | 2,016 | 25 × 25 × 11 cm |
+| `SM_Food_BeefSteak` | T-bone steak with a fat rim on butcher's paper (see the meat note) | 3,602 | 38 × 31 × 3 cm |
+
+Suggested timers: calf → heifer 2 days, heifer → adult 3 days; milk every day. Butter, ricotta and
+mozzarella are kitchen recipes made from the milk. Rig: same quadruped skeleton as the sheep plus a
+4-bone tail and a bell bone on the collar; the udder can stay rigid on the pelvis.

@@ -137,12 +137,12 @@ def sphere(mat, r, loc, scale=(1, 1, 1), seg=16, rings=10, rot=(0, 0, 0)):
     return place(s, loc, rot, scale)
 
 
-def leg(m, x, y, top, r, wool_mat=None, hoof_h=0.05):
+def leg(m, x, y, top, r, mat=None, hoof_h=0.05):
     """Tapered leg with a knee bump and a rounded, split-looking hoof."""
     H = top
     prof = [(0.0, hoof_h - 0.004), (r*0.92, hoof_h - 0.004), (r*0.85, hoof_h + 0.01), (r*0.78, H*0.18), (r*0.86, H*0.34),
             (r*1.02, H*0.42), (r*0.92, H*0.52), (r*1.0, H*0.75), (r*1.1, H), (0, H)]
-    o = lathe("Leg", prof, 14, [m['face']]); o.location = (x, y, 0)
+    o = lathe("Leg", prof, 14, [mat or m['face']]); o.location = (x, y, 0)
     hp = [(0, 0.0), (r*1.12, 0.0), (r*1.18, 0.006), (r*1.12, hoof_h*0.7), (r*0.95, hoof_h), (0, hoof_h)]
     h = lathe("Hoof", hp, 14, [m['hoof']]); h.location = (x, y, 0)
     # cleft at the front of the hoof
@@ -312,6 +312,233 @@ def pecorino(m, rnd):
         p.use_smooth = p.material_index == 0
 
 
+# ---------- cow ----------
+def tube(name, pts, radii, mat, sides=10, cap=True):
+    """Swept tube through pts (world space) with per-point radius; rounded closed ends."""
+    bm = bmesh.new(); rings = []
+    for i, p in enumerate(pts):
+        p = Vector(p)
+        t = (Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])).normalized()
+        a = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+        u = t.cross(a).normalized(); v = t.cross(u)
+        rings.append([bm.verts.new(p + radii[i]*(math.cos(TAU*k/sides)*u + math.sin(TAU*k/sides)*v)) for k in range(sides)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(sides):
+            f = bm.faces.new((r0[k], r0[(k + 1) % sides], r1[(k + 1) % sides], r1[k])); f.smooth = True
+    if cap:
+        for r, end in ((rings[0], pts[0]), (rings[-1], pts[-1])):
+            c = bm.verts.new(Vector(end))
+            for k in range(sides):
+                f = bm.faces.new((r[k], r[(k + 1) % sides], c)); f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return new_obj(name, bm, [mat])
+
+
+def cmats_add(m):
+    m.update(
+        coat=M("M_Animal_CowCoat", "#B8875A", 0.75, sss=0.05),
+        coat_calf=M("M_Animal_CowCoatCalf", "#C9A07A", 0.75, sss=0.05),
+        coat_dark=M("M_Animal_CowCoatDark", "#7A5238", 0.8),
+        cream=M("M_Animal_CowCream", "#EAD9BC", 0.7, sss=0.05),
+        cow_nose=M("M_Animal_CowNose", "#5A4440", 0.35),
+        horn=M("M_Animal_Horn", "#E8DCC0", 0.45),
+        horn_tip=M("M_Animal_HornTip", "#5A4A3E", 0.4),
+        udder=M("M_Animal_Udder", "#E3A99A", 0.55, sss=0.15),
+        leather=M("M_Leather_Strap", "#75412B", 0.6),
+        enamel=M("M_Metal_EnamelSage", "#518476", 0.3),
+        butter=M("M_Food_Butter", "#F3D98A", 0.35, sss=0.1),
+        parchment=M("M_Paper_Parchment", "#F2E6CC", 0.8),
+        ricotta=M("M_Food_Ricotta", "#FBF7EE", 0.6, sss=0.15),
+        straw=M("M_Fabric_Wicker", "#D8C090", 0.85),
+        mozz=M("M_Food_Mozzarella", "#FFF6E2", 0.35, sss=0.2),
+        ceramic=M("M_Ceramic_Cream", "#FFF1D0", 0.25),
+        green=M("M_Ceramic_BottleGreen", "#20504A", 0.3),
+        beef=M("M_Food_BeefRaw", "#A33A35", 0.4, sss=0.1),
+    )
+    return m
+
+
+COW = {  # metres; calves: big head and long legs, adults: deep barrel, horns, udder, bell
+    "calf":   dict(leg=0.36, lx=0.36, ly=0.16, lz=0.19, head=0.88, coat='coat_calf', horns=0.0, udder=0.0, bell=0.0, legr=0.04),
+    "heifer": dict(leg=0.44, lx=0.55, ly=0.25, lz=0.29, head=1.05, coat='coat', horns=0.55, udder=0.0, bell=0.0, legr=0.052),
+    "adult":  dict(leg=0.5, lx=0.72, ly=0.33, lz=0.38, head=1.2, coat='coat', horns=1.0, udder=1.0, bell=1.0, legr=0.062),
+}
+
+
+def cow(m, rnd, p):
+    m = cmats_add(m)
+    lx, ly, lz, hs = p['lx'], p['ly'], p['lz'], p['head']
+    coat = m[p['coat']]
+    bz = p['leg'] + lz*0.85
+    hx, hz = lx*1.12 + 0.2*hs, bz + lz*0.5 + 0.05*hs
+    neck = Vector((lx*0.98, 0, bz + lz*0.28))
+    E = [((0, 0, bz), lx, (1.0, ly/lx, lz/lx)),
+         ((-lx*0.62, 0, bz + lz*0.12), ly*1.05, (1.15, 1.0, lz/ly*0.95)),            # hips / rump
+         ((lx*0.55, 0, bz + lz*0.02), ly*1.05, (1.1, 0.95, lz/ly*1.05)),             # chest
+         ((-lx*0.85, 0, bz + lz*0.45), ly*0.7, (1.0, 1.05, 0.55)),                   # pin bones, flat top of the rump
+         (tuple(neck), ly*0.95, (1.25, 0.82, 1.0)),                                  # neck root
+         ((lx*0.98 + 0.12*hs, 0, bz + lz*0.38), 0.16*hs, (1.4, 0.75, 1.0)),          # neck
+         ((lx*1.0, 0, bz - lz*0.35), ly*0.55, (1.2, 0.35, 0.9))]                     # dewlap
+    for sx in (-1, 1):  # thighs and shoulders melt into the body
+        for sy in (-1, 1):
+            E.append(((sx*lx*0.68, sy*ly*0.6, bz - lz*0.5), ly*0.7, (1.0, 0.8, 1.5)))
+    body = blob("Body", E, coat, res=0.014 if lx > 0.5 else 0.01, dec=9000)
+    # head: cranium, long face, broad pale muzzle
+    hd = blob("Head", [((0, 0, 0), 0.2*hs, (1.0, 0.85, 0.9)),
+                       ((0.19*hs, 0, -0.03*hs), 0.19*hs, (1.3, 0.6, 0.66))], coat, res=0.009, dec=2500)
+    mz = blob("Muzzle", [((0.3*hs, 0, -0.06*hs), 0.165*hs, (0.72, 0.82, 0.7))], m['cream'], res=0.008, dec=1200)
+    for o in (hd, mz):
+        o.rotation_euler = (0, math.radians(32), 0); o.location = (hx, 0, hz)
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.context.view_layer.update()
+    vv = [mz.matrix_world @ v.co for v in mz.data.vertices]
+    tip = max(vv, key=lambda v: v.x - 0.6*v.z); n = Vector((0.85, 0, -0.5))
+    if tip:
+        sphere(m['cow_nose'], 0.06*hs, tip - n*0.018*hs, (0.4, 1.2, 0.85), rot=(0, math.radians(30), 0))
+        for sy in (-1, 1):
+            sphere(m['eye'], 0.012*hs, tip + Vector((0.012*hs, sy*0.033*hs, -0.004*hs)), (0.6, 1.0, 1.4), seg=8, rings=6)
+    for sy in (-1, 1):
+        pt, nn = surf(hd, (hx + 0.05*hs, sy*0.6, hz + 0.01*hs), (0, -sy, 0))
+        if pt:
+            er = 0.026*hs*(1.15 if hs < 0.75 else 1.0)
+            sphere(m['eye'], er, pt - nn*er*0.4, (1, 0.75, 1.05), seg=16, rings=10)
+            sphere(m['coat_dark'], er*1.18, pt - nn*er*0.55 + Vector((0, 0, er*0.55)), (1.1, 0.9, 0.42), seg=14, rings=8)
+        # ears: broad leaves out sideways, a little drooped
+        L, W = 0.18*hs, 0.095*hs
+        root = Vector((hx - 0.03*hs, sy*0.12*hs, hz + 0.05*hs))
+        ear = sphere(coat, 1.0, (L*0.5, 0, 0), (L*0.5, W*0.5, W*0.16), seg=16, rings=8)
+        inner = sphere(m['ear_in'], 1.0, (L*0.52, 0, W*0.06), (L*0.4, W*0.36, W*0.1), seg=16, rings=8)
+        bpy.context.view_layer.update()
+        mw = Matrix.Translation(root) @ Matrix.Rotation(sy*math.radians(85), 4, 'Z') @ Matrix.Rotation(-sy*math.radians(20), 4, 'X') \
+            @ Matrix.Rotation(math.radians(12), 4, 'Y')
+        for e_ in (ear, inner): e_.matrix_world = mw @ e_.matrix_world
+        if p['horns'] > 0:  # short horns curving out, up and forward
+            h = p['horns']; b0, _ = surf(hd, (hx - 0.07*hs, sy*0.1*hs, hz + 1.0), (0, 0, -1))
+            b0 = (b0 or Vector((hx - 0.07*hs, sy*0.1*hs, hz + 0.1*hs))) - Vector((0, 0, 0.01))
+            pts = [b0 + Vector((0.03*h*t*t, sy*(0.13*h*t), 0.11*h*t*t)) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+            tube("Horn", pts[:4], [0.026*hs*(1 - 0.55*t) for t in (0, 0.25, 0.5, 0.75)], m['horn'], sides=10, cap=False)
+            tube("HornTip", pts[3:], [0.026*hs*0.45, 0.004], m['horn_tip'], sides=10)
+    # lower legs with hooves, a dark tail with a tuft
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            leg(m, sx*lx*0.68, sy*ly*0.6, bz - lz*0.55, p['legr'], mat=coat, hoof_h=0.07*p['legr']/0.055)
+    tx = -lx*1.02
+    tp = [(tx + 0.06, 0, bz + lz*0.4), (tx - 0.01, 0, bz + lz*0.15), (tx - 0.04, 0.02, bz - lz*0.6), (tx - 0.035, 0.03, p['leg']*0.45)]
+    tube("Tail", tp, [0.025*hs, 0.018*hs, 0.014*hs, 0.012*hs], coat, sides=8)
+    blob("TailTuft", [((tp[-1][0], tp[-1][1], tp[-1][2] - 0.06*hs), 0.06*hs, (0.8, 0.8, 1.6))], m['coat_dark'], res=0.008, dec=600)
+    if p['udder'] > 0:
+        uz = bz - lz*0.95
+        blob("Udder", [((-lx*0.45, 0, uz), 0.17, (1.1, 0.95, 0.7)), ((-lx*0.55, 0, uz - 0.03), 0.12, (1.2, 1.2, 0.7))], m['udder'], res=0.008, dec=1500)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                tube("Teat", [(-lx*0.5 + sx*0.055, sy*0.05, uz - 0.02), (-lx*0.5 + sx*0.055, sy*0.05, uz - 0.12)], [0.016, 0.012], m['udder'], sides=8)
+    if p['bell'] > 0:  # leather collar with an antique brass bell under the throat
+        c = Vector((lx*0.98 + 0.13*hs, 0, bz + lz*0.45)); ax = Vector((0.8, 0, 0.6)).normalized()
+        u = Vector((0, 1, 0)); w = ax.cross(u)
+        ring = []
+        for k in range(32):
+            a_ = TAU*k/32; d = math.cos(a_)*u + math.sin(a_)*w
+            pt, _ = surf(body, c + d*1.0, -d)   # outermost surface of the neck in this direction
+            ring.append((pt if pt else c + d*0.15) + d*0.008)
+        ring.append(ring[0])
+        col = tube("Collar", ring, [0.018]*len(ring), m['leather'], sides=6, cap=False)
+        bpy.context.view_layer.update()
+        low = min((col.matrix_world @ v.co for v in col.data.vertices), key=lambda v: v.z)
+        lathe("Bell", [(0, -0.12), (0.055, -0.12), (0.05, -0.1), (0.04, -0.05), (0.032, -0.01), (0.02, 0.0), (0, 0.005)], 24, [m['brass']], loc=low + Vector((0.01, 0, -0.01)))
+        sphere(m['hoof'], 0.016, low + Vector((0.01, 0, -0.135)), seg=10, rings=6)
+    return body
+
+
+def cow_stage(key):
+    return lambda m, rnd: cow(m, rnd, COW[key])
+
+
+def milk_can(m, rnd):
+    """Small 2 L enamel milk can, sage green with a brass lid and bail handle."""
+    m = cmats_add(m)
+    lathe("Can", [(0, 0.004), (0.07, 0.004), (0.074, 0.012), (0.074, 0.16), (0.07, 0.175), (0.045, 0.2), (0.04, 0.22), (0.043, 0.226), (0.0, 0.226)], 40, [m['enamel']])
+    lathe("Base", [(0, 0), (0.072, 0), (0.076, 0.006), (0.076, 0.014), (0.0, 0.014)], 40, [m['brass']])
+    lathe("Band", [(0.0745, 0.07), (0.0755, 0.075), (0.0755, 0.095), (0.0745, 0.1)], 40, [m['ceramic']])
+    lathe("Lid", [(0, 0.222), (0.046, 0.222), (0.047, 0.232), (0.035, 0.24), (0.012, 0.243), (0.012, 0.256), (0.018, 0.26), (0, 0.262)], 32, [m['brass']])
+    arc = [(0.0, 0.077*math.cos(a), 0.16 + 0.135*math.sin(a)) for a in [i*math.pi/10 for i in range(11)]]
+    tube("Bail", arc, [0.004]*len(arc), m['brass'], sides=8)
+    for sy in (-1, 1): sphere(m['brass'], 0.009, (0, sy*0.074, 0.16), (0.5, 1, 1))
+
+
+def butter(m, rnd):
+    """Block of butter on unfolded parchment, one end sliced off and a curl on top."""
+    m = cmats_add(m)
+    pp = prim("plane", m['parchment'], size=1); place(pp, (0, 0, 0.001), (0, 0, math.radians(-6)), (0.24, 0.2, 1))
+    b = prim("cube", m['butter'], size=1); place(b, (0, 0, 0.03), scale=(0.13, 0.065, 0.06))
+    bv = b.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.006; bv.segments = 3
+    to_mesh(b)
+    for p in b.data.polygons: p.use_smooth = True
+    sl = prim("cube", m['butter'], size=1); place(sl, (0.1, 0.03, 0.012), (0, math.radians(-8), math.radians(15)), (0.012, 0.06, 0.05))
+    bv = sl.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.003; bv.segments = 2; to_mesh(sl)
+    for x in (-0.13, 0.13):  # folded flaps of the wrapper
+        f = prim("plane", m['parchment'], size=1); place(f, (x*0.78, 0, 0.012), (0, math.radians(18 if x > 0 else -18), 0), (0.05, 0.12, 1))
+
+
+def ricotta(m, rnd):
+    """Fresh ricotta turned out of its woven basket mould, basket beside it."""
+    m = cmats_add(m)
+    prof = [(0, 0), (0.05, 0), (0.06, 0.01), (0.062, 0.05), (0.05, 0.075), (0.028, 0.088), (0, 0.092)]
+    r = lathe("Ricotta", prof, 40, [m['ricotta']])
+    for v in r.data.vertices:  # basket weave imprint
+        a = math.atan2(v.co.y, v.co.x); rr = math.hypot(v.co.x, v.co.y)
+        if rr > 0.03 and 0.008 < v.co.z < 0.07:
+            k = 1 + 0.03*math.sin(a*26)*math.sin(v.co.z*180); v.co.x *= k; v.co.y *= k
+    bprof = [(0, 0.0), (0.045, 0.0), (0.056, 0.01), (0.066, 0.075), (0.071, 0.082), (0.0675, 0.084), (0.062, 0.078), (0.052, 0.012), (0, 0.008)]
+    bk = lathe("Basket", bprof, 48, [m['straw']], loc=(0.16, 0.02, 0))
+    for v in bk.data.vertices:
+        a = math.atan2(v.co.y, v.co.x)
+        if 0.008 < v.co.z < 0.078:
+            k = 1 + 0.035*max(0.0, math.sin(a*24))*(1 if int(v.co.z*90) % 2 else -0.5); v.co.x *= k; v.co.y *= k
+    r.location = (0, 0, 0)
+
+
+def mozzarella(m, rnd):
+    """Two mozzarella balls with knotted tops in a cream bowl with the bottle-green rim."""
+    m = cmats_add(m)
+    lathe("Bowl", [(0, 0.008), (0.06, 0.008), (0.1, 0.035), (0.118, 0.06), (0.122, 0.062), (0.125, 0.058), (0.105, 0.03), (0.06, 0.0), (0, 0.0)],
+          48, [m['ceramic'], m['green']], [0, 0, 1, 1, 1, 0, 0, 0])
+    for (x, y, s) in ((-0.035, -0.02, 1.0), (0.04, 0.03, 0.85)):
+        b = lathe("Mozz", [(0, 0), (0.03*s, 0.002), (0.048*s, 0.02*s), (0.05*s, 0.04*s), (0.04*s, 0.065*s), (0.018*s, 0.078*s), (0.008*s, 0.088*s), (0.0, 0.09*s)], 32, [m['mozz']], loc=(x, y, 0.012))
+        sphere(m['mozz'], 0.009*s, (x, y, 0.012 + 0.09*s), (1.3, 1, 0.7))
+
+
+def beef_steak(m, rnd):
+    """T-bone steak: rounded slab with a fat rim along the back edge and the T-bone set into it, on butcher's paper."""
+    m = cmats_add(m)
+    pp = prim("plane", m['paper'], size=1); place(pp, (0, 0, 0.001), (0, 0, math.radians(5)), (0.36, 0.28, 1))
+    bm = bmesh.new(); n = 64; T = 0.024; ring = []
+    for i in range(n):
+        a = TAU*i/n
+        r = 1 + 0.12*math.cos(2*a) - 0.1*math.exp(-((a - 4.7) % TAU - 0)**2*4 if False else 0) - 0.08*math.exp(-(((a - 4.71 + math.pi) % TAU) - math.pi)**2*6)
+        ring.append((0.13*r*math.cos(a), 0.09*r*math.sin(a)))
+    bot = [bm.verts.new((x, y, 0.002)) for x, y in ring]; top = [bm.verts.new((x, y, T)) for x, y in ring]
+    bm.faces.new(bot[::-1]); ft = bm.faces.new(top)
+    for i in range(n):
+        j = (i + 1) % n; f = bm.faces.new((bot[i], bot[j], top[j], top[i]))
+        a = TAU*(i + 0.5)/n
+        f.material_index = 1 if 0.35 < a < 2.6 else 0          # fat rim along the back (+Y) edge
+    st = new_obj("Steak", bm, [m['beef'], m['fat']])
+    bv = st.modifiers.new("Bevel", 'BEVEL'); bv.width = 0.007; bv.segments = 3; bv.limit_method = 'NONE'
+    to_mesh(st)
+    for p in st.data.polygons: p.use_smooth = True
+    # T-bone: long bar across and a short stem, flush with the top
+    for loc, sc in (((0.0, 0.0, T*0.5 + 0.002), (0.2, 0.014, T + 0.002)), ((0.0, -0.032, T*0.5 + 0.002), (0.01, 0.064, T + 0.001))):
+        c = prim("cube", m['bone'], size=1); place(c, loc, scale=sc)
+        b2 = c.modifiers.new("Bevel", 'BEVEL'); b2.width = 0.003; b2.segments = 2; to_mesh(c)
+    # fat band wrapping the back edge
+    arc = []
+    for i in range(16):
+        a = 0.3 + 2.4*i/15; r = 1 + 0.12*math.cos(2*a)
+        arc.append((0.13*r*math.cos(a)*0.985, 0.09*r*math.sin(a)*0.985, T*0.5 + 0.001))
+    tube("Fat", arc, [T*0.55]*len(arc), m['fat'], sides=10)
+
+
 # ---------- build ----------
 ANIMALS = {
     "sheep": [
@@ -323,6 +550,16 @@ ANIMALS = {
         ("SM_Food_SheepMilk", "Sheep's milk, 1 L bottle", milk_bottle, ""),
         ("SM_Food_LambLeg", "Sheep meat · leg of lamb", lamb_leg, ""),
         ("SM_Food_Pecorino", "Pecorino wheel (from milk)", pecorino, ""),
+    ],
+    "cow": [
+        ("SM_Animal_Cow_Stage01_Calf", "Stage 1 · Calf", cow_stage("calf"), "animal"),
+        ("SM_Animal_Cow_Stage02_Heifer", "Stage 2 · Heifer", cow_stage("heifer"), "animal"),
+        ("SM_Animal_Cow_Stage03_Adult", "Stage 3 · Adult dairy cow (producing)", cow_stage("adult"), "animal"),
+        ("SM_Food_CowMilk", "Cow's milk, 2 L enamel can", milk_can, ""),
+        ("SM_Food_Butter", "Butter block", butter, ""),
+        ("SM_Food_Ricotta", "Ricotta with its basket", ricotta, ""),
+        ("SM_Food_Mozzarella", "Mozzarella in a bowl", mozzarella, ""),
+        ("SM_Food_BeefSteak", "Beef · T-bone steak", beef_steak, ""),
     ],
 }
 
