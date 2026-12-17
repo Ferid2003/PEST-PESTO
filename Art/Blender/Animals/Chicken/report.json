@@ -1,0 +1,70 @@
+{
+ "chicken": [
+  {
+   "name": "SM_Animal_Chicken_Stage01_Chick",
+   "tris": 2006,
+   "dims_m": [
+    0.106,
+    0.057,
+    0.083
+   ],
+   "label": "Stage 1 \u00b7 Chick",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Chicken_Stage02_Pullet",
+   "tris": 9122,
+   "dims_m": [
+    0.251,
+    0.109,
+    0.207
+   ],
+   "label": "Stage 2 \u00b7 Pullet",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Chicken_Stage03_Hen",
+   "tris": 10454,
+   "dims_m": [
+    0.411,
+    0.183,
+    0.343
+   ],
+   "label": "Stage 3 \u00b7 Laying hen (producing)",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Food_ChickenEgg",
+   "tris": 1224,
+   "dims_m": [
+    0.058,
+    0.044,
+    0.044
+   ],
+   "label": "Hen's egg",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_EggBasket",
+   "tris": 9028,
+   "dims_m": [
+    0.24,
+    0.24,
+    0.202
+   ],
+   "label": "Basket of eggs",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_ChickenDrumsticks",
+   "tris": 2246,
+   "dims_m": [
+    0.299,
+    0.228,
+    0.046
+   ],
+   "label": "Chicken meat \u00b7 drumsticks",
+   "on_plot": ""
+  }
+ ]
+}

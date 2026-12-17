@@ -23,7 +23,7 @@ Status key: ✅ modelled · ⏳ next · ⬜ not started
 | **Sheep** | Lamb → Juvenile → Adult | Wool (re-grows after shearing), Milk | Pecorino (from milk), Leg of lamb* | ✅ stages + shorn adult + 4 product items |
 | **Cow** | Calf → Heifer → Adult | Milk | Butter, ricotta, mozzarella (from milk), Beef* | ✅ stages + 5 product items |
 | **Goat** | Kid → Juvenile → Adult | Milk | Caprino (from milk), Goat meat* | ✅ stages + 3 product items |
-| **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ⬜ |
+| **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ✅ stages + 3 product items |
 | **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ⬜ |
 | **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ⬜ |
 | **Bee** | Hive stages: Swarm box → Small colony → Full hive | Honey (comb / jar) | Beeswax, honeycomb | ⬜ |
@@ -89,3 +89,18 @@ mozzarella are kitchen recipes made from the milk. Rig: same quadruped skeleton 
 
 Suggested timers: kid → juvenile 1 day, juvenile → adult 2 days; milk every day. Built with the cow's
 body builder (`cow()` with the `GOAT` presets), so it takes the same quadruped skeleton as the cow.
+
+## Chicken ✅
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Chicken_Stage01_Chick` | Chick: fluffy lemon-yellow down, big eyes | 2,006 | 11 × 6 × 8 cm |
+| `SM_Animal_Chicken_Stage02_Pullet` | Young hen: light russet feathers, small comb | 9,122 | 25 × 11 × 21 cm |
+| `SM_Animal_Chicken_Stage03_Hen` | **Producing** laying hen: russet feathers, dark tail tuft and wings, red comb and wattles | 10,454 | 41 × 18 × 34 cm |
+| `SM_Food_ChickenEgg` | Single brown hen's egg | 1,224 | 6 × 4 × 4 cm |
+| `SM_Food_EggBasket` | Wicker basket with a straw bed, six brown and cream eggs and an oak handle | 9,028 | 24 × 24 × 20 cm |
+| `SM_Food_ChickenDrumsticks` | Two raw chicken drumsticks on butcher's paper (see the meat note) | 2,246 | 30 × 23 × 5 cm |
+
+Suggested timers: chick → pullet 1 day, pullet → hen 1 day; one egg a day (the basket is the
+inventory/stack version). Built with the shared `bird()` builder that the turkey and duck also use.
+Rig: root, pelvis, 2 spine, 3 neck, head, 2 wing, tail, and 3 bones per leg (thigh, shank, foot).
