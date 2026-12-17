@@ -1,0 +1,60 @@
+# Farm animals: tracking list
+
+Animals are **never slaughtered**. Each one grows through its stages, and only the final
+(producing) adult gives products, on a timer. When a product is collected the adult may swap to a
+"just harvested" look (like the shorn sheep) until its timer refills.
+
+Built with `Scripts/animals.py` (headless Blender Python), same conventions as the crops and
+kitchen props: metres, Z up, **facing +X** (Unreal forward), pivot at the bottom centre between the
+hooves/feet, flat PBR palette materials (`M_Animal_*`, `M_Food_*`), `.blend` + `.glb` + `.fbx` per
+asset, previews in `<Animal>/Previews/` with a labelled `sheet.png`.
+
+```bash
+python Scripts/animals.py sheep Animals          # build, export and render the sheep set
+python Scripts/crop_sheet.py Animals/Sheep       # labelled preview sheet
+```
+
+Status key: ✅ modelled · ⏳ next · ⬜ not started
+
+## Overview
+
+| Animal | Growth stages | Timer products (from the adult) | Extra / processed | Model status |
+|---|---|---|---|---|
+| **Sheep** | Lamb → Juvenile → Adult | Wool (re-grows after shearing), Milk | Pecorino (from milk), Leg of lamb* | ✅ stages + shorn adult + 4 product items |
+| **Cow** | Calf → Heifer → Adult | Milk | Butter, cream, ricotta, mozzarella, Beef* | ⬜ |
+| **Goat** | Kid → Juvenile → Adult | Milk | Goat cheese (caprino), Goat meat* | ⬜ |
+| **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ⬜ |
+| **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ⬜ |
+| **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ⬜ |
+| **Bee** | Hive stages: Swarm box → Small colony → Full hive | Honey (comb / jar) | Beeswax, honeycomb | ⬜ |
+
+\* **Meat items are modelled as food props only.** Since animals are not killed on the farm, the
+game needs a non-lethal source for meat: for example buying it from a village butcher, a
+market stall or a supplier delivery. Decide this before modelling more meat items.
+
+## Sheep ✅
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Sheep_Stage01_Lamb` | Lamb: big head, long legs, thin bright fleece | 11,076 | 68 × 29 × 60 cm |
+| `SM_Animal_Sheep_Stage02_Juvenile` | Half-grown, medium fleece, wool starting on the legs | 13,566 | 88 × 32 × 74 cm |
+| `SM_Animal_Sheep_Stage03_Adult` | **Producing adult**, full puffy fleece | 16,476 | 113 × 44 × 92 cm |
+| `SM_Animal_Sheep_Stage03_Shorn` | Same adult right after shearing; swap back to the full-fleece mesh when the wool timer finishes | 14,124 | 105 × 37 × 80 cm |
+| `SM_Food_SheepWool` | Raw fleece rolled into a bundle, tied with twine | 6,716 | 36 × 16 × 15 cm |
+| `SM_Food_SheepMilk` | 1 L glass bottle of sheep's milk, cork, twine, ivory label | 1,988 | 10 × 10 × 26 cm |
+| `SM_Food_Pecorino` | Pecorino wheel with basket-weave rind and a wedge cut out (made from sheep's milk in the kitchen; pecorino also goes in the pesto) | 5,262 | 21 × 22 × 10 cm |
+| `SM_Food_LambLeg` | Leg of lamb with fat cap and shank bone on butcher's paper (see the meat note above) | 4,138 | 56 × 43 × 14 cm |
+
+Suggested timers (tuning placeholders): lamb → juvenile 1 day, juvenile → adult 2 days; wool every
+3 days (adult shows the shorn mesh in between), milk every day.
+
+### Rig notes (for when they need to move)
+The sheep are **static meshes** for now. To animate them in UE they need to become skeletal meshes:
+- Quadruped skeleton: root, pelvis, 3 spine, 2 neck, head, jaw, 2 ears, 2 tail, and per leg
+  upper / lower / cannon / hoof (4 bones per leg).
+- The legs are separate pieces pushed into the fleece and the head is a separate shell; for skinning,
+  weight each leg rigidly to its bones and paint the fleece around the leg tops and neck smoothly.
+  A retopo pass (or voxel remesh + shrinkwrap) gives cleaner deformation if they need big motions.
+- The shorn and full-fleece adults share proportions and leg/head positions, so one skeleton and
+  one set of animations can drive both.
+- Idle grazing (head down), walk, sit/lie, and a "being sheared/milked" pose cover the farm needs.
