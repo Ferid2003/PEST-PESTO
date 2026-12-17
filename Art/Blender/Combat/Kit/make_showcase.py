@@ -54,7 +54,7 @@ def main(out, work):
                   f"scale={W}:{H},fade=in:0:5,format=yuv420p")
             run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(src), '-vf', dt, '-c:v', 'libx264', '-crf', '20', '-r', str(FPS), str(seg)])
         segs.append(seg)
-    lst = work/'list.txt'; lst.write_text(''.join(f"file '{s}'\n" for s in segs))
+    lst = work/'list.txt'; lst.write_text(''.join(f"file '{s.resolve()}'\n" for s in segs))
     run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(out)])
     print('wrote', out)
 
