@@ -1,0 +1,92 @@
+{
+ "sheep": [
+  {
+   "name": "SM_Animal_Sheep_Stage01_Lamb",
+   "tris": 11076,
+   "dims_m": [
+    0.678,
+    0.288,
+    0.602
+   ],
+   "label": "Stage 1 \u00b7 Lamb",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Sheep_Stage02_Juvenile",
+   "tris": 13566,
+   "dims_m": [
+    0.877,
+    0.324,
+    0.745
+   ],
+   "label": "Stage 2 \u00b7 Juvenile",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Sheep_Stage03_Adult",
+   "tris": 16476,
+   "dims_m": [
+    1.129,
+    0.443,
+    0.918
+   ],
+   "label": "Stage 3 \u00b7 Adult, full fleece (producing)",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Sheep_Stage03_Shorn",
+   "tris": 14124,
+   "dims_m": [
+    1.05,
+    0.369,
+    0.8
+   ],
+   "label": "Stage 3 \u00b7 Adult, freshly shorn",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Food_SheepWool",
+   "tris": 6716,
+   "dims_m": [
+    0.362,
+    0.163,
+    0.154
+   ],
+   "label": "Raw wool bundle",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_SheepMilk",
+   "tris": 1988,
+   "dims_m": [
+    0.096,
+    0.096,
+    0.261
+   ],
+   "label": "Sheep's milk, 1 L bottle",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_LambLeg",
+   "tris": 4138,
+   "dims_m": [
+    0.565,
+    0.429,
+    0.135
+   ],
+   "label": "Sheep meat \u00b7 leg of lamb",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_Pecorino",
+   "tris": 5262,
+   "dims_m": [
+    0.209,
+    0.22,
+    0.1
+   ],
+   "label": "Pecorino wheel (from milk)",
+   "on_plot": ""
+  }
+ ]
+}
