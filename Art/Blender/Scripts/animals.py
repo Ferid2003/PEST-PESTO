@@ -367,9 +367,9 @@ def cmats_add(m):
 
 
 COW = {  # metres; calves: big head and long legs, adults: deep barrel, horns, udder, bell
-    "calf":   dict(leg=0.36, lx=0.36, ly=0.16, lz=0.19, head=0.88, coat='coat_calf', horns=0.0, udder=0.0, bell=0.0, legr=0.04),
-    "heifer": dict(leg=0.44, lx=0.55, ly=0.25, lz=0.29, head=1.05, coat='coat', horns=0.55, udder=0.0, bell=0.0, legr=0.052),
-    "adult":  dict(leg=0.5, lx=0.72, ly=0.33, lz=0.38, head=1.2, coat='coat', horns=1.0, udder=1.0, bell=1.0, legr=0.062),
+    "calf":   dict(leg=0.36, lx=0.36, ly=0.16, lz=0.19, head=0.88, coat='coat_calf', horns=0.0, udder=0.0, bell=0.0, legr=0.04, snout=0.72),
+    "heifer": dict(leg=0.44, lx=0.55, ly=0.25, lz=0.29, head=1.05, coat='coat', horns=0.55, udder=0.0, bell=0.0, legr=0.052, snout=0.72),
+    "adult":  dict(leg=0.5, lx=0.72, ly=0.33, lz=0.38, head=1.2, coat='coat', horns=1.0, udder=1.0, bell=1.0, legr=0.062, snout=0.72),
 }
 
 GOAT_BASE = dict(hornstyle='back', tail='up', dewlap=0.0, muzzle='goat', tuft='goat_dark', droop=35, ear=0.95, mz=0.72)
@@ -399,9 +399,10 @@ def cow(m, rnd, p):
             E.append(((sx*lx*0.68, sy*ly*0.6, bz - lz*0.5), ly*0.7, (1.0, 0.8, 1.5)))
     body = blob("Body", E, coat, res=0.014 if lx > 0.5 else 0.01, dec=9000)
     # head: cranium, long face, broad pale muzzle
+    sn = p.get('snout', 1.0)   # face length: <1 shortens the nose
     hd = blob("Head", [((0, 0, 0), 0.2*hs, (1.0, 0.85, 0.9)),
-                       ((0.19*hs, 0, -0.03*hs), 0.19*hs, (1.3, 0.6, 0.66))], coat, res=0.009, dec=2500)
-    mz = blob("Muzzle", [((0.3*hs*(0.92 if p.get('mz', 1) < 1 else 1), 0, -0.06*hs), 0.165*hs*p.get('mz', 1.0), (0.72, 0.82, 0.7))], m[p.get('muzzle', 'cream')], res=0.008, dec=1200)
+                       ((0.19*hs*sn, 0, -0.03*hs), 0.19*hs, (1.3*sn, 0.6, 0.66))], coat, res=0.009, dec=2500)
+    mz = blob("Muzzle", [((0.3*hs*sn*(0.92 if p.get('mz', 1) < 1 else 1), 0, -0.06*hs), 0.165*hs*p.get('mz', 1.0), (0.72, 0.82, 0.7))], m[p.get('muzzle', 'cream')], res=0.008, dec=1200)
     for o in (hd, mz):
         o.rotation_euler = (0, math.radians(32), 0); o.location = (hx, 0, hz)
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o

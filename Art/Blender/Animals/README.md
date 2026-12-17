@@ -63,9 +63,9 @@ The sheep are **static meshes** for now. To animate them in UE they need to beco
 
 | Asset | What it is | Tris | Size (L × W × H) |
 |---|---|---|---|
-| `SM_Animal_Cow_Stage01_Calf` | Calf: pale fawn, big head, long legs, no horns | 14,910 | 127 × 52 × 75 cm |
-| `SM_Animal_Cow_Stage02_Heifer` | Young cow, budding horns | 15,054 | 176 × 62 × 104 cm |
-| `SM_Animal_Cow_Stage03_Adult` | **Producing adult** dairy cow: fawn coat, cream muzzle, short horns, udder, leather collar with an antique-brass bell | 17,174 | 221 × 71 × 130 cm |
+| `SM_Animal_Cow_Stage01_Calf` | Calf: pale fawn, big head, long legs, no horns | 14,834 | 121 × 52 × 75 cm |
+| `SM_Animal_Cow_Stage02_Heifer` | Young cow, budding horns | 15,022 | 169 × 62 × 104 cm |
+| `SM_Animal_Cow_Stage03_Adult` | **Producing adult** dairy cow: fawn coat, cream muzzle, short horns, udder, leather collar with an antique-brass bell | 17,128 | 212 × 71 × 130 cm |
 | `SM_Food_CowMilk` | 2 L sage-enamel milk can with brass lid and bail handle | 2,176 | 15 × 17 × 30 cm |
 | `SM_Food_Butter` | Butter block on unfolded parchment, one slice cut off | 302 | 26 × 22 × 7 cm |
 | `SM_Food_Ricotta` | Fresh ricotta turned out of its woven basket mould, basket beside it | 1,072 | 29 × 15 × 9 cm |
