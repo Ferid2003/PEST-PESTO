@@ -5,7 +5,7 @@ Assets made in Blender for Pest & Pesto, following the master art direction.
 | Folder | Contents |
 |---|---|
 | `Dishes/` | Finished dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad |
-| `Restaurant/` | [Trattoria collection](Restaurant/README.md) with five new dishes, separate portions, six ceramics, three cutlery sets and three kitchen tools |
+| `Restaurant/` | [Trattoria collection](Restaurant/README.md) with five new dishes, separate portions, six ceramics, three cutlery sets, three kitchen tools and [ten kitchen props](Restaurant/Kitchen/README.md) (toaster, range oven, chef's knife, cookware) |
 | `Plants/` | Potted basil, lemon tree, olive tree, fruiting tomato plant |
 | `Crops/` | Crop growth stages (`Tomato/`, `Cabbage/`, `Beet/`, `Potato/`, `Onion/`, `Carrot/`, `Rice/`, `Grapevine/` with `Grapevine/Varieties/`, `Basil/`, `Cucumber/`, `Garlic/`, `Pepper/`, `Eggplant/`, `Watermelon/`, `Melon/`, `RedCabbage/`, `Lettuce/`, `SpringOnion/`, `Radish/`, `SweetPotato/`, `Pumpkin/`, `Beans/`, `Corn/`, `Mushroom/` with `Champignon/`, `Porcini/`, `Chanterelle/`, `Truffle/`, `Vanilla/`, `Cocoa/`, `Wheat/`, `Orchard/` with `Lemon/`, `Olive/`), plus shared soil plot, paddy, stake, vine trellis and mushroom log (`Shared/`). Each crop has a `Previews/sheet.png` |
 | `Previews/` | `design_sheet.png` (all assets side by side) and `report.json` (triangle counts, sizes, materials) |
