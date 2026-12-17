@@ -2,9 +2,9 @@
  "cow": [
   {
    "name": "SM_Animal_Cow_Stage01_Calf",
-   "tris": 14910,
+   "tris": 14834,
    "dims_m": [
-    1.27,
+    1.207,
     0.518,
     0.754
    ],
@@ -13,9 +13,9 @@
   },
   {
    "name": "SM_Animal_Cow_Stage02_Heifer",
-   "tris": 15054,
+   "tris": 15022,
    "dims_m": [
-    1.765,
+    1.691,
     0.618,
     1.042
    ],
@@ -24,9 +24,9 @@
   },
   {
    "name": "SM_Animal_Cow_Stage03_Adult",
-   "tris": 17174,
+   "tris": 17128,
    "dims_m": [
-    2.209,
+    2.123,
     0.706,
     1.295
    ],
