@@ -12,7 +12,7 @@ WEAPONS = [('Warden', '02', 'PISTOL', 'Six-shot revolver', 'Swing-out cylinder �
            ('Hornet', '04', 'SMG', 'Side-fed submachine gun', 'Side magazine swap · bolt rack', (140, 230, 70)),
            ('Maw', '03', 'SHOTGUN', 'Over/under break-action', 'Break, extract, two shells, snap shut', (255, 110, 40)),
            ('Heron', '05', 'SNIPER', 'Coil railgun', 'Battery swap · charge and coil surge', (90, 160, 255)),
-           ('Lantern', '09', 'SPECIAL', 'Fork arc-caster', 'Drum swap · crystal re-ignition', (190, 120, 255))]
+           ('Lantern', '09', 'SPECIAL', 'Fork arc-caster', 'Crystal pulled and swapped · re-ignition', (190, 120, 255))]
 
 def font(pt, kind='-Bold'): return ImageFont.truetype(F + kind + '.ttf', pt)
 

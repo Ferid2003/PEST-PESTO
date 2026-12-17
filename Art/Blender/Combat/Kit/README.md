@@ -9,7 +9,7 @@ materials and modelling helpers. Each new weapon has its own base model, theme a
 | **Hornet 04** | SMG | Side-fed (horizontal magazine on the left) | Grimy hazard mustard/black · toxic green | Pull and toss the side mag, seat and slap, rack bolt | Hazard side, rail roll, tap the venom canister |
 | **Maw 03** | Shotgun | Over/under break-action | Hellforge iron, forge scales · smouldering seams | Lever, break, extract, two shells, snap shut | Crack open to the glowing chambers, snap, rib roll |
 | **Heron 05** | Sniper | Coil railgun, battery magazine | Arctic night grey, copper coils · electric blue | Coils power down, battery swap, charger, surge | Coil side, scope roll, tap a coil, the arcs flare |
-| **Lantern 09** | Special | Fork arc-caster, floating crystal | Void violet, tarnished silver · violet glow | Crystal gutters, drum twist and swap, re-ignition | Open hand under the crystal, spin-up, prong roll |
+| **Lantern 09** | Special | Fork arc-caster, floating crystal | Void violet, tarnished silver · violet glow | Crystal gutters, pulled out and tossed, fresh crystal slid in, re-ignition | Open hand under the crystal, spin-up, prong roll |
 
 ## Files
 - `kit_base.py`: the Vesper atlas material, glow materials, primitive helpers (`plate`, `block`, `disk`, `ring`, `orb`, `strand`, `stud`, `stripe`, `inset`).
