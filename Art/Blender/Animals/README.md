@@ -22,7 +22,7 @@ Status key: ✅ modelled · ⏳ next · ⬜ not started
 |---|---|---|---|---|
 | **Sheep** | Lamb → Juvenile → Adult | Wool (re-grows after shearing), Milk | Pecorino (from milk), Leg of lamb* | ✅ stages + shorn adult + 4 product items |
 | **Cow** | Calf → Heifer → Adult | Milk | Butter, ricotta, mozzarella (from milk), Beef* | ✅ stages + 5 product items |
-| **Goat** | Kid → Juvenile → Adult | Milk | Goat cheese (caprino), Goat meat* | ⬜ |
+| **Goat** | Kid → Juvenile → Adult | Milk | Caprino (from milk), Goat meat* | ✅ stages + 3 product items |
 | **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ⬜ |
 | **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ⬜ |
 | **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ⬜ |
@@ -75,3 +75,17 @@ The sheep are **static meshes** for now. To animate them in UE they need to beco
 Suggested timers: calf → heifer 2 days, heifer → adult 3 days; milk every day. Butter, ricotta and
 mozzarella are kitchen recipes made from the milk. Rig: same quadruped skeleton as the sheep plus a
 4-bone tail and a bell bone on the collar; the udder can stay rigid on the pelvis.
+
+## Goat ✅
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Goat_Stage01_Kid` | Kid: light chestnut, big head, no horns or beard | 14,116 | 81 × 33 × 52 cm |
+| `SM_Animal_Goat_Stage02_Juvenile` | Half-grown, horn buds | 14,576 | 106 × 39 × 71 cm |
+| `SM_Animal_Goat_Stage03_Adult` | **Producing adult** nanny goat: chestnut coat, swept-back horns, beard, flag tail, two-teat udder, collar with a brass bell | 17,610 | 130 × 44 × 95 cm |
+| `SM_Food_GoatMilk` | Goat's milk in a terracotta jug with a pinched spout and a bottle-green band | 1,360 | 15 × 12 × 16 cm |
+| `SM_Food_Caprino` | Three fresh caprino rounds (plain, herb-rolled, black pepper) on an oak board | 7,084 | 26 × 15 × 5 cm |
+| `SM_Food_GoatChops` | Two goat chops with fat edge and rib bone on butcher's paper (see the meat note) | 2,044 | 35 × 24 × 2 cm |
+
+Suggested timers: kid → juvenile 1 day, juvenile → adult 2 days; milk every day. Built with the cow's
+body builder (`cow()` with the `GOAT` presets), so it takes the same quadruped skeleton as the cow.

@@ -1,0 +1,70 @@
+{
+ "goat": [
+  {
+   "name": "SM_Animal_Goat_Stage01_Kid",
+   "tris": 14116,
+   "dims_m": [
+    0.814,
+    0.33,
+    0.516
+   ],
+   "label": "Stage 1 \u00b7 Kid",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Goat_Stage02_Juvenile",
+   "tris": 14576,
+   "dims_m": [
+    1.056,
+    0.387,
+    0.709
+   ],
+   "label": "Stage 2 \u00b7 Juvenile",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Goat_Stage03_Adult",
+   "tris": 17610,
+   "dims_m": [
+    1.297,
+    0.444,
+    0.952
+   ],
+   "label": "Stage 3 \u00b7 Adult nanny goat (producing)",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Food_GoatMilk",
+   "tris": 1360,
+   "dims_m": [
+    0.152,
+    0.125,
+    0.162
+   ],
+   "label": "Goat's milk, terracotta jug",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_Caprino",
+   "tris": 7084,
+   "dims_m": [
+    0.26,
+    0.15,
+    0.052
+   ],
+   "label": "Caprino rounds on a board (from milk)",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_GoatChops",
+   "tris": 2044,
+   "dims_m": [
+    0.346,
+    0.24,
+    0.021
+   ],
+   "label": "Goat meat \u00b7 two chops",
+   "on_plot": ""
+  }
+ ]
+}
