@@ -26,7 +26,7 @@ Status key: ✅ modelled · ⏳ next · ⬜ not started
 | **Chicken** | Chick → Pullet → Hen | Eggs | Chicken meat* | ✅ stages + 3 product items |
 | **Turkey** | Poult → Juvenile → Adult | Eggs (large) | Turkey meat* | ✅ stages + 2 product items |
 | **Duck** | Duckling → Juvenile → Adult | Duck eggs, Feathers / down | Duck meat* | ✅ stages + 3 product items |
-| **Bee** | Hive stages: Swarm box → Small colony → Full hive | Honey (comb / jar) | Beeswax, honeycomb | ⬜ |
+| **Bee** | Hive stages: Nucleus box → One-box colony → Full hive | Honey (jar), honeycomb frame, beeswax | Candle (from wax) | ✅ hive stages + bee + 3 product items |
 
 \* **Meat items are modelled as food props only.** Since animals are not killed on the farm, the
 game needs a non-lethal source for meat: for example buying it from a village butcher, a
@@ -131,3 +131,21 @@ rig as the chicken plus a tail-fan bone (or a separate fanned/closed mesh swap) 
 
 Suggested timers: duckling → juvenile 1 day, juvenile → adult 1 day; one egg a day, down every
 3 days. Same bird rig as the chicken; a water-float idle only needs the body bones.
+
+## Bee ✅
+
+Bees are kept as a hive: the "growth stages" are the colony growing in its hive. The entrance faces +X.
+
+| Asset | What it is | Tris | Size (L × W × H) |
+|---|---|---|---|
+| `SM_Animal_Beehive_Stage01_Nucleus` | Small sage nucleus box on an oak stand, terracotta roof, a few bees | 7,020 | 65 × 52 × 62 cm |
+| `SM_Animal_Beehive_Stage02_Colony` | Full-size bottle-green brood box, more bees at the entrance | 12,652 | 84 × 58 × 62 cm |
+| `SM_Animal_Beehive_Stage03_Full` | **Producing** hive: brood box plus sage and cream honey supers, bees flying | 21,960 | 87 × 52 × 94 cm |
+| `SM_Animal_Bee` | Single honey bee at true size (for particles / pickups); the hives carry baked-in bees too | 1,408 | 2 × 1 × 1 cm |
+| `SM_Food_HoneyJar` | Glass jar of honey, linen cover and twine, ivory label, wooden dipper | 2,460 | 13 × 10 × 16 cm |
+| `SM_Food_HoneycombFrame` | Oak frame of capped comb with a patch of open golden cells, both faces | 16,740 | 50 × 3 × 24 cm |
+| `SM_Food_Beeswax` | Stamped beeswax bar and a beeswax candle | 390 | 17 × 6 × 13 cm |
+
+Suggested timers: nucleus → colony 2 days, colony → full hive 3 days; a honey jar every 2 days, a comb
+frame or wax every 4 days. No rig needed: hives are static, and flying bees are best as a Niagara
+mesh-particle system using `SM_Animal_Bee` (flap the wings with a material/WPO wobble).

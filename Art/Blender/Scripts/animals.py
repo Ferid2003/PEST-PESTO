@@ -863,6 +863,165 @@ def duck_breast(m, rnd):
             if d < 0.14: v.co.z -= 0.0018*(1 - d/0.14)
 
 
+# ---------- bees ----------
+def beemats_add(m):
+    m = bmats_add(m)
+    wing = M("M_Animal_BeeWing", "#F4F1E6", 0.1)
+    b = wing.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 0.7; b.inputs["Alpha"].default_value = 0.75
+    m.update(
+        bee_y=M("M_Animal_BeeYellow", "#FBB320", 0.55, sss=0.05), bee_k=M("M_Animal_BeeBlack", "#2A211C", 0.6),
+        bee_fuzz=M("M_Animal_BeeFuzz", "#D9A040", 0.9), wing=wing,
+        hive_green=M("M_Wood_PaintedBottleGreen", "#20504A", 0.6), hive_sage=M("M_Wood_PaintedSage", "#518476", 0.6),
+        hive_cream=M("M_Wood_PaintedCream", "#F5DCAD", 0.65), chestnut=M("M_Wood_Chestnut", "#75412B", 0.7),
+        roof=M("M_Terracotta", "#C0633D", 0.8), dark=M("M_Hive_Entrance", "#2A211C", 0.9),
+        honey=M("M_Food_Honey", "#E9A23B", 0.15, sss=0.3), wax=M("M_Food_BeeswaxCapped", "#F2D27A", 0.5, sss=0.15),
+        wax_block=M("M_Food_Beeswax", "#E8B84A", 0.45, sss=0.2),
+    )
+    return m
+
+
+def glass_like(name, hexc, trans):
+    g = M(name, hexc, 0.12, sss=0.1)
+    b = g.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = trans; b.inputs["IOR"].default_value = 1.5
+    return g
+
+
+def bee(m, loc=(0, 0, 0), s=1.0, yaw=0.0, wings_up=0.35):
+    """Stylized honey bee, ~1.6 cm long at s=1, facing +X (rotated by yaw)."""
+    R = Matrix.Rotation(yaw, 3, 'Z'); o = Vector(loc)
+    P = lambda x, y, z: o + R @ (Vector((x, y, z))*s)
+    objs = []
+    # abdomen: striped lathe along X
+    prof = [(0, -0.0105), (0.0035, -0.0098), (0.0052, -0.008), (0.0058, -0.0055), (0.0058, -0.003), (0.0055, -0.0005), (0.0045, 0.0015), (0.0, 0.002)]
+    ab = lathe("Abdomen", prof, 16, [m['bee_y'], m['bee_k']], [1, 0, 1, 0, 1, 0, 0])
+    ab.scale = (s, s, s); ab.rotation_euler = (0, math.radians(90 + 12), yaw); ab.location = P(-0.0035, 0, 0.0)
+    sphere(m['bee_fuzz'], 0.0042*s, P(0.0, 0, 0.0005), seg=12, rings=8)                         # fuzzy thorax
+    sphere(m['bee_k'], 0.003*s, P(0.0048, 0, -0.0003), (1.0, 1.15, 1.05), seg=12, rings=8)      # head
+    for sy in (-1, 1):
+        sphere(m['eye'], 0.0013*s, P(0.0058, sy*0.0022, 0.0004), seg=8, rings=6)
+        tube("Antenna", [P(0.006, sy*0.001, 0.0018), P(0.0075, sy*0.0022, 0.0038), P(0.0092, sy*0.003, 0.0038)], [0.00028*s]*3, m['bee_k'], sides=5)
+        for k, a in ((0, 0.0), (1, 0.6)):   # fore and hind wing
+            w = sphere(m['wing'], 1.0, (0, 0, 0), (0.0045*s*(1 - 0.25*k), 0.0018*s*(1 - 0.2*k), 0.0002*s), seg=12, rings=6)
+            bpy.context.view_layer.update()
+            w.matrix_world = Matrix.Translation(P(-0.0025 - 0.001*k, sy*0.0045, 0.0042)) @ \
+                (R @ Matrix.Rotation(-sy*(0.35 + a), 3, 'Z') @ Matrix.Rotation(sy*wings_up, 3, 'X')).to_4x4() @ w.matrix_world
+        for dx in (0.002, 0.0, -0.002):   # legs
+            tube("Leg", [P(dx, sy*0.002, -0.002), P(dx + 0.0005, sy*0.0045, -0.0035), P(dx - 0.0005, sy*0.0055, -0.0065)], [0.0004*s, 0.00035*s, 0.0003*s], m['bee_k'], sides=5)
+
+
+def box(mat, c, size, bevel=0.004):
+    b = prim("cube", mat, size=1); place(b, c, scale=size)
+    bv = b.modifiers.new("Bevel", 'BEVEL'); bv.width = bevel; bv.segments = 2; to_mesh(b)
+    for p in b.data.polygons: p.use_smooth = False
+    return b
+
+
+def hive_box(m, z, h, mat, W=0.5, D=0.42):
+    box(mat, (0, 0, z + h/2), (W, D, h))
+    for sy in (-1, 1):
+        box(m['chestnut'], (0, sy*(D/2 + 0.004), z + h*0.68), (0.12, 0.012, 0.025), bevel=0.003)
+    return z + h
+
+
+def hive(m, rnd, boxes, small=False, bees=0):
+    """Wooden beehive on an oak stand: painted boxes, terracotta gabled roof, entrance slot facing +X."""
+    m = beemats_add(m)
+    W, D = (0.3, 0.42) if small else (0.5, 0.42)
+    for sx in (-1, 1):  # stand
+        for sy in (-1, 1):
+            box(m['oak'], (sx*(W/2 - 0.04), sy*(D/2 - 0.04), 0.1), (0.05, 0.05, 0.2), bevel=0.005)
+    box(m['oak'], (0, 0, 0.215), (W + 0.04, D + 0.04, 0.03))                      # bottom board
+    box(m['oak'], (W/2 + 0.07, 0, 0.21), (0.12, D*0.8, 0.012), bevel=0.003)         # landing board
+    z = 0.23
+    for k, (h, key) in enumerate(boxes):
+        b0 = z; box(m[key], (0, 0, z + h/2), (W, D, h)); z += h
+        for sy in (-1, 1):
+            box(m['chestnut'], (0, sy*(D/2 + 0.005), b0 + h*0.68), (W*0.3, 0.012, 0.025), bevel=0.003)
+        if k < len(boxes) - 1:
+            box(m['hive_cream'], (0, 0, z), (W + 0.004, D + 0.004, 0.006), bevel=0.002)   # seam between boxes
+    box(m['dark'], (W/2 + 0.001, 0, 0.243), (0.006, W*0.6 if small else 0.28, 0.014), bevel=0.002)   # entrance slot
+    # gabled roof
+    box(m['hive_cream'], (0, 0, z + 0.02), (W + 0.04, D + 0.04, 0.04))
+    rz = z + 0.04
+    bm = bmesh.new(); hw, hd, rh = (W + 0.08)/2, (D + 0.1)/2, 0.09
+    v = [bm.verts.new(p) for p in ((-hw, -hd, rz), (hw, -hd, rz), (hw, 0, rz + rh), (-hw, 0, rz + rh), (-hw, hd, rz), (hw, hd, rz))]
+    for f in ((v[0], v[1], v[2], v[3]), (v[3], v[2], v[5], v[4]), (v[0], v[3], v[4]), (v[1], v[5], v[2]), (v[0], v[4], v[5], v[1])):
+        bm.faces.new(f)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    rf = new_obj("Roof", bm, [m['roof']])
+    sol = rf.modifiers.new("T", 'SOLIDIFY'); sol.thickness = 0.015; bv = rf.modifiers.new("B", 'BEVEL'); bv.width = 0.004; bv.segments = 2
+    to_mesh(rf)
+    tube("Ridge", [(-hw - 0.005, 0, rz + rh + 0.006), (hw + 0.005, 0, rz + rh + 0.006)], [0.012, 0.012], m['roof'], sides=10)
+    r2 = random.Random(len(boxes))
+    for i in range(bees):  # bees around the entrance and landing board
+        if i < bees//2:
+            bee(m, (W/2 + 0.04 + r2.uniform(0, 0.07), r2.uniform(-0.15, 0.15), 0.224), s=1.0, yaw=r2.uniform(0, TAU), wings_up=0.2)
+        else:
+            bee(m, (W/2 + r2.uniform(0.05, 0.35), r2.uniform(-0.3, 0.3), r2.uniform(0.25, 0.6)), s=1.0, yaw=r2.uniform(-1.5, 1.5) + math.pi, wings_up=0.8)
+
+
+def hive_stage01(m, rnd):  # nucleus box: a small swarm just moved in
+    hive(m, rnd, [(0.24, 'hive_sage')], small=True, bees=4)
+
+def hive_stage02(m, rnd):  # one brood box, colony growing
+    hive(m, rnd, [(0.24, 'hive_green')], bees=8)
+
+def hive_stage03(m, rnd):  # brood box plus two honey supers: producing
+    hive(m, rnd, [(0.24, 'hive_green'), (0.16, 'hive_sage'), (0.16, 'hive_cream')], bees=14)
+
+
+def hero_bee(m, rnd):
+    """Single honey bee at true size (~1.6 cm), e.g. for flying particles or a pickup icon."""
+    m = beemats_add(m); bee(m, (0, 0, 0.0075), s=1.0, wings_up=0.5)
+
+
+def honey_jar(m, rnd):
+    """Glass jar of honey, linen cover tied with twine, wooden dipper resting against it."""
+    m = beemats_add(m)
+    lathe("Jar", [(0, 0.004), (0.04, 0.004), (0.046, 0.012), (0.048, 0.08), (0.044, 0.095), (0.036, 0.1), (0.036, 0.11), (0.038, 0.112), (0.038, 0.118), (0.032, 0.118), (0.032, 0.102), (0.042, 0.094), (0.0445, 0.08), (0.0435, 0.012), (0.0, 0.008)], 40, [m['glass']])
+    lathe("Honey", [(0, 0.008), (0.043, 0.01), (0.0435, 0.08), (0.041, 0.09), (0.0, 0.09)], 40, [m['honey']])
+    lathe("Cloth", [(0, 0.124), (0.03, 0.123), (0.04, 0.119), (0.0415, 0.11), (0.046, 0.1)], 24, [m['linen']])
+    t = prim("torus", m['twine'], major_radius=0.0395, minor_radius=0.0025, major_segments=32, minor_segments=5); place(t, (0, 0, 0.11))
+    lathe("Label", [(0.0485, 0.035), (0.0485, 0.065)], 40, [m['label']] if 'label' in m else [m['linen']])
+    # dipper
+    dz = Vector((0.07, 0.02, 0.0)); d = Vector((-0.35, -0.05, 1)).normalized()
+    tube("DipperHandle", [dz + d*0.03, dz + d*0.16], [0.0045, 0.004], m['oak'], sides=8)
+    for k in range(4):
+        sphere(m['oak'], 0.012 - 0.0015*abs(k - 1.5), dz + d*(0.006 + k*0.008), (1, 1, 0.55), seg=12, rings=6)
+    sphere(m['honey'], 0.006, dz + Vector((0, 0, -0.004)), (1.4, 1.4, 0.6), seg=10, rings=6)
+
+
+def honeycomb_frame(m, rnd):
+    """Wooden frame of honeycomb pulled from the super: capped wax cells with a patch of open golden cells."""
+    m = beemats_add(m)
+    W, H, T = 0.44, 0.22, 0.026
+    box(m['oak'], (0, 0, H + 0.01), (W + 0.06, T, 0.02), bevel=0.003)        # top bar with lugs
+    box(m['oak'], (0, 0, 0.006), (W, T*0.8, 0.012), bevel=0.003)
+    for sx in (-1, 1): box(m['oak'], (sx*W/2, 0, H/2 + 0.006), (0.014, T, H), bevel=0.003)
+    box(m['wax'], (0, 0, H/2 + 0.006), (W - 0.014, T*0.6, H - 0.006), bevel=0.002)
+    r = 0.0085; dx = r*math.sqrt(3); dz = r*1.5
+    nz = int((H - 0.02)/dz); nx = int((W - 0.03)/dx)
+    for side in (-1, 1):
+        for j in range(nz):
+            for i in range(nx):
+                x = -W/2 + 0.022 + i*dx + (dx/2 if j % 2 else 0); z = 0.018 + j*dz
+                if x > W/2 - 0.015: continue
+                open_ = math.hypot((x + 0.08)/0.09, (z - 0.09)/0.06) < 1.0
+                c = prim("cylinder", m['honey'] if open_ else m['wax'], smooth=False, vertices=6, radius=r*0.93, depth=0.004 if open_ else 0.007)
+                place(c, (x, side*(T*0.3 + (0.001 if open_ else 0.0035)), z), (math.radians(90), 0, 0), (1, 1, 1))
+                c.rotation_euler = (math.radians(90), math.radians(30), 0)
+
+
+def beeswax(m, rnd):
+    """Bar of yellow beeswax with a hexagon stamp, and a rolled beeswax candle."""
+    m = beemats_add(m)
+    box(m['wax_block'], (0, 0, 0.02), (0.11, 0.06, 0.04), bevel=0.006)
+    for k in range(3):
+        c = prim("cylinder", m['wax'], smooth=False, vertices=6, radius=0.009, depth=0.003); place(c, (-0.02 + k*0.02, 0, 0.0405))
+    lathe("Candle", [(0, 0), (0.014, 0), (0.0145, 0.004), (0.0145, 0.11), (0.012, 0.114), (0.0, 0.114)], 24, [m['wax_block']], loc=(0.1, 0.02, 0))
+    tube("Wick", [(0.1, 0.02, 0.112), (0.1, 0.02, 0.124), (0.102, 0.021, 0.128)], [0.0012]*3, m['twine'], sides=5)
+
+
 # ---------- build ----------
 ANIMALS = {
     "sheep": [
@@ -907,6 +1066,15 @@ ANIMALS = {
         ("SM_Food_DuckEgg", "Duck egg", duck_egg, ""),
         ("SM_Food_DuckDown", "Duck down and feathers", duck_down, ""),
         ("SM_Food_DuckBreast", "Duck meat · breast", duck_breast, ""),
+    ],
+    "bee": [
+        ("SM_Animal_Beehive_Stage01_Nucleus", "Stage 1 · Nucleus box, new swarm", hive_stage01, "animal"),
+        ("SM_Animal_Beehive_Stage02_Colony", "Stage 2 · One-box colony", hive_stage02, "animal"),
+        ("SM_Animal_Beehive_Stage03_Full", "Stage 3 · Full hive (producing)", hive_stage03, "animal"),
+        ("SM_Animal_Bee", "Honey bee (true size)", hero_bee, ""),
+        ("SM_Food_HoneyJar", "Jar of honey with dipper", honey_jar, ""),
+        ("SM_Food_HoneycombFrame", "Honeycomb frame", honeycomb_frame, ""),
+        ("SM_Food_Beeswax", "Beeswax bar and candle", beeswax, ""),
     ],
     "goat": [
         ("SM_Animal_Goat_Stage01_Kid", "Stage 1 · Kid", goat_stage("kid"), "animal"),

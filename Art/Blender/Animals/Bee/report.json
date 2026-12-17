@@ -1,0 +1,81 @@
+{
+ "bee": [
+  {
+   "name": "SM_Animal_Beehive_Stage01_Nucleus",
+   "tris": 7020,
+   "dims_m": [
+    0.653,
+    0.515,
+    0.617
+   ],
+   "label": "Stage 1 \u00b7 Nucleus box, new swarm",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Beehive_Stage02_Colony",
+   "tris": 12652,
+   "dims_m": [
+    0.836,
+    0.584,
+    0.617
+   ],
+   "label": "Stage 2 \u00b7 One-box colony",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Beehive_Stage03_Full",
+   "tris": 21960,
+   "dims_m": [
+    0.872,
+    0.515,
+    0.937
+   ],
+   "label": "Stage 3 \u00b7 Full hive with honey supers (producing)",
+   "on_plot": "animal"
+  },
+  {
+   "name": "SM_Animal_Bee",
+   "tris": 1408,
+   "dims_m": [
+    0.023,
+    0.014,
+    0.013
+   ],
+   "label": "Honey bee (true size)",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_HoneyJar",
+   "tris": 2460,
+   "dims_m": [
+    0.126,
+    0.097,
+    0.16
+   ],
+   "label": "Jar of honey with dipper",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_HoneycombFrame",
+   "tris": 16740,
+   "dims_m": [
+    0.5,
+    0.03,
+    0.24
+   ],
+   "label": "Honeycomb frame",
+   "on_plot": ""
+  },
+  {
+   "name": "SM_Food_Beeswax",
+   "tris": 390,
+   "dims_m": [
+    0.169,
+    0.064,
+    0.129
+   ],
+   "label": "Beeswax bar and candle",
+   "on_plot": ""
+  }
+ ]
+}
