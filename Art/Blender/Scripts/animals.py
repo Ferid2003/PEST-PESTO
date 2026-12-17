@@ -671,8 +671,9 @@ def bird(m, rnd, p):
     # beak / bill
     tipx = hx + hr*1.05
     if p['beak'] == 'bill':
-        bl = hr*1.15
-        b = blob("Bill", [((tipx + bl*0.35, 0, hz - hr*0.15), bl*0.55, (1.0, 0.62, 0.25)), ((tipx + bl*0.05, 0, hz - hr*0.05), bl*0.45, (0.8, 0.6, 0.35))], m['bill'], res=0.003*s**0.5, dec=900)
+        bl = hr*1.15*p.get('billk', 1.0)
+        sphere(m['bill'], 1.0, (tipx + bl*0.25, 0, hz - hr*0.2), (bl*0.62, bl*0.34, bl*0.12), seg=20, rings=10, rot=(0, math.radians(8), 0))
+        sphere(m['bill'], 1.0, (tipx - bl*0.05, 0, hz - hr*0.08), (bl*0.4, bl*0.3, bl*0.2), seg=16, rings=8)
     else:
         bl = hr*0.75
         bk = lathe("Beak", [(hr*0.32, 0), (hr*0.26, bl*0.45), (hr*0.12, bl*0.85), (0, bl)], 14, [m['beak']])
@@ -720,7 +721,7 @@ def bird(m, rnd, p):
                 Et.append(((tx + 0.03*s - 0.06*k*t - 0.04*k*t*t, yy*s*(1 + 0.6*t), tz + 0.075*k*t - 0.01*k*t*t*(1 if i != 1 else 0)), 0.055*s*(1.0 - 0.35*t), (1.0, 0.5, 1.1)))
         blob("Tail", Et, m[p.get('tailmat', p['coat'])], res=0.004*s**0.5, dec=1500)
     elif p['tail'] == 'duck':
-        blob("Tail", [((tx - 0.01*s, 0, tz + 0.02*s), W*s*0.4, (1.2, 0.8, 0.45))], feather, res=0.004*s**0.5, dec=500)
+        sphere(feather, 1.0, (tx + 0.03*s, 0, tz + 0.005*s), (0.055*s, 0.04*s, 0.022*s), seg=16, rings=8, rot=(0, math.radians(-15), 0))
     # legs and feet
     legm = m[p['legmat']]
     for sy in (-1, 1):
@@ -747,8 +748,8 @@ BIRDS = {
     "poult":   dict(s=0.42, body=(0.13, 0.1, 0.1), legh=0.08, neck=0.03, neckx=0.03, head=0.075, coat='poult', beak='cone', tail='none', legmat='leg_pink', legr=0.014, toe=0.05, fluff=0.03, eye=0.17),
     "turkey_j": dict(s=0.75, body=(0.22, 0.14, 0.15), legh=0.13, headmat='turkey_head', neck=0.1, neckx=0.03, head=0.055, coat='turkey', wing='turkey_bronze', beak='cone', tail='sickle', tail_len=1.2, tailmat='turkey', legmat='leg_pink', legr=0.016, toe=0.07, snood=0.0, eye=0.2, rump=0.3),
     "turkey":  dict(s=1.0, body=(0.27, 0.19, 0.2), legh=0.15, headmat='turkey_head', neck=0.12, neckx=0.04, head=0.06, coat='turkey', wing='turkey_bronze', beak='cone', tail='fan', tail_len=0.42, legmat='leg_pink', legr=0.018, toe=0.08, snood=1.0, eye=0.2, rump=0.35),
-    "duckling": dict(s=0.35, body=(0.13, 0.095, 0.085), legh=0.06, neck=0.04, neckx=0.02, head=0.07, coat='duckling', beak='bill', tail='none', legmat='leg_o', legr=0.013, toe=0.05, webbed=True, fluff=0.03, eye=0.17),
-    "duck_j":  dict(s=0.75, body=(0.17, 0.1, 0.085), legh=0.06, neck=0.07, neckx=0.03, head=0.05, coat='duck', wing='duck_shade', beak='bill', tail='duck', legmat='leg_o', legr=0.011, toe=0.05, webbed=True, eye=0.17, rump=0.2),
+    "duckling": dict(s=0.35, billk=0.62, body=(0.13, 0.095, 0.085), legh=0.06, neck=0.04, neckx=0.02, head=0.07, coat='duckling', beak='bill', tail='none', legmat='leg_o', legr=0.013, toe=0.05, webbed=True, fluff=0.03, eye=0.17),
+    "duck_j":  dict(s=0.75, body=(0.17, 0.1, 0.085), legh=0.06, neck=0.07, neckx=0.03, head=0.05, coat='duck_shade', wing='duck', beak='bill', tail='duck', legmat='leg_o', legr=0.011, toe=0.05, webbed=True, eye=0.17, rump=0.2),
     "duck":    dict(s=1.0, body=(0.2, 0.115, 0.095), legh=0.06, neck=0.09, neckx=0.03, head=0.052, coat='duck', wing='duck_shade', beak='bill', tail='duck', legmat='leg_o', legr=0.012, toe=0.055, webbed=True, eye=0.17, rump=0.25),
 }
 
@@ -818,6 +819,50 @@ def turkey_leg(m, rnd):
     drumsticks(m, rnd, 'skin', scale=1.6, n=1)
 
 
+def duck_egg(m, rnd):
+    """Duck egg: a touch bigger than a hen's, pale green-white shell."""
+    m = bmats_add(m)
+    egg_shape("Egg", m['egg_duck'], 0.064, 0.023, (0.032, 0, 0.0225), (0, math.radians(-90), 0))
+
+
+def feather(m, mat, base, d, L, curve=0.2):
+    """Single soft feather: flattened vane with a thin quill."""
+    d = Vector(d).normalized()
+    f = sphere(mat, 1.0, (0, 0, 0), (L*0.5, L*0.16, L*0.02), seg=14, rings=8)
+    bpy.context.view_layer.update()
+    R = d.to_track_quat('X', 'Z').to_matrix().to_4x4()
+    f.matrix_world = Matrix.Translation(Vector(base) + d*L*0.55) @ R @ Matrix.Rotation(curve, 4, 'Y') @ f.matrix_world
+    tube("Quill", [Vector(base), Vector(base) + d*L*1.02], [L*0.02, L*0.008], mat, sides=6)
+
+
+def duck_down(m, rnd):
+    """Linen pouch of duck down, tied with twine, feathers spilling out of the top, two loose ones beside it."""
+    m = bmats_add(m)
+    blob("Pouch", [((0, 0, 0.055), 0.1, (1.0, 1.0, 0.8)), ((0, 0, 0.105), 0.045, None), ((0, 0, 0.135), 0.06, (1.0, 1.0, 0.45))], m['linen'], res=0.004, dec=2500)
+    t = prim("torus", m['twine'], major_radius=0.034, minor_radius=0.004, major_segments=32, minor_segments=6); place(t, (0, 0, 0.125))
+    blob("Down", [((0.01*math.cos(a), 0.012*math.sin(a), 0.148 + 0.008*(k % 2)), 0.03, None) for k, a in enumerate([0, 2, 4])], m['duck'], res=0.004, dec=1200)
+    r2 = random.Random(4)
+    for k in range(6):
+        a = TAU*k/6 + r2.uniform(-0.3, 0.3)
+        feather(m, m['duck'], (0.01*math.cos(a), 0.01*math.sin(a), 0.14), (0.5*math.cos(a), 0.5*math.sin(a), 1.0), r2.uniform(0.055, 0.075), curve=0.25)
+    for (x, y, a) in ((0.12, 0.02, 0.4), (0.1, -0.06, -0.8)):
+        feather(m, m['duck'], (x, y, 0.004), (math.cos(a), math.sin(a), 0.05), 0.07, curve=0.0)
+
+
+def duck_breast(m, rnd):
+    """Duck breast with its thick skin-and-fat cap scored in a diamond pattern, on butcher's paper."""
+    m = bmats_add(m)
+    pp = prim("plane", m['paper'], size=1); place(pp, (0, 0, 0.001), (0, 0, math.radians(-5)), (0.28, 0.2, 1))
+    blob("Breast", [((0, 0, 0.018), 0.08, (1.3, 0.75, 0.3)), ((0.06, 0.005, 0.015), 0.05, (1.2, 0.7, 0.3))], m['duck_meat'], res=0.004, dec=1500)
+    cap = blob("Skin", [((0, 0, 0.026), 0.077, (1.3, 0.72, 0.28)), ((0.06, 0.005, 0.023), 0.047, (1.2, 0.68, 0.28))], m['skin'], res=0.0025)
+    ca, sa = math.cos(math.radians(40)), math.sin(math.radians(40))
+    for v in cap.data.vertices:   # diamond scoring pressed into the skin
+        if v.normal.z > 0.6:
+            u = (v.co.x*ca + v.co.y*sa)/0.02; w = (v.co.x*ca - v.co.y*sa)/0.02
+            d = min(abs(u - round(u)), abs(w - round(w)))
+            if d < 0.14: v.co.z -= 0.0018*(1 - d/0.14)
+
+
 # ---------- build ----------
 ANIMALS = {
     "sheep": [
@@ -854,6 +899,14 @@ ANIMALS = {
         ("SM_Animal_Turkey_Stage03_Adult", "Stage 3 · Adult, tail fanned (producing)", bird_stage("turkey"), "animal"),
         ("SM_Food_TurkeyEgg", "Turkey egg", turkey_egg, ""),
         ("SM_Food_TurkeyLeg", "Turkey meat · drumstick", turkey_leg, ""),
+    ],
+    "duck": [
+        ("SM_Animal_Duck_Stage01_Duckling", "Stage 1 · Duckling", bird_stage("duckling"), "animal"),
+        ("SM_Animal_Duck_Stage02_Juvenile", "Stage 2 · Juvenile", bird_stage("duck_j"), "animal"),
+        ("SM_Animal_Duck_Stage03_Adult", "Stage 3 · Adult duck (producing)", bird_stage("duck"), "animal"),
+        ("SM_Food_DuckEgg", "Duck egg", duck_egg, ""),
+        ("SM_Food_DuckDown", "Duck down and feathers", duck_down, ""),
+        ("SM_Food_DuckBreast", "Duck meat · breast", duck_breast, ""),
     ],
     "goat": [
         ("SM_Animal_Goat_Stage01_Kid", "Stage 1 · Kid", goat_stage("kid"), "animal"),
