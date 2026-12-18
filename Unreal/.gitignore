@@ -1,0 +1,8 @@
+Binaries/
+Intermediate/
+DerivedDataCache/
+Saved/
+Build/
+Content/Developers/
+__pycache__/
+*.pyc

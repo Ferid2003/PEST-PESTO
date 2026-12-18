@@ -1,0 +1,10 @@
+-0.713 -7.842 1.626
+0.314 1.79 1.914
+81
+42808 Foundry
+5280 Kiln Wheel
+2604 Molt
+2368 Riftwing
+1026 Scout
+2604 Deck Guard
+4320 Embers

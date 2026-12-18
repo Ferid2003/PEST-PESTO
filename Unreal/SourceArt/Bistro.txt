@@ -1,0 +1,23 @@
+-0.36 -4.73 1.58
+0.23 0.86 0.968
+76
+15230 Timber Room
+1464 House Lights
+9272 Tiled Bar
+2352 Herb Wall
+6660 Window 1
+7456 Window 2
+6986 Window 3
+6986 Garden 1
+7836 Garden 2
+6428 Garden 3
+1474 Table Four
+3344 Table Four Special
+2348 Server
+1730 Plated Order
+120 Pass
+3344 Sun Basil Flatbread
+1206 Prep Props
+84 Bistro Runner
+612 Left Canopy
+612 Right Canopy
