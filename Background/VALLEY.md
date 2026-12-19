@@ -2,6 +2,25 @@
 
 Open `/Game/Valley/Maps/L_Valley` in the Unreal 5.9 Content Browser. The original FarmValley prototype, LookDev takes and arena stay separate. The level shows a proposed expanded estate, with construction stages visible together. Plan coordinates use metres east and north. Unreal uses centimetres with north toward negative Y.
 
+## Pass 3 · Split Crown and the valley rim
+
+The current level uses 64 separately imported Nanite meshes under `/Game/Valley/Ridge`. The earlier meshes remain in `Backdrop`. The coast, arch, roads, structures and gameplay markers retain their original locations. A03, A04 and the oversized first cliff scatter have their component visibility disabled so that World Partition reloads keep the old geometry out of the frame.
+
+The day and season studies are editor controls. In Unreal Python, with the valley open and its actors loaded, run `import valley_ridge as r` and then `r.study('Summer','Morning')`. The first argument accepts Spring, Summer, Autumn or Winter. The second accepts Morning, Sunset or BlueHour. Let the sky settle before capturing. The terrain palette call writes the three shared Ridge material instances immediately. The light presets update the sky materials and level actors. Return to Summer and Morning after comparing. Use `await valley.render('WideNorth',1920)` in an async Unreal MCP Python session for the north frame.
+
+Season changes currently affect the meadow, moss, high snow, and frost on the outer slopes. These controls do not simulate a running clock, weather, snow on props, deciduous tree changes or farm production.
+
+### Rebuilding the pass
+
+1. Keep the existing Gaea export and guide. Run `compose.py`, `scatter.py`, then `check_ridge.py` in `SourceArt/Valley/Gaea/tools` using Blender's bundled Python with `-I`. Output goes to `Out3`. The older `Out` files remain available. The geometry tests use the same route centre lines as the level.
+2. In Unreal Python import `valley_backdrop as b, valley_ridge as r, valley as v`. Run `b.masks(r.DEST,r.SRC)` then `r.masters()` to rebuild the two material graphs if needed. These change shared assets. Back up local edits before rebuilding.
+3. For each start index i = 0, 8, …, 56 run `b.tiles(i,i+8,r.DEST,r.SRC)` in its own call and allow it to finish. Skip tile imports for palette or scatter changes.
+4. On the authored valley level with all 64 tile actors and original scatter groups loaded, run `r.switch_tiles()`, `r.retire()`, `r.surface()`, `r.trees()`, then `r.scatter()`. The scatter call refits existing HISM groups to the generated surface and adds contour ledges. Follow with `r.foothills()`, `r.backing()` and `r.overview()`. Review the map before saving with `v.save()`.
+
+The summer morning save was reopened in UE 5.9. The check counted 206 actors, all 64 Ridge tiles, 30,313 Fab instances in 25 HISM actors and three hidden first-pass components. The hill belts use two additional instanced tree groups with shadows disabled. The steepest goods route measured 11.81% along its centre line. The pedestrian chapel path remains steep at 28.19%. Hardware performance, transitions and gameplay traversal still need testing.
+
+The Unreal review frames are stored in `Saved/Shots/Pass3`. The pre-edit code, backdrop assets, map and valley actor packages are archived in `Saved/ValleyReview/20261219_140900/Before.zip`. This is a partial snapshot of the changed areas. It relies on the original Fab, farm and other project assets remaining installed. The Pass 2 instructions below describe the earlier version.
+
 ## Camera review
 
 These are Unreal SceneCapture2D renders from the level. The first six cameras and presets can be inspected using the Outliner folder Valley/Cameras. The two evening views use the same cameras as their morning counterparts.
