@@ -2,6 +2,24 @@
 
 Open `/Game/Valley/Maps/L_Valley` in the Unreal 5.9 Content Browser. The original FarmValley prototype, LookDev takes and arena stay separate. The level shows a proposed expanded estate, with construction stages visible together. Plan coordinates use metres east and north. Unreal uses centimetres with north toward negative Y.
 
+## Pass 5 · Terrain and rock integration · 19 December 2026
+
+Compare [the new Unreal captures](../Art/Renders/ValleyPass5) with [the planting pass](../Art/Renders/ValleyPass4). Grove looks across the western ledge. Mill checks the orchard margin. Belvedere shows the ridge and mountain materials at the estate scale. The buildings, roads, mountain silhouettes and 64 Gaea tiles retain their previous positions and shapes.
+
+The terrain now reads a 608 m placement map. Its red channel controls contact shading, green controls exposed gravel and the final two channels store the height of the valley triangles. The rock shader reads the same height to darken the base of each stone and combines the original Fab textures with Icelandic moss and gravel. Overrides are local to 21 actor components. Two new terrain parents use the ridge material instances so the existing seasonal controls remain available. The mountain shader uses a second mask baked from differences between the Gaea height field and progressively smoother versions of it.
+
+The pass lowered 303 exposed boulders and added 4,326 loose stone instances, 301 young 3D pines and 1,504 distant representations. The reopened level contained 290 actors, 12 cameras and 81 populated Flora groups. The 50,987 Flora placements include stones and tree crown pieces. They exclude the older Backdrop scatter groups. Check cost on target hardware separately.
+
+### Rebuild and recovery
+
+The saved assets are sufficient for viewing. For a rebuild from Pass 4, load the entire valley, import `valley_surface as w` in the Unreal editor, then use the following stages.
+
+1. Run `w.export()` for the base tree, shrub and rock placements. In Blender's Python, run `-I SourceArt/Valley/Surface/bake.py` with the existing Gaea Out3 height field. The two masks are data textures. Keep the footprint texture linear and uncompressed to preserve the packed elevation.
+2. Run `w.masks()`, `w.build_ground()`, `w.ground()`, `w.rock_master()`, `w.rock_instances()` and `w.build_peaks()` in separate editor calls. Allow shader workers to settle between builds. The first combined build triggered a DirectX 12 GPU hang. The separate builds completed with three shader workers and a temporary 24 FPS cap. Those settings were supplied at launch and leave project configuration unchanged.
+3. Run `w.r.palette()`, `w.seat()`, `w.pockets()` and `w.bark()`. Check `w.p.audit()` and the cameras before saving with `w.v.save()`. Regenerate the footprint mask if the original planting or boulder locations change substantially. Small loose stones and new saplings are deliberately excluded from the footprint bake.
+
+The partial snapshot in `Saved/ValleyReview/PreSurface_20261219_220423/Before.zip` contains the preceding map, external actors and objects, scripts, Ridge and Flora materials, and notes. It requires the rest of the project. Restore in a separate copy and replace the valley actor and object folders as units to avoid leaving newer actors in place.
+
 ## Pass 4 · Pines, orchard and meadow · 19 December 2026
 
 The saved level opens in Summer / Morning. Review the western ledge at `CAM_V_Grove`, the mill meadow at `CAM_V_Verge`, the gardens at `CAM_V_Mill` and the whole estate at `CAM_V_Belvedere`. Unreal captures are in [Art/Renders/ValleyPass4](../Art/Renders/ValleyPass4). The four seasonal frames share the Verge camera. The two Mill frames share the garden camera.

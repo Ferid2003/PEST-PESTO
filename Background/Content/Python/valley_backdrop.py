@@ -94,7 +94,7 @@ class G:
         if uv is not None: self.c(uv, n, 'UVs')
         return n
 
-def material(BD=BD, name='M_V_Backdrop'):
+def material(BD=BD, name='M_V_Backdrop', refine=None):
     """Builds M_V_Backdrop (layered by the Gaea masks) and MI_V_Backdrop."""
     path = BD + '/Materials/' + name
     if A.does_asset_exist(path):
@@ -156,6 +156,8 @@ def material(BD=BD, name='M_V_Backdrop'):
     shelf = self_sat(g,g.op(u.MaterialExpressionMultiply,g.op(u.MaterialExpressionSubtract,g.mask(vn,'b'),g.k(.42)),g.k(2.)))
     cap = g.op(u.MaterialExpressionMultiply,height,shelf)
     snow = g.op(u.MaterialExpressionMax,snow,g.op(u.MaterialExpressionMultiply,cap,g.p('SnowCover',.38,'Season')))
+    if refine:
+        c,snow=refine.alpine(g,wp,uv0,mB,c,snow,rk)
     c = g.lerp(c, g.col('SnowColor', (.86, .9, .96)), snow)
     # normal blend
     n = g.lerp(base_n, moss_n, g.mask(mA, 'g'), 'RGB', 'RGB')
@@ -179,7 +181,7 @@ def material(BD=BD, name='M_V_Backdrop'):
     MEL.set_material_instance_parent(mi, m); A.save_loaded_asset(mi)
     return m.get_path_name(), MEL.get_num_material_expressions(m)
 
-def hills_material(assign=True, BD=BD, name='M_V_Hills'):
+def hills_material(assign=True, BD=BD, name='M_V_Hills', refine=None):
     """M_V_Hills for 'A01  Limestone valley': the meadow look of M_V_Field on the valley floor, and on the
     outer slopes (higher than ~12 m and beyond ~90 m from the centre) world-aligned moss, gravel and
     biplanar rock by slope, with no emissive lift. M_V_Field itself is left as it was."""
@@ -238,6 +240,8 @@ def hills_material(assign=True, BD=BD, name='M_V_Hills'):
     # the meadow keeps a share of the vertex colour on the slopes so the hills stay tied to the valley palette
     mixed = g.lerp(slope_c, g.op(u.MaterialExpressionMultiply, slope_c, g.op(u.MaterialExpressionMultiply, vc, g.k(1.6), 'RGB')), g.p('VertexTieIn', .5, 'Hills'))
     col = g.lerp(meadow, mixed, outer)
+    if refine:
+        col=refine.valley(g,top,col,moss_t,grv_t,rock_t,steep,outer,nz)
     frost = g.op(u.MaterialExpressionMultiply,g.p('Frost',0.,'Season'),g.op(u.MaterialExpressionMultiply,nz,outer))
     col = g.lerp(col,g.col('Rime',(.62,.73,.80),'Season'),frost)
     nrm = g.lerp(gn, slope_n, outer, 'RGB')
