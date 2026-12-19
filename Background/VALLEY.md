@@ -2,6 +2,30 @@
 
 Open `/Game/Valley/Maps/L_Valley` in the Unreal 5.9 Content Browser. The original FarmValley prototype, LookDev takes and arena stay separate. The level shows a proposed expanded estate, with construction stages visible together. Plan coordinates use metres east and north. Unreal uses centimetres with north toward negative Y.
 
+## Pass 4 · Pines, orchard and meadow · 19 December 2026
+
+The saved level opens in Summer / Morning. Review the western ledge at `CAM_V_Grove`, the mill meadow at `CAM_V_Verge`, the gardens at `CAM_V_Mill` and the whole estate at `CAM_V_Belvedere`. Unreal captures are in [Art/Renders/ValleyPass4](../Art/Renders/ValleyPass4). The four seasonal frames share the Verge camera. The two Mill frames share the garden camera.
+
+In the Unreal Python console, import `valley_flora as p` and call `p.study('Autumn','Sunset')`. Use Spring, Summer, Autumn or Winter with Morning, Sunset or BlueHour. This extends the ridge studies with seasonal shrub and grass tints. The presets write shared material instances immediately. Use `p.study('Summer','Morning')` to restore the default before saving. In async Unreal Python use `import valley as v` and `await v.render('Grove',1920)` after the light settles.
+
+These are static previews. Pine, olive and citrus keep their leaves. There is no automatic clock, wind, leaf drop or snow accumulation on branches. The pass leaves the buildings, crops, garden flowers and two piazza cypresses as staged. The new instances use distance culling and no collision. Check shadows, transparency cost, memory and transitions in play on the 4 GB target before performance sign-off.
+
+### Planting and source assets
+
+- The reopened map contained 282 actors. `p.audit()` checked 73 populated hierarchical instanced mesh components with 44,856 placements. That includes 1,053 3D pines, 2,005 distant pine cards, 3,704 shrubs, 37,063 grass clumps, 664 crown pieces on 166 existing orchard trees and 367 rocks. The empty former Ridgetop card group is excluded.
+- The three new Quixel packs are [European Spindle](https://www.fab.com/listings/f3c45cd9-f301-4358-8699-b5bbf436c851), [Elderberry](https://www.fab.com/listings/d72dd7bb-d514-4a14-8b4b-3333c99057fb) and [Xeric Grass](https://www.fab.com/listings/5f33480b-6701-40e5-8bb6-5fe77504225c). The raw Fab packs stay private in `SourceArt/Valley/Fab`. This pass also uses the existing Aleppo Pine USD, Tundra Grass, Grass Clumps and four boulder scans.
+- The Aleppo branches and trunks derive from the Fab USD. The needle texture and distant silhouette were baked locally. The orchard keeps the original wood, fruit and locations. A component material masks its old foliage. Tinted Spindle pieces approximate the olive and lemon crowns. They are not botanical scans of the fruit trees.
+
+### Rebuilding the pass
+
+1. The imported meshes in `/Game/Valley/Flora` and materials in `/Game/Valley/Fab` are ready to use. Skip imports when changing distribution. For a pine source rebuild, run `aleppo.py`, `triangulate.py`, then `far.py` under `SourceArt/Valley/Flora` in Blender 5.3 background mode with factory startup. The bake reuses an existing T_AleppoSpray.png. Then use `p.import_pines()`, `p.tint()` and `p.coverage()` in the editor.
+2. To restore missing shrub and grass meshes run `p.import_set(key)` separately for Spindle, Elder and Xeric. Keep the existing Spindle material and textures under `/Game/Valley/Fab/Spindle`. The planted meshes use the lighter variants listed in `p.SPECIES`. The full source Spindle meshes are unnecessary for scattering.
+3. Load the complete Pass 3 valley with its original planting groups. Keep the hidden original batches as placement sources. Back up local edits first. Run `p.canopy()`, `p.groundcover()`, `p.shade()`, `p.finish()`, `p.talus()`, `p.woodfloor()`, `p.glades()`, then `p.orchard()`. These calls replace instances in the corresponding Flora folders. Review `p.audit()` and the cameras before `v.save()`.
+
+After applying the Background folder to a local project, call `p.coverage()` once to apply the Aleppo spray mip setting used for the renders. The local texture change is excluded from this public diff.
+
+The pre-planting map, external actors and scripts are archived in `Saved/ValleyReview/PreFlora_20261219_143712/Before.zip`. This is a partial snapshot. Restore in a separate project copy with the original asset dependencies and replace the valley actor folder as a unit to avoid keeping newer actors.
+
 ## Pass 3 · Split Crown and the valley rim
 
 The current level uses 64 separately imported Nanite meshes under `/Game/Valley/Ridge`. The earlier meshes remain in `Backdrop`. The coast, arch, roads, structures and gameplay markers retain their original locations. A03, A04 and the oversized first cliff scatter have their component visibility disabled so that World Partition reloads keep the old geometry out of the frame.
