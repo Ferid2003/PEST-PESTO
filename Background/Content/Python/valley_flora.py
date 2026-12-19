@@ -231,7 +231,10 @@ def canopy():
         if (x*x+y*y)<158**2 and u01()<.46:
             pine(x,y,size,uniform(.86,1.15))
         else:
-            fringe.add('AleppoFar',x,y,size,sink=.35,wide=uniform(.74,1.21))
+            # Reserve billboards for the outer mountains. They show hard seams
+            # when seen at eye height from the mill or from a rocky footpath.
+            variant=('AleppoD','AleppoB','AleppoC')[(cell[0]*7+cell[1])%3]
+            fringe.add(variant,x,y,size,sink=.24,wide=uniform(.78,1.24))
     for x,y,z,label in points('Backdrop/Bosco',HILL):
         far.add('AleppoFar',x,y,uniform(10.,21.),z=z-.55,wide=uniform(.75,1.24))
     for x,y,z,name in points('Country',('V_Cypress',)):
@@ -251,6 +254,57 @@ def canopy():
     hide('Backdrop/Bosco',HILL,True)
     hide('Understory',('V_Olive',),True)
     hide('Country',('V_Cypress',),True)
+    return counts
+
+
+def glades():
+    """Low growth follows the woodland edge along the foot of the western and northern ledges."""
+    mat=Planting('Glades',4319)
+    rng=mat.r
+    U=rng.uniform
+    for x0,y0,axis in [(-140,-46,0),(-151,-31,0),(-148,32,0),(-74,129,1),(-93,140,1)]:
+        for i in range(106):
+            a,b=rng.gauss(0,6),rng.gauss(0,10)
+            x,y=x0+(b if axis else a),y0+(a if axis else b)
+            if abs(x)<129 and y<111:continue
+            if not clear(x,y,3.):continue
+            for j in range(rng.randrange(8,27)):
+                xx,yy=x+rng.gauss(0,1.33),y+rng.gauss(0,.87)
+                key=rng.choice(['TundraGrassE','TundraGrassH','GrassClumpsC','GrassClumpsB','XericE','XericG'])
+                mat.add(key,xx,yy,U(.23,.61),sink=.057,wide=U(1.23,1.8))
+    count=mat.commit(86)
+    calibrate()
+    return count
+
+
+def woodfloor():
+    """Feather the rock fans with grasses following the local contour."""
+    grass=Planting('Woodland',1438)
+    scrub=Planting('Copse',782)
+    rng=grass.r
+    U=rng.uniform
+    for x,y,z,name in points('Hills',HILL):
+        if abs(x)<20 or y<v.shore(x)+9:continue
+        if abs(x)<132 and y<121:continue
+        if abs(x)>210 or y>199:continue
+        if rng.random()>.53:continue
+        dx=ridge.height(x+.5,y)-ridge.height(x-.5,y)
+        dy=ridge.height(x,y+.5)-ridge.height(x,y-.5)
+        if math.hypot(dx,dy)>.77:continue
+        theta=math.atan2(dy,dx)+math.pi*.5
+        length=U(2.,6.)
+        for i in range(rng.randrange(19,44)):
+            a,b=U(-length,length),rng.gauss(0,1.1)
+            xx=x+a*math.cos(theta)-b*math.sin(theta)
+            yy=y+a*math.sin(theta)+b*math.cos(theta)
+            if not clear(xx,yy,.71):continue
+            if i==0 or (i<4 and rng.random()<.28):
+                scrub.add(rng.choice(['SpindleJ','ElderD','ElderC','SpindleA']),xx,yy,U(.73,2.25),sink=.15)
+            else:
+                key=rng.choice(['TundraGrassE','TundraGrassD','GrassClumpsC','GrassClumpsB','XericE','XericG'])
+                grass.add(key,xx,yy,U(.25,.73),sink=.063,wide=U(1.2,1.75))
+    counts=grass.commit(118),scrub.commit(318)
+    calibrate()
     return counts
 
 
@@ -416,7 +470,106 @@ def shade():
                 c.modify()
                 c.set_material(0,mat)
                 count+=1
+
     return count
+
+
+def orchard_slots(reset=False):
+    v.guard()
+    mat=material('M_Orchard_Prune')
+    if not reset and not MEL.get_num_material_expressions(mat):
+        v.prop(mat,used_with_instanced_static_meshes=True,blend_mode=u.BlendMode.BLEND_MASKED)
+        g=b.G(mat)
+        assert MEL.connect_material_property(g.k(0.),'',u.MaterialProperty.MP_OPACITY_MASK)
+        MEL.recompile_material(mat)
+        A.save_loaded_asset(mat)
+    for group in ('Crops','Country'):
+        for a,c in old(group,('V_Olive','V_Lemon')):
+            a.modify()
+            c.modify()
+            c.set_material(1,None if reset else mat)
+
+
+def orchard():
+    """Keep fruit and wood in the original batches. Dress the scaffold with scanned leaves."""
+    orchard_slots()
+    olive=Planting('Olive',1329)
+    lemon=Planting('Lemon',253)
+    for group in ('Crops','Country'):
+        for a,c in old(group,('V_Olive','V_Lemon')):
+            citrus='Lemon' in a.get_actor_label()
+            batch=lemon if citrus else olive
+            U=batch.r.uniform
+            for i in range(c.get_instance_count()):
+                t=c.get_instance_transform(i,True)
+                x,y,z=t.translation.to_tuple()
+                x,y,z=x/100,-y/100,z/100
+                s=t.scale3d.z
+                phase=U(0,math.tau)
+                batch.add('SpindleD',x,y,s*(2.58 if citrus else 3.48),
+                          z=z+s*(1.19 if citrus else 1.56),wide=1.14 if citrus else 1.26)
+                for j in range(3):
+                    angle=phase+j*math.tau/3+U(-.3,.3)
+                    rad=s*(.51 if citrus else .85)
+                    batch.add('SpindleJ' if j==0 else 'SpindleB',
+                              x+rad*math.cos(angle),y+rad*math.sin(angle),
+                              s*U(1.67,2.28)*(.82 if citrus else 1.),
+                              z=z+s*(1.6 if citrus else 2.12),wide=1.26)
+    result=olive.commit(520,True),lemon.commit(520,True)
+    orchard_tint()
+    return result
+
+
+def orchard_tint():
+    for layer,shade,sun in [('Olive',(.46,.59,.47),(.93,1.09,.88)),
+                             ('Lemon',(.43,.76,.32),(.92,1.17,.48))]:
+        path=DST+'/Materials'
+        name='MI_Orchard_'+layer
+        mi=u.load_asset(path+'/'+name) if A.does_asset_exist(path+'/'+name) else u.AssetToolsHelpers.get_asset_tools().create_asset(name,path,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(mi,u.load_asset(path+'/M_Flora_Spindle'))
+        for label,val in [('Gamma',.47),('Glow',.44)]:
+            assert MEL.set_material_instance_scalar_parameter_value(mi,label,val)
+        for label,rgb in [('Shade',shade),('Sun',sun)]:
+            assert MEL.set_material_instance_vector_parameter_value(mi,label,u.LinearColor(*rgb,1))
+        MEL.update_material_instance(mi)
+        A.save_loaded_asset(mi)
+        for a,c in old('Flora/'+layer,'Flora_'):
+            a.modify()
+            c.modify()
+            c.set_material(0,mi)
+
+
+def talus():
+    stone=Planting('Talus',680)
+    grass=Planting('Fringe',902)
+    U=stone.r.uniform
+    choice=stone.r.choice
+    keys=['IcelandicBoulder','TundraMossyBoulder','VolcanicBoulderSmall58','MossyVolcanicRock05']
+    for path,d in json.loads((b.FAB/'sizes.json').read_text()).items():
+        if d['set'] in keys:
+            dims=[hi-lo for hi,lo in zip(d['max'],d['min'])]
+            stone.meshes[d['set']]=(u.load_asset(path),max(dims[:2]),dims[2],d['min'][2])
+    for x,y,z,name in points('Understory',('V_Rock_C',)):
+        if not clear(x,y,1.5) or y<v.shore(x)+1:continue
+        key=choice(keys[:2])
+        h=U(.61,1.37)
+        stone.add(key,x,y,h,sink=h*.31)
+        phase=U(0,math.tau)
+        for i in range(stone.r.randrange(2,6)):
+            angle=phase+U(-1.42,1.42)
+            rad=h*U(.68,1.64)
+            xx,yy=x+rad*math.cos(angle),y+rad*math.sin(angle)
+            if not clear(xx,yy,.58):continue
+            size=h*U(.13,.56)
+            stone.add(choice(keys),xx,yy,size,sink=size*.32)
+            for _ in range(2):
+                gx,gy=xx+U(-.35,.35),yy+U(-.35,.35)
+                if clear(gx,gy,.34):
+                    grass.add(choice(['TundraGrassE','GrassClumpsB','XericC']),gx,gy,U(.19,.47),wide=1.3)
+    counts=stone.commit(425,True),grass.commit(154)
+    hide('Understory',('V_Rock_C',),True)
+    calibrate()
+    return counts
 
 
 def finish():
@@ -448,6 +601,70 @@ def finish():
     return count,calibrate()
 
 
+# Per-species palettes are absolute values so successive study changes don't drift.
+# Pine, olive and citrus stay evergreen. Shade and Sun vary within each batch.
+PALETTES={
+    'Spring': (((.66,.99,.51),(1.29,1.46,.66)), ((.59,.93,.53),(1.14,1.34,.71))),
+    'Summer': (((.61,.83,.63),(1.15,1.24,.79)), ((.61,.83,.63),(1.15,1.24,.79))),
+    'Autumn': (((.79,.68,.39),(2.18,1.03,.39)), ((.87,.78,.53),(1.53,1.11,.57))),
+    'Winter': (((.79,.61,.58),(1.55,1.18,1.13)), ((.94,.79,.84),(1.58,1.33,1.42))),
+}
+
+
+def coverage():
+    v.guard()
+    tex=u.load_asset(DST+'/Textures/T_AleppoSpray')
+    v.prop(tex,alpha_coverage_thresholds=u.Vector4(0.,0.,0.,.21),do_scale_mips_for_alpha_coverage=True)
+    A.save_loaded_asset(tex)
+
+
+def audit():
+    v.guard()
+    actors=S.get_all_level_actors()
+    counts=defaultdict(int)
+    issues=[]
+    batches=0
+    for a in actors:
+        folder=str(a.get_folder_path())
+        if not folder.startswith(FOLDER):continue
+        c=a.get_component_by_class(u.HierarchicalInstancedStaticMeshComponent)
+        if not c:
+            issues.append(a.get_actor_label())
+            continue
+        n=c.get_instance_count()
+        if not n:continue
+        batches+=1
+        layer=folder.split('/')[-1]
+        counts[layer]+=n
+        mesh=c.get_editor_property('static_mesh')
+        if not mesh or not mesh.get_num_lods() or not c.is_visible() or not c.get_num_materials() or any(
+                c.get_material(i) is None for i in range(c.get_num_materials())):
+            issues.append(a.get_actor_label())
+    for group,prefix in [('Hills',HILL),('Backdrop/Bosco',HILL),('Understory',('V_Rock_C','V_Bush','V_Bramble')),('Country',('V_Cypress',))]:
+        for a,c in old(group,prefix):
+            if c.is_visible():issues.append(a.get_actor_label())
+    for group in ('Country','Crops'):
+        for a,c in old(group,('V_Olive','V_Lemon')):
+            if c.get_material(1).get_name()!='M_Orchard_Prune':issues.append(a.get_actor_label())
+    return dict(level=v.E.get_editor_world().get_path_name(),actors=len(actors),batches=batches,
+                layers=dict(counts),instances=sum(counts.values()),issues=issues)
+
+
+def study(season='Summer',time='Morning'):
+    """Editor preview only. As with ridge.study, material changes persist on disk."""
+    v.guard()
+    if time not in ridge.AIR:raise ValueError(time)
+    scrub,grass=PALETTES[season]
+    for key in ('Elder','Spindle','GrassClumps','TundraGrass','Xeric'):
+        mi=u.load_asset(DST+'/Materials/MI_Valley_'+key)
+        values=scrub if key in ('Elder','Spindle') else grass
+        for label,rgb in zip(('Shade','Sun'),values):
+            assert MEL.set_material_instance_vector_parameter_value(mi,label,u.LinearColor(*rgb,1))
+        MEL.update_material_instance(mi)
+        A.save_loaded_asset(mi)
+    return ridge.study(season,time)
+
+
 def calibrate():
     v.guard()
     count=0
@@ -462,6 +679,7 @@ def calibrate():
         MEL.update_material_instance(mi)
         A.save_loaded_asset(mi)
         for a in S.get_all_level_actors():
+            if str(a.get_folder_path()) in (FOLDER+'Olive',FOLDER+'Lemon'):continue
             if str(a.get_folder_path()).startswith(FOLDER) and ('_'+key) in a.get_actor_label():
                 c=a.get_component_by_class(u.HierarchicalInstancedStaticMeshComponent)
                 c.modify()
