@@ -1,2 +1,11 @@
 Unreal/**/*.uasset filter=lfs diff=lfs merge=lfs -text
 Unreal/**/*.umap filter=lfs diff=lfs merge=lfs -text
+Background/**/*.uasset filter=lfs diff=lfs merge=lfs -text
+Background/**/*.umap filter=lfs diff=lfs merge=lfs -text
+Background/**/*.exr filter=lfs diff=lfs merge=lfs -text
+Background/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+Background/**/*.png filter=lfs diff=lfs merge=lfs -text
+Background/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+Background/**/*.zip filter=lfs diff=lfs merge=lfs -text
+Background/**/*.glb filter=lfs diff=lfs merge=lfs -text
+Background/**/*.npy filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,984 @@
+{
+  "$id": "1",
+  "Assets": {
+    "$id": "2",
+    "$values": [
+      {
+        "$id": "3",
+        "Terrain": {
+          "$id": "4",
+          "Id": "b7d1c0de-5e57-4a11-9a77-ba5ec0a11e70",
+          "Nodes": {
+            "$id": "5",
+            "10": {
+              "$id": "6",
+              "$type": "QuadSpinner.Gaea.Nodes.Import, Gaea.Nodes",
+              "Filename": "C:\\Users\\ferid\\Downloads\\PestPesto\\SourceArt\\Valley\\Gaea\\Guide\\PP_Guide.png",
+              "Id": 10,
+              "Name": "Guide",
+              "Position": {
+                "$id": "7",
+                "X": 26000.0,
+                "Y": 26000.0
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "8",
+                "$values": [
+                  {
+                    "$id": "9",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn",
+                    "Parent": {
+                      "$ref": "6"
+                    }
+                  },
+                  {
+                    "$id": "10",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "6"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "11",
+                "$values": []
+              }
+            },
+            "20": {
+              "$id": "12",
+              "$type": "QuadSpinner.Gaea.Nodes.Warp, Gaea.Nodes",
+              "Size": 0.35,
+              "Roughness": 0.55,
+              "Seed": 18444,
+              "Iterations": 2,
+              "Id": 20,
+              "Name": "Warp",
+              "Position": {
+                "$id": "13",
+                "X": 26320.0,
+                "Y": 26000.0
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "14",
+                "$values": [
+                  {
+                    "$id": "15",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "16",
+                      "From": 10,
+                      "To": 20,
+                      "FromPort": "Out",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "12"
+                    }
+                  },
+                  {
+                    "$id": "17",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "12"
+                    }
+                  },
+                  {
+                    "$id": "18",
+                    "Name": "Modulator",
+                    "DisplayName": "Modulator",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "12"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "19",
+                "$values": []
+              }
+            },
+            "30": {
+              "$id": "20",
+              "$type": "QuadSpinner.Gaea.Nodes.Stratify, Gaea.Nodes",
+              "Spacing": 0.3,
+              "Octaves": 9,
+              "Intensity": 0.45,
+              "Shape": 0.4,
+              "Seed": 15250,
+              "TiltAmount": 0.25,
+              "Direction": 82,
+              "Id": 30,
+              "Name": "Limestone strata",
+              "Position": {
+                "$id": "21",
+                "X": 26640.0,
+                "Y": 26000.0
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "22",
+                "$values": [
+                  {
+                    "$id": "23",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "24",
+                      "From": 20,
+                      "To": 30,
+                      "FromPort": "Out",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "20"
+                    }
+                  },
+                  {
+                    "$id": "25",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "20"
+                    }
+                  },
+                  {
+                    "$id": "26",
+                    "Name": "Layers",
+                    "DisplayName": "Layers",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "20"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "27",
+                "$values": []
+              }
+            },
+            "40": {
+              "$id": "28",
+              "$type": "QuadSpinner.Gaea.Nodes.Erosion2, Gaea.Nodes",
+              "Duration": 60.0,
+              "Downcutting": 0.28,
+              "ErosionScale": 5000.0,
+              "Seed": 5464,
+              "BedLoadDischargeAmount": 0.7,
+              "CoarseSedimentsDischargeAmount": 0.25,
+              "DepositionBoost": 0.5,
+              "Shape": 0.3,
+              "ShapeSharpness": 0.35,
+              "ShapeDetailScale": 1.0,
+              "Id": 40,
+              "Version": 2,
+              "Name": "Erosion",
+              "Position": {
+                "$id": "29",
+                "X": 26960.0,
+                "Y": 26000.0
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "30",
+                "$values": [
+                  {
+                    "$id": "31",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "32",
+                      "From": 30,
+                      "To": 40,
+                      "FromPort": "Out",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "28"
+                    }
+                  },
+                  {
+                    "$id": "33",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "28"
+                    }
+                  },
+                  {
+                    "$id": "34",
+                    "Name": "Precipitation",
+                    "DisplayName": "Precipitation",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "28"
+                    }
+                  },
+                  {
+                    "$id": "35",
+                    "Name": "Flow",
+                    "DisplayName": "Flow",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "28"
+                    }
+                  },
+                  {
+                    "$id": "36",
+                    "Name": "Wear",
+                    "DisplayName": "Wear",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "28"
+                    }
+                  },
+                  {
+                    "$id": "37",
+                    "Name": "Deposits",
+                    "DisplayName": "Deposits",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "28"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "38",
+                "$values": []
+              }
+            },
+            "50": {
+              "$id": "39",
+              "$type": "QuadSpinner.Gaea.Nodes.Thermal, Gaea.Nodes",
+              "Mode": "V3Experimental",
+              "Duration": 0.3,
+              "Strength": 0.05,
+              "Anisotropy": 0.1,
+              "Seed": 48781,
+              "Angle": 34.0,
+              "TalusRunout": 1.0,
+              "TalusProduction": 8.0,
+              "SedimentRemoval": 0.6,
+              "FeatureScale": 120.0,
+              "Id": 50,
+              "Name": "Scree",
+              "Position": {
+                "$id": "40",
+                "X": 27280.0,
+                "Y": 26000.0
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "41",
+                "$values": [
+                  {
+                    "$id": "42",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "43",
+                      "From": 40,
+                      "To": 50,
+                      "FromPort": "Out",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "44",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "45",
+                    "Name": "LooseIn",
+                    "DisplayName": "LooseIn",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "46",
+                    "Name": "Wear",
+                    "DisplayName": "Wear",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "47",
+                    "Name": "AreaMask",
+                    "DisplayName": "AreaMask",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "48",
+                    "Name": "SedimentRemoval",
+                    "DisplayName": "SedimentRemoval",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "49",
+                    "Name": "Deposits",
+                    "DisplayName": "Deposits",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  },
+                  {
+                    "$id": "50",
+                    "Name": "DebrisHash",
+                    "DisplayName": "DebrisHash",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "39"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "51",
+                "$values": []
+              }
+            },
+            "60": {
+              "$id": "52",
+              "$type": "QuadSpinner.Gaea.Nodes.Snow, Gaea.Nodes",
+              "Duration": 0.3,
+              "Intensity": 0.35,
+              "SettleThaw": 0.55,
+              "MeltType": "Directional",
+              "Melt": 0.45,
+              "Direction": 200,
+              "SnowLine": 0.62,
+              "SlipOffAngle": 36.0,
+              "Seed": 26721,
+              "Id": 60,
+              "Name": "Snow",
+              "Position": {
+                "$id": "53",
+                "X": 27600.0,
+                "Y": 26000.0
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "54",
+                "$values": [
+                  {
+                    "$id": "55",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "56",
+                      "From": 50,
+                      "To": 60,
+                      "FromPort": "Out",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  },
+                  {
+                    "$id": "57",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  },
+                  {
+                    "$id": "58",
+                    "Name": "SnowMap",
+                    "DisplayName": "SnowMap",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  },
+                  {
+                    "$id": "59",
+                    "Name": "MeltMap",
+                    "DisplayName": "MeltMap",
+                    "Type": "In",
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  },
+                  {
+                    "$id": "60",
+                    "Name": "Snow",
+                    "DisplayName": "Snow",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  },
+                  {
+                    "$id": "61",
+                    "Name": "Hard",
+                    "DisplayName": "Hard",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  },
+                  {
+                    "$id": "62",
+                    "Name": "Depth",
+                    "DisplayName": "Depth",
+                    "Type": "Out",
+                    "Parent": {
+                      "$ref": "52"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "63",
+                "$values": []
+              }
+            },
+            "70": {
+              "$id": "64",
+              "$type": "QuadSpinner.Gaea.Nodes.Export, Gaea.Nodes",
+              "OutputPath": "",
+              "Id": 70,
+              "Name": "Height",
+              "Position": {
+                "$id": "65",
+                "X": 27920.0,
+                "Y": 26000.0
+              },
+              "SaveDefinition": {
+                "$id": "66",
+                "Node": 70,
+                "Filename": "Height",
+                "Format": "EXR",
+                "IsEnabled": true,
+                "IsExportableNode": true,
+                "DisabledInProfiles": {
+                  "$id": "67",
+                  "$values": []
+                }
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "68",
+                "$values": [
+                  {
+                    "$id": "69",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "70",
+                      "From": 60,
+                      "To": 70,
+                      "FromPort": "Out",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "64"
+                    }
+                  },
+                  {
+                    "$id": "71",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "IsExporting": true,
+                    "Parent": {
+                      "$ref": "64"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "72",
+                "$values": []
+              }
+            },
+            "80": {
+              "$id": "73",
+              "$type": "QuadSpinner.Gaea.Nodes.Adjust, Gaea.Nodes",
+              "Id": 80,
+              "Name": "Flow",
+              "Position": {
+                "$id": "74",
+                "X": 27280.0,
+                "Y": 26000.0
+              },
+              "SaveDefinition": {
+                "$id": "75",
+                "Node": 80,
+                "Filename": "Flow",
+                "Format": "PNG16",
+                "IsEnabled": true,
+                "DisabledInProfiles": {
+                  "$id": "76",
+                  "$values": []
+                }
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "77",
+                "$values": [
+                  {
+                    "$id": "78",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "79",
+                      "From": 40,
+                      "To": 80,
+                      "FromPort": "Flow",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "73"
+                    }
+                  },
+                  {
+                    "$id": "80",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "73"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "81",
+                "$values": []
+              }
+            },
+            "81": {
+              "$id": "82",
+              "$type": "QuadSpinner.Gaea.Nodes.Adjust, Gaea.Nodes",
+              "Id": 81,
+              "Name": "Wear",
+              "Position": {
+                "$id": "83",
+                "X": 27600.0,
+                "Y": 26000.0
+              },
+              "SaveDefinition": {
+                "$id": "84",
+                "Node": 81,
+                "Filename": "Wear",
+                "Format": "PNG16",
+                "IsEnabled": true,
+                "DisabledInProfiles": {
+                  "$id": "85",
+                  "$values": []
+                }
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "86",
+                "$values": [
+                  {
+                    "$id": "87",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "88",
+                      "From": 40,
+                      "To": 81,
+                      "FromPort": "Wear",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "82"
+                    }
+                  },
+                  {
+                    "$id": "89",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "82"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "90",
+                "$values": []
+              }
+            },
+            "82": {
+              "$id": "91",
+              "$type": "QuadSpinner.Gaea.Nodes.Adjust, Gaea.Nodes",
+              "Id": 82,
+              "Name": "Deposits",
+              "Position": {
+                "$id": "92",
+                "X": 27920.0,
+                "Y": 26000.0
+              },
+              "SaveDefinition": {
+                "$id": "93",
+                "Node": 82,
+                "Filename": "Deposits",
+                "Format": "PNG16",
+                "IsEnabled": true,
+                "DisabledInProfiles": {
+                  "$id": "94",
+                  "$values": []
+                }
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "95",
+                "$values": [
+                  {
+                    "$id": "96",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "97",
+                      "From": 40,
+                      "To": 82,
+                      "FromPort": "Deposits",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "91"
+                    }
+                  },
+                  {
+                    "$id": "98",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "91"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "99",
+                "$values": []
+              }
+            },
+            "83": {
+              "$id": "100",
+              "$type": "QuadSpinner.Gaea.Nodes.Adjust, Gaea.Nodes",
+              "Id": 83,
+              "Name": "ScreeMask",
+              "Position": {
+                "$id": "101",
+                "X": 28240.0,
+                "Y": 26000.0
+              },
+              "SaveDefinition": {
+                "$id": "102",
+                "Node": 83,
+                "Filename": "ScreeMask",
+                "Format": "PNG16",
+                "IsEnabled": true,
+                "DisabledInProfiles": {
+                  "$id": "103",
+                  "$values": []
+                }
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "104",
+                "$values": [
+                  {
+                    "$id": "105",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "106",
+                      "From": 50,
+                      "To": 83,
+                      "FromPort": "Deposits",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "100"
+                    }
+                  },
+                  {
+                    "$id": "107",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "100"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "108",
+                "$values": []
+              }
+            },
+            "84": {
+              "$id": "109",
+              "$type": "QuadSpinner.Gaea.Nodes.Adjust, Gaea.Nodes",
+              "Id": 84,
+              "Name": "SnowMask",
+              "Position": {
+                "$id": "110",
+                "X": 28560.0,
+                "Y": 26000.0
+              },
+              "SaveDefinition": {
+                "$id": "111",
+                "Node": 84,
+                "Filename": "SnowMask",
+                "Format": "PNG16",
+                "IsEnabled": true,
+                "DisabledInProfiles": {
+                  "$id": "112",
+                  "$values": []
+                }
+              },
+              "Directives": [],
+              "Ports": {
+                "$id": "113",
+                "$values": [
+                  {
+                    "$id": "114",
+                    "Name": "In",
+                    "DisplayName": "In",
+                    "Type": "PrimaryIn, Required",
+                    "Record": {
+                      "$id": "115",
+                      "From": 60,
+                      "To": 84,
+                      "FromPort": "Snow",
+                      "ToPort": "In",
+                      "IsValid": true
+                    },
+                    "Parent": {
+                      "$ref": "109"
+                    }
+                  },
+                  {
+                    "$id": "116",
+                    "Name": "Out",
+                    "DisplayName": "Out",
+                    "Type": "PrimaryOut",
+                    "Parent": {
+                      "$ref": "109"
+                    }
+                  }
+                ]
+              },
+              "Modifiers": {
+                "$id": "117",
+                "$values": []
+              }
+            }
+          },
+          "Groups": {
+            "$id": "118"
+          },
+          "Notes": {
+            "$id": "119"
+          },
+          "GraphTabs": {
+            "$id": "120",
+            "$values": [
+              {
+                "$id": "121",
+                "Name": "Valley backdrop",
+                "Color": "Brass",
+                "ZoomFactor": 0.6,
+                "ViewportLocation": {
+                  "$id": "122",
+                  "X": 26000.0,
+                  "Y": 25800.0
+                }
+              }
+            ]
+          },
+          "Width": 8000.0,
+          "Height": 2000.0,
+          "Ratio": 0.25,
+          "Regions": {
+            "$id": "123",
+            "$values": []
+          }
+        },
+        "Automation": {
+          "$id": "124",
+          "Bindings": {
+            "$id": "125",
+            "$values": []
+          },
+          "Expressions": {
+            "$id": "126"
+          },
+          "Variables": {
+            "$id": "127"
+          }
+        },
+        "BuildDefinition": {
+          "$id": "128",
+          "Mode": {
+            "$id": "129",
+            "Type": "Standard"
+          },
+          "Scope": {
+            "$id": "130"
+          },
+          "Sizing": {
+            "$id": "131",
+            "Resolution": 1024,
+            "BakeResolution": 1024,
+            "BucketResolution": 1024,
+            "EdgeBlending": 0.25
+          },
+          "Tiles": {
+            "$id": "132",
+            "Resolution": 512,
+            "CountPerAxis": 2,
+            "Naming": {
+              "$id": "133",
+              "ZeroIndex": true,
+              "Pattern": "_y%Y%_x%X%"
+            }
+          },
+          "Output": {
+            "$id": "134",
+            "Destination": "C:\\Users\\ferid\\Downloads\\PestPesto\\SourceArt\\Valley\\Gaea\\Build",
+            "OrganizeFiles": "NodeSubFolder",
+            "ColorSpace": "sRGB"
+          },
+          "Runtime": {
+            "$id": "135"
+          }
+        },
+        "State": {
+          "$id": "136",
+          "BakeResolution": 1024,
+          "PreviewResolution": 1024,
+          "HDResolution": 2048,
+          "SelectedNode": 70,
+          "NodeBookmarks": {
+            "$id": "137",
+            "$values": []
+          },
+          "Viewport": {
+            "$id": "138",
+            "ReferenceObjects": {
+              "$id": "139",
+              "$values": []
+            },
+            "Camera": {
+              "$id": "140",
+              "Orbit": {
+                "$id": "141",
+                "X": 0.8,
+                "Y": 4000.0,
+                "Z": -0.65
+              }
+            },
+            "Settings": {
+              "$id": "142",
+              "RenderMode": "Realistic",
+              "FogColor": {
+                "$id": "143",
+                "R": 0.54901963,
+                "G": 0.6,
+                "B": 0.69803923
+              },
+              "GroundBrightness": 0.4
+            },
+            "CustomOverlayFile": ""
+          }
+        },
+        "BuildProfiles": {
+          "$id": "144"
+        },
+        "Annotations": {
+          "$id": "145",
+          "Version": 1,
+          "Items": {
+            "$id": "146",
+            "$values": []
+          }
+        }
+      }
+    ]
+  },
+  "Id": "7a11e700",
+  "Branch": 1,
+  "Macros": {
+    "$id": "147",
+    "$values": []
+  },
+  "Metadata": {
+    "$id": "148",
+    "Name": "PP_Backdrop",
+    "Description": "Pest & Pesto valley backdrop, 8 x 8 km",
+    "Version": "3.0.0.0",
+    "Edition": "Community",
+    "Owner": "",
+    "DateCreated": "2026-12-19 00:00:00Z",
+    "DateLastBuilt": "2026-12-19 00:00:00Z",
+    "DateLastSaved": "2026-12-19 01:36:35Z",
+    "ModifiedVersion": "3.0.0.3000"
+  }
+}

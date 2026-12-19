@@ -1,0 +1,30 @@
+{
+  "coastal_cliff_02": {
+    "meshes": 1,
+    "source_triangles": 943284,
+    "test_triangles": 48000
+  },
+  "coast_rocks_02": {
+    "meshes": 1,
+    "source_triangles": 1260423,
+    "test_triangles": 52000
+  },
+  "rock_face_02": {
+    "meshes": 1,
+    "source_triangles": 29566,
+    "test_triangles": 8000
+  },
+  "boulder_01": {
+    "meshes": 1,
+    "source_triangles": 66122,
+    "test_triangles": 26611
+  },
+  "shrub_01": {
+    "meshes": 1,
+    "source_triangles": 156012
+  },
+  "grass_medium_02": {
+    "meshes": 5,
+    "source_triangles": 7842
+  }
+}
