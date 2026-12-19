@@ -1,0 +1,422 @@
+{
+ "/Game/Valley/Fab/IcelandicBoulder/Meshes/Icelandic_Boulder_sjbv4_Mid": {
+  "set": "IcelandicBoulder",
+  "kind": "rock",
+  "min": [
+   -0.7027310180664063,
+   -0.8340639495849609,
+   -0.02084446907043457
+  ],
+  "max": [
+   0.7272690582275391,
+   0.8925930023193359,
+   0.5585699844360351
+  ]
+ },
+ "/Game/Valley/Fab/MossyVolcanicRock05/Meshes/Tundra_Icelandic_Rock_Mossy_Volcanic_Large_05_yidocfb_Mid": {
+  "set": "MossyVolcanicRock05",
+  "kind": "rock",
+  "min": [
+   -1.1603697204589845,
+   -0.7329219818115235,
+   -0.001305837631225586
+  ],
+  "max": [
+   1.1676731872558594,
+   0.7283763122558594,
+   0.45446582794189455
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicCluster03/Meshes/Tundra_Icelandic_Rock_Cluster_Volcanic_Large_03_yh4kdib_Mid": {
+  "set": "VolcanicCluster03",
+  "kind": "rock",
+  "min": [
+   -1.3998849487304688,
+   -1.728580322265625,
+   -0.001416492462158203
+  ],
+  "max": [
+   1.6475314331054687,
+   1.034250717163086,
+   0.39103141784667966
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicCluster06/Meshes/yibkdhu_LOD2_TIER2": {
+  "set": "VolcanicCluster06",
+  "kind": "rock",
+  "min": [
+   -2.707734375,
+   -2.7044903564453127,
+   -0.029512300491333007
+  ],
+  "max": [
+   2.534010009765625,
+   1.90100830078125,
+   0.7619078063964844
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicCluster06/Meshes/yibkdhu_LOD2_TIER2_001": {
+  "set": "VolcanicCluster06",
+  "kind": "rock",
+  "min": [
+   -1.11217041015625,
+   1.238948745727539,
+   0.07184135437011718
+  ],
+  "max": [
+   -1.09919189453125,
+   1.281002197265625,
+   0.09803974151611328
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicCluster06/Meshes/yibkdhu_LOD2_TIER2_002": {
+  "set": "VolcanicCluster06",
+  "kind": "rock",
+  "min": [
+   -1.11217041015625,
+   1.238948745727539,
+   0.07184135437011718
+  ],
+  "max": [
+   -1.09919189453125,
+   1.281002197265625,
+   0.09803974151611328
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicCluster06/Meshes/yibkdhu_LOD2_TIER2_003": {
+  "set": "VolcanicCluster06",
+  "kind": "rock",
+  "min": [
+   -0.1197216796875,
+   -2.278442077636719,
+   0.057333145141601566
+  ],
+  "max": [
+   -0.07747314453125,
+   -2.2611968994140623,
+   0.09905065536499023
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicCluster06/Meshes/yibkdhu_LOD2_TIER2_004": {
+  "set": "VolcanicCluster06",
+  "kind": "rock",
+  "min": [
+   -0.1197216796875,
+   -2.278442077636719,
+   0.057333145141601566
+  ],
+  "max": [
+   -0.07747314453125,
+   -2.2611968994140623,
+   0.09905065536499023
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicLedge11/Meshes/Tundra_Icelandic_Rock_Ledge_Volcanic_Large_11_yicqdew_Mid": {
+  "set": "VolcanicLedge11",
+  "kind": "rock",
+  "min": [
+   -2.6463336181640624,
+   -0.028616180419921877,
+   -0.00936737060546875
+  ],
+  "max": [
+   3.368780517578125,
+   2.8813775634765624,
+   2.3039210510253905
+  ]
+ },
+ "/Game/Valley/Fab/VolcanicBoulderSmall58/Meshes/Tundra_Icelandic_Rock_Boulder_Volcanic_Small_58_yieveel_Mid": {
+  "set": "VolcanicBoulderSmall58",
+  "kind": "rock",
+  "min": [
+   -0.053251428604125975,
+   -0.033161094188690184,
+   -0.0010533428192138672
+  ],
+  "max": [
+   0.0464530611038208,
+   0.03463368892669678,
+   0.03595999956130982
+  ]
+ },
+ "/Game/Valley/Fab/MassiveNordicCliff/Meshes/Massive_Nordic_Coastal_Cliff_veqnci0db_High": {
+  "set": "MassiveNordicCliff",
+  "kind": "rock",
+  "min": [
+   -10.8434423828125,
+   -1.89091796875,
+   -0.3227883529663086
+  ],
+  "max": [
+   11.78712646484375,
+   35.5686865234375,
+   33.3113916015625
+  ]
+ },
+ "/Game/Valley/Fab/HugeNordicCliff/Meshes/Huge_Nordic_Coastal_Cliff_venrdcgga_High": {
+  "set": "HugeNordicCliff",
+  "kind": "rock",
+  "min": [
+   -6.838408203125,
+   -4.286004638671875,
+   -0.15627856254577638
+  ],
+  "max": [
+   6.891863403320312,
+   4.160889587402344,
+   8.748001098632812
+  ]
+ },
+ "/Game/Valley/Fab/DoleriteCliff/Meshes/Volcanic_Dolerite_Cliff_qkofQ_Mid": {
+  "set": "DoleriteCliff",
+  "kind": "rock",
+  "min": [
+   -5.868917236328125,
+   -1.3139114379882812,
+   -0.08327277183532715
+  ],
+  "max": [
+   5.171083374023437,
+   1.3004862976074218,
+   3.685804443359375
+  ]
+ },
+ "/Game/Valley/Fab/MossyRockFormation/Meshes/Mossy_Rock_Formation_plFhY_Mid": {
+  "set": "MossyRockFormation",
+  "kind": "rock",
+  "min": [
+   -1.6555618286132812,
+   -0.5888737487792969,
+   -0.2622628974914551
+  ],
+  "max": [
+   1.6244378662109376,
+   1.0406566619873048,
+   1.1539684295654298
+  ]
+ },
+ "/Game/Valley/Fab/TundraMossyBoulder/Meshes/Tundra_Mossy_Boulder_vivvecldw_Mid": {
+  "set": "TundraMossyBoulder",
+  "kind": "rock",
+  "min": [
+   -4.612558898925781,
+   -3.5187716674804688,
+   -0.033293385505676266
+  ],
+  "max": [
+   4.117861022949219,
+   3.381006774902344,
+   2.7679483032226564
+  ]
+ },
+ "/Game/Valley/Fab/BeachCliff/Meshes/Beach_Cliff_wdqiedw_Mid": {
+  "set": "BeachCliff",
+  "kind": "rock",
+  "min": [
+   -3.1768096923828124,
+   -1.232628631591797,
+   -0.1697404670715332
+  ],
+  "max": [
+   3.5078720092773437,
+   1.702866668701172,
+   7.80501953125
+  ]
+ },
+ "/Game/Valley/Fab/GraniteCliff/Meshes/Granite_Cliff_rivav_Mid": {
+  "set": "GraniteCliff",
+  "kind": "rock",
+  "min": [
+   -12.897919921875,
+   -4.9558648681640625,
+   -1.9749333190917968
+  ],
+  "max": [
+   16.592080078125,
+   3.080169372558594,
+   14.295133056640625
+  ]
+ },
+ "/Game/Valley/Fab/IcelandicTerrain/Meshes/Icelandic_Terrain_taDvf_Mid": {
+  "set": "IcelandicTerrain",
+  "kind": "rock",
+  "min": [
+   -8.329766235351563,
+   -9.390863037109375,
+   -0.04746354103088379
+  ],
+  "max": [
+   8.240232543945313,
+   9.359928588867188,
+   3.0336117553710937
+  ]
+ },
+ "/Game/Valley/Fab/GrassClumps/Meshes/Grass_Clumps_rbdoo_Mid_rbdoo_VarA_LOD0": {
+  "set": "GrassClumps",
+  "kind": "plant",
+  "min": [
+   -0.32761966705322265,
+   -0.35822845458984376,
+   -0.028371636867523194
+  ],
+  "max": [
+   0.35208477020263673,
+   0.28409633636474607,
+   0.22673313140869142
+  ]
+ },
+ "/Game/Valley/Fab/GrassClumps/Meshes/Grass_Clumps_rbdoo_Mid_rbdoo_VarB_LOD0": {
+  "set": "GrassClumps",
+  "kind": "plant",
+  "min": [
+   -0.2910559463500977,
+   -0.307340087890625,
+   -0.008115386366844177
+  ],
+  "max": [
+   0.3198833847045898,
+   0.2692113494873047,
+   0.2045174026489258
+  ]
+ },
+ "/Game/Valley/Fab/GrassClumps/Meshes/Grass_Clumps_rbdoo_Mid_rbdoo_VarC_LOD0": {
+  "set": "GrassClumps",
+  "kind": "plant",
+  "min": [
+   -0.24057119369506835,
+   -0.3794329833984375,
+   -0.017459442615509035
+  ],
+  "max": [
+   0.36322010040283204,
+   0.37211051940917966,
+   0.2457948112487793
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarA_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.14290367126464842,
+   -0.19004709243774415,
+   -0.003921505510807038
+  ],
+  "max": [
+   0.1945568084716797,
+   0.18439451217651368,
+   0.3131705284118652
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarB_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.17939502716064454,
+   -0.19055265426635742,
+   -0.004214255511760712
+  ],
+  "max": [
+   0.2230000114440918,
+   0.20315567016601563,
+   0.6254367828369141
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarC_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.3581711959838867,
+   -0.2576595306396484,
+   -0.001637180745601654
+  ],
+  "max": [
+   0.3100394630432129,
+   0.3937135314941406,
+   0.6596931457519531
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarD_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.4826317596435547,
+   -0.42023334503173826,
+   -0.009334455132484437
+  ],
+  "max": [
+   0.46920333862304686,
+   0.35753067016601564,
+   0.20229335784912109
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarE_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.3754771423339844,
+   -0.3470225524902344,
+   -0.014159301519393921
+  ],
+  "max": [
+   0.408425407409668,
+   0.40753486633300784,
+   0.20335838317871094
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarF_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.44748558044433595,
+   -0.1959293556213379,
+   -0.001303202211856842
+  ],
+  "max": [
+   0.2791912841796875,
+   0.35750991821289063,
+   0.6152313995361328
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarG_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.3162387847900391,
+   -0.25803571701049804,
+   -0.0010696084052324295
+  ],
+  "max": [
+   0.3116284370422363,
+   0.31852102279663086,
+   0.7267111206054687
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarH_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.4829410171508789,
+   -0.41773880004882813,
+   -0.010930452346801758
+  ],
+  "max": [
+   0.4834506607055664,
+   0.3604575729370117,
+   0.2292420196533203
+  ]
+ },
+ "/Game/Valley/Fab/TundraGrass/Meshes/Tundra_Grass_wk2oaeyqx_Mid_wk2oaeyqx_VarI_LOD0": {
+  "set": "TundraGrass",
+  "kind": "plant",
+  "min": [
+   -0.320114860534668,
+   -0.3442277145385742,
+   -0.008678932785987853
+  ],
+  "max": [
+   0.4063678741455078,
+   0.3570094680786133,
+   0.22859521865844726
+  ]
+ }
+}
