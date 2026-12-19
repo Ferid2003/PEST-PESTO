@@ -56,7 +56,7 @@ def surfaces():
         out[name] = sorted(p.split('.')[0] for p in paths)
     return out
 
-def masks():
+def masks(BD=BD, GAEA=GAEA):
     paths = _import([GAEA / 'T_V_BackdropMaskA.png', GAEA / 'T_V_BackdropMaskB.png'], BD + '/Textures')
     for p in paths: _tex(p.split('.')[0], masks=True)
     return paths
@@ -94,11 +94,14 @@ class G:
         if uv is not None: self.c(uv, n, 'UVs')
         return n
 
-def material():
+def material(BD=BD, name='M_V_Backdrop'):
     """Builds M_V_Backdrop (layered by the Gaea masks) and MI_V_Backdrop."""
-    path = BD + '/Materials/M_V_Backdrop'
-    if A.does_asset_exist(path): A.delete_asset(path)
-    m = u.AssetToolsHelpers.get_asset_tools().create_asset('M_V_Backdrop', BD + '/Materials', u.Material, u.MaterialFactoryNew())
+    path = BD + '/Materials/' + name
+    if A.does_asset_exist(path):
+        m = u.load_asset(path)
+        MEL.delete_all_material_expressions(m)
+    else:
+        m = u.AssetToolsHelpers.get_asset_tools().create_asset(name, BD + '/Materials', u.Material, u.MaterialFactoryNew())
     g = G(m)
     wp = g.e(u.MaterialExpressionWorldPosition, -1600)
     # mask UV from world position: u = (X/100 + 4000)/8000, v = (Y/100 + 5200)/8000 (plan y = -Y/100)
@@ -127,7 +130,9 @@ def material():
     ay = g.e(u.MaterialExpressionAbs, -1300); g.c(g.mask(vn, 'g'), ay)
     wsum = g.op(u.MaterialExpressionAdd, ax, ay); wsum2 = g.op(u.MaterialExpressionAdd, wsum, g.k(.001))
     wy = g.op(u.MaterialExpressionDivide, ay, wsum2)
-    rock_c = g.lerp(rx_c, ry_c, wy, 'RGB', 'RGB'); rock_nn = g.lerp(rx_n, ry_n, wy, 'RGB', 'RGB')
+    # A Y-facing wall exposes the XZ plane. Projecting onto YZ collapsed
+    # the horizontal coordinate across a whole cliff.
+    rock_c = g.lerp(ry_c, rx_c, wy, 'RGB', 'RGB'); rock_nn = g.lerp(ry_n, rx_n, wy, 'RGB', 'RGB')
     # tints: Death Stranding greens and wet basalt, cool high rock
     base_t = g.op(u.MaterialExpressionMultiply, base_c, g.col('GroundTint', (.92, .86, .74)), 'RGB')
     moss_t = g.op(u.MaterialExpressionMultiply, moss_c, g.col('MossTint', (.78, 1.0, .62)), 'RGB')
@@ -143,13 +148,22 @@ def material():
     wet = g.op(u.MaterialExpressionMultiply, c, g.p('WetDarken', .55))
     flow_w = g.op(u.MaterialExpressionMultiply, flow, g.p('FlowStrength', .7))
     c = g.lerp(c, wet, flow_w)
-    c = g.lerp(c, g.col('SnowColor', (.86, .9, .96)), g.mask(mA, 'a', 'RGBA'))
+    snow = g.mask(mA, 'a', 'RGBA')
+    # The crest keeps permanent snow. Seasonal cover follows elevation,
+    # slope and the baked erosion channels on the lower shoulders.
+    line = g.p('Snowline', 122000., 'Season')
+    height = self_sat(g,g.op(u.MaterialExpressionDivide,g.op(u.MaterialExpressionSubtract,g.mask(wp,'b'),line),g.k(24500.)))
+    shelf = self_sat(g,g.op(u.MaterialExpressionMultiply,g.op(u.MaterialExpressionSubtract,g.mask(vn,'b'),g.k(.42)),g.k(2.)))
+    cap = g.op(u.MaterialExpressionMultiply,height,shelf)
+    snow = g.op(u.MaterialExpressionMax,snow,g.op(u.MaterialExpressionMultiply,cap,g.p('SnowCover',.38,'Season')))
+    c = g.lerp(c, g.col('SnowColor', (.86, .9, .96)), snow)
     # normal blend
     n = g.lerp(base_n, moss_n, g.mask(mA, 'g'), 'RGB', 'RGB')
     n = g.lerp(n, scr_n, g.mask(mA, 'b'), '', 'RGB')
     n = g.lerp(n, rock_nn, rk)
     flat = g.e(u.MaterialExpressionConstant3Vector, -900, constant=u.LinearColor(0, 0, 1, 1))
-    n = g.lerp(n, flat, g.op(u.MaterialExpressionMultiply, g.mask(mA, 'a', 'RGBA'), g.k(.8)))
+    n = g.lerp(n, flat, g.op(u.MaterialExpressionMultiply, snow, g.k(.8)))
+    n = g.lerp(flat,n,g.p('NormalStrength',.64))
     rough = g.lerp(g.p('Roughness', .9), g.p('WetRoughness', .38), flow_w)
     MEL.connect_material_property(c, '', u.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(n, '', u.MaterialProperty.MP_NORMAL)
@@ -165,13 +179,16 @@ def material():
     MEL.set_material_instance_parent(mi, m); A.save_loaded_asset(mi)
     return m.get_path_name(), MEL.get_num_material_expressions(m)
 
-def hills_material(assign=True):
+def hills_material(assign=True, BD=BD, name='M_V_Hills'):
     """M_V_Hills for 'A01  Limestone valley': the meadow look of M_V_Field on the valley floor, and on the
     outer slopes (higher than ~12 m and beyond ~90 m from the centre) world-aligned moss, gravel and
     biplanar rock by slope, with no emissive lift. M_V_Field itself is left as it was."""
-    path = BD + '/Materials/M_V_Hills'
-    if A.does_asset_exist(path): A.delete_asset(path)
-    m = u.AssetToolsHelpers.get_asset_tools().create_asset('M_V_Hills', BD + '/Materials', u.Material, u.MaterialFactoryNew())
+    path = BD + '/Materials/' + name
+    if A.does_asset_exist(path):
+        m = u.load_asset(path)
+        MEL.delete_all_material_expressions(m)
+    else:
+        m = u.AssetToolsHelpers.get_asset_tools().create_asset(name, BD + '/Materials', u.Material, u.MaterialFactoryNew())
     m.set_editor_property('two_sided', True)
     g = G(m)
     wp = g.e(u.MaterialExpressionWorldPosition, -1600)
@@ -190,6 +207,7 @@ def hills_material(assign=True):
     lush = g.op(u.MaterialExpressionAdd, g.op(u.MaterialExpressionMultiply, avg, g.k(2.3)), g.k(.38))
     vc = g.e(u.MaterialExpressionVertexColor, -1300)
     meadow = g.op(u.MaterialExpressionMultiply, lush, vc, '', 'RGB')
+    meadow = g.op(u.MaterialExpressionMultiply, meadow, g.col('MeadowTint', (1,1,1), 'Season'))
     # outer-slope layers
     moss_c = g.tex(_find(mo, 'BaseColor'), uvs(top, 'MossTile', 900.)); moss_n = g.tex(_find(mo, 'Normal'), uvs(top, 'MossTile', 900.), 'normal')
     grv_c = g.tex(_find(gg, 'BaseColor'), uvs(top, 'GravelTile', 700.)); grv_n = g.tex(_find(gg, 'Normal'), uvs(top, 'GravelTile', 700.), 'normal')
@@ -199,7 +217,7 @@ def hills_material(assign=True):
     ax = g.e(u.MaterialExpressionAbs, -1300); g.c(g.mask(vn, 'r'), ax)
     ay = g.e(u.MaterialExpressionAbs, -1300); g.c(g.mask(vn, 'g'), ay)
     wy = g.op(u.MaterialExpressionDivide, ay, g.op(u.MaterialExpressionAdd, g.op(u.MaterialExpressionAdd, ax, ay), g.k(.001)))
-    rock_c = g.lerp(rx_c, ry_c, wy, 'RGB', 'RGB'); rock_n2 = g.lerp(rx_n, ry_n, wy, 'RGB', 'RGB')
+    rock_c = g.lerp(ry_c, rx_c, wy, 'RGB', 'RGB'); rock_n2 = g.lerp(ry_n, rx_n, wy, 'RGB', 'RGB')
     moss_t = g.op(u.MaterialExpressionMultiply, moss_c, g.col('MossTint', (.8, .95, .6), 'Hills'), 'RGB')
     grv_t = g.op(u.MaterialExpressionMultiply, grv_c, g.col('GravelTint', (.85, .8, .7), 'Hills'), 'RGB')
     rock_t = g.op(u.MaterialExpressionMultiply, rock_c, g.col('RockTint', (.62, .64, .6), 'Hills'))
@@ -220,8 +238,10 @@ def hills_material(assign=True):
     # the meadow keeps a share of the vertex colour on the slopes so the hills stay tied to the valley palette
     mixed = g.lerp(slope_c, g.op(u.MaterialExpressionMultiply, slope_c, g.op(u.MaterialExpressionMultiply, vc, g.k(1.6), 'RGB')), g.p('VertexTieIn', .5, 'Hills'))
     col = g.lerp(meadow, mixed, outer)
+    frost = g.op(u.MaterialExpressionMultiply,g.p('Frost',0.,'Season'),g.op(u.MaterialExpressionMultiply,nz,outer))
+    col = g.lerp(col,g.col('Rime',(.62,.73,.80),'Season'),frost)
     nrm = g.lerp(gn, slope_n, outer, 'RGB')
-    emis = g.op(u.MaterialExpressionMultiply, meadow, g.op(u.MaterialExpressionMultiply, g.op(u.MaterialExpressionSubtract, g.k(1.), outer), g.k(.36)))
+    emis = g.op(u.MaterialExpressionMultiply, col, g.lerp(g.p('MeadowLift', .36),g.p('HillsLift', 0.),outer))
     MEL.connect_material_property(col, '', u.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(emis, '', u.MaterialProperty.MP_EMISSIVE_COLOR)
     MEL.connect_material_property(nrm, '', u.MaterialProperty.MP_NORMAL)
@@ -235,7 +255,7 @@ def hills_material(assign=True):
 def self_sat(g, a):
     n = g.e(u.MaterialExpressionSaturate, -300); g.c(a, n); return n
 
-def tiles(a=0, b=64):
+def tiles(a=0, b=64, BD=BD, GAEA=GAEA):
     """Imports GLB tiles [a,b) to /Game/Valley/Backdrop/Tiles with Nanite, no collision, MI_V_Backdrop."""
     man = json.loads((GAEA / 'tiles.json').read_text())[a:b]
     mi = u.load_asset(BD + '/Materials/MI_V_Backdrop')

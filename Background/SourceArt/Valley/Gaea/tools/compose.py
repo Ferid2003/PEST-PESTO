@@ -3,15 +3,15 @@
 Run with Blender's Python (numpy + OpenImageIO):
   python -I compose.py
 Inputs : ../Guide/PP_Guide.npy (2048, guide.py), ../Build/Height.exr (Gaea 1K float, transposed on import)
-Outputs: ../Out/PP_Backdrop_Height.npy (2049x2049 m), ../Out/T_V_BackdropMaskA.png (R rock, G moss, B scree, A snow),
-         ../Out/T_V_BackdropMaskB.png (R flow, G wear, B deposits, A altitude), ../Out/Tiles/BD_r{row}_c{col}.glb
+Outputs: ../Out3/PP_Backdrop_Height.npy (2049x2049 m), ../Out3/T_V_BackdropMaskA.png (R rock, G moss, B scree, A snow),
+         ../Out3/T_V_BackdropMaskB.png (R flow, G wear, B deposits, A altitude), ../Out3/Tiles/BD_r{row}_c{col}.glb
 Grid: vertex (i,j) at x = -4000 + j*cell (east), y = 5200 - i*cell (north), cell = 8000/2048 m.
 Inside the playable footprint (|x|<=300, -302<=y<=300) heights follow valley.H minus 0.6 m and quads are dropped.
 """
 import numpy as np, OpenImageIO as oiio, pathlib, json, struct, sys
 from math import pi
 HERE = pathlib.Path(__file__).resolve().parent.parent
-OUT = HERE / 'Out'; (OUT / 'Tiles').mkdir(parents=True, exist_ok=True)
+OUT = HERE / 'Out3'; (OUT / 'Tiles').mkdir(parents=True, exist_ok=True)
 N = 2048; CELL = 8000. / N; X0, Y1 = -4000., 5200.
 ZMIN, ZRANGE = -200., 2000.
 def sm(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
@@ -27,16 +27,22 @@ def vnoise(x, y):
     return ((1 - a) * rnd(i, j) + a * rnd(i + 1, j)) * (1 - b) + ((1 - a) * rnd(i, j + 1) + a * rnd(i + 1, j + 1)) * b
 def H(x, y):
     d = y - shore(x); ax = np.abs(x)
-    edge = np.maximum.reduce([np.zeros_like(x), (ax - 118) / 58, (y - 85) / 75])
+    start = 89+33*(1-sm((ax-12)/36))
+    west, north = sm((ax - 136) / 103), sm((y - start) / (215-start))
+    edge = west + north - west * north
     h = (1.25 * np.sin(x * .077) + 1.75 * np.cos(y * .095) + .5 * np.sin(.2 * x + .19 * y)) * sm(np.maximum.reduce([(ax - 80) / 49, (y - 37) / 57, (-y - 32) / 40])) * sm((ax - 4) / 43)
     h = h + 7 * sm((x - 22) / 40) * sm((y - 26) / 32)
-    cliff = 10 + 52 * vnoise(x / 71, y / 83) + 20 * vnoise(x / 24, y / 26) + 8 * vnoise(x / 9, y / 9) + 3.8 * vnoise(x / 2.5, y / 3)
-    h = h + np.where(edge > 0, sm(edge) * cliff * sm((ax - 5) / 30 + (y - 114) / 36), 0)
+    cliff = 24 + 34*vnoise(x/83,y/106) + 16*vnoise(x/38,y/35) + 5*vnoise(x/16,y/13) + 1.6*vnoise(x/6,y/7)
+    gorge = (x-17*np.sin((y-110)/50))/(24+.16*np.maximum(0,y-100))
+    h += edge*cliff*(1-.72*np.exp(-gorge*gorge)*sm((259-y)/96))
     h = h * (1 - sm((x + 136) / 10) * sm((127 - x) / 10) * sm((y + 40) / 12) * sm((32 - y) / 12))
     h = h * (1 - sm((-x - 2) / 10) * sm((130 + x) / 10) * sm((y - 9) / 11) * sm((85 - y) / 10))
     h = h + 1.28 * sm((-y - 8) / 18) * sm((-x - 56) / 8) * sm((x + 82) / 10) * sm((y + 53) / 13)
     h = h + (1.48 + 1.2 * sm((y - 47) / 4)) * sm((-x - 37) / 34) * sm((y - 16) / 12) * sm((124 + x) / 14) * sm((85 - y) / 12)
-    h = h + sm(((-y) - 42) / 50) * np.minimum(26, np.maximum(0, ax - 48) * .27) * (1 + .3 * np.sin(.15 * x + .19 * y))
+    headland = sm((ax-83)/35)*sm((289-ax)/51)*sm((281+y)/36)
+    wave = .3*np.sin(.15*x+.19*y)
+    rough = .48*(vnoise(x/53,y/42)-.5)+.22*(vnoise(x/19,y/21)-.5)
+    h = h + sm(((-y) - 42) / 50) * np.minimum(26, np.maximum(0, ax - 48) * .27) * (1+wave*(1-headland)+rough*headland)
     h = h - 4.4 * sm((-y - 42) / 60)
     h = h * sm((d - 1) / 21)
     a = np.maximum(h, -3.95) - 4.4 * (1 - sm((d - 1) / 21)) - np.maximum(0, 4 - d) * .25
@@ -118,16 +124,35 @@ def main():
     w = sm((zg - 25) / 140) * sm((Y - coast(X)) / 60)   # islands and sea stay on the guide
     # Gaea supplies the erosion detail (ravines, strata, talus) as a high-pass on top of the guide's forms,
     # so the large-scale layout and heights stay where the guide put them.
-    detail = ze - blur(ze, 22)
-    z = zg + w * 1.45 * detail
+    # Separate Gaea erosion from the guide. A high pass on the entire eroded
+    # surface counted the guide slopes twice. Limit the amplitude of narrow cuts.
+    diff = ze - zg
+    residual = blur(diff, 2) - blur(diff, 16)
+    detail = 30*np.tanh(residual/43)
+    z = zg + w * (blur(zg, 5) - zg + detail)
     # re-cut the Split Crown gorge (Gaea's 8 m cells soften it)
     px, py, ang = 120., 2650., np.radians(14)
     r = np.hypot((X - px) / 1.1, Y - py)
     along = (X - px) * np.sin(ang) + (Y - py) * np.cos(ang)
     wander = 55 * np.sin(along / 260) + 25 * np.sin(along / 97 + 1.7) + 40 * (fbm(X, Y, 1 / 400, 3, 211) - .5)
     dl = np.abs((X - px) * np.cos(ang) - (Y - py) * np.sin(ang) - wander)
-    width = 30 + 25 * sm((along + 900) / 1800)
-    z = z - np.maximum(z - 140, 0) * .62 * np.exp(-(dl / width) ** 1.5) * sm((1250 - r) / 450)
+    # Rebuild the two shoulders around a stepped saddle. Preserve the crown
+    # as an asymmetric landmark, with a recessed basin between the peaks.
+    cut = r < 1510
+    x,y = X[cut],Y[cut]
+    wx = x + 105*(fbm(x,y,1/460,3,201)-.5)
+    wy = y + 110*(fbm(x,y,1/490,3,202)-.5)
+    def shoulder(cx,cy,h,sx,sy,skew):
+        u,v = (wx-cx+skew*(wy-cy))/sx,(wy-cy)/sy
+        return h*np.exp(-np.hypot(u,v)**1.13)
+    base = 430 + 435*sm((y-1500)/1450)
+    peak = np.maximum.reduce([shoulder(-126,2680,838,535,670,-.4),
+                               shoulder(334,2490,771,460,610,.17),
+                               shoulder(705,2390,545,480,700,-.3),
+                               shoulder(-505,2300,536,540,580,.21)])
+    saddle = 170*np.exp(-(dl[cut]/121)**1.5)*sm((3200-y)/500)
+    blend = sm((1500-r[cut])/635)
+    z[cut] += blend*(base+peak-saddle+detail[cut]-z[cut])
     # Split Crown couloirs: vertical gullies around the massif, sampled in (angle, height)
     th = np.arctan2(Y - py, X - px); rc = np.hypot(X - px, Y - py)
     slope0 = np.degrees(np.arctan(np.hypot(*np.gradient(z, CELL))))
@@ -135,10 +160,11 @@ def main():
     Rr = .5 * rc + 350
     coul = fbm(Rr * np.cos(th) + zw, Rr * np.sin(th) + zw, 1 / 70, 4, 233, True)
     rib = fbm(Rr * np.cos(th) - 3 * zw, Rr * np.sin(th) + 3 * zw, 1 / 160, 3, 237, True)
-    z = z - (26 * coul + (40 + .11 * np.maximum(z, 0)) * rib) * sm((slope0 - 26) / 18) * sm((z - 350) / 300) * sm((1600 - rc) / 500)
+    ribs = (14*coul + (24+.042*np.maximum(z,0))*rib) * sm((z-260)/470)
+    z -= blur(ribs, 2)*sm((1900-rc)/650)
     # limestone strata: ledges on steep high rock
     band = z / 31 + 1.4 * fbm(X, Y, 1 / 500, 3, 251)
-    z = z + 7 * (sm((band - np.floor(band) - .35) / .3) - .5) * sm((slope0 - 32) / 15) * sm((z - 300) / 250)
+    z += 1.75*np.sin(2*pi*band)*sm((slope0-32)/15)*sm((z-300)/250)
     # islands and stacks, seaward of the coast
     dcoast = Y - coast(X)
     sea = np.where(dcoast < -30, np.minimum(z, -25 - 70 * sm(-dcoast / 900)), z)
@@ -153,7 +179,7 @@ def main():
     near = dout < 170
     hv = np.zeros_like(z); hv[near] = H(X[near], Y[near])
     t = sm(dout / 160)
-    z = np.where(near, (1 - t) * (hv - .6) + t * np.maximum(z, hv - .6), z)
+    z = np.where(near, (1 - t) * (hv - .6) + t * z, z)
     np.save(OUT / 'PP_Backdrop_Height.npy', z.astype(np.float32))
 
     # ---------- masks ----------
@@ -167,7 +193,7 @@ def main():
     flow = np.clip(.65 * blur(wear, 1) + .6 * concave * sm((s - 4) / 10), 0, 1)
     rock = sm((s - 31) / 13)
     rock = np.maximum(rock, .6 * sm((s - 24) / 10) * (fbm(X, Y, 1 / 90, 3, 7) > .5))
-    snow = sm((z - 820) / 220) * sm((50 + 24 * sm((z - 1100) / 220) - s) / 12) * (.75 + .5 * fbm(X, Y, 1 / 220, 3, 17))
+    snow = sm((z - 985 + 125*(fbm(X,Y,1/300,3,173)-.5)) / 285) * sm((52 + 14 * sm((z - 1120) / 220) - s) / 21) * (.75 + .5 * fbm(X, Y, 1 / 220, 3, 17))
     snow = np.clip(snow, 0, 1)
     below_cliff = blur(rock, 4)
     scree = np.clip(np.maximum(deposits * sm((s - 10) / 8), below_cliff * (1 - rock) * sm((s - 14) / 8)), 0, 1)

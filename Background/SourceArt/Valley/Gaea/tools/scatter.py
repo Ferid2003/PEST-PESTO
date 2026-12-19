@@ -1,11 +1,11 @@
 """Offline scatter of the Fab meshes on the composed backdrop (Blender Python: numpy + OpenImageIO).
 
-Reads ../Out/PP_Backdrop_Height.npy, ../Out/T_V_BackdropMask{A,B}.png and ../../Fab/sizes.json (from valley_fab.sizes()).
-Writes ../Out/scatter.json for valley_fab.scatter(): {mesh: {'inst': [[x,y,z,yaw,pitch,roll,scale]...], 'cull': [a,b], 'shadow': b}}.
+Reads ../Out3/PP_Backdrop_Height.npy, ../Out3/T_V_BackdropMask{A,B}.png and ../../Fab/sizes.json (from valley_fab.sizes()).
+Writes ../Out3/scatter.json for valley_ridge.scatter(): {mesh: {'inst': [[x,y,z,yaw,pitch,roll,scale]...], 'cull': [a,b], 'shadow': b}}.
 """
 import numpy as np, OpenImageIO as oiio, json, pathlib
 HERE = pathlib.Path(__file__).resolve().parent.parent
-OUT = HERE / 'Out'
+OUT = HERE / 'Out3'
 N = 2048; CELL = 8000. / N; X0, Y1 = -4000., 5200.
 rng = np.random.default_rng(1977)
 z = np.load(OUT / 'PP_Backdrop_Height.npy')
@@ -74,10 +74,10 @@ Z = lambda x, y: sample(z, x, y)
 stats = {}
 # 1. cliff faces on steep rock and the sea cliffs (big, few, facing out)
 x, y, d = pick_by(lambda x, y, d: A(x, y)[:, 0] ** 2 * (Z(x, y) > -2) * np.exp(-d / 1800), 170, 3200, 40)
-t = rng.uniform(45, 130, len(x)) * (1 + .5 * (d > 900))
+t = rng.uniform(18, 54, len(x)) * (1 + .25 * (d > 900))
 for k, setn in enumerate(['MassiveNordicCliff', 'HugeNordicCliff', 'DoleriteCliff', 'GraniteCliff', 'BeachCliff']):
     sel = (np.arange(len(x)) % 5) == k
-    stats[setn] = emit(setn, x[sel], y[sel], t[sel], sink=.3, tilt=5, align=.85)
+    stats[setn] = emit(setn, x[sel], y[sel], t[sel], sink=.46, tilt=5, align=.85)
 # 2. rock formations on scree and moss slopes
 x, y, d = pick_by(lambda x, y, d: (A(x, y)[:, 2] * .8 + A(x, y)[:, 0] * .5) * (Z(x, y) > 2) * np.exp(-d / 1400), 420, 2600, 20)
 t = rng.uniform(10, 32, len(x)) * (1 + (d > 700))
