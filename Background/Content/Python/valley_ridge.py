@@ -24,6 +24,13 @@ def instance(name, parent, **params):
         MEL.set_material_instance_parent(mi, u.load_asset(MAT + parent))
     else:
         mi = u.load_asset(path)
+    # Preserve the authored surface pass when changing seasons. A fresh
+    # pass-3 map still uses its original parent and parameters.
+    current=mi.get_editor_property('parent')
+    if current and current.get_name() in ('M_V_Terraces','M_V_Watershed'):
+        import valley_surface
+        parent=current.get_name()
+        params=valley_surface.parameters(name,params)
     if mi.get_editor_property('parent')!=u.load_asset(MAT+parent):
         MEL.set_material_instance_parent(mi,u.load_asset(MAT+parent))
     for key, value in params.items():
@@ -295,19 +302,21 @@ def light(name='Morning'):
     return name
 
 
+def spine(x,y):
+    # The first crest dips behind the road. The second sits further east.
+    cut = math.exp(-((x+23)/167)**2)
+    a = (135+68*v.noise(x/235,7)-78*cut)*math.exp(-((y-573-64*math.sin(x/183))/189)**2)
+    b = (205+91*v.noise(x/301,3)+35*math.sin(x/240))*math.exp(-((y-826+90*math.sin(x/201))/245)**2)
+    ridge = max(a,b) + 43*v.noise(x/108,y/115)+17*v.noise(x/43,y/36)+5*v.noise(x/19,y/16)
+    fade = v.smooth((1060-abs(x))/340)*v.smooth((y-318)/121)*v.smooth((1290-y)/175)
+    return (ridge+48)*fade-48
+
+
 def foothills():
     """A pair of interlocking wooded spurs beyond the terrain boundary."""
     import random
     v.guard()
     rng = random.Random(715)
-    def spine(x,y):
-        # The first crest dips behind the road. The second sits further east.
-        cut = math.exp(-((x+23)/167)**2)
-        a = (135+68*v.noise(x/235,7)-78*cut)*math.exp(-((y-573-64*math.sin(x/183))/189)**2)
-        b = (205+91*v.noise(x/301,3)+35*math.sin(x/240))*math.exp(-((y-826+90*math.sin(x/201))/245)**2)
-        ridge = max(a,b) + 43*v.noise(x/108,y/115)+17*v.noise(x/43,y/36)+5*v.noise(x/19,y/16)
-        fade = v.smooth((1060-abs(x))/340)*v.smooth((y-318)/121)*v.smooth((1290-y)/175)
-        return (ridge+48)*fade-48
 
     a = v.Geo('A06  Bosco alto','Backdrop','Leaf',False,False)
     a.actor.modify()
