@@ -1,0 +1,177 @@
+[
+  {
+    "name": "SM_Kitchen_Toaster",
+    "label": "Toaster",
+    "tris": 4052,
+    "dims_m": [
+      0.324,
+      0.181,
+      0.211
+    ],
+    "materials": [
+      "M_Kitchen_Steel",
+      "M_Kitchen_CastIron",
+      "M_Kitchen_Sage",
+      "M_Kitchen_Brass",
+      "M_Kitchen_Ivory",
+      "M_Kitchen_DeepRed"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_Oven",
+    "label": "Range oven",
+    "tris": 13600,
+    "dims_m": [
+      0.9,
+      0.68,
+      1.04
+    ],
+    "materials": [
+      "M_Kitchen_CastIron",
+      "M_Kitchen_Brass",
+      "M_Kitchen_BottleGreen",
+      "M_Kitchen_Enamel",
+      "M_Kitchen_Steel",
+      "M_Kitchen_BrushedSteel",
+      "M_Kitchen_Sage",
+      "M_Kitchen_Cream",
+      "M_Kitchen_Ivory",
+      "M_Kitchen_DeepRed",
+      "M_Kitchen_Terracotta"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_Oven_Door",
+    "label": "Oven door",
+    "tris": 2068,
+    "dims_m": [
+      0.74,
+      0.0865,
+      0.44
+    ],
+    "materials": [
+      "M_Kitchen_BottleGreen",
+      "M_Kitchen_Glass",
+      "M_Kitchen_Brass",
+      "M_Kitchen_Sage",
+      "M_Kitchen_Lemon",
+      "M_Kitchen_Enamel"
+    ],
+    "attach_to": "SM_Kitchen_Oven",
+    "attach_offset_cm": [
+      0,
+      -31.0,
+      29.5
+    ]
+  },
+  {
+    "name": "SM_Kitchen_ChefKnife",
+    "label": "Chef's knife",
+    "tris": 1870,
+    "dims_m": [
+      0.049,
+      0.339,
+      0.023
+    ],
+    "materials": [
+      "M_Kitchen_Steel",
+      "M_Kitchen_Brass",
+      "M_Kitchen_Chestnut"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_CuttingBoard",
+    "label": "Cutting board",
+    "tris": 1676,
+    "dims_m": [
+      0.248,
+      0.483,
+      0.0265
+    ],
+    "materials": [
+      "M_Kitchen_HoneyOak",
+      "M_Kitchen_Chestnut"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_FryingPan",
+    "label": "Frying pan",
+    "tris": 2026,
+    "dims_m": [
+      0.273,
+      0.5025,
+      0.0832
+    ],
+    "materials": [
+      "M_Kitchen_CastIron",
+      "M_Kitchen_Brass",
+      "M_Kitchen_Chestnut"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_StockPot",
+    "label": "Stock pot",
+    "tris": 2384,
+    "dims_m": [
+      0.313,
+      0.247,
+      0.2001
+    ],
+    "materials": [
+      "M_Kitchen_Copper",
+      "M_Kitchen_BrushedSteel",
+      "M_Kitchen_Brass"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_StockPot_Lid",
+    "label": "Stock pot lid",
+    "tris": 1448,
+    "dims_m": [
+      0.25,
+      0.25,
+      0.07
+    ],
+    "materials": [
+      "M_Kitchen_Copper",
+      "M_Kitchen_Brass"
+    ],
+    "attach_to": "SM_Kitchen_StockPot",
+    "attach_offset_cm": [
+      0,
+      0,
+      20
+    ]
+  },
+  {
+    "name": "SM_Kitchen_MokaPot",
+    "label": "Moka pot",
+    "tris": 1008,
+    "dims_m": [
+      0.1016,
+      0.164,
+      0.194
+    ],
+    "materials": [
+      "M_Kitchen_BrushedSteel",
+      "M_Kitchen_Steel",
+      "M_Kitchen_BottleGreen",
+      "M_Kitchen_Brass"
+    ]
+  },
+  {
+    "name": "SM_Kitchen_RollingPin",
+    "label": "Rolling pin",
+    "tris": 2064,
+    "dims_m": [
+      0.0618,
+      0.469,
+      0.0618
+    ],
+    "materials": [
+      "M_Kitchen_HoneyOak",
+      "M_Kitchen_Brass",
+      "M_Kitchen_Chestnut"
+    ]
+  }
+]
