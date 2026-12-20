@@ -1,0 +1,34 @@
+# Farm, crops, fields and valley map
+
+**Status:** Prototype · **Design target:** [GDD 02](../GDD/02_Farm_and_Animals.md), [Restaurant_Farming](../Design/Restaurant_Farming.md), [LevelArchitecture: The farm](../Design/LevelArchitecture.md#the-farm)
+
+## Where it lives
+`Unreal/Content/Farm/` (`Maps/FarmTest`, `Maps/FarmValley`, `Blueprints`, `Crops/<Crop>`, `Env/Meshes`). Crop source art: `Art/Blender/Crops/` (built by `Art/Blender/Scripts/crops.py`), copies in `Unreal/SourceArt/Farm`.
+
+## How it works
+- `BP_FarmPlot`: soil plot. `Stage` 0 = empty, 1 to 3 = growing, 4 = ripe. Each stage swaps in `SM_Farm_<Crop>_Stage0N` with a small pop animation. Growth per stage = `SecondsPerStage` (default 5 s), editable per plot. Tomato shows its stake from stage 3 and regrows to stage 3 after picking; other crops reset to empty.
+- Crop data lives in the plot's arrays: `CropNames`, `StageMeshes` (4 per crop), `HarvestMeshes`, `UsesStake`, `RegrowStage`.
+- `BP_HarvestPop`: the harvested item pops out with physics and disappears after 3 s. Harvest gives the produce plus 1 or 2 seeds.
+- `BP_FieldSection`: one per buyable field. Set `FieldId` and `Price`. Its `Plots`, `WildActors` (overgrowth) and `OwnedActors` (good fence) arrays point at level actors and are shown or hidden when `Owned` changes. In the editor both versions overlap; only Play applies the state.
+- `BP_FarmGameState` holds the replicated bank (`Coins`), `OwnedFields` and active boosts.
+
+## Maps
+- `FarmTest`: 18 plots in 3 rows (back row starts ripe) and a showcase strip of every crop at stages 1 to 4.
+- `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 100, 200, 350, 500, 800 coins (placeholders). Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
+- Environment meshes are draft Geometry Script art with the palette baked into vertex colours (`M_Env_VC`, `M_Env_VC_Foliage`). Terrain is one mesh, `SM_Env_Terrain`, not a Landscape.
+
+## Data
+Crops in the build: Tomato, Wheat, Carrot, Cabbage, Corn, Pumpkin. The repo has many more crop models in `Art/Blender/Crops/` that are not imported yet.
+
+**Adding a crop:** import its 5 FBX files, append to the plot arrays above, to `CropNames` on `BP_Farmer`, and add seed and produce items in `DA_GameData`.
+
+## How to test
+FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its sign and check the overgrowth swaps for tilled plots on both players' screens.
+
+## Known limits
+- `SM_Farm_SoilPlot` imports with flipped top faces; `M_Soil_Tilled` is two-sided as a workaround. Real fix: recalculate normals in the Blender source.
+- Crops cannot be sold (design rule). No watering, hose or production chains yet.
+- The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
+
+## Changes
+- 2026-12-17: farming prototype. 2026-12-18: buyable fields, selling removed.
