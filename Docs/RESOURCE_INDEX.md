@@ -1,0 +1,47 @@
+# Resource index
+
+Look up your task, read only what the row points to. Keep this to one page: when a file moves or a system is added or removed, update the row in the same PR.
+
+## Game systems (what's built)
+| Task | Read | Unreal content |
+| --- | --- | --- |
+| Movement, input, interaction, inventory, HUD | [Systems/Player_Inventory](Systems/Player_Inventory.md) | `Content/Farm/Blueprints` (`BP_Farmer`, `BPC_Inventory`, `BP_FarmHUD`), `Content/Farm/Input` |
+| Crops, plots, buying fields | [Systems/Farm](Systems/Farm.md) | `BP_FarmPlot`, `BP_FieldSection`, `Content/Farm/Crops` |
+| Animal pens and products | [Systems/Animals](Systems/Animals.md) | `BP_AnimalPen`, `Content/Animals` |
+| Cooking, customers, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | `BP_CookStation`, `BP_Customer`, `BP_Restaurant`, `BP_ServingPass` |
+| Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |
+| Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
+| Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
+| Find any asset path | `Generated/CONTENT_INDEX.md` (run `python tools/gen_content_index.py`) | |
+
+## Design (where it's heading)
+| Task | Read |
+| --- | --- |
+| Why something is the way it is | [DECISIONS](DECISIONS.md) |
+| Game overview, pillars, the day | [GDD.md](GDD.md) |
+| Farm and animal design | [GDD/02](GDD/02_Farm_and_Animals.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "farming design" |
+| Restaurant and kitchen design | [GDD/03](GDD/03_Kitchen_and_Restaurant.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |
+| Currencies, rarity, buy-pads, power-ups, player upgrades | [Design/Tycoon_Economy](Design/Tycoon_Economy.md) (open the heading you need) |
+| Combat design | [GDD/05](GDD/05_Combat.md), [GDD/06](GDD/06_Legendaries_and_Achievements.md) |
+| Valley layout, coordinates, building sizes, kitchen stations K01 to K17 | [Design/LevelArchitecture](Design/LevelArchitecture.md) (open the heading you need) |
+| UE5 level setup (World Partition, data layers, slots) | [Design/LevelArchitecture: UE5 level setup](Design/LevelArchitecture.md#ue5-level-setup) |
+| Look of farm, restaurant, kitchen; palette; ink line; master material | [Design/ArtDirection_SoftInk](Design/ArtDirection_SoftInk.md) |
+| Performance budget | [`Unreal/AGENTS.md`](../Unreal/AGENTS.md) |
+
+## Making assets
+| Task | Read |
+| --- | --- |
+| Build a Blender asset (props, crops, animals, guns) | [`Art/Blender/README.md`](../Art/Blender/README.md), `Art/Blender/Scripts/`, the asset folder README |
+| What assets exist or are planned | [`Art/Blender/ASSET_LIST.md`](../Art/Blender/ASSET_LIST.md), [`Art/Blender/Animals/README.md`](../Art/Blender/Animals/README.md) |
+| Textures, sounds, rigs from outside | [Tools](Tools.md), then log in [CREDITS](CREDITS.md) |
+
+## Reference knowledge (external)
+| Need | Go to |
+| --- | --- |
+| Data-driven items, recipes, upgrades | Game Programming Patterns: [Type Object](https://gameprogrammingpatterns.com/type-object.html) |
+| Rewards, achievements, tycoon events | Game Programming Patterns: [Observer](https://gameprogrammingpatterns.com/observer.html), [Event Queue](https://gameprogrammingpatterns.com/event-queue.html) |
+| Components on actors | Game Programming Patterns: [Component](https://gameprogrammingpatterns.com/component.html) |
+| Blockouts and flow | [The Level Design Book](https://book.leveldesignbook.com/) |
+| Enemy pathfinding | [Red Blob Games: A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html) |
+| Accessibility checklist | [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/full-list/) |
+| Unreal editor Python, MCP | [Epic: Python scripting](https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python), [Epic: Unreal MCP](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor) |
