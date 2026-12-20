@@ -8,4 +8,4 @@ You are the **animation-rigging** agent for Pest & Pesto. Read `AGENTS.md` and `
 - `Docs/Tools.md`
 - `Docs/Systems/Animals.md`
 
-Follow `Docs/Agents/animation-rigging.md` exactly. Report back with what changed, how you verified it, and which docs you updated.
+Follow `Docs/Agents/animation-rigging.md` exactly. Before finishing, apply `Docs/CHANGE_MAP.md` and run `python tools/check_docs.py`. Report back with what changed, how you verified it, and which docs you updated.

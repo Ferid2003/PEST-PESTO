@@ -13,7 +13,7 @@ Don't read whole large docs. `Docs/Design/LevelArchitecture.md` and `Tycoon_Econ
 3. **Assets.** Check existing content and the approved libraries in `Docs/Tools.md` before making anything from scratch.
 4. **Build.** Editor work in one session on the owner's PC. Repeatable steps go in re-runnable editor Python scripts. Blender assets come from scripts in `Art/Blender/Scripts/`.
 5. **Verify.** Run the system doc's How to test (2 players for anything co-op). Attach a screenshot, clip or log line.
-6. **Ship.** Copy changed Unreal content into `Unreal/` in the repo. One PR per feature. In the same PR: update the system doc, `RESOURCE_INDEX.md` if files moved, and run `python tools/gen_content_index.py`.
+6. **Ship.** Copy changed Unreal content into `Unreal/` in the repo. One PR per feature. In the same PR, update every file [`CHANGE_MAP.md`](CHANGE_MAP.md) lists for the changes you made, run `python tools/gen_content_index.py`, then `python tools/check_docs.py` (0 errors). List the CHANGE_MAP rows you hit in the PR description.
 7. **Log.** If the owner made a decision along the way, add a row to `Docs/DECISIONS.md`.
 
 ## Bug-fix script
@@ -21,9 +21,10 @@ Don't read whole large docs. `Docs/Design/LevelArchitecture.md` and `Tycoon_Econ
 2. Read only that system's doc and its entries in the content index.
 3. Reproduce, find the cause, make the smallest fix, re-run the repro.
 4. Batch small bugs in the same system into one session and one PR.
-5. If the doc was wrong, fix it in the same PR.
+5. If the doc was wrong, fix it in the same PR. Run `python tools/check_docs.py` before pushing.
 
-## Design-change script (add, change or remove a feature)
+## Design-change script (add, change or remove a feature, rule or art style)
+The full list of files per kind of change is in [`CHANGE_MAP.md`](CHANGE_MAP.md). In short:
 1. Log the decision in `Docs/DECISIONS.md` (new row; mark any older row `Superseded by D-nn`).
 2. Update the GDD page or `Docs/Design/` file. For a removed feature, delete its text.
 3. In each affected `Docs/Systems/` file, add the gap to Known limits (or delete the section if the feature is removed from the build).

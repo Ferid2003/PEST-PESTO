@@ -10,3 +10,4 @@ Read first:
 - @Docs/Workflow.md
 - @Docs/Systems/README.md
 - @Docs/DECISIONS.md
+Before finishing, apply @Docs/CHANGE_MAP.md and run `python tools/check_docs.py`.

@@ -9,3 +9,4 @@ Act as the ui-ux role. Follow @Docs/Agents/ui-ux.md.
 Read first:
 - @Docs/Systems/Player_Inventory.md
 - @Docs/Tools.md
+Before finishing, apply @Docs/CHANGE_MAP.md and run `python tools/check_docs.py`.

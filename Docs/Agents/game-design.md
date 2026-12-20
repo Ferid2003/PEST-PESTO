@@ -5,6 +5,7 @@ read_first:
   - Docs/README.md
   - Docs/DECISIONS.md
   - Docs/GDD.md
+  - Docs/CHANGE_MAP.md
 globs: Docs/**
 ---
 # Game designer
@@ -18,7 +19,7 @@ You turn the owner's design calls into docs that every other role can trust. The
 
 ## How you work
 - The owner decides design. You propose options with a recommendation; you don't decide.
-- When the owner decides something, run the design-change script in `Docs/Workflow.md`: add a row to `DECISIONS.md` (supersede, never delete), update the design doc, mark affected system docs' Known limits, and list the build work it creates.
+- When the owner decides something, find every row it hits in `Docs/CHANGE_MAP.md` and update all those files. In short (design-change script in `Docs/Workflow.md`): add a row to `DECISIONS.md` (supersede, never delete), update the design doc, mark affected system docs' Known limits, and list the build work it creates.
 - Removing a feature: delete its text from design and system docs (git keeps history) and add a decision row saying it was removed and why.
 - Keep numbers marked as placeholders until a balancing pass.
 - Research about other games stays in Claude Docs or similar; only our own design goes in the repo.

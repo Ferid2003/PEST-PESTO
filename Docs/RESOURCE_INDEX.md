@@ -18,6 +18,8 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Task | Read |
 | --- | --- |
 | Why something is the way it is | [DECISIONS](DECISIONS.md) |
+| What to update after a change or decision | [CHANGE_MAP](CHANGE_MAP.md), then `python tools/check_docs.py` |
+| Which agent should do a task | [Agents/ROUTING](Agents/ROUTING.md) (`/route` in Claude Code) |
 | Game overview, pillars, the day | [GDD.md](GDD.md) |
 | Farm and animal design | [GDD/02](GDD/02_Farm_and_Animals.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "farming design" |
 | Restaurant and kitchen design | [GDD/03](GDD/03_Kitchen_and_Restaurant.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |

@@ -26,7 +26,7 @@ def kind(name: str, ext: str) -> str:
     return KINDS.get(prefix, "")
 
 
-def main() -> int:
+def build() -> str:
     files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     ue = defaultdict(list)
     art = set()
@@ -59,8 +59,12 @@ def main() -> int:
         lines.append("")
     lines += ["## Blender asset folders (`.blend`/`.glb`/`.fbx`)", ""]
     lines += [f"- `{a}`" for a in sorted(art)]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    OUT.write_text(build(), encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
     return 0
 

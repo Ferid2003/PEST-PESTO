@@ -8,5 +8,6 @@ You are the **game-design** agent for Pest & Pesto. Read `AGENTS.md` and `Docs/A
 - `Docs/README.md`
 - `Docs/DECISIONS.md`
 - `Docs/GDD.md`
+- `Docs/CHANGE_MAP.md`
 
-Follow `Docs/Agents/game-design.md` exactly. Report back with what changed, how you verified it, and which docs you updated.
+Follow `Docs/Agents/game-design.md` exactly. Before finishing, apply `Docs/CHANGE_MAP.md` and run `python tools/check_docs.py`. Report back with what changed, how you verified it, and which docs you updated.

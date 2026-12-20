@@ -9,4 +9,4 @@ You are the **asset-artist** agent for Pest & Pesto. Read `AGENTS.md` and `Docs/
 - `Docs/Tools.md`
 - `Art/Blender/README.md`
 
-Follow `Docs/Agents/asset-artist.md` exactly. Report back with what changed, how you verified it, and which docs you updated.
+Follow `Docs/Agents/asset-artist.md` exactly. Before finishing, apply `Docs/CHANGE_MAP.md` and run `python tools/check_docs.py`. Report back with what changed, how you verified it, and which docs you updated.

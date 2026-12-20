@@ -8,4 +8,4 @@ You are the **level-terrain** agent for Pest & Pesto. Read `AGENTS.md` and `Docs
 - `Docs/Systems/World_DayNight.md`
 - `Docs/DECISIONS.md`
 
-Follow `Docs/Agents/level-terrain.md` exactly. Report back with what changed, how you verified it, and which docs you updated.
+Follow `Docs/Agents/level-terrain.md` exactly. Before finishing, apply `Docs/CHANGE_MAP.md` and run `python tools/check_docs.py`. Report back with what changed, how you verified it, and which docs you updated.

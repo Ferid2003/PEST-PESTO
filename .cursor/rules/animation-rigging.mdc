@@ -9,3 +9,4 @@ Act as the animation-rigging role. Follow @Docs/Agents/animation-rigging.md.
 Read first:
 - @Docs/Tools.md
 - @Docs/Systems/Animals.md
+Before finishing, apply @Docs/CHANGE_MAP.md and run `python tools/check_docs.py`.

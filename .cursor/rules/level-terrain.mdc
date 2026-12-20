@@ -9,3 +9,4 @@ Act as the level-terrain role. Follow @Docs/Agents/level-terrain.md.
 Read first:
 - @Docs/Systems/World_DayNight.md
 - @Docs/DECISIONS.md
+Before finishing, apply @Docs/CHANGE_MAP.md and run `python tools/check_docs.py`.

@@ -27,4 +27,4 @@ def parse_role(path: Path) -> dict:
 
 
 def load_roles() -> list[dict]:
-    return [parse_role(p) for p in sorted(AGENTS_DIR.glob("*.md")) if p.name != "README.md"]
+    return [parse_role(p) for p in sorted(AGENTS_DIR.glob("*.md")) if not p.stem.isupper()]  # README.md, ROUTING.md are not roles
