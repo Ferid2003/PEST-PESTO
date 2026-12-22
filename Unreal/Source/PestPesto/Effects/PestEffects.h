@@ -46,6 +46,7 @@ struct FPestEffectAction
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FPestEffectActionEvent, const FPestEffectAction&);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPestEffectActionBlueprintEvent, const FPestEffectAction&, Action);
 
 /**
  * Player can be a pawn, controller or player state; null reads team effects only.
@@ -69,10 +70,14 @@ public:
 	static bool HasFlag(const UObject* World, FName Flag, const AActor* Player = nullptr);
 
 	/** Server: tell upgrades, Tips and job XP that something happened. Kind narrows it, such as "Bee" for Animal.Collected.
-	 *  Player.HighFived: pass the other player as Subject. Day.Started: pass no player, once.
+	 *  Day.Started: pass no player, once.
 	 *  Don't call it for things you did because of OnAction: those must not trigger more upgrades. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Effects", meta = (WorldContext = "World", DefaultToSelf = "World", AdvancedDisplay = "Subject,Kind"))
 	static void Notify(const UObject* World, FName Event, AActor* Player, FVector Location, AActor* Subject = nullptr, FName Kind = NAME_None);
+
+	/** Server: two players clapped hands. Does nothing unless one of them owns High Five. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Effects")
+	static void NotifyHighFive(AActor* PlayerA, AActor* PlayerB);
 
 	/** Server: applies the item. True when it was used and should leave the inventory. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Effects", meta = (WorldContext = "World", DefaultToSelf = "World"))
@@ -106,6 +111,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Effects", meta = (WorldContext = "World", DefaultToSelf = "World"))
 	static void SetLastOrders(const UObject* World, bool bOn);
 
-	/** Server: subscribe in BeginPlay to carry out the actions your system owns. Null when the world is not a game world. */
+	/** Server: subscribe in BeginPlay to carry out the actions your system owns. Null when the world is not a game world.
+	 *  Blueprints: bind OnActionEvent of the Pest Effects Subsystem. */
 	static FPestEffectActionEvent* OnAction(const UObject* World);
 };

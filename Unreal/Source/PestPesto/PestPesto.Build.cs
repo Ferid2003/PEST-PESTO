@@ -6,6 +6,7 @@ public class PestPesto : ModuleRules
 	public PestPesto(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		bUseUnity = false;   // several people add files here, so each file compiles on its own
 
 		// One folder per system: include as "Effects/PestEffects.h", "Restaurant/X.h", "Combat/Y.h".
 		PublicIncludePaths.Add(ModuleDirectory);

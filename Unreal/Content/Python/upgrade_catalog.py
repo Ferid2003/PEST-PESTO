@@ -62,7 +62,7 @@ Kitchen.PerfectWindow: size of the perfect zone in cooking steps
 Kitchen.FreshTime: how long a plated dish stays hot
 Kitchen.HeatLoss: how fast the wood oven cools, lower is better
 Kitchen.WashSpeed: dish washing speed
-Pantry.KeepDays: how long ingredients stay fresh
+Kitchen.MasteryGain: how fast dishes gain mastery
 Bar.PourWindow: size of the perfect zone when pouring
 Dining.Patience: how long guests wait
 Dining.QueuePatience: how long guests wait at the door
@@ -82,17 +82,25 @@ Kitchen.QualityBonus: extra points on the dish score (0 to 100)
 Kitchen.IngredientSaveChance: chance that a dish uses no ingredients
 Kitchen.BatchSize: extra portions per cook
 Pantry.Slots: extra pantry slots
+Pantry.KeepDays: extra days ingredients stay fresh
+Menu.DrinkSlots: extra drinks on the menu board
 Menu.Slots: extra dishes on the menu board
 Dining.Tables: extra tables
 Dining.PartySize: extra guests in the largest parties
 Dining.PlateStock: extra clean plates
 Dining.GoldenGuestChance: chance that a guest is golden
-Dining.StreakHold: extra seconds before a serving streak ends
+Dining.StreakHold: bad tables forgiven a day before the serving streak ends
 """)
 _stats("restaurant", "flag", """
 Kitchen.NoPanFires: pans can't catch fire
 Kitchen.WarmPass: dishes on the pass never cool
 Kitchen.SignatureDish: the team can name one signature dish a day
+Kitchen.AutoStir: pots stir themselves
+Kitchen.SeasoningHint: the pan shows when the salt is right
+Dining.BreadBasket: bread can be given to waiting tables
+Dining.CoffeeOnHouse: coffee can be given to calm a guest
+Dining.DessertCart: dessert can be given to raise a rating
+Bar.Espresso: the espresso machine is open
 Dining.HostStand: guests can be seated from a stand at the door
 Dining.GoodTable: one table can be made the Good Table
 Dining.PlateThrow: plates can be thrown to a teammate
@@ -107,9 +115,11 @@ Player.EffectDuration: how long your own consumables last
 Player.TipsEarned: Tips you earn from tasks
 Player.XPEarned: job XP you earn
 Player.Scale: body size
+Player.DashCooldown: wait between dashes, lower is better
 """)
 _stats("player", "add", """
 Player.Jumps: extra jumps
+Player.DashCharges: dashes stored, 0 means no dash
 Player.CarrySlots: extra backpack slots
 Player.PlateCarry: extra plates in hand
 Player.ConsumableSlots: extra quick consumable slots, 2 at most
@@ -121,7 +131,7 @@ _stats("player", "flag", """
 Player.LightStep: air jumps keep all your speed
 Player.HangTime: hold jump to float for a moment
 Player.HighFive: two players can high-five
-Player.OrderMemory: carried dishes show whose they are
+Player.WallJump: jump off a wall once per airtime
 """)
 _stats("effects", "add", "Drops.Luck: luck on arena drop rolls")
 
@@ -129,7 +139,7 @@ _stats("effects", "add", "Drops.Luck: luck on arena drop rolls")
 TEAM_ONLY = """Farm.GrowthSpeed Farm.WeedChance Farm.PestChance Farm.WitherTime Farm.SprinklerRange Farm.PeakTime Animal.Speed
 Animal.HappinessDecay Animal.PenSlots Dining.GuestRate Dining.Patience Dining.QueuePatience Dining.PriceMult Dining.DrinkPrice Dining.EatSpeed
 Dining.SpillChance Dining.Tables Dining.PartySize Dining.PlateStock Dining.GoldenGuestChance Pantry.KeepDays Pantry.Slots
-Menu.Slots Kitchen.FreshTime Kitchen.HeatLoss Drops.Luck""".split()
+Menu.Slots Menu.DrinkSlots Dining.ReputationGain Dining.StreakHold Kitchen.StationSlots Kitchen.MiseSlots Kitchen.NoPanFires Kitchen.WarmPass Kitchen.FreshTime Kitchen.HeatLoss Drops.Luck""".split()
 
 EVENTS = """
 Day.Started Farm.Composted Farm.PestRemoved Farm.JobDone Farm.SuperbHarvest Farm.Milled Farm.Pressed Farm.Tilled Farm.Planted Farm.Watered Farm.Weeded Farm.Harvested
@@ -180,7 +190,6 @@ def status(id, name, secs, mods, scope="player", stacks=1, until=None, then=None
     STATUSES[id] = dict(id=id, name=name, secs=secs, mods=mods, scope=scope, stacks=stacks, until=until, then=then)
 
 
-status("GreenChorus", "Green Chorus", 20, [m("Farm.GrowthSpeed", .4)], "team")
 status("Pollinated", "Pollinated", 60, [m("Farm.BonusCropChance", .15)], "team")
 status("WarmHands", "Warm Hands", 60, [m("Player.InteractSpeed", .2)])
 status("HotPlate", "Hot Plate!", 8, [m("Player.MoveSpeed", .12)], "team")
@@ -191,7 +200,7 @@ status("CleanSweep", "Clean Sweep", 6, [m("Player.SprintSpeed", .2)])
 status("NightAppetite", "Night Appetite", 0, [m("Player.MaxHealth", 1)], stacks=30, until="Day.Started")
 status("SlapHappy", "Slap Happy", 60, [m("Player.MoveSpeed", .1), m("Player.InteractSpeed", .15)])
 status("TableTalk", "Table Talk", 30, [m("Dining.TipMult", .2)])
-status("BarnBuzz", "Barn Buzz", 30, [m("Animal.Speed", .3)], "team")
+status("BarnBuzz", "Barn Buzz", 30, [m("Animal.Yield", 1)], "team")
 
 # ---------------------------------------------------------------- upgrades
 UPGRADES = []
@@ -229,14 +238,15 @@ up("farm", "GrandadScythe", "Grandad's Scythe", 2, 3, "One swing harvests {0} mo
    "An old curved scythe with a family name carved in the handle.", [m("Farm.HarvestWidth", 1)])
 up("farm", "SeedDrawer", "Seed Saver's Drawer", 1, 5, "{0} chance to get your seed back when you harvest.",
    "A cabinet of labelled seed drawers by the homestead door.", [m("Farm.SeedReturn", .1)])
-up("farm", "OverflowBaskets", "Overflowing Baskets", 1, 5, "{0} chance of one extra item per harvest.",
-   "Wicker baskets stack up at the end of each field.", [m("Farm.BonusCropChance", .06)])
+up("farm", "PrizeBaskets", "Prize Baskets", 1, 3, "Every superb crop you harvest pays you {amount} more Tips.",
+   "Ribbons in three colours on the harvest baskets.",
+   triggers=[t("Farm.SuperbHarvest", "PayTips", amount=[1, 2, 3])])
 up("farm", "ScarecrowNonno", "Scarecrow Nonno", 2, 3, "Weeds and pests show up {0} less often.",
    "A scarecrow in Grandad's old jacket. It turns to face you when you aren't looking.", [m("Farm.WeedChance", -.15), m("Farm.PestChance", -.15)])
 up("farm", "SingingGreenhouse", "Singing Greenhouse", 3, 3,
-   "Every {every} plots you water, the greenhouse hums a chord and all crops grow 40% faster for 20 seconds.",
+   "Every {every} plots watered, the greenhouse hums a chord and every crop on the farm grows by {percent}.",
    "Glass panes that ring softly and glow when the chord plays.",
-   triggers=[t("Farm.Watered", "GrantStatus", every=[16, 13, 10], status="GreenChorus")])
+   triggers=[t("Farm.Watered", "GrowAll", every=[24, 20, 16], percent=[.03, .04, .05])])
 up("farm", "BottledThunder", "Bottled Thunder", 4, 3,
    "Each morning there is a {chance} chance that lightning strikes one of your fields and every crop in it is ripe at once.",
    "Copper lightning rods with blue sparks in glass jars.",
@@ -257,7 +267,7 @@ up("farm", "SoftStraw", "Soft Straw", 1, 5, "Animals make products {0} faster.",
    "Deep golden straw and little name signs over each stall.", [m("Animal.Speed", .08)], replaces="Animals")
 up("farm", "BiggerPens", "Room for One More", 2, 4, "Each pen holds {0} more animal.",
    "Pens grow a new fenced corner with its own gate.", [m("Animal.PenSlots", 1)])
-up("farm", "LongTrough", "The Long Table", 2, 4, "Animals stay happy {0} longer.",
+up("farm", "LongTrough", "The Long Table", 2, 4, "Happiness drops {0} slower.",
    "A feeding trough laid like a dinner table, tablecloth included.", [m("Animal.HappinessDecay", -.12)])
 up("farm", "TwinPails", "Twin Pails", 2, 5, "{0} chance of a double product.",
    "Pairs of polished pails and egg baskets.", [m("Animal.DoubleChance", .06)])
@@ -266,10 +276,11 @@ up("farm", "BarnRadio", "Barn Radio", 3, 1, "Pick the station the animals listen
    paths=[path("Opera Hour", "One more product from every collection.", [m("Animal.Yield", 1)]),
           path("Barn Jazz", "Animals work 35% faster.", [m("Animal.Speed", .35)]),
           path("Farm Report", "Crops grow 20% faster, because someone finally listens to the forecast.", [m("Farm.GrowthSpeed", .2)])])
-up("farm", "DuckPatrol", "Ducks on Patrol", 3, 1,
-   "A squad of ducks eats the pests on your fields, so they come 40% less often.",
-   "Three ducks waddle along the rows in single file. The first one has a tiny cap.", [m("Farm.PestChance", -.4)],
-   custom="Farm: ducks walking between fields. The effect works without them.")
+up("farm", "DuckPatrol", "Duck Stampede", 3, 3,
+   "Chase off a pest and the ducks charge after it. Crops within 3 m grow by {percent}.",
+   "Three ducks wait by the field in single file. The first one has a tiny cap.",
+   triggers=[t("Farm.PestRemoved", "GrowPlots", radius=3, percent=[.1, .15, .2])],
+   custom="Farm: ducks that run to the pest. The effect works without them.")
 up("farm", "BeeHighway", "Bee Highway", 3, 1,
    "Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds.",
    "Flower garlands strung on poles from the hives to the fields.",
@@ -290,7 +301,9 @@ up("kitchen", "StoneHearth", "Stone Hearth", 1, 5, "The oven bakes {0} faster.",
 up("kitchen", "BigBurners", "Big Burners", 1, 5, "The stove cooks {0} faster.",
    "Wider burners with taller blue flames.", [m("Kitchen.StoveSpeed", .1)], replaces="Stove")
 up("kitchen", "OliveBoards", "Olive-Wood Boards", 1, 5, "Chopping, grinding and kneading go {0} faster.",
-   "Thick olive-wood boards and a heavier mortar.", [m("Kitchen.PrepSpeed", .1)], replaces="PrepCounter")
+   "Thick olive-wood boards and a heavier mortar.", [m("Kitchen.PrepSpeed", .1)], replaces="PrepCounter",
+   paths=[path("Rhythm Section", "Every 8 prep steps make the whole team 12% faster for 8 seconds.", triggers=[t("Kitchen.PrepDone", "GrantStatus", every=8, status="HotPlate")]),
+          path("Butcher's Block", "Prep goes another 25% faster.", [m("Kitchen.PrepSpeed", .25)])])
 up("kitchen", "HooksRacks", "Hooks and Racks", 2, 3, "Every station gets {0} more slot.",
    "Copper pans hang over each station.", [m("Kitchen.StationSlots", 1)])
 up("kitchen", "PrepShelf", "The Prep Shelf", 1, 4, "Keep {0} more tubs of prepared ingredients.",
@@ -303,14 +316,19 @@ up("kitchen", "EmberBed", "Ember Bed", 2, 4, "The wood oven loses heat {0} slowe
    "A deep bed of olive-pit embers.", [m("Kitchen.HeatLoss", -.12)])
 up("kitchen", "HeatLamps", "Heat Lamps", 2, 4, "Plated dishes stay hot {0} longer.",
    "Copper lamps lowered over the pass.", [m("Kitchen.FreshTime", .2)])
-up("kitchen", "TastingSpoon", "The Tasting Spoon", 2, 5, "Every dish scores {0} more points.",
-   "A silver spoon in a jar at each station.", [m("Kitchen.QualityBonus", 2)])
+up("kitchen", "TastingSpoon", "The Tasting Spoon", 2, 5, "Every {every} dishes plated, Nonna's spoon finds the missing pinch and the dish goes up one grade.",
+   "A silver spoon hangs over the pass and tips by itself.",
+   triggers=[t("Kitchen.Plated", "RaiseGrade", every=[14, 12, 10, 8, 6], steps=1)])
+up("kitchen", "PatientSpoon", "The Patient Spoon", 3, 1, "Pots stir themselves.",
+   "Wooden spoons walk in slow circles. Nobody asks how.", [m("Kitchen.AutoStir", 1)])
+up("kitchen", "SaltWhisperer", "Salt Whisperer", 2, 1, "The pan tells you when the salt is just right.",
+   "A salt pig with one raised eyebrow.", [m("Kitchen.SeasoningHint", 1)])
 up("kitchen", "WasteNot", "Waste-Not Shelf", 3, 5, "{0} chance that a dish uses no ingredients.",
    "Jars of stock, peel and rind on a high shelf.", [m("Kitchen.IngredientSaveChance", .04)])
 up("kitchen", "BigPot", "The Big Pot", 3, 3, "Cook {0} more portion of the same dish at once.",
    "A pot so large that it needs its own stool.", [m("Kitchen.BatchSize", 1)])
-up("kitchen", "RootCellar", "Root Cellar", 2, 5, "Ingredients keep {0} longer, and the pantry gets {1} more slots.",
-   "Stone steps down to cool shelves and hanging braids of garlic.", [m("Pantry.KeepDays", .2), m("Pantry.Slots", 8)])
+up("kitchen", "RootCellar", "Root Cellar", 2, 5, "Ingredients keep {0} more day, and the pantry gets {1} more slots.",
+   "Stone steps down to cool shelves and hanging braids of garlic.", [m("Pantry.KeepDays", 1), m("Pantry.Slots", 8)])
 up("kitchen", "CopperPass", "The Copper Pass", 3, 1, "A perfect cook makes the whole team 12% faster for 8 seconds.",
    "The pass gets a copper top and a brass service bell.",
    triggers=[t("Kitchen.PerfectCook", "GrantStatus", status="HotPlate")])
@@ -345,14 +363,19 @@ up("dining", "Lanterns", "Lanterns on the Lane", 1, 5, "Guests arrive {0} more o
    "A string of lanterns leads from the road to the door.", [m("Dining.GuestRate", .08)])
 up("dining", "MenuPrestige", "Hand-Lettered Menus", 2, 5, "Every dish sells for {0} more.",
    "Menus go from chalk to card to leather and gold.", [m("Dining.PriceMult", .08)])
-up("dining", "LongerMenu", "One More Page", 2, 3, "Put {0} more dish on the menu board.",
-   "The menu board gets a hinged extra panel.", [m("Menu.Slots", 1)])
+up("dining", "LongerMenu", "One More Page", 2, 3, "Put {0} more dish and {1} more drink on the menu board.",
+   "The menu board gets a hinged extra panel.", [m("Menu.Slots", 1), m("Menu.DrinkSlots", 1)])
 up("dining", "TipJar", "The Smiling Tip Jar", 1, 5, "Guests tip {0} more.",
    "A ceramic pig in a chef's hat. It grins wider at each level.", [m("Dining.TipMult", .1)])
 up("dining", "HostStand", "Host Stand", 2, 3, "Seat guests from a stand at the door. They wait there {1} longer.",
    "A walnut stand with a guest book and a reading lamp.", [m("Dining.HostStand", [1, 1, 1]), m("Dining.QueuePatience", .2)])
 up("dining", "QuickCloth", "Quick Cloth", 1, 4, "Clear and mop {0} faster. Spills happen {1} less often.",
    "Striped cloths on hooks by every table.", [m("Dining.CleanSpeed", .15), m("Dining.SpillChance", -.1)])
+up("dining", "Hospitality", "On the House", 2, 3, "New gifts for impatient guests: first a bread basket, then coffee, then the dessert cart.",
+   "A sideboard fills with bread, tiny cups and a cart with squeaky wheels.",
+   [m("Dining.BreadBasket", [1, 1, 1]), m("Dining.CoffeeOnHouse", [0, 1, 1]), m("Dining.DessertCart", [0, 0, 1])])
+up("dining", "EspressoMachine", "The Hissing Machine", 2, 1, "Make espresso at the bar.",
+   "A brass espresso machine with an eagle on top. It hisses at strangers.", [m("Bar.Espresso", 1)])
 up("dining", "GoldenBell", "Golden Guest Bell", 3, 4, "{0} more chance that a guest is golden and pays a multiple of the bill.",
    "A gold bell over the door with its own small balcony.", [m("Dining.GoldenGuestChance", .01)])
 up("dining", "OnARoll", "On a Roll", 2, 1, "Every dish served raises all prices by 1%, up to 15%. One guest walking out resets it.",
@@ -400,11 +423,11 @@ up("dining", "ThemeNights", "Theme Nights", 5, 1, "Choose tonight's theme each m
                [m("Dining.ReputationGain", 1.0), m("Dining.Patience", -.2)])])
 
 # Player (personal)
-up("player", "Jumps", "Espresso Legs", 1, 5, "More air: a second jump, then full speed in the air, a third jump, a short float, and a wall jump.",
+up("player", "Jumps", "Espresso Legs", 1, 5, "One new trick per level: a second jump, full speed in the air, a third jump, a short float, and a jump off walls.",
    "Flour dust, then sage leaves, then a brass ring under your feet.",
-   [m("Player.Jumps", [1, 1, 2, 2, 2]), m("Player.LightStep", [0, 1, 1, 1, 1]), m("Player.HangTime", [0, 0, 0, 1, 1])],
+   [m("Player.Jumps", [1, 1, 2, 2, 2]), m("Player.LightStep", [0, 1, 1, 1, 1]), m("Player.HangTime", [0, 0, 0, 1, 1]), m("Player.WallJump", [0, 0, 0, 0, 1])],
    currency="Essence", base=150, growth=2.5,
-   custom="Player: jump count, float, and the level 5 wall jump from the Tycoon design.")
+   custom="Player: the float and the wall jump.")
 up("player", "Sprint", "Delivery Shoes", 1, 5, "Sprint {0} faster.", "Shoes get new laces, then small brass wings.", [m("Player.SprintSpeed", .04)], base=80, growth=2)
 up("player", "Carry", "Deep Pockets", 1, 5, "{0} more backpack slots.", "A bigger satchel, with one more buckle each time.", [m("Player.CarrySlots", 3)], base=60, growth=2)
 up("player", "QuickHands", "Quick Hands", 1, 5, "Every hold action is {0} faster.", "Rolled sleeves, then leather cuffs.", [m("Player.InteractSpeed", .06)], base=60, growth=2)
@@ -414,9 +437,11 @@ up("player", "SidePouch", "Side Pouch", 1, 2, "{0} more quick consumable slot.",
 up("player", "SlowDigestion", "Slow Digestion", 1, 5, "Your own consumables last {0} longer.", "A tin lunchbox with your name on it.", [m("Player.EffectDuration", .1)], base=100)
 up("player", "SecondStomach", "Second Stomach", 1, 1, "Keep two different meals active at once.", "Your belt gets a second hole.", [m("Player.MealSlots", 1)], base=1500)
 up("player", "CharmSlots", "Charm Bracelet", 1, 2, "{0} more relic Charm slot.", "Charms jingle on your wrist.", [m("Player.CharmSlots", 1)], base=1500, growth=3.3)
-up("player", "GardenBoots", "Garden Boots", 1, 3, "Move {0} faster on the farm.", "Tall green boots with a yellow sole.", [m("Player.MoveSpeed", .05, "OnFarm")], base=90)
-up("player", "KitchenClogs", "Kitchen Clogs", 1, 3, "Move {0} faster in the kitchen.", "Clogs that clack on the tiles.", [m("Player.MoveSpeed", .05, "InKitchen")], base=90)
-up("player", "FastLearner", "Little Black Notebook", 1, 5, "Earn {0} more job XP.", "A notebook that fills with sketches.", [m("Player.XPEarned", .06)], base=120)
+up("player", "GoodShoes", "Sensible Shoes", 1, 5, "Move {0} faster on the farm and in the kitchen.", "Boots outside, clogs inside. They swap themselves at the door.",
+   [m("Player.MoveSpeed", .04, "OnFarm"), m("Player.MoveSpeed", .04, "InKitchen")], base=90)
+up("player", "FireMarshal", "Fire Marshal", 1, 3, "Put out a pan fire and the whole room claps: every guest gets {percent} patience back. Once every 90 seconds.", "A shiny red helmet hangs from your belt.",
+   triggers=[t("Kitchen.PanFireOut", "AddPatience", cooldown=90, percent=[.1, .15, .2], scope="room")], base=160)
+up("player", "FastLearner", "Little Black Notebook", 1, 5, "Earn {0} more job XP, and dishes you cook gain mastery {1} faster.", "A notebook that fills with sketches.", [m("Player.XPEarned", .06), m("Kitchen.MasteryGain", .06)], base=120)
 up("player", "GreenFingers", "Green Fingers", 1, 4, "{chance} chance that a seed you plant starts half grown.", "Your gloves sprout a few leaves.",
    triggers=[t("Farm.Planted", "GrowPlots", chance=[.05, .1, .15, .2], radius=0, percent=.5)], base=100)
 up("player", "MiseEnPlace", "Mise en Place", 1, 3, "After you finish a prep step, you cook {power} faster for 15 seconds.", "A neat row of bowls on your apron.",
@@ -427,13 +452,14 @@ up("player", "WarmHands", "Warm Hands", 1, 1, "Petting an animal makes your hold
    triggers=[t("Animal.Petted", "GrantStatus", status="WarmHands")], base=250)
 up("player", "NightAppetite", "Night Appetite", 1, 1, "Each dish you serve gives you 1 more health in tonight's arena, up to 30.", "A small fork charm that glows at dusk.",
    triggers=[t("Dining.Served", "GrantStatus", status="NightAppetite")], base=600)
-up("player", "OrderMemory", "Photographic Memory", 1, 1, "Dishes in your hands show which table and guest they belong to.", "A pencil behind your ear.",
-   [m("Player.OrderMemory", 1)], base=400, custom="Restaurant: a small table tag over carried dishes, for this player only.")
+up("player", "Encore", "Encore", 1, 3, "Every {every} dishes you serve, you take a bow and the room gets 15% patience back.", "A rose appears in your apron pocket.",
+   triggers=[t("Dining.Served", "AddPatience", every=[14, 11, 8], percent=.15, scope="room")], base=250)
 up("player", "HighFive", "High Five", 1, 1, "High-five a teammate: you both move and work faster for 60 seconds.", "Paint on your palms, in your player colour.",
    [m("Player.HighFive", 1)], [t("Player.HighFived", "GrantStatus", cooldown=90, status="SlapHappy", scope="both")], base=300,
    custom="Player: a two-player high-five interaction with animations.")
-up("player", "Dash", "Dash", 1, 4, "A quick burst forward: unlock it, shorten its wait twice, then store two.", "A sweep of flour behind you.",
-   currency="Essence", base=200, growth=2.5, custom="Combat: the four dash levels from the Tycoon design. They work by day too.")
+up("player", "Dash", "Dash", 1, 4, "A quick burst forward. Levels 2 and 3 shorten the wait, and level 4 stores a second dash.", "A sweep of flour behind you.",
+   [m("Player.DashCharges", [1, 1, 1, 2]), m("Player.DashCooldown", [0, -.125, -.25, -.25])], currency="Essence", base=200, growth=2.5,
+   custom="Player: the dash move, for day and arena.")
 
 # ---------------------------------------------------------------- area levels
 # Area levels are the section tiers of the Tycoon design. Reaching one gives a gift on top of new upgrades.
@@ -461,7 +487,7 @@ AREA_LEVELS = {
 JOB_MAX_LEVEL = 20
 JOBS = {
     "Farmer": dict(xp={"Farm.Tilled": 1, "Farm.Planted": 1, "Farm.Watered": 1, "Farm.Weeded": 2, "Farm.Harvested": 2, "Farm.PestRemoved": 3, "Farm.JobDone": 4, "Farm.Composted": 1, "Farm.SuperbHarvest": 3},
-        passive=m("Farm.QualityAdd", .5), perks={
+        passive=m("Farm.QualityAdd", .5), passive_text="crops you grow score 0.5 more care points", perks={
         5: [path("Bare Feet", "Move 8% faster on the farm.", [m("Player.MoveSpeed", .08, "OnFarm")]),
             path("Pocketful of Seeds", "8% more chance to keep a seed.", [m("Farm.SeedReturn", .08)])],
         10: [path("Talk to Plants", "Every 20 plots you water, the crops within 3 m grow by a quarter.",
@@ -473,31 +499,31 @@ JOBS = {
              path("Harvest Moon", "Every 30 harvests, the crops within 6 m ripen.",
                   triggers=[t("Farm.Harvested", "GrowPlots", every=30, radius=6, percent=1.0)])]}),
     "Rancher": dict(xp={"Animal.Fed": 2, "Animal.Petted": 1, "Animal.Collected": 3, "Farm.Milled": 2, "Farm.Pressed": 2},
-        passive=m("Animal.DoubleChance", .003), perks={
+        passive=m("Animal.DoubleChance", .003), passive_text="0.3% more chance of a double product", perks={
         5: [path("Gentle Voice", "Every animal you feed pays 1 more Tip.", triggers=[t("Animal.Fed", "PayTips", amount=1)]),
             path("Strong Back", "3 more backpack slots.", [m("Player.CarrySlots", 3)])],
         10: [path("Treats in Every Pocket", "Petting pays 1 more Tip.", triggers=[t("Animal.Petted", "PayTips", cooldown=20, amount=1)]),
              path("Quick Milker", "Your hold actions on the farm are 15% faster.", [m("Player.InteractSpeed", .15, "OnFarm")])],
-        15: [path("Barn Party", "Every 12 collections, all animals work 30% faster for 30 seconds.",
+        15: [path("Barn Party", "Every 12 collections, every collection gives 1 more for 30 seconds.",
                   triggers=[t("Animal.Collected", "GrantStatus", every=12, status="BarnBuzz")]),
              path("Lucky Horseshoe", "8% more chance of a double product.", [m("Animal.DoubleChance", .08)])],
         20: [path("Heart of the Herd", "One more product from every collection.", [m("Animal.Yield", 1)]),
              path("Prize Breeder", "Every 20 collections, you find a Golden Egg.",
                   triggers=[t("Animal.Collected", "GiveItem", every=20, item="GoldenEgg", count=1)])]}),
     "Chef": dict(xp={"Kitchen.PrepDone": 1, "Kitchen.Cooked": 3, "Kitchen.PerfectCook": 3, "Kitchen.Plated": 1, "Kitchen.DishWashed": 1, "Bar.DrinkMade": 2},
-        passive=m("Kitchen.PerfectWindow", .01), perks={
+        passive=m("Kitchen.PerfectWindow", .01), passive_text="the perfect zone in your cooking steps is 1% larger", perks={
         5: [path("Knife Skills", "Prep goes 15% faster.", [m("Kitchen.PrepSpeed", .15)]),
             path("Steady Flame", "Food takes 15% longer to burn.", [m("Kitchen.BurnTime", .15)])],
         10: [path("Showman", "Each perfect cook gives the room 2% patience.",
                   triggers=[t("Kitchen.PerfectCook", "AddPatience", percent=.02, scope="room")]),
              path("Frugal Cook", "6% chance that a dish uses no ingredients.", [m("Kitchen.IngredientSaveChance", .06)])],
         15: [path("Kitchen Duet", "Cook 15% faster while a teammate is within 4 m.", [m("Kitchen.CookSpeed", .15, "NearTeammate")]),
-             path("Solo Maestro", "One more slot on your stations.", [m("Kitchen.StationSlots", 1)])],
+             path("Solo Maestro", "Cook 10% faster, with or without company.", [m("Kitchen.CookSpeed", .1)])],
         20: [path("Golden Touch", "Every 10 perfect cooks, that dish goes up one grade.",
                   triggers=[t("Kitchen.PerfectCook", "RaiseGrade", every=10, steps=1)]),
              path("Double Portion", "Cook one more portion at once.", [m("Kitchen.BatchSize", 1)])]}),
     "Host": dict(xp={"Dining.Seated": 1, "Dining.OrderTaken": 1, "Dining.Served": 3, "Dining.DrinkServed": 2, "Dining.TableCleaned": 2, "Dining.SpillMopped": 2},
-        passive=m("Dining.TipMult", .01), perks={
+        passive=m("Dining.TipMult", .01), passive_text="guests tip you 1% more", perks={
         5: [path("Big Smile", "The table you take an order from gets 10% patience back.",
                  triggers=[t("Dining.OrderTaken", "AddPatience", percent=.1, scope="table")]),
             path("Light Feet", "Sprint 8% faster.", [m("Player.SprintSpeed", .08)])],
@@ -506,10 +532,11 @@ JOBS = {
              path("Third Arm", "Carry one more plate.", [m("Player.PlateCarry", 1)])],
         15: [path("Whirlwind", "Every 6 tables you clean, two more clean themselves.",
                   triggers=[t("Dining.TableCleaned", "CleanTables", every=6, count=2)]),
-             path("Regulars' Favourite", "Happy guests give 15% more Reputation.", [m("Dining.ReputationGain", .15)])],
-        20: [path("Friend of the Stars", "Every 60 dishes you serve, a Golden Guest walks in.",
-                  triggers=[t("Dining.Served", "SpawnGoldenGuest", every=60)]),
-             path("Unbreakable Streak", "A serving streak lasts 10 seconds longer.", [m("Dining.StreakHold", 10)])]}),
+             path("Regulars' Favourite", "A happy regular pays you 5 more Tips.", triggers=[t("Dining.RegularHappy", "PayTips", amount=5)])],
+        20: [path("Crowd Pleaser", "Each time the serving streak grows, the room gets 5% patience back.",
+                  triggers=[t("Dining.StreakUp", "AddPatience", percent=.05, scope="room")]),
+             path("Grand Finale", "Every 20 perfect serves, a Golden Guest walks in.",
+                  triggers=[t("Dining.PerfectServe", "SpawnGoldenGuest", every=20)])]}),
 }
 
 
@@ -599,7 +626,7 @@ con("RainBottle", "Rain in a Bottle", "Rare", "team", "Throw", 1, "Uncork it: ra
     [m("Farm.GrowthSpeed", .2)], [act("WaterAll")], lasts=300)
 con("ConfettiCannon", "Confetti Cannon", "Rare", "team", "Throw", 1, "Fire it indoors: guests tip double for 60 seconds.", "Drop",
     [m("Dining.TipMult", 1.0)], lasts=60, replaces="GenerousTips")
-con("FrozenMinute", "The Frozen Minute", "Epic", "team", "Ring", 1, "For 20 seconds, no guest loses patience and nothing burns.", "Drop",
+con("HeldBreath", "The Held Breath", "Epic", "team", "Ring", 1, "For 20 seconds, no guest loses patience and nothing burns.", "Drop",
     [m("Dining.Patience", 99), m("Kitchen.BurnTime", 99)], lasts=20)
 con("FourLeafBasil", "Four-Leaf Basil", "Epic", "team", "Eat", 1.2, "Twice the luck on tonight's arena drops.", "Drop",
     [m("Drops.Luck", 1.0)], lasts="day")
@@ -616,7 +643,7 @@ con("PostcardNonna", "Postcard to Nonna", "Legendary", "team", "Ring", 2, "Nonna
 SPECIAL_ITEMS = {"GoldenEgg": "An ingredient. A dish cooked with it goes up one grade."}
 
 # ---------------------------------------------------------------- shared rules
-UNCAPPED = ["Dining.Patience", "Kitchen.BurnTime"]     # not income or growth, so The Frozen Minute can stop them
+UNCAPPED = ["Dining.Patience", "Kitchen.BurnTime"]     # not income or growth, so The Held Breath can stop them
 CONSUMABLE_CAP = 3.0        # consumables on one stat multiply, up to this
 UPGRADE_FLOOR = 0.2         # upgrades can't push a "lower is better" stat below this
 UPGRADES_PER_LEVEL = 4      # an area needs this many upgrades per level already reached, plus Reputation

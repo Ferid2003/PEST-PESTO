@@ -92,8 +92,14 @@ def check():
         check_triggers(u["id"], u["triggers"], u["levels"])
         if u["area"] not in c.AREAS or not 1 <= u["tier"] <= 5:
             errors.append(f"{u['id']}: bad area or tier")
-        if not (u["mods"] or u["triggers"] or u["paths"] or u["custom"]):
-            errors.append(f"{u['id']}: does nothing")
+        before = None
+        for level in range(1, u["levels"] + 1):
+            now = [m["value"][level - 1] if isinstance(m["value"], list) else m["value"] * level for m in u["mods"]]
+            now += [v[min(level, len(v)) - 1] if isinstance(v, list) else v for tr in u["triggers"]
+                    for v in (tr["on"], tr["every"], tr["chance"], tr["cooldown"], *tr["args"].values())]
+            if now == before or not (now or u["paths"]):
+                errors.append(f"{u['id']}: level {level} changes nothing")
+            before = now
         for need in u["requires"]:
             if need not in ids:
                 errors.append(f"{u['id']}: unknown requirement {need}")
@@ -173,8 +179,7 @@ def doc():
         o.append(f"| {i + 1} | {rep} | " + " | ".join(f"**{v[i][0]}**: {v[i][2]}" for v in c.AREA_LEVELS.values()) + " |")
     o += ["", "## Job levels", "", "Every player levels every job by doing it, so nobody is locked into a role. Each level gives a small bonus. Levels 5, 10, 15 and 20 offer one of two perks, and you can change your choice for free.", ""]
     for job, j in c.JOBS.items():
-        p = j["passive"]
-        o += [f"**{job}** (each level: {number(p['stat'], p['value'])} for {c.STATS[p['stat']]['meaning']})", "", "| Level | One perk | Or this one |", "| --- | --- | --- |"]
+        o += [f"**{job}** (each level: {j['passive_text']})", "", "| Level | One perk | Or this one |", "| --- | --- | --- |"]
         o += [f"| {lv} | *{a['name']}*: {a['desc']} | *{b['name']}*: {b['desc']} |" for lv, (a, b) in j["perks"].items()] + [""]
     for title, test in (("Consumables for you", ("player",)), ("Consumables for a table or a spot", ("target",)), ("Consumables for the whole team", ("team",))):
         rows = [x for x in c.CONSUMABLES if x["scope"] in test]

@@ -24,6 +24,14 @@ void UPestEffects::Notify(const UObject* World, FName Event, AActor* Player, FVe
 	if (UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(World)) Fx->Notify(Event, Player, Location, Subject, Kind);
 }
 
+void UPestEffects::NotifyHighFive(AActor* PlayerA, AActor* PlayerB)
+{
+	static const FName HighFive(TEXT("Player.HighFive"));
+	if (!PlayerA || !PlayerB) return;
+	if (!HasFlag(PlayerA, HighFive, PlayerA)) Swap(PlayerA, PlayerB);
+	Notify(PlayerA, TEXT("Player.HighFived"), PlayerA, PlayerA->GetActorLocation(), PlayerB);
+}
+
 bool UPestEffects::UseConsumable(const UObject* World, FName ItemId, AActor* Player, FVector Location, AActor* Target)
 {
 	UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(World);

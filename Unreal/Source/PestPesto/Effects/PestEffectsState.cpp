@@ -23,7 +23,6 @@ static const FName PestKitchenZone(TEXT("PestKitchenZone"));
 static const char* const PestPendingGrowth = "Pending.GrowAll";
 
 static PestFx::Str PestToStd(const FString& In) { return PestFx::Str(TCHAR_TO_UTF8(*In)); }
-static PestFx::Str PestToStd(FName In) { return PestToStd(In.ToString()); }
 
 // ------------------------------------------------------------------ owner
 APestEffectsOwner::APestEffectsOwner()
@@ -77,7 +76,7 @@ void APestEffectsOwner::ServerChoosePath_Implementation(FName Upgrade, uint8 Ind
 {
 	UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(this);
 	if (!Fx || !Fx->IsReady() || bTeam) return;
-	if (Fx->Rules().ChoosePath(PestToStd(Upgrade), Index, Fx->GetTeam()->Core, &Core))
+	if (Fx->Rules().ChoosePath(Fx->Spell(Upgrade), Index, Fx->GetTeam()->Core, &Core))
 	{
 		Fx->Changed(*Fx->GetTeam());
 		Fx->Changed(*this);
@@ -87,7 +86,7 @@ void APestEffectsOwner::ServerChoosePath_Implementation(FName Upgrade, uint8 Ind
 void APestEffectsOwner::ServerChoosePerk_Implementation(FName Job, uint8 AtLevel, uint8 Index)
 {
 	UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(this);
-	if (Fx && Fx->IsReady() && !bTeam && Fx->Rules().ChoosePerk(PestToStd(Job), AtLevel, Index, Core)) Fx->Changed(*this);
+	if (Fx && Fx->IsReady() && !bTeam && Fx->Rules().ChoosePerk(Fx->Spell(Job), AtLevel, Index, Core)) Fx->Changed(*this);
 }
 
 // ------------------------------------------------------------------ subsystem
@@ -116,6 +115,18 @@ double UPestEffectsSubsystem::Now() const
 	return State ? State->GetServerWorldTimeSeconds() : (W ? W->GetTimeSeconds() : 0.0);
 }
 
+PestFx::Str UPestEffectsSubsystem::Spell(FName In) const
+{
+	const PestFx::Str* Known = Spelling.Find(In);
+	return Known ? *Known : PestToStd(In.ToString());
+}
+
+void UPestEffectsSubsystem::Deinitialize()
+{
+	SPestUpgradeBoard::CloseAny();
+	Super::Deinitialize();
+}
+
 void UPestEffectsSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
@@ -130,6 +141,7 @@ void UPestEffectsSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		UE_LOG(LogPest, Error, TEXT("Upgrades are off: %s: %s"), *File, UTF8_TO_TCHAR(Error.c_str()));
 		return;
 	}
+	for (const PestFx::Str& Name : Data.Names) Spelling.Add(FName(UTF8_TO_TCHAR(Name.c_str())), Name);
 	if (!IsServer()) return;
 
 	SaveGame = Cast<UPestEffectsSave>(UGameplayStatics::LoadGameFromSlot(PestEffectsSlot, 0));
@@ -180,16 +192,22 @@ void UPestEffectsSubsystem::SpawnMissingPlayers()
 	{
 		APlayerController* PC = It->Get();
 		if (!PC || !PC->PlayerState || FindPlayer(PC)) continue;
-		int32 Slot = 0;
-		while (Players.ContainsByPredicate([Slot](const TObjectPtr<APestEffectsOwner>& P) { return P && P->Slot == Slot; })) ++Slot;
+		// Signed-in players keep their progress in any join order. Offline ones are told apart by order only.
+		const FUniqueNetIdRepl& Account = PC->PlayerState->GetUniqueId();
+		const bool bSignedIn = Account.IsValid() && Account.GetType() != FName(TEXT("NULL"));
+		FString Key = bSignedIn ? Account.ToString() : FString(TEXT("Slot0"));
+		const auto Taken = [this](const FString& In) { return Players.ContainsByPredicate([&In](const TObjectPtr<APestEffectsOwner>& P) { return P && P->SaveKey == In; }); };
+		for (int32 Slot = 1; !bSignedIn && Taken(Key); ++Slot) Key = FString::Printf(TEXT("Slot%d"), Slot);
 
 		APestEffectsOwner* New = GetWorld()->SpawnActorDeferred<APestEffectsOwner>(APestEffectsOwner::StaticClass(), FTransform::Identity, PC);
 		if (!New) continue;
 		New->PlayerState = PC->PlayerState;
-		New->Slot = Slot;
-		if (SaveGame->Players.IsValidIndex(Slot)) New->Core.Read(PestToStd(SaveGame->Players[Slot]), Now());
+		New->SaveKey = Key;
+		if (const FString* Saved = SaveGame->Players.Find(Key)) New->Core.Read(PestToStd(*Saved), Now());
+		else New->Core.Day = Team->Core.Day;
 		New->FinishSpawning(FTransform::Identity);
-		New->Publish();
+		if (New->Core.Day < Team->Core.Day) StartDay(*New);   // mornings missed while away
+		else New->Publish();
 	}
 }
 
@@ -235,11 +253,17 @@ void UPestEffectsSubsystem::Tick(float DeltaTime)
 	if (!IsServer() || !Team) return;
 
 	SpawnMissingPlayers();
+	if (Waiting.Num() > 0)
+	{
+		const TArray<FWaiting> Late = MoveTemp(Waiting);
+		Waiting.Reset();
+		for (const FWaiting& W : Late) Notify(W.Event, W.Player.Get(), W.Location, W.Subject.Get(), W.Kind);
+	}
 	if (Rules().Tick(Team->Core, Now())) Changed(*Team);
 	for (const TObjectPtr<APestEffectsOwner>& P : Players) if (P && Rules().Tick(P->Core, Now())) Changed(*P);
 
 	int& Pending = Team->Core.Counters[PestPendingGrowth];
-	if (Pending > 0 && OnAction.IsBound() && CoinsProperty())
+	if (Pending > 0 && (OnAction.IsBound() || OnActionEvent.IsBound()) && CoinsProperty())
 	{
 		PestFx::Action Grow;
 		Grow.Do = "GrowAll";
@@ -259,9 +283,8 @@ void UPestEffectsSubsystem::Save()
 	if (Team) SaveGame->Team = UTF8_TO_TCHAR(Team->Core.Write(true, Now()).c_str());
 	for (const TObjectPtr<APestEffectsOwner>& P : Players)
 	{
-		if (!P || P->Slot < 0) continue;
-		if (SaveGame->Players.Num() <= P->Slot) SaveGame->Players.SetNum(P->Slot + 1);
-		SaveGame->Players[P->Slot] = UTF8_TO_TCHAR(P->Core.Write(true, Now()).c_str());
+		if (!P || P->SaveKey.IsEmpty()) continue;
+		SaveGame->Players.Add(P->SaveKey) = UTF8_TO_TCHAR(P->Core.Write(true, Now()).c_str());
 	}
 	if (!UGameplayStatics::SaveGameToSlot(SaveGame, PestEffectsSlot, 0)) UE_LOG(LogPest, Warning, TEXT("Upgrades could not be saved"));
 }
@@ -280,7 +303,7 @@ float UPestEffectsSubsystem::Read(FName Stat, const AActor* Player, bool bMult)
 	const unsigned Conditions = Who ? Who->Conditions : (Team->bLastOrders ? PestFx::LastOrders : 0u);
 	const FStatKey Key{Stat, Who, Conditions, bMult};
 	if (const float* Known = Cache.Find(Key)) return *Known;
-	const PestFx::Str Name = PestToStd(Stat);
+	const PestFx::Str Name = Spell(Stat);
 	const PestFx::Owner* Core = Who ? &Who->Core : nullptr;
 	const double Value = bMult ? Rules().Mult(Name, Team->Core, Core, Conditions) : Rules().Add(Name, Team->Core, Core, Conditions);
 	return Cache.Add(Key, static_cast<float>(Value));
@@ -288,28 +311,38 @@ float UPestEffectsSubsystem::Read(FName Stat, const AActor* Player, bool bMult)
 
 void UPestEffectsSubsystem::Notify(FName Event, AActor* Player, const FVector& Location, AActor* Subject, FName Kind)
 {
-	if (!IsReady() || !IsServer()) return;
+	if (!IsServer()) return;
+	if (!IsReady())
+	{
+		if (Waiting.Num() < 64) Waiting.Add({Event, Kind, Player, Subject, Location});
+		return;
+	}
 	APestEffectsOwner* Who = FindPlayer(Player);
 	APestEffectsOwner* Other = FindPlayer(Subject);
 	PestFx::Event What;
-	What.Name = PestToStd(Event);
-	What.Kind = Kind.IsNone() ? PestFx::Str() : PestToStd(Kind);
+	What.Name = Spell(Event);
+	What.Kind = Kind.IsNone() ? PestFx::Str() : Spell(Kind);
 	What.Player = Who ? &Who->Core : nullptr;
 	What.Other = Other && Other != Who ? &Other->Core : nullptr;
 	What.Now = Now();
 	What.Random = [] { return static_cast<double>(FMath::FRand()); };
 	Run(Rules().Notify(What, Team->Core), Player, Location, Subject);
 	if (What.Name == "Day.Started" && !Who)
-		for (const TObjectPtr<APestEffectsOwner>& P : Players)
-		{
-			if (!P) continue;
-			What.Player = &P->Core;
-			Run(Rules().Notify(What, Team->Core), P->PlayerState ? P->PlayerState->GetPawn() : nullptr, Location, nullptr);
-			Changed(*P);
-		}
+		for (const TObjectPtr<APestEffectsOwner>& P : Players) if (P) StartDay(*P);
 	Changed(*Team);
 	if (Who) Changed(*Who);
 	if (Other) Changed(*Other);
+}
+
+void UPestEffectsSubsystem::StartDay(APestEffectsOwner& Player)
+{
+	PestFx::Event What;
+	What.Name = "Day.Started";
+	What.Player = &Player.Core;
+	What.Now = Now();
+	What.Random = [] { return static_cast<double>(FMath::FRand()); };
+	Run(Rules().Notify(What, Team->Core), Player.PlayerState ? Player.PlayerState->GetPawn() : nullptr, FVector::ZeroVector, nullptr);
+	Changed(Player);
 }
 
 void UPestEffectsSubsystem::Run(const std::vector<PestFx::Action>& Actions, AActor* Player, const FVector& Location, AActor* Subject)
@@ -333,6 +366,7 @@ void UPestEffectsSubsystem::Run(const std::vector<PestFx::Action>& Actions, AAct
 		Out.Percent = static_cast<float>(A.Percent);
 		Out.Count = A.Count;
 		OnAction.Broadcast(Out);
+		OnActionEvent.Broadcast(Out);
 	}
 }
 
@@ -340,8 +374,13 @@ bool UPestEffectsSubsystem::UseConsumable(FName Id, AActor* Player, const FVecto
 {
 	APestEffectsOwner* Who = FindPlayer(Player);
 	if (!IsReady() || !IsServer() || !Who) return false;
+	// Don't use up an item that can't do anything here: no farm or restaurant in the arena, or no table aimed at.
+	const auto Item = Data.Consumables.find(Spell(Id));
+	if (Item == Data.Consumables.end()) return false;
+	for (const PestFx::Trigger& T : Item->second.Actions)
+		if (!CoinsProperty() || !(OnAction.IsBound() || OnActionEvent.IsBound()) || ((T.Scope == "table" || T.Scope == "guest") && !Target)) return false;
 	std::vector<PestFx::Action> Actions;
-	if (!Rules().Use(PestToStd(Id), Team->Core, Who->Core, Now(), Actions)) return false;
+	if (!Rules().Use(Spell(Id), Team->Core, Who->Core, Now(), Actions)) return false;
 	Run(Actions, Player, Location, Target);
 	Changed(*Team);
 	Changed(*Who);
@@ -352,7 +391,7 @@ void UPestEffectsSubsystem::Buy(FName Upgrade, APestEffectsOwner& Player)
 {
 	if (!IsReady() || !IsServer()) return;
 	int Coins = 0;
-	if (Rules().BuyLevel(PestToStd(Upgrade), Team->Core, &Player.Core, GetCoins(), Coins) != PestFx::Buy::Ok) return;
+	if (Rules().BuyLevel(Spell(Upgrade), Team->Core, &Player.Core, GetCoins(), Coins) != PestFx::Buy::Ok) return;
 	AddCoins(-Coins);
 	Rules().UpdateAreas(Team->Core);
 	Changed(*Team);

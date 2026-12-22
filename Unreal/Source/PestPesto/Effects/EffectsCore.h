@@ -71,6 +71,8 @@ struct Catalog
 	std::set<Str> Uncapped;
 	double ConsumableCap = 3, UpgradeFloor = 0.2;
 	int UpgradesPerLevel = 4;
+	/** Every stat, event and id as it is spelled here. Unreal names don't keep upper and lower case. */
+	std::set<Str> Names;
 
 	const Upgrade* Find(const Str& Id) const;
 	const Job* FindJob(const Str& Id) const;
@@ -99,6 +101,7 @@ struct Owner
 	std::map<Str, int> AreaLevels;     // team only
 	std::map<Str, double> Xp;          // players only
 	int Reputation = 0, Tips = 0, Essence = 0;
+	int Day = 0;                       // the team counts days; a player who was away catches up
 
 	std::map<Str, int> Counters;       // server only from here
 	std::map<Str, double> LastFired;

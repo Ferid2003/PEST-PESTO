@@ -190,10 +190,10 @@
    "owner": "restaurant",
    "meaning": "dish washing speed"
   },
-  "Pantry.KeepDays": {
+  "Kitchen.MasteryGain": {
    "kind": "pct",
    "owner": "restaurant",
-   "meaning": "how long ingredients stay fresh"
+   "meaning": "how fast dishes gain mastery"
   },
   "Bar.PourWindow": {
    "kind": "pct",
@@ -280,6 +280,16 @@
    "owner": "restaurant",
    "meaning": "extra pantry slots"
   },
+  "Pantry.KeepDays": {
+   "kind": "add",
+   "owner": "restaurant",
+   "meaning": "extra days ingredients stay fresh"
+  },
+  "Menu.DrinkSlots": {
+   "kind": "add",
+   "owner": "restaurant",
+   "meaning": "extra drinks on the menu board"
+  },
   "Menu.Slots": {
    "kind": "add",
    "owner": "restaurant",
@@ -308,7 +318,7 @@
   "Dining.StreakHold": {
    "kind": "add",
    "owner": "restaurant",
-   "meaning": "extra seconds before a serving streak ends"
+   "meaning": "bad tables forgiven a day before the serving streak ends"
   },
   "Kitchen.NoPanFires": {
    "kind": "flag",
@@ -324,6 +334,36 @@
    "kind": "flag",
    "owner": "restaurant",
    "meaning": "the team can name one signature dish a day"
+  },
+  "Kitchen.AutoStir": {
+   "kind": "flag",
+   "owner": "restaurant",
+   "meaning": "pots stir themselves"
+  },
+  "Kitchen.SeasoningHint": {
+   "kind": "flag",
+   "owner": "restaurant",
+   "meaning": "the pan shows when the salt is right"
+  },
+  "Dining.BreadBasket": {
+   "kind": "flag",
+   "owner": "restaurant",
+   "meaning": "bread can be given to waiting tables"
+  },
+  "Dining.CoffeeOnHouse": {
+   "kind": "flag",
+   "owner": "restaurant",
+   "meaning": "coffee can be given to calm a guest"
+  },
+  "Dining.DessertCart": {
+   "kind": "flag",
+   "owner": "restaurant",
+   "meaning": "dessert can be given to raise a rating"
+  },
+  "Bar.Espresso": {
+   "kind": "flag",
+   "owner": "restaurant",
+   "meaning": "the espresso machine is open"
   },
   "Dining.HostStand": {
    "kind": "flag",
@@ -385,10 +425,20 @@
    "owner": "player",
    "meaning": "body size"
   },
+  "Player.DashCooldown": {
+   "kind": "pct",
+   "owner": "player",
+   "meaning": "wait between dashes, lower is better"
+  },
   "Player.Jumps": {
    "kind": "add",
    "owner": "player",
    "meaning": "extra jumps"
+  },
+  "Player.DashCharges": {
+   "kind": "add",
+   "owner": "player",
+   "meaning": "dashes stored, 0 means no dash"
   },
   "Player.CarrySlots": {
    "kind": "add",
@@ -435,10 +485,10 @@
    "owner": "player",
    "meaning": "two players can high-five"
   },
-  "Player.OrderMemory": {
+  "Player.WallJump": {
    "kind": "flag",
    "owner": "player",
-   "meaning": "carried dishes show whose they are"
+   "meaning": "jump off a wall once per airtime"
   },
   "Drops.Luck": {
    "kind": "add",
@@ -494,22 +544,6 @@
   "LastOrders": "during last orders"
  },
  "statuses": {
-  "GreenChorus": {
-   "id": "GreenChorus",
-   "name": "Green Chorus",
-   "secs": 20,
-   "mods": [
-    {
-     "stat": "Farm.GrowthSpeed",
-     "value": 0.4,
-     "when": null
-    }
-   ],
-   "scope": "team",
-   "stacks": 1,
-   "until": null,
-   "then": null
-  },
   "Pollinated": {
    "id": "Pollinated",
    "name": "Pollinated",
@@ -681,8 +715,8 @@
    "secs": 30,
    "mods": [
     {
-     "stat": "Animal.Speed",
-     "value": 0.3,
+     "stat": "Animal.Yield",
+     "value": 1,
      "when": null
     }
    ],
@@ -931,20 +965,30 @@
   },
   {
    "area": "farm",
-   "id": "OverflowBaskets",
-   "name": "Overflowing Baskets",
+   "id": "PrizeBaskets",
+   "name": "Prize Baskets",
    "tier": 1,
-   "levels": 5,
-   "desc": "{0} chance of one extra item per harvest.",
-   "look": "Wicker baskets stack up at the end of each field.",
-   "mods": [
+   "levels": 3,
+   "desc": "Every superb crop you harvest pays you {amount} more Tips.",
+   "look": "Ribbons in three colours on the harvest baskets.",
+   "mods": [],
+   "triggers": [
     {
-     "stat": "Farm.BonusCropChance",
-     "value": 0.06,
-     "when": null
+     "on": "Farm.SuperbHarvest",
+     "do": "PayTips",
+     "every": 1,
+     "chance": 1.0,
+     "cooldown": 0,
+     "match": null,
+     "args": {
+      "amount": [
+       1,
+       2,
+       3
+      ]
+     }
     }
    ],
-   "triggers": [],
    "currency": "Coins",
    "base": 100,
    "growth": 2.2,
@@ -952,7 +996,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "6% chance of one extra item per harvest."
+   "text": "Every superb crop you harvest pays you 1, 2 or 3 more Tips."
   },
   {
    "area": "farm",
@@ -990,23 +1034,27 @@
    "name": "Singing Greenhouse",
    "tier": 3,
    "levels": 3,
-   "desc": "Every {every} plots you water, the greenhouse hums a chord and all crops grow 40% faster for 20 seconds.",
+   "desc": "Every {every} plots watered, the greenhouse hums a chord and every crop on the farm grows by {percent}.",
    "look": "Glass panes that ring softly and glow when the chord plays.",
    "mods": [],
    "triggers": [
     {
      "on": "Farm.Watered",
-     "do": "GrantStatus",
+     "do": "GrowAll",
      "every": [
-      16,
-      13,
-      10
+      24,
+      20,
+      16
      ],
      "chance": 1.0,
      "cooldown": 0,
      "match": null,
      "args": {
-      "status": "GreenChorus"
+      "percent": [
+       0.03,
+       0.04,
+       0.05
+      ]
      }
     }
    ],
@@ -1017,7 +1065,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Every 16, 13 or 10 plots you water, the greenhouse hums a chord and all crops grow 40% faster for 20 seconds."
+   "text": "Every 24, 20 or 16 plots watered, the greenhouse hums a chord and every crop on the farm grows by 3%, 4% or 5%."
   },
   {
    "area": "farm",
@@ -1206,7 +1254,7 @@
    "name": "The Long Table",
    "tier": 2,
    "levels": 4,
-   "desc": "Animals stay happy {0} longer.",
+   "desc": "Happiness drops {0} slower.",
    "look": "A feeding trough laid like a dinner table, tablecloth included.",
    "mods": [
     {
@@ -1223,7 +1271,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Animals stay happy 12% longer."
+   "text": "Happiness drops 12% slower."
   },
   {
    "area": "farm",
@@ -1309,27 +1357,38 @@
   {
    "area": "farm",
    "id": "DuckPatrol",
-   "name": "Ducks on Patrol",
+   "name": "Duck Stampede",
    "tier": 3,
-   "levels": 1,
-   "desc": "A squad of ducks eats the pests on your fields, so they come 40% less often.",
-   "look": "Three ducks waddle along the rows in single file. The first one has a tiny cap.",
-   "mods": [
+   "levels": 3,
+   "desc": "Chase off a pest and the ducks charge after it. Crops within 3 m grow by {percent}.",
+   "look": "Three ducks wait by the field in single file. The first one has a tiny cap.",
+   "mods": [],
+   "triggers": [
     {
-     "stat": "Farm.PestChance",
-     "value": -0.4,
-     "when": null
+     "on": "Farm.PestRemoved",
+     "do": "GrowPlots",
+     "every": 1,
+     "chance": 1.0,
+     "cooldown": 0,
+     "match": null,
+     "args": {
+      "radius": 3,
+      "percent": [
+       0.1,
+       0.15,
+       0.2
+      ]
+     }
     }
    ],
-   "triggers": [],
    "currency": "Coins",
    "base": 900,
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Farm: ducks walking between fields. The effect works without them.",
+   "custom": "Farm: ducks that run to the pest. The effect works without them.",
    "requires": [],
-   "text": "A squad of ducks eats the pests on your fields, so they come 40% less often."
+   "text": "Chase off a pest and the ducks charge after it. Crops within 3 m grow by 10%, 15% or 20%."
   },
   {
    "area": "farm",
@@ -1547,7 +1606,38 @@
    "currency": "Coins",
    "base": 100,
    "growth": 2.2,
-   "paths": [],
+   "paths": [
+    {
+     "name": "Rhythm Section",
+     "desc": "Every 8 prep steps make the whole team 12% faster for 8 seconds.",
+     "mods": [],
+     "triggers": [
+      {
+       "on": "Kitchen.PrepDone",
+       "do": "GrantStatus",
+       "every": 8,
+       "chance": 1.0,
+       "cooldown": 0,
+       "match": null,
+       "args": {
+        "status": "HotPlate"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Butcher's Block",
+     "desc": "Prep goes another 25% faster.",
+     "mods": [
+      {
+       "stat": "Kitchen.PrepSpeed",
+       "value": 0.25,
+       "when": null
+      }
+     ],
+     "triggers": []
+    }
+   ],
    "replaces": "PrepCounter",
    "custom": null,
    "requires": [],
@@ -1709,12 +1799,74 @@
    "name": "The Tasting Spoon",
    "tier": 2,
    "levels": 5,
-   "desc": "Every dish scores {0} more points.",
-   "look": "A silver spoon in a jar at each station.",
+   "desc": "Every {every} dishes plated, Nonna's spoon finds the missing pinch and the dish goes up one grade.",
+   "look": "A silver spoon hangs over the pass and tips by itself.",
+   "mods": [],
+   "triggers": [
+    {
+     "on": "Kitchen.Plated",
+     "do": "RaiseGrade",
+     "every": [
+      14,
+      12,
+      10,
+      8,
+      6
+     ],
+     "chance": 1.0,
+     "cooldown": 0,
+     "match": null,
+     "args": {
+      "steps": 1
+     }
+    }
+   ],
+   "currency": "Coins",
+   "base": 300,
+   "growth": 2.2,
+   "paths": [],
+   "replaces": null,
+   "custom": null,
+   "requires": [],
+   "text": "Every 14, 12, 10, 8 or 6 dishes plated, Nonna's spoon finds the missing pinch and the dish goes up one grade."
+  },
+  {
+   "area": "kitchen",
+   "id": "PatientSpoon",
+   "name": "The Patient Spoon",
+   "tier": 3,
+   "levels": 1,
+   "desc": "Pots stir themselves.",
+   "look": "Wooden spoons walk in slow circles. Nobody asks how.",
    "mods": [
     {
-     "stat": "Kitchen.QualityBonus",
-     "value": 2,
+     "stat": "Kitchen.AutoStir",
+     "value": 1,
+     "when": null
+    }
+   ],
+   "triggers": [],
+   "currency": "Coins",
+   "base": 900,
+   "growth": 2.2,
+   "paths": [],
+   "replaces": null,
+   "custom": null,
+   "requires": [],
+   "text": "Pots stir themselves."
+  },
+  {
+   "area": "kitchen",
+   "id": "SaltWhisperer",
+   "name": "Salt Whisperer",
+   "tier": 2,
+   "levels": 1,
+   "desc": "The pan tells you when the salt is just right.",
+   "look": "A salt pig with one raised eyebrow.",
+   "mods": [
+    {
+     "stat": "Kitchen.SeasoningHint",
+     "value": 1,
      "when": null
     }
    ],
@@ -1726,7 +1878,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Every dish scores 2 more points."
+   "text": "The pan tells you when the salt is just right."
   },
   {
    "area": "kitchen",
@@ -1784,12 +1936,12 @@
    "name": "Root Cellar",
    "tier": 2,
    "levels": 5,
-   "desc": "Ingredients keep {0} longer, and the pantry gets {1} more slots.",
+   "desc": "Ingredients keep {0} more day, and the pantry gets {1} more slots.",
    "look": "Stone steps down to cool shelves and hanging braids of garlic.",
    "mods": [
     {
      "stat": "Pantry.KeepDays",
-     "value": 0.2,
+     "value": 1,
      "when": null
     },
     {
@@ -1806,7 +1958,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Ingredients keep 20% longer, and the pantry gets 8 more slots."
+   "text": "Ingredients keep 1 more day, and the pantry gets 8 more slots."
   },
   {
    "area": "kitchen",
@@ -2190,11 +2342,16 @@
    "name": "One More Page",
    "tier": 2,
    "levels": 3,
-   "desc": "Put {0} more dish on the menu board.",
+   "desc": "Put {0} more dish and {1} more drink on the menu board.",
    "look": "The menu board gets a hinged extra panel.",
    "mods": [
     {
      "stat": "Menu.Slots",
+     "value": 1,
+     "when": null
+    },
+    {
+     "stat": "Menu.DrinkSlots",
      "value": 1,
      "when": null
     }
@@ -2207,7 +2364,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Put 1 more dish on the menu board."
+   "text": "Put 1 more dish and 1 more drink on the menu board."
   },
   {
    "area": "dining",
@@ -2297,6 +2454,78 @@
    "custom": null,
    "requires": [],
    "text": "Clear and mop 15% faster. Spills happen 10% less often."
+  },
+  {
+   "area": "dining",
+   "id": "Hospitality",
+   "name": "On the House",
+   "tier": 2,
+   "levels": 3,
+   "desc": "New gifts for impatient guests: first a bread basket, then coffee, then the dessert cart.",
+   "look": "A sideboard fills with bread, tiny cups and a cart with squeaky wheels.",
+   "mods": [
+    {
+     "stat": "Dining.BreadBasket",
+     "value": [
+      1,
+      1,
+      1
+     ],
+     "when": null
+    },
+    {
+     "stat": "Dining.CoffeeOnHouse",
+     "value": [
+      0,
+      1,
+      1
+     ],
+     "when": null
+    },
+    {
+     "stat": "Dining.DessertCart",
+     "value": [
+      0,
+      0,
+      1
+     ],
+     "when": null
+    }
+   ],
+   "triggers": [],
+   "currency": "Coins",
+   "base": 300,
+   "growth": 2.2,
+   "paths": [],
+   "replaces": null,
+   "custom": null,
+   "requires": [],
+   "text": "New gifts for impatient guests: first a bread basket, then coffee, then the dessert cart."
+  },
+  {
+   "area": "dining",
+   "id": "EspressoMachine",
+   "name": "The Hissing Machine",
+   "tier": 2,
+   "levels": 1,
+   "desc": "Make espresso at the bar.",
+   "look": "A brass espresso machine with an eagle on top. It hisses at strangers.",
+   "mods": [
+    {
+     "stat": "Bar.Espresso",
+     "value": 1,
+     "when": null
+    }
+   ],
+   "triggers": [],
+   "currency": "Coins",
+   "base": 300,
+   "growth": 2.2,
+   "paths": [],
+   "replaces": null,
+   "custom": null,
+   "requires": [],
+   "text": "Make espresso at the bar."
   },
   {
    "area": "dining",
@@ -2782,7 +3011,7 @@
    "name": "Espresso Legs",
    "tier": 1,
    "levels": 5,
-   "desc": "More air: a second jump, then full speed in the air, a third jump, a short float, and a wall jump.",
+   "desc": "One new trick per level: a second jump, full speed in the air, a third jump, a short float, and a jump off walls.",
    "look": "Flour dust, then sage leaves, then a brass ring under your feet.",
    "mods": [
     {
@@ -2817,6 +3046,17 @@
       1
      ],
      "when": null
+    },
+    {
+     "stat": "Player.WallJump",
+     "value": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "when": null
     }
    ],
    "triggers": [],
@@ -2825,9 +3065,9 @@
    "growth": 2.5,
    "paths": [],
    "replaces": null,
-   "custom": "Player: jump count, float, and the level 5 wall jump from the Tycoon design.",
+   "custom": "Player: the float and the wall jump.",
    "requires": [],
-   "text": "More air: a second jump, then full speed in the air, a third jump, a short float, and a wall jump."
+   "text": "One new trick per level: a second jump, full speed in the air, a third jump, a short float, and a jump off walls."
   },
   {
    "area": "player",
@@ -3056,41 +3296,21 @@
   },
   {
    "area": "player",
-   "id": "GardenBoots",
-   "name": "Garden Boots",
+   "id": "GoodShoes",
+   "name": "Sensible Shoes",
    "tier": 1,
-   "levels": 3,
-   "desc": "Move {0} faster on the farm.",
-   "look": "Tall green boots with a yellow sole.",
+   "levels": 5,
+   "desc": "Move {0} faster on the farm and in the kitchen.",
+   "look": "Boots outside, clogs inside. They swap themselves at the door.",
    "mods": [
     {
      "stat": "Player.MoveSpeed",
-     "value": 0.05,
+     "value": 0.04,
      "when": "OnFarm"
-    }
-   ],
-   "triggers": [],
-   "currency": "Tips",
-   "base": 90,
-   "growth": 2.2,
-   "paths": [],
-   "replaces": null,
-   "custom": null,
-   "requires": [],
-   "text": "Move 5% faster on the farm."
-  },
-  {
-   "area": "player",
-   "id": "KitchenClogs",
-   "name": "Kitchen Clogs",
-   "tier": 1,
-   "levels": 3,
-   "desc": "Move {0} faster in the kitchen.",
-   "look": "Clogs that clack on the tiles.",
-   "mods": [
+    },
     {
      "stat": "Player.MoveSpeed",
-     "value": 0.05,
+     "value": 0.04,
      "when": "InKitchen"
     }
    ],
@@ -3102,7 +3322,43 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Move 5% faster in the kitchen."
+   "text": "Move 4% faster on the farm and in the kitchen."
+  },
+  {
+   "area": "player",
+   "id": "FireMarshal",
+   "name": "Fire Marshal",
+   "tier": 1,
+   "levels": 3,
+   "desc": "Put out a pan fire and the whole room claps: every guest gets {percent} patience back. Once every 90 seconds.",
+   "look": "A shiny red helmet hangs from your belt.",
+   "mods": [],
+   "triggers": [
+    {
+     "on": "Kitchen.PanFireOut",
+     "do": "AddPatience",
+     "every": 1,
+     "chance": 1.0,
+     "cooldown": 90,
+     "match": null,
+     "args": {
+      "percent": [
+       0.1,
+       0.15,
+       0.2
+      ],
+      "scope": "room"
+     }
+    }
+   ],
+   "currency": "Tips",
+   "base": 160,
+   "growth": 2.2,
+   "paths": [],
+   "replaces": null,
+   "custom": null,
+   "requires": [],
+   "text": "Put out a pan fire and the whole room claps: every guest gets 10%, 15% or 20% patience back. Once every 90 seconds."
   },
   {
    "area": "player",
@@ -3110,11 +3366,16 @@
    "name": "Little Black Notebook",
    "tier": 1,
    "levels": 5,
-   "desc": "Earn {0} more job XP.",
+   "desc": "Earn {0} more job XP, and dishes you cook gain mastery {1} faster.",
    "look": "A notebook that fills with sketches.",
    "mods": [
     {
      "stat": "Player.XPEarned",
+     "value": 0.06,
+     "when": null
+    },
+    {
+     "stat": "Kitchen.MasteryGain",
      "value": 0.06,
      "when": null
     }
@@ -3127,7 +3388,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Earn 6% more job XP."
+   "text": "Earn 6% more job XP, and dishes you cook gain mastery 6% faster."
   },
   {
    "area": "player",
@@ -3297,28 +3558,39 @@
   },
   {
    "area": "player",
-   "id": "OrderMemory",
-   "name": "Photographic Memory",
+   "id": "Encore",
+   "name": "Encore",
    "tier": 1,
-   "levels": 1,
-   "desc": "Dishes in your hands show which table and guest they belong to.",
-   "look": "A pencil behind your ear.",
-   "mods": [
+   "levels": 3,
+   "desc": "Every {every} dishes you serve, you take a bow and the room gets 15% patience back.",
+   "look": "A rose appears in your apron pocket.",
+   "mods": [],
+   "triggers": [
     {
-     "stat": "Player.OrderMemory",
-     "value": 1,
-     "when": null
+     "on": "Dining.Served",
+     "do": "AddPatience",
+     "every": [
+      14,
+      11,
+      8
+     ],
+     "chance": 1.0,
+     "cooldown": 0,
+     "match": null,
+     "args": {
+      "percent": 0.15,
+      "scope": "room"
+     }
     }
    ],
-   "triggers": [],
    "currency": "Tips",
-   "base": 400,
+   "base": 250,
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Restaurant: a small table tag over carried dishes, for this player only.",
+   "custom": null,
    "requires": [],
-   "text": "Dishes in your hands show which table and guest they belong to."
+   "text": "Every 14, 11 or 8 dishes you serve, you take a bow and the room gets 15% patience back."
   },
   {
    "area": "player",
@@ -3364,18 +3636,39 @@
    "name": "Dash",
    "tier": 1,
    "levels": 4,
-   "desc": "A quick burst forward: unlock it, shorten its wait twice, then store two.",
+   "desc": "A quick burst forward. Levels 2 and 3 shorten the wait, and level 4 stores a second dash.",
    "look": "A sweep of flour behind you.",
-   "mods": [],
+   "mods": [
+    {
+     "stat": "Player.DashCharges",
+     "value": [
+      1,
+      1,
+      1,
+      2
+     ],
+     "when": null
+    },
+    {
+     "stat": "Player.DashCooldown",
+     "value": [
+      0,
+      -0.125,
+      -0.25,
+      -0.25
+     ],
+     "when": null
+    }
+   ],
    "triggers": [],
    "currency": "Essence",
    "base": 200,
    "growth": 2.5,
    "paths": [],
    "replaces": null,
-   "custom": "Combat: the four dash levels from the Tycoon design. They work by day too.",
+   "custom": "Player: the dash move, for day and arena.",
    "requires": [],
-   "text": "A quick burst forward: unlock it, shorten its wait twice, then store two."
+   "text": "A quick burst forward. Levels 2 and 3 shorten the wait, and level 4 stores a second dash."
   }
  ],
  "reputation_gates": [
@@ -3534,6 +3827,7 @@
     "value": 0.5,
     "when": null
    },
+   "passive_text": "crops you grow score 0.5 more care points",
    "perks": {
     "5": [
      {
@@ -3672,6 +3966,7 @@
     "value": 0.003,
     "when": null
    },
+   "passive_text": "0.3% more chance of a double product",
    "perks": {
     "5": [
      {
@@ -3740,7 +4035,7 @@
     "15": [
      {
       "name": "Barn Party",
-      "desc": "Every 12 collections, all animals work 30% faster for 30 seconds.",
+      "desc": "Every 12 collections, every collection gives 1 more for 30 seconds.",
       "mods": [],
       "triggers": [
        {
@@ -3818,6 +4113,7 @@
     "value": 0.01,
     "when": null
    },
+   "passive_text": "the perfect zone in your cooking steps is 1% larger",
    "perks": {
     "5": [
      {
@@ -3893,11 +4189,11 @@
      },
      {
       "name": "Solo Maestro",
-      "desc": "One more slot on your stations.",
+      "desc": "Cook 10% faster, with or without company.",
       "mods": [
        {
-        "stat": "Kitchen.StationSlots",
-        "value": 1,
+        "stat": "Kitchen.CookSpeed",
+        "value": 0.1,
         "when": null
        }
       ],
@@ -3952,6 +4248,7 @@
     "value": 0.01,
     "when": null
    },
+   "passive_text": "guests tip you 1% more",
    "perks": {
     "5": [
      {
@@ -4039,45 +4336,58 @@
      },
      {
       "name": "Regulars' Favourite",
-      "desc": "Happy guests give 15% more Reputation.",
-      "mods": [
+      "desc": "A happy regular pays you 5 more Tips.",
+      "mods": [],
+      "triggers": [
        {
-        "stat": "Dining.ReputationGain",
-        "value": 0.15,
-        "when": null
+        "on": "Dining.RegularHappy",
+        "do": "PayTips",
+        "every": 1,
+        "chance": 1.0,
+        "cooldown": 0,
+        "match": null,
+        "args": {
+         "amount": 5
+        }
        }
-      ],
-      "triggers": []
+      ]
      }
     ],
     "20": [
      {
-      "name": "Friend of the Stars",
-      "desc": "Every 60 dishes you serve, a Golden Guest walks in.",
+      "name": "Crowd Pleaser",
+      "desc": "Each time the serving streak grows, the room gets 5% patience back.",
       "mods": [],
       "triggers": [
        {
-        "on": "Dining.Served",
+        "on": "Dining.StreakUp",
+        "do": "AddPatience",
+        "every": 1,
+        "chance": 1.0,
+        "cooldown": 0,
+        "match": null,
+        "args": {
+         "percent": 0.05,
+         "scope": "room"
+        }
+       }
+      ]
+     },
+     {
+      "name": "Grand Finale",
+      "desc": "Every 20 perfect serves, a Golden Guest walks in.",
+      "mods": [],
+      "triggers": [
+       {
+        "on": "Dining.PerfectServe",
         "do": "SpawnGoldenGuest",
-        "every": 60,
+        "every": 20,
         "chance": 1.0,
         "cooldown": 0,
         "match": null,
         "args": {}
        }
       ]
-     },
-     {
-      "name": "Unbreakable Streak",
-      "desc": "A serving streak lasts 10 seconds longer.",
-      "mods": [
-       {
-        "stat": "Dining.StreakHold",
-        "value": 10,
-        "when": null
-       }
-      ],
-      "triggers": []
      }
     ]
    }
@@ -4817,8 +5127,8 @@
    "then": null
   },
   {
-   "id": "FrozenMinute",
-   "name": "The Frozen Minute",
+   "id": "HeldBreath",
+   "name": "The Held Breath",
    "rarity": "Epic",
    "scope": "team",
    "use_style": "Ring",

@@ -10,7 +10,7 @@ This file is the entry point for every AI tool (Claude Code, Codex, Cursor, Copi
 ## Repo layout
 | Path | What |
 | --- | --- |
-| `Unreal/` | Snapshot of the UE project (`PestPesto.uproject`; `.uasset`/`.umap` in Git LFS). Gameplay is Blueprints + data assets; there is no C++ yet. |
+| `Unreal/` | Snapshot of the UE project (`PestPesto.uproject`; `.uasset`/`.umap` in Git LFS). Gameplay is Blueprints + data assets. New systems are C++ in one shared module, [`Source/PestPesto`](Unreal/Source/PestPesto/README.md). |
 | `Art/Blender/` | Procedural Blender Python asset sources with `.blend`/`.glb`/`.fbx`/previews |
 | `Docs/` | All documentation. Start at [`Docs/README.md`](Docs/README.md) |
 | `tools/` | Repo helper scripts (content index, agent context, agent sync) |

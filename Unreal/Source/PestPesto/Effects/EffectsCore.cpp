@@ -211,6 +211,15 @@ bool Catalog::Load(const Str& Json, Str& Error)
 	for (const auto& F : Root["task_tips"].Fields)
 		if (F.second.Items.size() == 2) TaskTips[F.first] = {F.second.Items[0].Int(), F.second.Items[1].Int()};
 	for (const FxJson& J : Root["uncapped"].Items) Uncapped.insert(J.S);
+	for (const auto& F : Root["stats"].Fields) Names.insert(F.first);
+	for (const FxJson& J : Root["events"].Items) Names.insert(J.S);
+	for (const Upgrade& U : Upgrades)
+	{
+		Names.insert(U.Id);
+		for (const Trigger& T : U.Triggers) if (!T.Match.empty()) Names.insert(T.Match);
+	}
+	for (const auto& C : Consumables) Names.insert(C.first);
+	for (const Job& J : Jobs) Names.insert(J.Id);
 	ReputationGates = Root["reputation_gates"].Numbers(0);
 	JobXp = Root["job_xp"].Numbers(0);
 	ConsumableCap = Root["consumable_cap"].N;
@@ -406,14 +415,19 @@ std::vector<Action> Rules::Notify(const Event& What, Owner& Team) const
 		}), O->Actives.end());
 	}
 	if (What.Name == "Day.Started")
+	{
+		if (Shared) ++Team.Day;
+		const int Passed = Who ? std::max(1, Team.Day - Who->Day) : 1;
+		if (Who) Who->Day = Team.Day;
 		for (Owner* O : {Shared, Who})
 		{
 			if (!O) continue;
 			O->TipsToday.clear();
 			O->ChangedToday.clear();
 			O->Actives.erase(std::remove_if(O->Actives.begin(), O->Actives.end(),
-				[](Active& A) { return A.Days > 0 && --A.Days == 0; }), O->Actives.end());
+				[Passed](Active& A) { return A.Days > 0 && (A.Days -= Passed) <= 0; }), O->Actives.end());
 		}
+	}
 
 	if (Who)
 	{
@@ -448,7 +462,10 @@ std::vector<Action> Rules::Notify(const Event& What, Owner& Team) const
 			const int Every = static_cast<int>(FxAt(T.Every, Level));
 			if (Every > 1)
 			{
-				int& Count = O->Counters[Key];
+				// "Every 5 dishes you cook" counts per cook, also when the team owns the upgrade.
+				const auto S = Data.Statuses.find(T.Status);
+				const bool bPersonal = Who && T.Do == "GrantStatus" && S != Data.Statuses.end() && S->second.Scope == "player";
+				int& Count = (bPersonal ? Who : O)->Counters[Key];
 				if (++Count < Every) return;
 				Count = 0;
 			}
@@ -618,7 +635,7 @@ int Rules::JobLevel(const Str& JobId, const Owner& Player) const
 Str Owner::Write(bool bServer, double Now) const
 {
 	std::ostringstream O;
-	O << "W " << Reputation << ' ' << Tips << ' ' << Essence << '\n';
+	O << "W " << Reputation << ' ' << Tips << ' ' << Essence << ' ' << Day << '\n';
 	for (const auto& V : Levels) O << "L " << V.first << ' ' << V.second << '\n';
 	for (const auto& V : Choices) O << "P " << V.first << ' ' << V.second << '\n';
 	for (const Str& V : ChangedToday) O << "D " << V << '\n';
@@ -644,7 +661,7 @@ void Owner::Read(const Str& Text, double Now)
 		std::istringstream L(Line);
 		Str Tag, Id;
 		L >> Tag;
-		if (Tag == "W") { L >> Reputation >> Tips >> Essence; continue; }
+		if (Tag == "W") { L >> Reputation >> Tips >> Essence >> Day; continue; }
 		if (!(L >> Id)) continue;
 		if (Tag == "L") L >> Levels[Id];
 		else if (Tag == "P") L >> Choices[Id];

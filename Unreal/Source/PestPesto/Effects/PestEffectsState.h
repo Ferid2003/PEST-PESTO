@@ -11,6 +11,7 @@
 #include "PestEffectsState.generated.h"
 
 class APlayerController;
+class FIntProperty;
 class APlayerState;
 
 UCLASS()
@@ -19,8 +20,8 @@ class UPestEffectsSave : public USaveGame
 	GENERATED_BODY()
 public:
 	UPROPERTY() FString Team;
-	/** By join order, like the inventories in the farm save. */
-	UPROPERTY() TArray<FString> Players;
+	/** By online account, or by join order when nobody is signed in. */
+	UPROPERTY() TMap<FString, FString> Players;
 };
 
 /** The state as text, with the server time it was written at. */
@@ -45,8 +46,8 @@ public:
 	UPROPERTY(Replicated) bool bTeam = false;
 	UPROPERTY(Replicated) bool bLastOrders = false;
 
-	/** Join order, server only. */
-	int32 Slot = INDEX_NONE;
+	/** Name in the save game, server only. */
+	FString SaveKey;
 	PestFx::Owner Core;
 	unsigned Conditions = 0;
 
@@ -75,6 +76,7 @@ public:
 	static UPestEffectsSubsystem* Get(const UObject* World);
 
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 
@@ -102,6 +104,11 @@ public:
 	void AddCoins(int32 Amount);
 
 	FPestEffectActionEvent OnAction;
+	/** The same, for Blueprints. */
+	UPROPERTY(BlueprintAssignable, Category = "Pest|Effects") FPestEffectActionBlueprintEvent OnActionEvent;
+
+	/** The spelling the catalogue uses for a name. */
+	PestFx::Str Spell(FName In) const;
 
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
@@ -117,6 +124,8 @@ private:
 		friend uint32 GetTypeHash(const FStatKey& K) { return HashCombine(HashCombine(GetTypeHash(K.Stat), PointerHash(K.Player)), K.Conditions * 2 + (K.bMult ? 1 : 0)); }
 	};
 
+	struct FWaiting { FName Event, Kind; TWeakObjectPtr<AActor> Player, Subject; FVector Location; };
+	void StartDay(APestEffectsOwner& Player);
 	void SpawnMissingPlayers();
 	void UpdateConditions();
 	void Run(const std::vector<PestFx::Action>& Actions, AActor* Player, const FVector& Location, AActor* Subject);
@@ -130,6 +139,8 @@ private:
 	float SinceUpdate = 0.f;
 	float SinceSave = 0.f;
 	TMap<FStatKey, float> Cache;
+	TMap<FName, PestFx::Str> Spelling;
+	TArray<FWaiting> Waiting;   // events from before the team state was ready
 
 	UPROPERTY() TObjectPtr<APestEffectsOwner> Team;
 	UPROPERTY() TArray<TObjectPtr<APestEffectsOwner>> Players;

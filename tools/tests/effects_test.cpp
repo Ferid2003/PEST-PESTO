@@ -47,7 +47,7 @@ int main(int, char** Args)
 		EXPECT(R.Use("SaintsDay", Team, P, 0, Out) && R.Use("RainBottle", Team, P, 0, Out));
 		EXPECT(Out.size() == 1 && Out[0].Do == "WaterAll");
 		EXPECT(Near(R.Mult("Farm.GrowthSpeed", Team, nullptr, None), 1.65 * 1.4 * 1.25 * 1.2));
-		EXPECT(R.Use("FrozenMinute", Team, P, 0, Out) && R.Mult("Dining.Patience", Team, nullptr, None) >= 100);
+		EXPECT(R.Use("HeldBreath", Team, P, 0, Out) && R.Mult("Dining.Patience", Team, nullptr, None) >= 100);
 		EXPECT(R.Use("HappyPasture", Team, P, 0, Out) && Near(R.Mult("Animal.HappinessDecay", Team, nullptr, None), 0));
 	}
 	{   // the cap on consumables, with a made-up strong one
@@ -93,9 +93,9 @@ int main(int, char** Args)
 	}
 	{   // conditions
 		Owner Team, P;
-		Team.Levels["TwinStations"] = 3; P.Levels["GardenBoots"] = 2;
+		Team.Levels["TwinStations"] = 3; P.Levels["GoodShoes"] = 2;
 		EXPECT(Near(R.Mult("Kitchen.CookSpeed", Team, &P, None), 1) && Near(R.Mult("Kitchen.CookSpeed", Team, &P, NearTeammate | InKitchen), 1.24));
-		EXPECT(Near(R.Mult("Player.MoveSpeed", Team, &P, OnFarm), 1.1) && Near(R.Mult("Player.MoveSpeed", Team, &P, InKitchen), 1));
+		EXPECT(Near(R.Mult("Player.MoveSpeed", Team, &P, OnFarm), 1.08) && Near(R.Mult("Player.MoveSpeed", Team, &P, None), 1));
 	}
 	{   // counters, stacks and what resets them
 		Owner Team, P;
@@ -120,6 +120,20 @@ int main(int, char** Args)
 		Fire("Animal.Collected", Team, &A, 0, "Hen"); EXPECT(Team.Actives.empty());
 		Fire("Animal.Collected", Team, &A, 0, "Bee"); EXPECT(Team.Actives.size() == 1);
 		Fire("Player.HighFived", Team, &A, 0, "", &B); EXPECT(A.Actives.size() == 1 && B.Actives.size() == 1);
+	}
+	{   // team upgrades that boost one cook count per cook; players who were away catch up on days
+		Owner Team, A, B;
+		std::vector<Action> Out;
+		Team.Levels["InTheZone"] = 1;
+		for (int I = 0; I < 8; ++I) Fire("Kitchen.Cooked", Team, &A);
+		Fire("Kitchen.Cooked", Team, &B);
+		EXPECT(A.Actives.empty() && B.Actives.empty());
+		Fire("Kitchen.Cooked", Team, &A);
+		EXPECT(A.Actives.size() == 1 && B.Actives.empty());
+		R.Use("WarriorsLasagna", Team, B, 0, Out); R.Use("WarriorsLasagna", Team, B, 0, Out); R.Use("WarriorsLasagna", Team, B, 0, Out);
+		Fire("Day.Started", Team, nullptr); Fire("Day.Started", Team, nullptr);
+		Fire("Day.Started", Team, &B);
+		EXPECT(Team.Day == 2 && B.Day == 2 && B.Actives.size() == 1 && B.Actives[0].Days == 1);
 	}
 	{   // Tips with a daily cap, job XP, levels and perks
 		Owner Team, P;

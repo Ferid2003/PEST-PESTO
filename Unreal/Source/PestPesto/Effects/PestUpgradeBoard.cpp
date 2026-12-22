@@ -5,6 +5,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Misc/Paths.h"
 #include "Widgets/Images/SImage.h"
@@ -17,6 +18,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+
+#include <string>
 
 namespace PestBoard
 {
@@ -65,12 +68,11 @@ struct FLook
 
 static FString Str(const PestFx::Str& In) { return UTF8_TO_TCHAR(In.c_str()); }
 static FName Name(const PestFx::Str& In) { return FName(UTF8_TO_TCHAR(In.c_str())); }
-static PestFx::Str Std(FName In) { return PestFx::Str(TCHAR_TO_UTF8(*In.ToString())); }
 static FString Number(int32 Value) { return FText::AsNumber(Value).ToString(); }
 
-static TSharedRef<STextBlock> Text(const FString& In, const FSlateFontInfo& Font, const FLinearColor& Colour, bool bWrap = false)
+static TSharedRef<STextBlock> Text(const FString& In, const FSlateFontInfo& Face, const FLinearColor& Tint, bool bWrap = false)
 {
-	return SNew(STextBlock).Text(FText::FromString(In)).Font(Font).ColorAndOpacity(Colour).AutoWrapText(bWrap);
+	return SNew(STextBlock).Text(FText::FromString(In)).Font(Face).ColorAndOpacity(Tint).AutoWrapText(bWrap);
 }
 }
 
@@ -84,6 +86,7 @@ void SPestUpgradeBoard::Open(APlayerController* InPlayer)
 	if (!Local || !Local->ViewportClient || PestOpenBoard.IsValid()) return;
 	const TSharedRef<SPestUpgradeBoard> Board = SNew(SPestUpgradeBoard, InPlayer);
 	PestOpenBoard = Board;
+	Board->Viewport = Local->ViewportClient;
 	Local->ViewportClient->AddViewportWidgetContent(Board, 50);
 	InPlayer->SetInputMode(FInputModeUIOnly().SetWidgetToFocus(Board));
 	InPlayer->SetShowMouseCursor(true);
@@ -93,12 +96,17 @@ void SPestUpgradeBoard::Close()
 {
 	const TSharedRef<SWidget> Keep = AsShared();
 	PestOpenBoard.Reset();
-	APlayerController* PC = Player.Get();
-	const ULocalPlayer* Local = PC ? PC->GetLocalPlayer() : nullptr;
-	if (!Local || !Local->ViewportClient) return;
-	Local->ViewportClient->RemoveViewportWidgetContent(Keep);
-	PC->SetInputMode(FInputModeGameOnly());
-	PC->SetShowMouseCursor(false);
+	if (UGameViewportClient* View = Viewport.Get()) View->RemoveViewportWidgetContent(Keep);
+	if (APlayerController* PC = Player.Get())
+	{
+		PC->SetInputMode(FInputModeGameOnly());
+		PC->SetShowMouseCursor(false);
+	}
+}
+
+void SPestUpgradeBoard::CloseAny()
+{
+	if (const TSharedPtr<SPestUpgradeBoard> Board = PestOpenBoard.Pin()) Board->Close();
 }
 
 UPestEffectsSubsystem* SPestUpgradeBoard::Effects() const { return Player.IsValid() ? UPestEffectsSubsystem::Get(Player.Get()) : nullptr; }
@@ -145,6 +153,8 @@ void SPestUpgradeBoard::Construct(const FArguments& InArgs, APlayerController* I
 void SPestUpgradeBoard::Tick(const FGeometry& Geometry, const double Time, const float Delta)
 {
 	SCompoundWidget::Tick(Geometry, Time, Delta);
+	// A rebuild between press and release would swallow the click.
+	if (FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) return;
 	const UPestEffectsSubsystem* Fx = Effects();
 	if (Fx && (Fx->GetVersion() != SeenVersion || Fx->GetCoins() != SeenCoins)) Rebuild();
 }
@@ -165,6 +175,7 @@ void SPestUpgradeBoard::SetTab(int32 NewTab)
 {
 	Tab = NewTab;
 	Selected = NAME_None;
+	Scroll.Reset();
 	Rebuild();
 }
 
@@ -177,6 +188,15 @@ void SPestUpgradeBoard::Select(FName Id)
 void SPestUpgradeBoard::Step(int32 By)
 {
 	if (Order.Num() > 0) Select(Order[(Order.Find(Selected) + By + Order.Num()) % Order.Num()]);
+	if (Scroll.IsValid() && SelectedRow.IsValid()) Scroll->ScrollDescendantIntoView(SelectedRow, false);
+}
+
+TSharedRef<SScrollBox> SPestUpgradeBoard::NewList()
+{
+	const float Offset = Scroll.IsValid() ? Scroll->GetScrollOffset() : 0.f;
+	const TSharedRef<SScrollBox> List = SAssignNew(Scroll, SScrollBox).ScrollBarThickness(FVector2D(8, 8));
+	List->SetScrollOffset(Offset);
+	return List;
 }
 
 void SPestUpgradeBoard::Rebuild()
@@ -220,7 +240,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeTabs()
 	return Row;
 }
 
-TSharedRef<SWidget> SPestUpgradeBoard::MakeRow(FName Id, const FString& Name, int32 Level, int32 Levels, const FString& Right, const FLinearColor& RightColour, bool bLocked)
+TSharedRef<SWidget> SPestUpgradeBoard::MakeRow(FName Id, const FString& Label, int32 Level, int32 Levels, const FString& Right, const FLinearColor& RightColour, bool bLocked)
 {
 	const FLook& Look = FLook::Get();
 	const TSharedRef<SHorizontalBox> Pips = SNew(SHorizontalBox);
@@ -228,13 +248,13 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeRow(FName Id, const FString& Name, in
 		Pips->AddSlot().AutoWidth().Padding(0, 0, 5, 0)
 		[SNew(SBox).WidthOverride(14).HeightOverride(14)[SNew(SImage).Image(I < Level ? &Look.PipOn : &Look.PipOff).ColorAndOpacity(FLinearColor(1, 1, 1, bLocked ? 0.45f : 1.f))]];
 	Order.Add(Id);
-	return SNew(SBox).HeightOverride(41)
+	const TSharedRef<SWidget> Row = SNew(SBox).HeightOverride(41)
 	[
 		SNew(SButton).ButtonStyle(Id == Selected ? &Look.RowOn : &Look.Row).ContentPadding(FMargin(12, 0)).VAlign(VAlign_Center).IsFocusable(false)
 		.OnClicked_Lambda([this, Id] { Select(Id); return FReply::Handled(); })
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Name, Body(26), bLocked ? Faded : Ink)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Label, Body(26), bLocked ? Faded : Ink)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 3, 9, 0)[Pips]
 			+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
 			[
@@ -245,6 +265,8 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeRow(FName Id, const FString& Name, in
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[Text(Right, Strong(26), RightColour)]
 		]
 	];
+	if (Id == Selected) SelectedRow = Row;
+	return Row;
 }
 
 TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeList()
@@ -260,7 +282,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeList()
 	if (Selected.IsNone())
 		for (const PestFx::Upgrade& U : Fx->Catalog().Upgrades) if (U.Area == Area) { Selected = Name(U.Id); break; }
 
-	const TSharedRef<SScrollBox> List = SNew(SScrollBox).ScrollBarThickness(FVector2D(8, 8));
+	const TSharedRef<SScrollBox> List = NewList();
 	for (int32 Tier = 1; Tier <= 5; ++Tier)
 	{
 		bool bHeading = false;
@@ -284,14 +306,14 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeList()
 			const bool bLocked = State == PestFx::Buy::AreaLocked;
 			FString Right = State == PestFx::Buy::MaxLevel ? TEXT("Complete") : bLocked ? FString() : Number(U.Price(Level + 1));
 			if (bPersonal && State != PestFx::Buy::MaxLevel) Right += TEXT(" ") + Str(U.Currency);
-			const FLinearColor Colour = State == PestFx::Buy::MaxLevel ? Green : State == PestFx::Buy::TooExpensive ? Red : Ink;
-			List->AddSlot()[MakeRow(Name(U.Id), Str(U.Name), Level, U.Levels, Right, Colour, bLocked)];
+			const FLinearColor Tint = State == PestFx::Buy::MaxLevel ? Green : State == PestFx::Buy::TooExpensive ? Red : Ink;
+			List->AddSlot()[MakeRow(Name(U.Id), Str(U.Name), Level, U.Levels, Right, Tint, bLocked)];
 		}
 	}
 	return List;
 }
 
-TSharedRef<SWidget> SPestUpgradeBoard::MakeChoice(const FString& Name, const FString& Desc, bool bChosen, FSimpleDelegate OnChoose)
+TSharedRef<SWidget> SPestUpgradeBoard::MakeChoice(const FString& Label, const FString& Desc, bool bChosen, FSimpleDelegate OnChoose)
 {
 	const FLook& Look = FLook::Get();
 	return SNew(SButton).ButtonStyle(bChosen ? &Look.CardOnStyle : &Look.CardStyle).ContentPadding(FMargin(20, 14)).IsFocusable(false)
@@ -301,7 +323,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeChoice(const FString& Name, const FSt
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1)[Text(Name, Title(30), Ink, true)]
+			+ SHorizontalBox::Slot().FillWidth(1)[Text(Label, Title(30), Ink, true)]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(12, 4, 0, 0)[Text(bChosen ? TEXT("Chosen") : TEXT("Choose"), Strong(26), bChosen ? Green : Terracotta)]
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(Desc, Body(26), Ink, true)]
@@ -314,7 +336,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeDetail()
 	const UPestEffectsSubsystem* Fx = Effects();
 	const PestFx::Owner& Team = Fx->GetTeam()->Core;
 	const PestFx::Owner& Mine = Me()->Core;
-	const PestFx::Upgrade* U = Fx->Catalog().Find(Std(Selected));
+	const PestFx::Upgrade* U = Fx->Catalog().Find(Fx->Spell(Selected));
 	if (!U) return SNullWidget::NullWidget;
 	const PestFx::Owner& Who = U->Personal() ? Mine : Team;
 	const int32 Level = Who.Level(U->Id);
@@ -325,9 +347,9 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeDetail()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 20, 0, 0)[Text(Str(U->Desc), Body(32), Ink, true)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 20, 0, 0)[Text(Str(U->Look), Body(26), Chestnut, true)]
 		+ SVerticalBox::Slot().FillHeight(1)[SNew(SSpacer)];
-	const auto Line = [&Page](const FString& In, const FSlateFontInfo& Font, const FLinearColor& Colour)
+	const auto Line = [&Page](const FString& In, const FSlateFontInfo& Face, const FLinearColor& Tint)
 	{
-		Page->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[Text(In, Font, Colour, true)];
+		Page->AddSlot().AutoHeight().Padding(0, 16, 0, 0)[Text(In, Face, Tint, true)];
 	};
 
 	if (State == PestFx::Buy::MaxLevel)
@@ -379,7 +401,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeJobList()
 {
 	const UPestEffectsSubsystem* Fx = Effects();
 	const PestFx::Owner& Mine = Me()->Core;
-	const TSharedRef<SScrollBox> List = SNew(SScrollBox).ScrollBarThickness(FVector2D(8, 8));
+	const TSharedRef<SScrollBox> List = NewList();
 	for (const PestFx::Job& J : Fx->Catalog().Jobs)
 	{
 		const int32 Level = Fx->Rules().JobLevel(J.Id, Mine);
@@ -393,7 +415,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeJobList()
 		{
 			const FName Id = Name(J.Id + ":" + std::to_string(Perk.first));
 			if (Selected.IsNone()) Selected = Id;
-			const auto Picked = Mine.Choices.find(Std(Id));
+			const auto Picked = Mine.Choices.find(J.Id + ":" + std::to_string(Perk.first));
 			const bool bOpen = Level >= Perk.first;
 			const bool bPicked = bOpen && Picked != Mine.Choices.end() && Picked->second >= 0 && Picked->second < static_cast<int>(Perk.second.size());
 			List->AddSlot()[MakeRow(Id, FString::Printf(TEXT("Level %d perk"), Perk.first), 0, 0,
@@ -411,11 +433,11 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeJobDetail()
 	if (!Selected.ToString().Split(TEXT(":"), &JobId, &At)) return SNullWidget::NullWidget;
 	const FName JobName(*JobId);
 	const int32 AtLevel = FCString::Atoi(*At);
-	const PestFx::Job* J = Fx->Catalog().FindJob(Std(JobName));
+	const PestFx::Job* J = Fx->Catalog().FindJob(Fx->Spell(JobName));
 	const auto Perk = J ? J->Perks.find(AtLevel) : std::map<int, std::vector<PestFx::Path>>::const_iterator();
 	if (!J || Perk == J->Perks.end()) return SNullWidget::NullWidget;
 	const bool bOpen = Fx->Rules().JobLevel(J->Id, Mine) >= AtLevel;
-	const auto Picked = Mine.Choices.find(Std(Selected));
+	const auto Picked = Mine.Choices.find(J->Id + ":" + std::to_string(AtLevel));
 
 	const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("%s, level %d"), *JobId, AtLevel), Title(46), Ink, true)]

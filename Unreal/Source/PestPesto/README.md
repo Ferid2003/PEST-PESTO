@@ -12,6 +12,6 @@ One module for all new gameplay code. Existing Blueprints stay and call it.
 
 - Stay in your folder. The build files, `PestPesto.h/.cpp` and the `.uproject` entry have one owner (the upgrades work). Ask there for a new module dependency.
 - Classes start with `UPest`, `APest` or `FPest`. Log with `LogPest` from `"PestPesto.h"`. Mark classes other folders use with `PESTPESTO_API`.
-- Files are compiled in merged batches, so names in the global or an anonymous namespace must be unique across the module.
+- Each file compiles on its own (`bUseUnity = false`), so include what you use.
 - Tunable numbers go in JSON under `Content/Data/`, which is packaged as is, not in code.
 - The server owns state. Only replicate what clients need.
