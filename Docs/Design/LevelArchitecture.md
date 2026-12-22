@@ -14,7 +14,7 @@ Three ideas hold the plan together:
 2. **Work stays short.** No core trip takes more than 30 seconds at walking speed (4.5 m/s), so every farm plot, pen and machine sits within about 135 m of the kitchen. The pantry is the hub: it opens to the kitchen on one side and to the service courtyard (the cortile) on the other, so farm goods never cross the dining room.
 3. **Guests and staff never share a path.** Guests use the lane, the piazzetta, the dining rooms, the terrace and the rooftop. Players use the back door, cortile, farm and animal tracks. They meet only at the tables and the pass.
 
-The drawings in this doc are simple hand-drawn plans and sketches for reference, not final art. All sizes are real-world metres, so they can be used for blockout directly. The PNG files are also in the project folder under `level-architecture/`.
+The drawings in this doc are simple hand-drawn plans and sketches for reference, not final art. All sizes are real-world metres, so they can be used for layout directly. The PNG files are also in the project folder under `level-architecture/`.
 
 What to build first: block out the valley roads, the trattoria shell and the kitchen slots, then the Orto and Parcel 2, and test the walking times before any art pass. The Migration section lists the full order.
 
@@ -648,7 +648,7 @@ The current FarmValley map already has the right pieces: a lane, fields along a 
 
 ### Build order
 
-1. **Blockout:** roads, piazzetta, trattoria shell, kitchen slots K01 to K17, cortile wall, Orto and one parcel, in grey boxes at the sizes in this doc. Walk every route with 1 and 4 players and time it against the walking-time table.
+1. **Layout test:** roads, piazzetta, trattoria shell, kitchen slots K01 to K17, cortile wall, Orto and one parcel, at the sizes in this doc. Plain shapes are for this private test only and never the visible result ([visual quality bar](VisualQuality.md)). Walk every route with 1 and 4 players and time it against the walking-time table.
 2. **Slots and data:** `DT_LevelSlots`, data layers for Parcel 2 and the terrace, and buy-pads reading their position from the slot table.
 3. **Guest flow:** Fermata spawn, piazzetta queue, guest and staff nav areas, table plaques 1 to 6.
 4. **Farm and water:** parcel module with tap, crate and gate; the well; the hose test on one parcel.

@@ -21,7 +21,7 @@ Run `python tools/check_docs.py` before you push. It catches the mechanical miss
 ## Art and assets
 | Change | Update |
 | --- | --- |
-| **Art style** changes (palette, outline, materials, lighting, which areas use it) | `Docs/DECISIONS.md`; `Docs/Design/ArtDirection_SoftInk.md` (or a new style file, and delete the old one); `AGENTS.md` rule 8; `Docs/Agents/asset-artist.md`, `level-terrain.md` and `ui-ux.md` where they name the style; `Docs/RESOURCE_INDEX.md` "Look of..." row; then run `python tools/sync_agents.py` |
+| **Art style** changes (palette, outline, materials, lighting, which areas use it) | `Docs/DECISIONS.md`; `Docs/Design/ArtDirection_SoftInk.md` (or a new style file, and delete the old one); `Docs/Design/VisualQuality.md` if the minimum quality changes; `AGENTS.md` rule 8; `Docs/Agents/asset-artist.md`, `level-terrain.md` and `ui-ux.md` where they name the style; `Docs/RESOURCE_INDEX.md` "Look of..." row; then run `python tools/sync_agents.py` |
 | New or changed 3D asset | Asset folder README and `Art/Blender/ASSET_LIST.md` (or `Animals/README.md`); if imported into Unreal, regenerate `Docs/Generated/CONTENT_INDEX.md` |
 | Third-party file added (texture, sound, rig, model) | `Docs/CREDITS.md` |
 | Asset rigged or animated | Asset README rig notes; the system doc that uses it (Known limits no longer says "unrigged") |

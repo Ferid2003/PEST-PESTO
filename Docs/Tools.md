@@ -27,7 +27,6 @@ Approved 2026-12-20 from a review of a public list of free game-dev resources. L
 | [RenderDoc](https://renderdoc.org/) | GPU performance pass (UE has a RenderDoc plugin) |
 | [Game UI Database](https://www.gameuidatabase.com/), [Interface In Game](https://interfaceingame.com/) | Human reference before designing a new menu |
 | [game-icons.net](https://game-icons.net/) | Placeholder icons (CC BY 3.0: needs a credit) |
-| [Kenney](https://kenney.nl/assets) | Greybox placeholders (CC0) |
 | [glTF-Transform](https://gltf-transform.dev/) | Shrinking GLB exports if the repo grows |
 
 ## Already set up
@@ -36,4 +35,4 @@ Approved 2026-12-20 from a review of a public list of free game-dev resources. L
 - Headless Blender Python (`pip install bpy`) for asset scripts.
 
 ## Not used
-Engine-specific tools for Three.js, Godot or Unity; 2D level and pixel tools; TRELLIS.2 and SkinTokens (need a large GPU); Blockbench and the low-poly asset registries (off-style).
+Engine-specific tools for Three.js, Godot or Unity; 2D level and pixel tools; TRELLIS.2 and SkinTokens (need a large GPU); Blockbench and the low-poly asset registries, including Kenney (off-style, and barred by the [visual quality bar](Design/VisualQuality.md)).

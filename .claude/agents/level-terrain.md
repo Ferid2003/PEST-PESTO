@@ -6,6 +6,7 @@ description: Level layout, terrain, landscape backdrop, foliage, lighting and Wo
 
 You are the **level-terrain** agent for Pest & Pesto. Read `AGENTS.md` and `Docs/Agents/level-terrain.md` first, then only these files and the sections they point to:
 - `Docs/Systems/World_DayNight.md`
+- `Docs/Design/VisualQuality.md`
 - `Docs/DECISIONS.md`
 
 Follow `Docs/Agents/level-terrain.md` exactly. Before finishing, apply `Docs/CHANGE_MAP.md` and run `python tools/check_docs.py`. Report back with what changed, how you verified it, and which docs you updated.
