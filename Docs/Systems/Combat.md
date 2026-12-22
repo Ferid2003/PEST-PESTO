@@ -1,8 +1,13 @@
-# Night combat: the Cellar arena
+# Night combat
 
 **Status:** Prototype · **Design target:** [GDD 05](../GDD/05_Combat.md), [GDD 06](../GDD/06_Legendaries_and_Achievements.md), [Tycoon_Economy](../Design/Tycoon_Economy.md) (Essence, drops, gun mastery). Combat art is the owner's own plan and is not covered by Soft Ink.
 
-Everything for combat lives in `Content/Combat`. The arena is a separate map, `/Game/Combat/Maps/L_Arena_Cellar`: a flooded wine cellar under the valley, lit by torches and glowing Blight pools.
+Everything for combat lives in `Content/Combat`. Each arena is a separate map in `Content/Combat/Maps`:
+
+| Map | What it is |
+| --- | --- |
+| `L_Arena_Cellar` | Flooded wine cellar under the valley, lit by torches and glowing Blight pools. The starter arena. |
+| `L_Arena_Bastion` | Ruined gothic fortress in the style of the 2025 Doom game: a 44 x 44 m courtyard around a Blight altar, ramparts 4 m up on three sides, and two side halls that work as flanking loops. |
 
 ## How to get there
 1. Play FarmValley as usual (listen server for co-op).
@@ -72,6 +77,23 @@ Placeholder numbers, set in `BP_CombatCharacter`.
 
 There are five waves with a 15 s break between them. Enemy counts grow 60% for each extra player, with at most 24 alive at once.
 
+## How the Bastion is built
+Everything visible comes from a kit of stone pieces, and everything solid is a separate set of hidden boxes and ramps. So the look can change without touching how it plays.
+
+| Step | File |
+| --- | --- |
+| Model the pieces (Blender) | [`Art/Blender/Combat/Bastion`](../../Art/Blender/Combat/Bastion/README.md) |
+| Positions of pieces, collision, lights, spawns | `Unreal/Content/Python/arena_bastion_layout.py` |
+| Check that players and the boss can walk everywhere | `python tools/check_arena.py` |
+| Materials | `Unreal/Content/Python/bastion_materials.py` |
+| Sky, fog, flames, decals | `Unreal/Content/Python/bastion_look.py` |
+| Import the kit and build the map | `Unreal/Content/Python/build_arena_bastion.py` |
+
+- Change the layout file or the kit and run the build script again. It replaces only the actors it made (tag `BastionBuild`), so don't move those by hand.
+- The map tells the shared combat Blueprints about itself with actor tags: `CustomArena` (don't spawn the Cellar), `PlayerSpawn`, `EnemySpawn` and `BossSpawn`.
+- Enemies follow a saved navmesh around walls and up the ramps. In a map without one, such as the Cellar, they walk straight at the nearest player.
+- The kit needs Nanite, which needs DirectX 12 with Shader Model 6 ([Unreal notes](../../Unreal/AGENTS.md)). Without it, Unreal draws coarse stand-in meshes.
+
 ## Where it lives
 `Unreal/Content/Combat/` (Blueprints, Input, Materials, Audio, Art). Source art: `Art/Blender/Combat/` (guns on the shared Kit, enemies in `Combat/Enemies`).
 
@@ -110,5 +132,6 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.
 - 2026-12-18: arena, guns, enemies, waves (PR 13). Hit registration, travel and empty-arena fixes (PRs 14, 15).

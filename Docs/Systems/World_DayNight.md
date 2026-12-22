@@ -8,6 +8,7 @@
 | FarmValley | `/Game/Farm/Maps/FarmValley` | Main day map today (farm, trattoria, pens, gate) |
 | FarmTest | `/Game/Farm/Maps/FarmTest` | Crop test bed |
 | L_Arena_Cellar | `/Game/Combat/Maps/L_Arena_Cellar` | Night arena, see [Combat](Combat.md) |
+| L_Arena_Bastion | `/Game/Combat/Maps/L_Arena_Bastion` | Second night arena, see [Combat](Combat.md) |
 | LookDev (legacy) | `Content/Shots/...` | Old camera studies built by `Content/Python/pp_editor.py`; not part of the game |
 
 Play setting: 2 players, listen server (Play > Number of Players, up to 4).
