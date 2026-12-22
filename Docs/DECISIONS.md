@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-31 | 2026-12-22 | Restaurant | The restaurant becomes a detailed simulator: guests come in, order from the menu, are served and pay, and players cook food and drinks by hand from the farm's crops. The builder decides the details and asks for feedback at the end. New systems like this may be C++. Design: [Kitchen_Service](Design/Kitchen_Service.md). | Active |
 | D-30 | 2026-12-22 | Tech | The project targets DirectX 12 with Shader Model 6, so Nanite draws dense models at full detail. PCs without DirectX 12 can't run the game. | Active |
 | D-29 | 2026-12-22 | Art | **No blocky visuals.** Nothing the player sees is built from plain polygons: no bare engine shapes, no untextured or flat-coloured low-poly forms. The look has to be worth Unreal's performance cost. Applies to every level, prop, weapon, character and effect, and to every agent. How to meet it: [Visual quality bar](Design/VisualQuality.md). | Active |
 | D-28 | 2026-12-22 | World | Work builds on the latest valley world (`L_Valley` with its terrain, rocks and vegetation). A portal in that world leads to the combat arena; no separate stand-in world. | Active |

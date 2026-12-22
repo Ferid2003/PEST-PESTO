@@ -8,7 +8,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Movement, input, interaction, inventory, HUD | [Systems/Player_Inventory](Systems/Player_Inventory.md) | `Content/Farm/Blueprints` (`BP_Farmer`, `BPC_Inventory`, `BP_FarmHUD`), `Content/Farm/Input` |
 | Crops, plots, buying fields | [Systems/Farm](Systems/Farm.md) | `BP_FarmPlot`, `BP_FieldSection`, `Content/Farm/Crops` |
 | Animal pens and products | [Systems/Animals](Systems/Animals.md) | `BP_AnimalPen`, `Content/Animals` |
-| Cooking, customers, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | `BP_CookStation`, `BP_Customer`, `BP_Restaurant`, `BP_ServingPass` |
+| Cooking, drinks, guests, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | C++ in `Unreal/Source/PestPesto/Restaurant`, data in `Content/Data/restaurant_data.json`, map setup in `Content/Python/setup_restaurant.py` |
 | Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |
 | Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
 | Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
@@ -22,7 +22,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Which agent should do a task | [Agents/ROUTING](Agents/ROUTING.md) (`/route` in Claude Code) |
 | Game overview, pillars, the day | [GDD.md](GDD.md) |
 | Farm and animal design | [GDD/02](GDD/02_Farm_and_Animals.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "farming design" |
-| Restaurant and kitchen design | [GDD/03](GDD/03_Kitchen_and_Restaurant.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |
+| Restaurant and kitchen design | [Design/Kitchen_Service](Design/Kitchen_Service.md), short version in [GDD/03](GDD/03_Kitchen_and_Restaurant.md); staff and decoration in [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |
 | Currencies, rarity, buy-pads, power-ups, player upgrades | [Design/Tycoon_Economy](Design/Tycoon_Economy.md) (open the heading you need) |
 | Combat design | [GDD/05](GDD/05_Combat.md), [GDD/06](GDD/06_Legendaries_and_Achievements.md) |
 | Valley layout, coordinates, building sizes, kitchen stations K01 to K17 | [Design/LevelArchitecture](Design/LevelArchitecture.md) (open the heading you need) |
