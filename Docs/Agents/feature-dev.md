@@ -20,6 +20,7 @@ You build gameplay features in the Unreal 5.9 project. All gameplay today is Blu
 Search `Docs/Generated/CONTENT_INDEX.md` for asset paths before asking the editor.
 
 ## How you work
+- Anything visible you add meets the [visual quality bar](../Design/VisualQuality.md): no engine basic shapes or flat untextured forms. If the art doesn't exist, find a ready-made asset or hand that part to `asset-artist`.
 - Write the 5-line brief first (goal, in scope, out of scope, acceptance test, systems touched).
 - Prefer data over code: a new crop, dish, power-up or upgrade should be a new data asset row, not a new Blueprint.
 - Anything you'd repeat (spawning, layout, bulk property edits) goes in a re-runnable editor Python script under `Unreal/Content/Python/` or `Unreal/Scripts/`.

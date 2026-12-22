@@ -44,7 +44,7 @@ Treat the index as the baseline, not a cage. Don't read whole long docs; open th
 5. **One editor session at a time** on the owner's PC (Unreal MCP at `http://127.0.0.1:8000/mcp`). Stop Play before recompiling Blueprints. Save after every scripted step.
 6. **Repeatable work is a script**: editor Python under `Unreal/Content/Python/` or `Unreal/Scripts/`, Blender Python under `Art/Blender/Scripts/`.
 7. **Assets:** check existing content and [`Docs/Tools.md`](Docs/Tools.md) before modeling from scratch. Log third-party files in `Docs/CREDITS.md`.
-8. **Look:** farm, restaurant and kitchen follow [Soft Ink](Docs/Design/ArtDirection_SoftInk.md). Combat art is outside Soft Ink. Backgrounds have no ink line.
+8. **Look:** farm, restaurant and kitchen follow [Soft Ink](Docs/Design/ArtDirection_SoftInk.md). Combat art is outside Soft Ink. Backgrounds have no ink line. **Never build anything the player sees from plain polygons, engine basic shapes or flat untextured low-poly forms**: meet the [visual quality bar](Docs/Design/VisualQuality.md).
 9. **Research** about other games stays outside the repo; only our own design goes in `Docs/`.
 10. **Git:** branch per feature, one PR per feature or bug batch, describe how it was tested. Regenerate the content index after content changes: `python tools/gen_content_index.py`. List the CHANGE_MAP rows you hit in the PR description.
 

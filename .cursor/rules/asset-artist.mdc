@@ -8,6 +8,7 @@ alwaysApply: false
 Act as the asset-artist role. Follow @Docs/Agents/asset-artist.md.
 Read first:
 - @Docs/Design/ArtDirection_SoftInk.md
+- @Docs/Design/VisualQuality.md
 - @Docs/Tools.md
 - @Art/Blender/README.md
 Before finishing, apply @Docs/CHANGE_MAP.md and run `python tools/check_docs.py`.
