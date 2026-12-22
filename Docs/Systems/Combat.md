@@ -10,11 +10,14 @@ Everything for combat lives in `Content/Combat`. Each arena is a separate map in
 | `L_Arena_Bastion` | Ruined gothic fortress in the style of the 2025 Doom game: a 44 x 44 m courtyard around a Blight altar, ramparts 4 m up on three sides, and two side halls that work as flanking loops. |
 
 ## How to get there
-1. Play FarmValley as usual (listen server for co-op).
-2. At night, walk to the **Arena Gate** and press **E**. The whole team travels to the arena.
-3. You can also open `L_Arena_Cellar` directly and press Play to test combat alone.
+Pressing **E** at a gate takes the whole team to an arena. Use a listen server for co-op.
 
-When the night ends, by victory or by defeat, everyone returns to FarmValley automatically.
+| From | Gate | Arena |
+| --- | --- | --- |
+| `L_Valley` | Portal in the ruined chapel, ahead of the start point. Always open, because this map has no clock yet. | Bastion |
+| `FarmValley` | **Arena Gate** west of the pens, at night | Cellar |
+
+You can also open an arena map directly and press Play to test combat alone. When the night ends, by victory or by defeat, everyone returns to the map they came from.
 
 ## Controls
 | Key | Action |
@@ -46,6 +49,7 @@ The target is a snappy, Apex-like feel (see [GDD 05](../GDD/05_Combat.md)).
 - **Accuracy:** aimed shots are close to exact. Hip fire spreads, more so while moving or firing continuously.
 - **Responsiveness:** a click just before a gun is ready is kept for 0.1 s and fires as soon as it can. Firing out of a sprint takes 0.2 s and swapping guns 0.35 s. The fire rate does not depend on the frame rate.
 - **Moving parts:** reloads move the real cylinder, magazine, bolt, barrels, shells, battery and charger. The Maw and the Heron also cycle between shots.
+- **Ammo colour:** the ammo number goes from blue to orange to red as the magazine empties.
 - **Hit markers** appear after the server confirms the hit: white for body, yellow for a weak spot, blue for armour, a blue hexagon when armour breaks, red for a kill. Damage from one burst adds up in one number.
 
 The shooter sees the shot at once. The server decides hits, damage and ammo, and refuses shots that come faster than the gun allows or during a reload.
@@ -94,6 +98,9 @@ Everything visible comes from a kit of stone pieces, and everything solid is a s
 - Enemies follow a saved navmesh around walls and up the ramps. In a map without one, such as the Cellar, they walk straight at the nearest player.
 - The kit needs Nanite, which needs DirectX 12 with Shader Model 6 ([Unreal notes](../../Unreal/AGENTS.md)). Without it, Unreal draws coarse stand-in meshes.
 
+## The valley portal
+`BP_ValleyGate` is a child of `BP_ArenaGate` with a turning green surface in a stone arch. `Unreal/Content/Python/valley_arena_gate.py` makes its materials and places the arch, steps, gate and four start points in `L_Valley` (tag `ArenaPortal`). It leaves the rest of the valley alone. `L_Valley` is not in this repo, so run the script on a copy of that map.
+
 ## Where it lives
 `Unreal/Content/Combat/` (Blueprints, Input, Materials, Audio, Art). Source art: `Art/Blender/Combat/` (guns on the shared Kit, enemies in `Combat/Enemies`).
 
@@ -122,16 +129,23 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
   - fire rate, ammo, reloads and every hit marker type;
   - the server refusing shots that are too fast or during a reload.
 - For gunplay changes, test at 60 FPS and again at about 20 FPS (`t.MaxFPS 20`), and check the markers on the joining player's screen. Pictures: `Art/Renders/CombatGunplay/`.
-- Not yet checked: gunplay over a real internet connection.
-- Not yet checked by hand: a full five-wave victory, opening the Night Chest on the farm, and reviving.
+- Checked on 2026-12-22 with a scripted player, solo and with a host plus one joining player on the same PC: `L_Valley`, the portal, five waves in the Bastion, victory, and the return to `L_Valley`. The script refilled health, and removed enemies left after 40 s and the Tyrant after 75 s.
+- In the same session: from FarmValley to the Cellar and back, with the run ended by command during wave 1.
+- Frame time at 1920 x 1080 on the owner's PC: about 18 ms in Bastion fights on Medium, 22 ms on High.
+- Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, a defeat after starting from `L_Valley`, and opening the Night Chest on the farm.
 
 ## Known limits
+- Waves can stutter: single freezes of up to 0.9 s, cause not known yet.
+- `L_Valley` has no Night Chest. The reward of a night started there is saved, but the victory text still points to the farm.
+- The portal and the Blight crystals glow green. [GDD 01](../GDD/01_World_and_Coop.md) describes a violet glow; the owner has not chosen yet.
+- The victory banner is cut off in small windows (960 x 540).
 - All four guns are carried at once. The GDD's two-slot loadout is not in yet.
 - The Heron has no pierce or charge shot yet.
 - The Cellar arena is built from engine shapes with the combat materials, so it does not meet the [visual quality bar](../Design/VisualQuality.md) yet.
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-22: portal from `L_Valley` to the Bastion and back, ammo colour.
 - 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.
 - 2026-12-18: arena, guns, enemies, waves (PR 13). Hit registration, travel and empty-arena fixes (PRs 14, 15).
