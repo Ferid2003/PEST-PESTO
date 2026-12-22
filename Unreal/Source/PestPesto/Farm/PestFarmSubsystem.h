@@ -2,6 +2,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
 #include "Farm/PestFarmTypes.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "PestFarmSubsystem.generated.h"

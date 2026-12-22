@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
 #include "Components/ActorComponent.h"
 #include "PestFarmMachineComponent.generated.h"
 
