@@ -1,7 +1,7 @@
 """Combat guns: import the moving gun parts and set up their components on BP_CombatCharacter.
 
 Re-runnable. Stop Play first, then run one step at a time in the editor:
-    import combat_gun_parts as g; g.import_parts(); g.setup_components(); g.setup_input()
+    import combat_gun_parts as g; g.import_parts(); g.setup_components()
 Source meshes come from Scripts/export_gun_parts.py. The animation lives in BP_CombatCharacter.UpdateViewModel.
 """
 import unreal
@@ -10,7 +10,6 @@ SRC = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "
 GUNS = "/Game/Combat/Art/Guns"
 DEST = GUNS + "/Parts"
 BP = "/Game/Combat/Blueprints/BP_CombatCharacter"
-INPUT = "/Game/Combat/Input"
 PARTS = {
     "Warden": ["Body", "Cylinder"], "Hornet": ["Body", "Mag", "Bolt"], "Maw": ["Body", "Barrels", "Shells"],
     "MawBasilisk": ["Body", "Barrels", "Shells"], "Heron": ["Body", "Battery", "Charger"],
@@ -98,24 +97,5 @@ def setup_components():
         SDL.get_object_for_blueprint(SDL.get_data(handles()[name]), bp).set_editor_property("static_mesh", unreal.load_asset(f"{DEST}/{mesh}"))
     for name, (parent, mesh, pivot) in COMPONENTS.items():
         comp(name, parent, unreal.StaticMeshComponent, pivot, 0.0, mesh)
-    # Slot 5, the automatic rifle. The model is added when the pack is imported.
-    comp("W4", "ViewModel", unreal.SceneComponent, (26, 13, -21))
-    comp("W4_Model", "W4", unreal.StaticMeshComponent)
-    comp("M4", "W4", unreal.SceneComponent, (45, 0, 3))
     EAL.save_loaded_asset(bp, only_if_is_dirty=False)
-    return sorted(k for k in handles() if k[:2] in ("W4", "M4") or k[:1] == "P")
-
-
-def setup_input():
-    path = f"{INPUT}/IA_CWeap5"
-    if not EAL.does_asset_exist(path):
-        EAL.duplicate_asset(f"{INPUT}/IA_CWeap4", path)
-        EAL.save_asset(path, only_if_is_dirty=False)
-    ia, imc = unreal.load_asset(path), unreal.load_asset(f"{INPUT}/IMC_Combat")
-    maps = lambda: imc.get_editor_property("default_key_mappings").get_editor_property("mappings")
-    if not any(m.action == ia for m in maps()):
-        key = unreal.Key()
-        key.import_text("Five")
-        imc.map_key(ia, key)
-        EAL.save_loaded_asset(imc, only_if_is_dirty=False)
-    return [f"{m.key.export_text()} {m.action.get_name()} {[type(x).__name__ for x in m.modifiers]}" for m in maps()]
+    return sorted(k for k in handles() if k[:1] == "P")
