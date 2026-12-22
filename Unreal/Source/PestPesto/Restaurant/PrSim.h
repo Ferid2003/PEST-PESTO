@@ -198,6 +198,10 @@ namespace pr
 		bool Open(std::string& Why);
 		/** Ends the day once the last guest left: ages food, rolls tomorrow and returns the report. */
 		bool EndDay();
+		/** A day without service: the night passes, food ages, and there is no report. */
+		void SkipDay();
+		/** Someone closed early: no new guests, the seated ones stay. */
+		void LastCall() { if (bOpen) { clock = clock < data.cfg.lastOrders ? data.cfg.lastOrders : clock; } }
 		bool IsOpen() const { return bOpen; }
 		bool IsServiceOver() const;
 		float Clock() const { return clock; }
@@ -357,6 +361,7 @@ namespace pr
 		bool MakeOne(Stock& Left, int Item, int Depth) const;
 		Party* Find(int Id);
 		int RollEvent();
+		void Overnight();
 		void AddReputation(int Amount);
 	};
 }

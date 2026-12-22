@@ -21,6 +21,8 @@ namespace pr
 		int keepDays = 1;
 		/** Served cold, so it never loses heat. */
 		bool bCold = false;
+		/** A farm machine can use it too, so it only goes into the pantry from the hand, not with the whole bag. */
+		bool bFromHand = false;
 		/** Index into Data::dishes or Data::drinks for those kinds. */
 		int def = -1;
 	};

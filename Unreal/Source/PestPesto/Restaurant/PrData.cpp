@@ -87,6 +87,7 @@ namespace pr
 			Def.tier = Node["tier"].I(1);
 			Def.keepDays = Node["keep"].I(1);
 			Def.bCold = Node["cold"].B();
+			Def.bFromHand = Node["fromHand"].B();
 			items.push_back(Def);
 		}
 		// Dishes and drinks are items too, so hands, pass and tickets share one id space.

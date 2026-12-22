@@ -122,6 +122,33 @@ namespace pr
 
 	bool Sim::IsServiceOver() const { return bOpen && clock >= data.cfg.lastOrders && parties.empty(); }
 
+	/** Clears the shelf, ages the stock and turns the page of the calendar. */
+	void Sim::Overnight()
+	{
+		for (const Tub& Entry : shelf) { today.compost += Entry.count; }
+		shelf.clear();
+		for (Batch& Entry : pantry) { ++Entry.age; }
+		for (size_t Index = mise.size(); Index-- > 0;)
+		{
+			Tub& Entry = mise[Index];
+			++Entry.age;
+			const int Keep = data.items[Entry.item].keepDays;
+			if (Entry.age > Keep) { Entry.quality -= 25.f; }
+			if (Entry.age > Keep + 1) { today.compost += Entry.count; mise.erase(mise.begin() + static_cast<long>(Index)); }
+		}
+
+		++day;
+		dayEvent = nextEvent;
+		nextEvent = RollEvent();
+		clock = data.cfg.open - 1.f;
+	}
+
+	void Sim::SkipDay()
+	{
+		if (bOpen) { return; }
+		Overnight();
+	}
+
 	bool Sim::EndDay()
 	{
 		if (!bOpen || !parties.empty()) { return false; }
@@ -142,22 +169,7 @@ namespace pr
 			for (const Plate& Entry : Carried) { ++today.compost; if (data.items[Entry.item].kind == ItemKind::Dish) { ++dirtyPlates; } }
 			Carried.clear();
 		}
-		for (const Tub& Entry : shelf) { today.compost += Entry.count; }
-		shelf.clear();
-		for (Batch& Entry : pantry) { ++Entry.age; }
-		for (size_t Index = mise.size(); Index-- > 0;)
-		{
-			Tub& Entry = mise[Index];
-			++Entry.age;
-			const int Keep = data.items[Entry.item].keepDays;
-			if (Entry.age > Keep) { Entry.quality -= 25.f; }
-			if (Entry.age > Keep + 1) { today.compost += Entry.count; mise.erase(mise.begin() + static_cast<long>(Index)); }
-		}
-
-		++day;
-		dayEvent = nextEvent;
-		nextEvent = RollEvent();
-		clock = data.cfg.open - 1.f;
+		Overnight();
 		if (!data.dayEvents.empty()) { today.tomorrow = data.dayEvents[dayEvent].name + ". " + data.dayEvents[dayEvent].desc; }
 		lastReport = today;
 		Raise("Restaurant.DayEnded", -1, lastReport.Stars());
@@ -241,7 +253,8 @@ namespace pr
 		}
 		const GuestDef& Def = data.guests[Type];
 		const float GoldenChance = std::max(0.f, host.Add("Dining.GoldenGuestChance", -1));
-		SpawnParty(Type, std::min(4, rng.Range(Def.partyMin, Def.partyMax) + (Def.partyMax > 1 ? Event.party : 0)), rng.Unit() < GoldenChance);
+		const int Extra = static_cast<int>(host.Add("Dining.PartySize", -1));
+		SpawnParty(Type, std::min(4 + Extra, rng.Range(Def.partyMin, Def.partyMax + (Def.partyMax > 2 ? Extra : 0)) + (Def.partyMax > 1 ? Event.party : 0)), rng.Unit() < GoldenChance);
 	}
 
 	int Sim::SpawnParty(int Type, int Size, bool bGolden, int Regular)

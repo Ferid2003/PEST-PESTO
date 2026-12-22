@@ -12,7 +12,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CORE = ROOT / "Unreal/Source/PestPesto/Restaurant"
-FONTS = ROOT / "Unreal/Content/UI/Fonts"
+FONTS = ROOT / "Unreal/Content/Data/Fonts"
 
 PAGE = """<!DOCTYPE html><meta charset=utf-8><style>%s body{margin:0}canvas{display:block}</style><canvas id=c width=1920 height=1080></canvas><script>
 const SCREENS=[],BACK={%s};const c=document.getElementById('c').getContext('2d');
@@ -42,7 +42,7 @@ def main():
         calls = subprocess.run([str(program), str(ROOT / "Unreal/Content/Data/restaurant_data.json")], check=True,
                                capture_output=True, text=True).stdout
         faces = "".join(f"@font-face{{font-family:{name};src:url({data_url(FONTS / file, 'font/ttf')})}}" for name, file in
-                        [("Title", "AlegreyaSC-Bold.ttf"), ("Body", "AlegreyaSans-Medium.ttf"), ("Bold", "AlegreyaSans-ExtraBold.ttf")])
+                        [("Title", "YoungSerif-Regular.ttf"), ("Body", "AlegreyaSans-Medium.ttf"), ("Bold", "AlegreyaSans-ExtraBold.ttf")])
         backs = ",".join(f"{key}:'{data_url(path, 'image/png')}'" for key, path in zip(("kitchen", "dining"), sys.argv[2:4]))
         page = folder / "page.html"
         page.write_text(PAGE % (faces, backs, calls), encoding="utf-8")

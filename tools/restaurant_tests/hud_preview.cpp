@@ -67,8 +67,8 @@ int main(int, char** Args)
 	{ // Recipe list
 		HudView V = Service();
 		V.panel = HudPanel::Recipes; V.panelTitle = "Cutting board"; V.panelNote = "Prep goes into the tubs and keeps until tomorrow.";
-		V.recipes = { { "Slice tomatoes", "1 Tomato", 2, true, 3, true }, { "Chop tomatoes", "2 Tomato", 4, true, 0, true }, { "Chop soffritto", "1 Onion, 1 Carrot", 4, true, 5, false },
-			{ "Chop garden vegetables", "1 Cabbage, 1 Carrot", 4, true, 0, false }, { "Wash and tear salad", "needs Lettuce", 3, false, 0, false }, { "Dice pumpkin", "1 Pumpkin", 4, true, 0, false } };
+		V.recipes = { { "Slice tomatoes", "1 Tomato", "", 2, true, 3, true }, { "Chop tomatoes", "2 Tomato", "", 4, true, 0, true }, { "Chop soffritto", "1 Onion, 1 Carrot", "", 4, true, 5, false },
+			{ "Chop garden vegetables", "1 Cabbage, 1 Carrot", "", 4, true, 0, false }, { "Wash and tear salad", "needs Lettuce", "", 3, false, 0, false }, { "Dice pumpkin", "1 Pumpkin", "", 4, true, 0, false } };
 		V.selected = 1; V.keys = { { "Wheel", "Choose" }, { "E", "Start" }, { "Esc", "Close" } };
 		Emit("2_recipes", V, "kitchen");
 	}
