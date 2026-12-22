@@ -1,7 +1,9 @@
-// Reads variables of Blueprint classes that C++ doesn't know, such as the player's Health.
+// Reads variables and calls functions of Blueprint classes that C++ doesn't know, such as the player's Health.
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PestPesto.h"
+#include "UObject/Class.h"
 #include "UObject/UnrealType.h"
 
 namespace PestReflect
@@ -18,5 +20,15 @@ namespace PestReflect
 	{
 		const FBoolProperty* P = From ? CastField<FBoolProperty>(From->GetClass()->FindPropertyByName(Name)) : nullptr;
 		return P && P->GetPropertyValue_InContainer(From);
+	}
+
+	/** Args is a plain struct laid out like the function's parameters. A missing function is fine: that Blueprint doesn't care. */
+	template <class T>
+	void Call(UObject* On, FName Name, T Args)
+	{
+		UFunction* F = On ? On->FindFunction(Name) : nullptr;
+		if (!F) return;
+		if (F->ParmsSize != sizeof(T)) { UE_LOG(LogPest, Error, TEXT("%s.%s has other parameters than the C++ code expects"), *On->GetName(), *Name.ToString()); return; }
+		On->ProcessEvent(F, &Args);
 	}
 }

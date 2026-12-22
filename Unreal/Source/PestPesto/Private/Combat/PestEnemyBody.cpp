@@ -20,6 +20,11 @@
 
 namespace PestEnemyBody
 {
+	struct FStrikeArgs { AActor* Player; double Damage; };
+	struct FShootArgs { FVector From, Direction; double Damage; };
+	struct FSummonArgs { int32 Count; };
+	struct FCueArgs { FName Cue; };
+
 	static const TCHAR* ActNames[] = {TEXT("None"), TEXT("Bite"), TEXT("Leap"), TEXT("Spit"), TEXT("Charge"), TEXT("Cleave"), TEXT("Slam"), TEXT("Summon"), TEXT("Traverse"), TEXT("Stagger")};
 	static_assert(UE_ARRAY_COUNT(ActNames) == size_t(pest::Act::Count));
 
@@ -77,6 +82,8 @@ void UPestEnemyBody::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) 
 	DOREPLIFETIME(UPestEnemyBody, Focus);
 	DOREPLIFETIME(UPestEnemyBody, bDead);
 }
+
+void UPestEnemyBody::Cue(const FString& Name) const { PestReflect::Call(Owner, TEXT("BodyCue"), PestEnemyBody::FCueArgs{FName(*Name)}); }
 
 double UPestEnemyBody::ServerNow() const
 {
@@ -175,13 +182,17 @@ void UPestEnemyBody::SetUpSkin()
 	Materials.Reset();
 	for (int32 i = 0; i < Skin->GetNumMaterials(); ++i) Materials.Add(Skin->CreateAndSetMaterialInstanceDynamic(i));
 
-	TArray<UStaticMeshComponent*> Old;
+	// The first version's static model and its weak spots step aside.
+	TArray<USceneComponent*> Old;
 	Owner->GetComponents(Old);
-	for (UStaticMeshComponent* Part : Old)
+	for (USceneComponent* Part : Old)
 	{
-		Part->SetVisibility(false);
-		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Part->ComponentTags.Remove(TEXT("Weak"));
+		if (UStaticMeshComponent* Model = Cast<UStaticMeshComponent>(Part))
+		{
+			Model->SetVisibility(false);
+			Model->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
 	}
 
 	auto InBone = [this](FName Bone, const FVector& FromFeet, FVector& Out)
@@ -196,9 +207,8 @@ void UPestEnemyBody::SetUpSkin()
 		FVector At;
 		if (!InBone(Spot.Bone, Spot.Centre, At)) continue;
 		// The Blueprint's IsWeakSpot looks for this tag and reads the radius from the scale.
-		UStaticMeshComponent* Marker = NewObject<UStaticMeshComponent>(Owner);
+		USceneComponent* Marker = NewObject<USceneComponent>(Owner);
 		Marker->ComponentTags.Add(TEXT("Weak"));
-		Marker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Marker->SetUsingAbsoluteScale(true);
 		Marker->SetupAttachment(Skin, Spot.Bone);
 		Marker->RegisterComponent();
@@ -381,7 +391,7 @@ void UPestEnemyBody::OnActive(const pest::ActData& Data)
 		break;
 	}
 	case pest::Act::Spit: Fire(Data); break;
-	case pest::Act::Summon: OnSummon.Broadcast(PestEnemyExtras().SummonCount); break;
+	case pest::Act::Summon: PestReflect::Call(Owner, TEXT("BodySummon"), PestEnemyBody::FSummonArgs{PestEnemyExtras().SummonCount}); break;
 	default: break;
 	}
 }
@@ -423,7 +433,7 @@ void UPestEnemyBody::Strike(const pest::ActData& Data)
 		if (!Squad->GetProbe().clear(ToPest(Feet + Chest), ToPest(ToUE(P.In.pos) + Chest))) continue;
 		Struck.Add(P.Pawn);
 		if (bContact) Owner->GetCapsuleComponent()->IgnoreActorWhenMoving(Player, true);      // knock past them instead of stopping dead
-		OnStrike.Broadcast(Player, float(Data.damage));
+		PestReflect::Call(Owner, TEXT("BodyStrike"), PestEnemyBody::FStrikeArgs{Player, Data.damage});
 	}
 }
 
@@ -435,7 +445,7 @@ void UPestEnemyBody::Fire(const pest::ActData& Data)
 	for (int32 i = 0; i < Shots; ++i)
 	{
 		const float Side = (i - (Shots - 1) * 0.5f) * PestEnemyExtras().TyrantSpread;
-		OnShoot.Broadcast(From, Aim.RotateAngleAxis(Side, FVector::UpVector) * Data.speed, float(Data.damage), float(Data.reach));
+		PestReflect::Call(Owner, TEXT("BodyShoot"), PestEnemyBody::FShootArgs{From, Aim.RotateAngleAxis(Side, FVector::UpVector), Data.damage});
 	}
 }
 
@@ -620,7 +630,7 @@ void UPestEnemyBody::VisualTick(float DeltaTime)
 	FPestAnimFrame& Frame = Anim->Frame;
 	if (Frame.LookBones.IsEmpty())
 	{
-		for (const FName Bone : Look->LookBones) Frame.LookBones.Add(Bone);
+		for (const FName& Bone : Look->LookBones) Frame.LookBones.Add(Bone);
 		Frame.Pelvis = Look->Pelvis;
 		Frame.Forward = FRotator(0, SkinYaw, 0).UnrotateVector(FVector::ForwardVector);
 		Frame.Right = FRotator(0, SkinYaw, 0).UnrotateVector(FVector::RightVector);

@@ -129,3 +129,16 @@ def broodtyrant():
 
 
 ALL = {"Gnawling": gnawling, "Husk": husk, "Sporemaw": sporemaw, "BroodTyrant": broodtyrant}
+
+# What the game needs to know about each skeleton. Positions in metres like the sculpts: X forward, Y left, Z up.
+# look: bones that turn to the player, chest to head. tilt: the body follows slopes. weak: (bone, centre, radius).
+FACTS = {
+    "Gnawling": dict(look=["neck", "head"], tilt=True, muzzle=("head", (0.62, 0, .40)),
+                     weak=[("spine_01", (-0.12, 0, .58), .13), ("spine_01", (-0.25, 0, .55), .08), ("head", (0.47, 0, .485), .06)]),
+    "Husk": dict(look=["spine_03", "neck", "head"], tilt=False, muzzle=("head", (0.80, 0, 1.75)), weak=[("spine_02", (0.19, -.07, 1.37), .16), ("head", (0.60, 0, 1.87), .10)]),
+    "Sporemaw": dict(look=["neck_01", "neck_02", "head"], tilt=True, muzzle=("head", (1.15, 0, 1.56)),
+                     weak=[("sack", (-0.18, 0, 1.00), .36), ("head", (0.95, .19, 1.745), .07), ("head", (0.95, -.19, 1.745), .07), ("head", (1.05, 0, 1.60), .13)]),
+    "BroodTyrant": dict(look=["neck", "head"], tilt=True, muzzle=("head", (1.75, 0, 1.95)),
+                        weak=[("spine_02", (0.80, 0, 1.60), .34), ("spine_02", (-0.18, .55, 2.22), .15), ("spine_02", (-0.15, -.58, 2.18), .15), ("spine_01", (-0.54, .53, 1.96), .15), ("spine_01", (-0.56, -.53, 2.05), .17),
+                              ("pelvis", (-0.87, .45, 1.78), .14), ("pelvis", (-0.90, -.45, 1.77), .13), ("head", (1.35, .20, 2.40), .13), ("head", (1.35, -.20, 2.40), .13)]),
+}

@@ -12,7 +12,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix
 
-HERE = Path(__file__).resolve().parent; ROOT = HERE.parent; SRC = Path(os.environ.get("MONSTERS", ROOT)); FPS = 30
+HERE = Path(__file__).resolve().parent; ROOT = HERE.parent; CM = 100.0; SRC = Path(os.environ.get("MONSTERS", ROOT)); FPS = 30
 sys.path[:0] = [str(HERE), str(ROOT/"Source")]
 import motion, skeletons, solve
 
@@ -43,13 +43,13 @@ def skeleton(name, rig, mesh, F, apart=()):
     m = mesh.modifiers.new("Armature", 'ARMATURE'); m.object = o; mesh.parent = o; return o, V, W
 
 
-def bake(arm, rig, name, clip, length, loop, scale=None):
-    """Write one clip as an action of plain rotation, location and scale keys."""
+def bake(arm, rig, name, clip, length, loop, scale=None, unit=1.0):
+    """Write one clip as an action of plain rotation, location and scale keys. unit: size of the armature against the rig, 100 on export."""
     n = max(2, int(round(length*FPS))); act = bpy.data.actions.new(f"A_{name}_{clip[0]}"); arm.animation_data_create(); arm.animation_data.action = act; rest = {b.name: b.matrix_local.copy() for b in arm.data.bones}; last = {}
     for f in range(n + 1):
-        t = length*((f % n) if loop else f)/n; D = rig.solve(**clip[1](t))
+        t = length*((f % n) if loop else f)/n; D = {b: Matrix.Translation(m.translation*(unit - 1)) @ m for b, m in ((b, Matrix(q.tolist())) for b, q in rig.solve(**clip[1](t)).items())}
         for bn, (par, _, _) in rig.bones.items():
-            pb = arm.pose.bones[bn]; M = Matrix(D[bn].tolist()) @ rest[bn]; L = rest[bn].inverted() @ (rest[par] @ (Matrix(D[par].tolist()) @ rest[par]).inverted() @ M if par else M)
+            pb = arm.pose.bones[bn]; M = D[bn] @ rest[bn]; L = rest[bn].inverted() @ (rest[par] @ (D[par] @ rest[par]).inverted() @ M if par else M)
             loc, q, _ = L.decompose(); q = q if bn not in last or last[bn].dot(q) >= 0 else -q; last[bn] = q
             pb.rotation_mode = 'QUATERNION'; pb.location, pb.rotation_quaternion = loc, q; pb.keyframe_insert("location", frame=f); pb.keyframe_insert("rotation_quaternion", frame=f)
             if scale and bn in scale:
@@ -113,13 +113,17 @@ def main():
             me = mesh.data; E = np.empty(len(me.edges)*2, np.int32); me.edges.foreach_get("vertices", E); stretch(name, rig, V, W, E.reshape(-1, 2), clips); continue
         if mode:
             film(name, arm, rig, clips, [c for c in a[a.index(mode) + 1:] if c in clips] or list(clips), mode == "--sheet", (360, 300) if mode == "--sheet" else (600, 460)); continue
-        out = ROOT/name; (out/"Anims").mkdir(parents=True, exist_ok=True); fbx(out/f"SK_Enemy_{name}.fbx", [arm, mesh], False); sc = bpy.context.scene; sc.render.fps = FPS
+        # Unreal wants centimetres. Scaling the data itself keeps every bone at scale 1.
+        out = Path(os.environ.get("OUT", ROOT))/name; (out/"Anims").mkdir(parents=True, exist_ok=True); sc = bpy.context.scene; sc.render.fps = FPS; sc.unit_settings.scale_length = 1/CM; mesh.data.transform(Matrix.Scale(CM, 4)); arm.data.transform(Matrix.Scale(CM, 4))
+        fbx(out/f"SK_Enemy_{name}.fbx", [arm, mesh], False)
         for c, spec in clips.items():
-            clear(arm); act, n = bake(arm, rig, name, (c, spec[1]), spec[0], spec[2], spec[3] if len(spec) > 3 else None); sc.frame_start, sc.frame_end = 0, n; fbx(out/"Anims"/f"A_{name}_{c}.fbx", [arm], True)
+            clear(arm); act, n = bake(arm, rig, name, (c, spec[1]), spec[0], spec[2], spec[3] if len(spec) > 3 else None, CM); sc.frame_start, sc.frame_end = 0, n; fbx(out/"Anims"/f"A_{name}_{c}.fbx", [arm], True)
         clear(arm); bpy.ops.wm.save_as_mainfile(filepath=str(out/f"SK_Enemy_{name}.blend"), compress=True)
-        report[name] = dict(bones=len(rig.bones), clips={c: dict(seconds=s[0], loop=s[2], speed_cm_s=round(motion.SPEED[name].get(c, 0)*100)) for c, s in clips.items()}); print(name, report[name])
+        f = skeletons.FACTS[name]; ue = lambda p: [round(p[0]*CM, 1), round(-p[1]*CM, 1), round(p[2]*CM, 1)]
+        report[name] = dict(bones=len(rig.bones), clips={c: dict(seconds=s[0], loop=s[2], speed=round(motion.SPEED[name].get(c, 0)*CM)) for c, s in clips.items()}, legs=[leg["chain"][:3] for leg in rig.legs.values()], look=f["look"], tilt=f["tilt"],
+                            muzzle=dict(bone=f["muzzle"][0], centre=ue(f["muzzle"][1])), weak=[dict(bone=b, centre=ue(p), radius=round(r*CM, 1)) for b, p, r in f["weak"]]); print(name, len(clips), "clips")
     if report:
-        p = HERE/"clips.json"; old = json.loads(p.read_text()) if p.exists() else {}; p.write_text(json.dumps(old | report, indent=1, sort_keys=True) + "\n")
+        p = HERE/"rigs.json"; old = json.loads(p.read_text()) if p.exists() else {}; p.write_text(json.dumps(old | report, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":

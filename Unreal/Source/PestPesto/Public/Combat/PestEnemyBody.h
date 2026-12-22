@@ -31,11 +31,6 @@ struct FPestEnemyAction
 	UPROPERTY() FVector_NetQuantize To = FVector::ZeroVector;
 };
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPestEnemyStrike, AActor*, Player, float, Damage);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPestEnemyShoot, FVector, From, FVector, Velocity, float, Damage, float, Radius);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPestEnemySummon, int32, Count);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPestEnemyCue, FName, Cue);
-
 UCLASS(ClassGroup = (Pest), meta = (BlueprintSpawnableComponent))
 class PESTPESTO_API UPestEnemyBody : public UActorComponent
 {
@@ -63,15 +58,6 @@ public:
 	/** False when this kind has no rigged look yet. The Blueprint then keeps its static model. */
 	UFUNCTION(BlueprintPure, Category = "Pest|Enemies")
 	bool HasRig() const { return Look != nullptr; }
-
-	/** Server: a player was hit. The Blueprint applies the damage. */
-	UPROPERTY(BlueprintAssignable, Category = "Pest|Enemies") FPestEnemyStrike OnStrike;
-	/** Server: fire one projectile. */
-	UPROPERTY(BlueprintAssignable, Category = "Pest|Enemies") FPestEnemyShoot OnShoot;
-	/** Server: call in minions. */
-	UPROPERTY(BlueprintAssignable, Category = "Pest|Enemies") FPestEnemySummon OnSummon;
-	/** Every machine, for sound and dust: Step, Windup.<Act>, Act.<Act>, Land, Death. */
-	UPROPERTY(BlueprintAssignable, Category = "Pest|Enemies") FPestEnemyCue OnCue;
 
 	// For UPestTacticsSubsystem.
 	pest::AgentIn Report() const;
@@ -139,7 +125,7 @@ private:
 	void Play(FPestAnimFrame& Frame, FName Name, double Time, bool bLoop, float Fade) const;
 	void PlantFeet(float DeltaTime, FPestAnimFrame& Frame, bool bPlant) const;
 	void AimHead(float DeltaTime, FPestAnimFrame& Frame, float Amount) const;
-	void Cue(const FString& Name) const { OnCue.Broadcast(FName(*Name)); }
+	void Cue(const FString& Name) const;
 	double ServerNow() const;
 	double Since(double Start) const;
 };

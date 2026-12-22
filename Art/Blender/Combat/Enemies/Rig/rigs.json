@@ -1,0 +1,111 @@
+{
+ "Gnawling": {
+  "bones": 26,
+  "clips": {
+   "Bite": {
+    "loop": false,
+    "seconds": 0.85,
+    "speed": 0
+   },
+   "Climb": {
+    "loop": true,
+    "seconds": 0.3,
+    "speed": 0
+   },
+   "Death": {
+    "loop": false,
+    "seconds": 1.0,
+    "speed": 0
+   },
+   "Idle": {
+    "loop": true,
+    "seconds": 2.4,
+    "speed": 0
+   },
+   "Leap": {
+    "loop": false,
+    "seconds": 1.52,
+    "speed": 0
+   },
+   "Run": {
+    "loop": true,
+    "seconds": 0.36,
+    "speed": 620
+   },
+   "Stagger": {
+    "loop": false,
+    "seconds": 0.7,
+    "speed": 0
+   },
+   "Walk": {
+    "loop": true,
+    "seconds": 0.52,
+    "speed": 220
+   }
+  },
+  "legs": [
+   [
+    "arm_l",
+    "fore_l",
+    "hand_l"
+   ],
+   [
+    "thigh_l",
+    "shin_l",
+    "foot_l"
+   ],
+   [
+    "arm_r",
+    "fore_r",
+    "hand_r"
+   ],
+   [
+    "thigh_r",
+    "shin_r",
+    "foot_r"
+   ]
+  ],
+  "look": [
+   "neck",
+   "head"
+  ],
+  "muzzle": {
+   "bone": "head",
+   "centre": [
+    62.0,
+    0.0,
+    40.0
+   ]
+  },
+  "tilt": true,
+  "weak": [
+   {
+    "bone": "spine_01",
+    "centre": [
+     -12.0,
+     0.0,
+     58.0
+    ],
+    "radius": 13.0
+   },
+   {
+    "bone": "spine_01",
+    "centre": [
+     -25.0,
+     0.0,
+     55.0
+    ],
+    "radius": 8.0
+   },
+   {
+    "bone": "head",
+    "centre": [
+     47.0,
+     0.0,
+     48.5
+    ],
+    "radius": 6.0
+   }
+  ]
+ }
+}
