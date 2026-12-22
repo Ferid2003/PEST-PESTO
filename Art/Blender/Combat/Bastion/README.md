@@ -20,7 +20,7 @@ The build writes `Export/SM_BA_*.fbx` (metres, fronts facing -y) and `Export/rep
 Previews are Blender renders with stand-in procedural stone, not Unreal screenshots.
 
 ## Valley chapel
-`Source/valley_chapel.py` builds the ruined chapel around the portal in `L_Valley`: `SM_VC_Podium`, `Front`, `WestWall`, `EastWall`, `BackWall`, `BellTower` and `Debris`, 1.45 million triangles in all. The pieces share one origin, the middle of the chapel floor (plan x 68, y 64), so they need no placement work. Hidden collision boxes are in `COLLISION` in the same file. It has one extra slot, `M_BA_Leaf`, for the ivy. In Unreal the stone takes the pale valley limestone and the roof tiles (`Slate`) take terracotta.
+`Source/valley_chapel.py` builds the ruined chapel around the portal in `L_Valley`: `SM_VC_Podium`, `Front`, `WestWall`, `EastWall`, `BackWall`, `BellTower` and `Debris`, 1.45 million triangles in all. The pieces share one origin, the middle of the chapel floor (plan x 68, y 64), so they need no placement work. Hidden collision boxes are in `COLLISION` in the same file. The build writes the ivy as separate files (`SM_VC_FrontIvy` and so on, slot `M_BA_Leaf`), because Nanite would merge loose leaves into a few big triangles. In Unreal the stone takes the pale valley limestone and the roof tiles (`Slate`) take terracotta. `Unreal/Content/Python/valley_chapel_build.py` imports and places everything.
 
 ![The chapel from the front](Previews/chapel_front.jpg)
 ![The chapel from the south-west](Previews/chapel_side.jpg)

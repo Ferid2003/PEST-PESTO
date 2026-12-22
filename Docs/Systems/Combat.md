@@ -99,7 +99,7 @@ Everything visible comes from a kit of stone pieces, and everything solid is a s
 - The kit needs Nanite, which needs DirectX 12 with Shader Model 6 ([Unreal notes](../../Unreal/AGENTS.md)). Without it, Unreal draws coarse stand-in meshes.
 
 ## The valley portal
-`BP_ValleyGate` is a child of `BP_ArenaGate` with a turning green surface in a stone arch. `Unreal/Content/Python/valley_arena_gate.py` makes its materials and places the arch, steps, gate and four start points in `L_Valley` (tag `ArenaPortal`). It leaves the rest of the valley alone. `L_Valley` is not in this repo, so run the script on a copy of that map.
+`BP_ValleyGate` is a child of `BP_ArenaGate` with a turning green surface in a stone arch. `Unreal/Content/Python/valley_arena_gate.py` makes its materials and places the arch, steps, gate and four start points in `L_Valley` (tag `ArenaPortal`). `valley_chapel_build.py` places the ruined chapel around it (tag `ValleyChapel`): stone by stone from `Art/Blender/Combat/Bastion/Source/valley_chapel.py`, with hidden collision boxes. It hides the valley's old block chapel, moves one tree out of the view and plants grass along the walls. `restore()` brings the old chapel back. `L_Valley` is not in this repo, so run both scripts on a copy of that map.
 
 ## Where it lives
 `Unreal/Content/Combat/` (Blueprints, Input, Materials, Audio, Art). Source art: `Art/Blender/Combat/` (guns on the shared Kit, enemies in `Combat/Enemies`).
@@ -130,10 +130,11 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
   - the server refusing shots that are too fast or during a reload.
 - For gunplay changes, test at 60 FPS and again at about 20 FPS (`t.MaxFPS 20`), and check the markers on the joining player's screen. Pictures: `Art/Renders/CombatGunplay/`.
 - Checked on 2026-12-22 with a scripted player, solo and with a host plus one joining player on the same PC: `L_Valley`, the portal, five waves in the Bastion, victory, and the return to `L_Valley`. The script refilled health, and removed enemies left after 40 s and the Tyrant after 75 s.
+- Checked solo with the new chapel: walking from a start point up the steps and round the arch, travel to the Bastion, defeat, and the return to `L_Valley`.
 - In the same session: from FarmValley to the Cellar and back, with the run ended by command during wave 1.
 - Frame time at 1920 x 1080 on the owner's PC, average in Bastion fights: 14 to 16 ms on Medium, 19 ms on High. The graphics card is the limit: 13 to 15 ms on Medium, over the 12 ms budget.
 - When measuring frame time, don't take screenshots and keep the test script light: both add long stalls of their own. Watch the PC's heat too.
-- Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, a defeat after starting from `L_Valley`, and opening the Night Chest on the farm.
+- Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, two players in the new chapel, and opening the Night Chest on the farm.
 
 ## Known limits
 - A few frames in a five-wave run take 50 to 90 ms. Not traced yet.
@@ -146,7 +147,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
-- 2026-12-22: portal from `L_Valley` to the Bastion and back, ammo colour.
+- 2026-12-22: portal from `L_Valley` to the Bastion and back, in a new ruined chapel. Ammo colour.
 - 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.
 - 2026-12-18: arena, guns, enemies, waves (PR 13). Hit registration, travel and empty-arena fixes (PRs 14, 15).
