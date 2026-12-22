@@ -188,7 +188,7 @@ namespace pr
 		{
 			const float X = 1580.f;
 			Card(P, X, 20.f, 308.f, View.bOpen ? 128.f : 104.f);
-			P.Text(X + 16.f, 27.f, View.bOpen ? Clock(View.clock) : "Morning prep", 30.f, Face::Title, Ink, Align::Left, 0.f);
+			P.Text(X + 16.f, 27.f, View.bOpen ? Clock(View.clock) : "Prep time", 30.f, Face::Title, Ink, Align::Left, 0.f);
 			P.Text(X + 292.f, 34.f, "Day " + Num(View.day), 20.f, Face::Body, InkSoft, Align::Right, 0.f);
 			P.Text(X + 16.f, 66.f, View.bLastOrders ? "Last orders" : View.event, 20.f, Face::Bold, View.bLastOrders ? Red : Terracotta, Align::Left, 276.f);
 			if (View.bOpen)
@@ -213,21 +213,24 @@ namespace pr
 			}
 		}
 
+		/** The hotbar owns everything below. */
+		constexpr float PromptBottom = 930.f;
+
 		static void DrawPrompt(Painter& P, const HudView& View)
 		{
 			if (View.promptTitle.empty()) { return; }
 			const float Width = std::max({ 260.f, KeysWidth(View.keys) + 48.f, 13.f * static_cast<float>(View.promptTitle.size()) + 48.f, 9.4f * static_cast<float>(View.promptNote.size()) + 48.f });
 			const float Height = 50.f + (View.promptNote.empty() ? 0.f : 26.f) + (View.keys.empty() ? 0.f : 42.f);
 			const float X = 960.f - Width * .5f;
-			float Y = 1000.f - Height;
+			float Y = PromptBottom - Height;
 			Card(P, X, Y, Width, Height, 18.f);
 			P.Text(960.f, Y + 9.f, View.promptTitle, 27.f, Face::Title, Ink, Align::Center, Width - 32.f);
 			Y += 45.f;
 			if (!View.promptNote.empty()) { P.Text(960.f, Y - 2.f, View.promptNote, 19.f, Face::Body, InkSoft, Align::Center, Width - 32.f); Y += 26.f; }
 			if (View.hold >= 0.f)
 			{
-				P.Box(X + 24.f, 1000.f - 12.f, Width - 48.f, 6.f, 3.f, Hex(0x3A2418, .16f), None, 0.f);
-				P.Box(X + 24.f, 1000.f - 12.f, std::max(6.f, (Width - 48.f) * Limit(View.hold, 0.f, 1.f)), 6.f, 3.f, Terracotta, None, 0.f);
+				P.Box(X + 24.f, PromptBottom - 12.f, Width - 48.f, 6.f, 3.f, Hex(0x3A2418, .16f), None, 0.f);
+				P.Box(X + 24.f, PromptBottom - 12.f, std::max(6.f, (Width - 48.f) * Limit(View.hold, 0.f, 1.f)), 6.f, 3.f, Terracotta, None, 0.f);
 			}
 			if (!View.keys.empty()) { KeyRow(P, 960.f, Y + 3.f, View.keys, Ink); }
 		}
@@ -352,7 +355,7 @@ namespace pr
 			const SkillGame& Game = *View.game;
 			const float X = 960.f;
 			const bool bPlating = Game.kind == SkillKind::Plating;
-			const float Y = bPlating ? 500.f : 640.f;
+			const float Y = bPlating ? 450.f : 640.f;
 			const float Width = bPlating ? 720.f : 560.f;
 			const float Height = bPlating ? 480.f : 250.f;
 			Card(P, X - Width * .5f, Y, Width, Height, 22.f);
