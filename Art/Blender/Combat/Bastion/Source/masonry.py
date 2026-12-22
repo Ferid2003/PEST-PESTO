@@ -92,6 +92,8 @@ class Mesh:
         if not count:
             return
         grid, quads = _TEMPLATES[detail]
+        if mat == "Trim":            # dressed stone: crisp arrises, broken here and there
+            bevel, wear = bevel * 0.5, wear * 0.7
         r = np.minimum(bevel, halves.min(axis=1) * 0.6)[:, None]
         r = r * self.rng.uniform(0.7, 1.4, (count, 1))
         r = np.minimum(r, halves.min(axis=1, keepdims=True) * 0.8)
@@ -111,7 +113,7 @@ class Mesh:
         flat = (p + centres[:, None, :]).reshape(-1, 3)
         seed = int(self.rng.integers(1000))
         push = np.stack([noise(flat, 2.3, seed + k) + 0.6 * noise(flat, 6.1, seed + k + 9) for k in range(3)], 1)
-        chips = np.clip(noise(flat, 3.7, seed + 5) - 0.35, 0, 1)[:, None] * corner.repeat(count, 0).reshape(-1, 1)
+        chips = np.clip(noise(flat, 3.7, seed + 5) - (0.25 if mat == "Trim" else 0.35), 0, 1)[:, None] * corner.repeat(count, 0).reshape(-1, 1)
         towards = -p.reshape(-1, 3)
         flat = flat + push * wear + towards * chips * 0.16
         k = len(grid)

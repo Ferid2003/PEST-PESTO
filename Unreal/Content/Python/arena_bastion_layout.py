@@ -95,7 +95,7 @@ WALLS = ("WallA", "WallB", "WallA", "WallC", "WallB", "WallA", "WallC", "WallB",
 def tiles(xs, ys, z=0.0):
     for x in xs:
         for y in ys:
-            place(_rng.choice(("FloorA", "FloorA", "FloorB")), x, y, z, _rng.choice((0, 90, 180, 270)))
+            place(_rng.choice(("FloorA", "FloorA", "FloorB", "FloorC")), x, y, z, _rng.choice((0, 90, 180, 270)))
 
 
 # --- Ground -----------------------------------------------------------------
@@ -118,15 +118,26 @@ wall("Wall_North", "x", HALF, -24, 24, WALL_H)
 wall("Wall_South", "x", -HALF, -24, 24, WALL_H, [(-4, 4, 6.0)])
 wall("Wall_West", "y", -HALF, -HALF, HALF, WALL_H, side_doors)
 wall("Wall_East", "y", HALF, -HALF, HALF, WALL_H, side_doors)
+RUINS = {("N", -16), ("S", 16), ("W", -12)}    # collapsed bays that open the view; still closed by hidden walls
+
+
+def court_wall(side, mesh, c, x, y, yaw):
+    """One 4 m wall module with its merlon. Every third merlon or so is broken."""
+    ruin = (side, c) in RUINS
+    place("WallRuin" if ruin else mesh, x, y, yaw=yaw)
+    if not ruin:
+        out = math.radians(yaw)
+        place(_rng.choice(("Merlon", "Merlon", "MerlonBroken")), x - 0.3 * math.sin(out), y + 0.3 * math.cos(out), WALL_H, yaw)
+
+
 for i, c in enumerate(GRID):
-    place(WALLS[i], c, HALF)
+    court_wall("N", WALLS[i], c, c, HALF, 0)
     if abs(c) > 6:
-        place(WALLS[-i], c, -HALF, yaw=180)
-    for s in (-1, 1):
-        place("DoorWall" if c in DOORS else WALLS[(i + 3) % 11], s * HALF, c, yaw=-90 * s)
-        place("Merlon", s * (HALF + 0.3), c, WALL_H, -90 * s)
-    place("Merlon", c, HALF + 0.3, WALL_H)
-    place("Merlon", c, -HALF - 0.3, WALL_H, 180)
+        court_wall("S", WALLS[-i], c, c, -HALF, 180)
+    else:
+        place("Merlon", c, -HALF - 0.3, WALL_H, 180)
+    for side, s in (("W", -1), ("E", 1)):
+        court_wall(side, "DoorWall" if c in DOORS else WALLS[(i + 3) % 11], c, s * HALF, c, -90 * s)
 place("GateWall", 0, -HALF, yaw=180)
 place("GateWall", 0, -HALF - WALL_T)
 
@@ -225,6 +236,12 @@ for s in (-1, 1):
     place("BlightCluster", s * 5, 17, WALK_Z, 90 * s)
     light(f"Pedestal_{'W' if s < 0 else 'E'}_Glow", s * 5, 16.4, WALK_Z + 1.6, "blight", 800, 5.5)
 
+# A sealed door instead of a blank wall at the top.
+place("SealedDoor", 0, HALF, WALK_Z)
+light("SealedDoor_Glow", 0, HALF - 1.3, WALK_Z + 2.4, "rune", 900, 7)
+for s in (-1, 1):
+    block(f"SealedDoor_{'W' if s < 0 else 'E'}", s * 2.5, HALF - 0.2, 0.9, 0.4, WALK_Z, WALK_Z + 3)
+
 # Stepped side walls. The piece grows to its left, so x is the east face of each.
 for name, x, y0 in (("GrandW", -4, 8), ("GrandE", 4.5, 8), ("RampW", -INNER + 0.5, -16), ("RampE", INNER, -16)):
     place("StairCheek", x, y0 + 5, yaw=90)
@@ -259,7 +276,9 @@ for s in (-1, 1):
 
     # Debris and growths against the walls, clear of the running lanes.
     place("RubblePile", s * 20.4, -20.4, yaw=30 * s)
-    place("RubblePile", s * 9.5, -21, yaw=110, scale=0.7)
+    block(f"Statue_{tag}", s * 9.7, -20.6, 2.6, 2.6, 0, 7)
+    place("Statue", s * 9.7, -20.6, yaw=180)
+    place("RubblePile", s * 12.6, -21.2, yaw=110, scale=0.7)
     place("BlightCluster", s * 21, -18.6, yaw=75 * s)
     place("BlightCluster", s * 16.8, -21.2, yaw=10)
     place("BlightCluster", s * 21.2, 21.2, yaw=130)
@@ -277,8 +296,19 @@ for s in (-1, 1):
 for sx in (-1, 1):
     for sy in (-1, 1):
         place("Tower", sx * 27, sy * 27)
+    place("Statue", sx * 18.7, 28.5, 5, scale=2.6)       # colossi beside the keep
 place("Keep", 0, 27)
 light("Keep_Glow", 0, 25, 20, "rune", 6000, 22)
+
+# --- The land beyond: a fortress five times the size, and cliffs all round -------
+FAR = 60.0                                    # pieces further out than this never cast shadows
+place("Keep", -176, 68, -20, yaw=69, scale=5)
+for mesh, x, y, yaw, scale in (
+        ("CragRidge", 62, 195, 12, 1.0), ("CragSpire", -62, 215, 0, 1.1),
+        ("CragRidge", 200, 40, 96, 1.2), ("CragSpire", 150, -78, 40, 0.95),
+        ("CragRidge", -20, -205, 178, 1.2), ("CragSpire", 98, -165, 200, 0.9),
+        ("CragSpire", -150, -62, 120, 0.8), ("CragRidge", -290, -20, 95, 1.3)):
+    place(mesh, x, y, -10, yaw, scale)
 
 # --- Gameplay points: (x, y, floor z) -------------------------------------------
 player_starts = [(-3, -32, 0), (3, -32, 0), (-3, -28, 0), (3, -28, 0)]   # facing north

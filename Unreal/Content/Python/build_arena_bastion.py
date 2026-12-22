@@ -139,6 +139,8 @@ def _build_kit():
         comp.set_static_mesh(mesh)
         if item["mesh"] == "SM_BA_VaultBay":
             comp.set_material(0, unreal.load_asset(f"{look.ROOT}/MI_BA_Vault"))   # world mapping, the curved UVs stretch
+        if max(abs(v) for v in item["pos"][:2]) > layout.FAR:
+            comp.set_cast_shadow(False)
         comp.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
         comp.set_collision_profile_name("NoCollision")
         comp.set_editor_property("can_ever_affect_navigation", False)
