@@ -47,7 +47,7 @@ In Unreal, 2 players on a listen server:
 4. Travel to the arena and back, then stop and play again. Levels, Tips and effects are kept.
 
 ## Known limits
-- To do in the editor: compile the module, call `Notify("Day.Started")` from `BP_DayNight`, tag the farm and kitchen zones, add `EffectName`, `UseStyle` and `UseSeconds` to `PDA_Item`, make the consumable items, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
+- To do in the editor: compile the module, call `Notify("Day.Started")` from `BP_DayNight` only in maps without an `APestRestaurant` (the restaurant sends it once per new day), tag the farm zone (`setup_restaurant.py` places the kitchen one), add `EffectName`, `UseStyle` and `UseSeconds` to `PDA_Item`, make the consumable items, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
 - The bank is saved by the farm save and upgrades by this one. A crash between the two can lose or refund a purchase.
 - The looks described for each upgrade have no art yet.
 - Relics, zones, buy-pads and gun mastery from the Tycoon design are not part of this.
