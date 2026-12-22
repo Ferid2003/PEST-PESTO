@@ -29,6 +29,7 @@ class Map
 public:
 	static constexpr double Step = 125;          // node spacing
 	static constexpr double StepUp = 45;         // the tallest kerb a body walks over
+	static constexpr size_t MaxNodes = 8000;     // stops the flood if a level leaks into open country
 
 	void begin(const World& world, const std::vector<Vec>& seeds);
 	// Does up to `budget` nodes of work. Returns true when the map is finished.

@@ -69,7 +69,7 @@ private:
 		bool token = false;
 		double tokenUntil = 0;
 		Act act = Act::None;
-		double actTime = 0;
+		double actTime = 0, actRate = 1;
 		bool hit = false;
 		Vec actFrom, actTo;
 		int linkFrom = -1, linkTo = -1;

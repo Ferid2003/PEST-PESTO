@@ -7,6 +7,8 @@
 
 namespace pest
 {
+inline constexpr double Pi = 3.14159265358979323846;
+
 struct Vec
 {
 	double x = 0, y = 0, z = 0;
@@ -23,7 +25,7 @@ struct Vec
 inline double dist(const Vec& a, const Vec& b) { return (a - b).len(); }
 inline double dist2d(const Vec& a, const Vec& b) { return (a - b).len2d(); }
 inline double clamp(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
-inline double wrapAngle(double a) { while (a > M_PI) a -= 2 * M_PI; while (a < -M_PI) a += 2 * M_PI; return a; }
+inline double wrapAngle(double a) { while (a > Pi) a -= 2 * Pi; while (a < -Pi) a += 2 * Pi; return a; }
 
 enum class Kind : uint8_t { Gnawling, Sporemaw, Husk, Tyrant, Count };
 
@@ -52,6 +54,9 @@ struct KindData
 
 const KindData& kindData(Kind k);
 const ActData& actData(Kind k, Act a);
+// For loading tuned numbers from a file. Change them only before a fight starts.
+KindData& editKind(Kind k);
+ActData& editAct(Kind k, Act a);
 
 struct PlayerIn
 {
@@ -83,6 +88,7 @@ struct AgentOut
 	Vec look;                // point to face
 	Act act = Act::None;
 	double actTime = 0;      // seconds since the action started
+	double actRate = 1;      // below 1 on a tall ledge, where the climb takes longer
 	bool hitNow = false;     // true on the one update where the action lands or fires
 	Vec actFrom, actTo;      // leap, charge, traverse and spit end points
 	bool token = false;      // allowed to attack now
@@ -99,5 +105,7 @@ public:
 	virtual bool fits(const Vec& floor, double radius, double height) const = 0;
 	// Nothing solid between two points?
 	virtual bool clear(const Vec& a, const Vec& b) const = 0;
+	// Could a body pass between them? The same thing, unless the level has barriers that bodies hit and sight does not.
+	virtual bool passable(const Vec& a, const Vec& b) const { return clear(a, b); }
 };
 }

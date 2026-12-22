@@ -6,9 +6,9 @@ namespace pest
 {
 static const Vec Eye{0, 0, 160};
 
-const KindData& kindData(Kind k)
+KindData& editKind(Kind k)
 {
-	static const KindData data[] = {
+	static KindData data[] = {
 		//  radius height walk run  turn drop climb ring        dodges
 		{38, 100, 220, 620, 9.0, 650, 480, 480, 780, true},        // Gnawling
 		{60, 200, 170, 330, 5.0, 480, 0, 1000, 1900, true},        // Sporemaw
@@ -17,35 +17,41 @@ const KindData& kindData(Kind k)
 	};
 	return data[size_t(k)];
 }
+const KindData& kindData(Kind k) { return editKind(k); }
 
-const ActData& actData(Kind k, Act a)
+struct ActTable
 {
-	static const ActData none{};
-	//                         windup active recover cool  min   max  dmg  speed reach
-	static const ActData bite{0.28, 0.12, 0.45, 1.2, 0, 170, 8, 0, 130};
-	static const ActData leap{0.42, 0.55, 0.55, 3.5, 300, 850, 12, 1150, 130};
-	static const ActData spit{0.65, 0.05, 0.60, 2.4, 500, 2400, 14, 1700, 160};
-	static const ActData spray{0.80, 0.05, 0.80, 5.0, 700, 2600, 18, 1700, 220};
-	static const ActData cleave{0.55, 0.15, 0.70, 1.6, 0, 260, 25, 0, 200};
-	static const ActData charge{0.80, 1.40, 0.90, 8.0, 500, 1800, 35, 1050, 150};
-	static const ActData slam{0.75, 0.10, 0.90, 5.0, 0, 380, 30, 0, 420};
-	static const ActData summon{1.20, 0.10, 0.80, 14.0, 0, 99999, 0, 0, 0};
-	static const ActData traverse{0.12, 0.45, 0.12, 0.3, 0, 0, 0, 0, 0};
-	static const ActData stagger{0.0, 0.0, 0.70, 3.0, 0, 0, 0, 0, 0};
-	switch (a)
+	ActData of[size_t(Kind::Count)][size_t(Act::Count)];
+	ActTable()
 	{
-	case Act::Bite: return k == Kind::Gnawling || k == Kind::Sporemaw ? bite : none;
-	case Act::Leap: return k == Kind::Gnawling ? leap : none;
-	case Act::Spit: return k == Kind::Sporemaw ? spit : k == Kind::Tyrant ? spray : none;
-	case Act::Cleave: return k == Kind::Husk || k == Kind::Tyrant ? cleave : none;
-	case Act::Charge: return k == Kind::Husk || k == Kind::Tyrant ? charge : none;
-	case Act::Slam: return k == Kind::Husk || k == Kind::Tyrant ? slam : none;
-	case Act::Summon: return k == Kind::Tyrant ? summon : none;
-	case Act::Traverse: return traverse;
-	case Act::Stagger: return stagger;
-	default: return none;
+		//                   windup active recover cool  min   max  dmg  speed reach
+		const ActData bite{0.28, 0.12, 0.45, 1.2, 0, 170, 8, 0, 130};
+		const ActData leap{0.42, 0.55, 0.55, 3.5, 300, 850, 12, 1150, 130};
+		const ActData spit{0.65, 0.05, 0.60, 2.4, 500, 2400, 14, 1700, 160};
+		const ActData spray{0.80, 0.05, 0.80, 5.0, 700, 2600, 18, 1700, 220};
+		const ActData cleave{0.55, 0.15, 0.70, 1.6, 0, 260, 25, 0, 200};
+		const ActData charge{0.80, 1.40, 0.90, 8.0, 500, 1800, 35, 1050, 150};
+		const ActData slam{0.75, 0.10, 0.90, 5.0, 0, 380, 30, 0, 420};
+		const ActData summon{1.20, 0.10, 0.80, 14.0, 0, 99999, 0, 0, 0};
+		auto set = [this](Kind k, Act a, const ActData& d) { of[size_t(k)][size_t(a)] = d; };
+		set(Kind::Gnawling, Act::Bite, bite); set(Kind::Gnawling, Act::Leap, leap);
+		set(Kind::Sporemaw, Act::Bite, bite); set(Kind::Sporemaw, Act::Spit, spit);
+		for (Kind k : {Kind::Husk, Kind::Tyrant}) { set(k, Act::Cleave, cleave); set(k, Act::Charge, charge); set(k, Act::Slam, slam); }
+		set(Kind::Tyrant, Act::Spit, spray); set(Kind::Tyrant, Act::Summon, summon);
+		for (size_t k = 0; k < size_t(Kind::Count); ++k)
+		{
+			// Heavy bodies need a moment to get up after a drop.
+			set(Kind(k), Act::Traverse, {0.12, 0.45, k == 0 ? 0.12 : 0.45, 0.3, 0, 0, 0, 0, 0});
+			set(Kind(k), Act::Stagger, {0.0, 0.0, 0.70, 3.0, 0, 0, 0, 0, 0});
+		}
 	}
+};
+ActData& editAct(Kind k, Act a)
+{
+	static ActTable table;
+	return table.of[size_t(k)][size_t(a)];
 }
+const ActData& actData(Kind k, Act a) { return editAct(k, a); }
 
 static bool isRanged(Kind k) { return k == Kind::Sporemaw; }
 static bool isHeavy(Kind k) { return k == Kind::Husk || k == Kind::Tyrant; }
@@ -237,12 +243,12 @@ void Brain::assignRoles()
 				for (size_t i = 0; i < open.size(); ++i)
 				{
 					const Vec d = open[i]->in.pos - p->known;
-					const double ahead = d.flat().unit().dot(heading), far = d.len();
-					double c = far;
-					if (r == Role::CutOff) c = far * 0.3 - 1500 * ahead;               // already in front of the runner
+					const double ahead = d.flat().unit().dot(heading), away = d.len();
+					double c = away;
+					if (r == Role::CutOff) c = away * 0.3 - 1500 * ahead;               // already in front of the runner
 					if (r == Role::Escort && tank) c = dist(open[i]->in.pos, tank->in.pos);
-					if (r == Role::Ambush) c = -far;                                   // the ones still far away can hide
-					if (r == Role::Flank) c = far * 0.5 + 800 * d.flat().unit().dot(p->knownAim.flat().unit());
+					if (r == Role::Ambush) c = -away;                                   // the ones still far away can hide
+					if (r == Role::Flank) c = away * 0.5 + 800 * d.flat().unit().dot(p->knownAim.flat().unit());
 					if (c < best) { best = c; pick = i; }
 				}
 				Agent* a = open[pick];
@@ -261,10 +267,10 @@ void Brain::assignRoles()
 		for (Agent* a : pool) if (a->target == p->in.id && a->role != Role::Shoot) ring.push_back(a);
 		if (ring.empty()) continue;
 		std::sort(ring.begin(), ring.end(), [&](Agent* a, Agent* b) { return bearing(p->known, a->in.pos) < bearing(p->known, b->in.pos); });
-		const double gap = 2 * M_PI / double(ring.size());
+		const double gap = 2 * Pi / double(ring.size());
 		double shift = 0;                                  // rotate the slots to fit where they already are
-		for (size_t i = 0; i < ring.size(); ++i) shift += wrapAngle(bearing(p->known, ring[i]->in.pos) - (-M_PI + gap * double(i))) / double(ring.size());
-		for (size_t i = 0; i < ring.size(); ++i) ring[i]->slot = wrapAngle(-M_PI + gap * double(i) + shift);
+		for (size_t i = 0; i < ring.size(); ++i) shift += wrapAngle(bearing(p->known, ring[i]->in.pos) - (-Pi + gap * double(i))) / double(ring.size());
+		for (size_t i = 0; i < ring.size(); ++i) ring[i]->slot = wrapAngle(-Pi + gap * double(i) + shift);
 	}
 }
 
@@ -321,7 +327,7 @@ double Brain::score(const Agent& a, const Player& p, int n, const std::vector<fl
 	const Node& node = map.nodes[n];
 	if (node.room + 1 < k.radius || !std::isfinite(reach[n])) return -1e18;
 	const Vec d = node.pos - p.known;
-	const double far = d.len();
+	const double away = d.len();
 	const bool unseen = hidden(p, n);
 	const Vec aim = p.knownAim.flat().unit(), side = d.flat().unit();
 	double s = -reach[n] * 0.35 - danger[n] * 120;
@@ -332,19 +338,19 @@ double Brain::score(const Agent& a, const Player& p, int n, const std::vector<fl
 	{
 		// Near means near on foot. A spot one storey below the player is far away, even right under their feet.
 		const double walk = std::isfinite(p.toMe[n]) ? p.toMe[n] : 4000;
-		s -= clamp(walk - far * 1.4, 0, 3000) * 0.7;
+		s -= clamp(walk - away * 1.4, 0, 3000) * 0.7;
 	}
 	switch (a.role)
 	{
 	case Role::Press: case Role::Escort:
 	{
-		if (far < k.ringMin * 0.8 || far > k.ringMax * 1.3) s -= 900;
+		if (away < k.ringMin * 0.8 || away > k.ringMax * 1.3) s -= 900;
 		s -= std::abs(wrapAngle(bearing(p.known, node.pos) - a.slot)) * 420;
 		break;
 	}
 	case Role::Flank:
 	{
-		if (far < k.ringMin || far > k.ringMax * 1.5) s -= 900;
+		if (away < k.ringMin || away > k.ringMax * 1.5) s -= 900;
 		s -= 700 * side.dot(aim);                          // to the side and behind
 		s += unseen ? 250 : 0;
 		break;
@@ -352,13 +358,13 @@ double Brain::score(const Agent& a, const Player& p, int n, const std::vector<fl
 	case Role::CutOff:
 	{
 		s = -dist(node.pos, ahead) * 1.2 - reach[n] * 0.2 + (unseen ? 200 : 0);
-		if (far < 350) s -= 600;
+		if (away < 350) s -= 600;
 		break;
 	}
 	case Role::Ambush:
 	{
 		if (!unseen) s -= 1500;
-		if (far < 500 || far > 2200) s -= 800;
+		if (away < 500 || away > 2200) s -= 800;
 		double heat = 0;                                   // next to a lane the player likes to use
 		for (const Link& l : node.links) { heat = std::max(heat, double(p.traffic[l.to])); for (const Link& m : map.nodes[l.to].links) heat = std::max(heat, double(p.traffic[m.to])); }
 		s += std::min(heat, 1.5) * 500;
@@ -370,15 +376,15 @@ double Brain::score(const Agent& a, const Player& p, int n, const std::vector<fl
 	case Role::Shoot:
 	{
 		if (unseen) s -= 1200;
-		if (far < k.ringMin) s -= (k.ringMin - far) * 1.5;
-		if (far > k.ringMax) s -= (far - k.ringMax) * 0.8;
+		if (away < k.ringMin) s -= (k.ringMin - away) * 1.5;
+		if (away > k.ringMax) s -= (away - k.ringMax) * 0.8;
 		s += clamp(node.pos.z - p.known.z, -400, 500) * 0.9;     // high ground
 		s -= 350 * std::max(0.0, side.dot(aim));                 // not straight in the sights
 		for (const Link& l : node.links) if (l.type == LinkType::Walk && hidden(p, l.to)) { s += 300; break; }   // a hiding place one step away
 		break;
 	}
 	case Role::FallBack:
-		s += (unseen ? 1500 : 0) + clamp(far, 0, 2500) * 0.4;
+		s += (unseen ? 1500 : 0) + clamp(away, 0, 2500) * 0.4;
 		break;
 	default: break;
 	}
@@ -442,6 +448,7 @@ void Brain::start(Agent& a, Act act, const Vec& to)
 {
 	a.act = act; a.actTime = 0; a.hit = false;
 	a.actFrom = a.in.pos; a.actTo = to;
+	a.actRate = act == Act::Traverse ? clamp(260 / std::max(1.0, std::abs(to.z - a.in.pos.z)), 0.45, 1) : 1;
 	a.cool[size_t(act)] = now + actData(a.in.kind, act).cooldown * rnd(0.85, 1.25);
 }
 
@@ -490,17 +497,19 @@ void Brain::attack(Agent& a, AgentOut& o)
 		if (ready(Act::Bite, d)) { start(a, Act::Bite, p->in.pos); return; }
 	}
 	if (!sees(a, *p)) return;
-	if (ready(Act::Leap, d) && std::abs(rise) < 420) { start(a, Act::Leap, lead(a, *p, 0, 0.42, 0.55)); return; }
+	if (ready(Act::Leap, d) && std::abs(rise) < 420) { const ActData& t = actData(a.in.kind, Act::Leap); start(a, Act::Leap, lead(a, *p, 0, t.windup, t.active)); return; }
 	if (ready(Act::Charge, d) && std::abs(rise) < 60)
 	{
-		const Vec to = lead(a, *p, 1050, 0.8);
+		const ActData& t = actData(a.in.kind, Act::Charge);
+		const Vec to = lead(a, *p, t.speed, t.windup);
 		if (map.walkLine(a.in.pos, a.in.pos + (to - a.in.pos) * 0.9, kindData(a.in.kind).radius, 200)) { start(a, Act::Charge, to); return; }
 	}
 	if (ready(Act::Spit, d))
 	{
 		// Two in three shots lead the player. The third lands further along their path, to close it.
 		const double extra = a.shots % 3 == 2 ? 0.7 : 0;
-		start(a, Act::Spit, lead(a, *p, 1700, 0.65 + extra));
+		const ActData& t = actData(a.in.kind, Act::Spit);
+		start(a, Act::Spit, lead(a, *p, t.speed, t.windup + extra));
 	}
 }
 
@@ -520,7 +529,7 @@ void Brain::steer(Agent& a, double dt, AgentOut& o)
 
 	Vec want;
 	double speed = k.run * (a.token || a.role == Role::CutOff ? 1.15 : 1);
-	const double far = dist(a.in.pos, p->known);
+	const double away = dist(a.in.pos, p->known);
 	while (a.step + 1 < a.path.size() && dist2d(a.in.pos, map.nodes[a.path[a.step]].pos) < 90 + k.radius * 0.5) ++a.step;
 	if (a.step < a.path.size())
 	{
@@ -552,11 +561,11 @@ void Brain::steer(Agent& a, double dt, AgentOut& o)
 		if (aim + 1 == a.path.size() && left < 120 && !a.token) want = {};
 		want.z = 0;
 	}
-	if (a.token && !isRanged(a.in.kind) && far < 700 && map.walkLine(a.in.pos, p->in.pos, k.radius * 0.9, std::min(k.height, 200.0)))
-		want = (predict(*p, clamp(far / k.run, 0, 0.6)) - a.in.pos).flat();
+	if (a.token && !isRanged(a.in.kind) && away < 700 && map.walkLine(a.in.pos, p->in.pos, k.radius * 0.9, std::min(k.height, 200.0)))
+		want = (predict(*p, clamp(away / k.run, 0, 0.6)) - a.in.pos).flat();
 
 	const bool arrived = want.len2d() < 1;
-	if (arrived && (a.role == Role::Press || a.role == Role::Flank || a.role == Role::Escort) && far < k.ringMax * 1.6)
+	if (arrived && (a.role == Role::Press || a.role == Role::Flank || a.role == Role::Escort) && away < k.ringMax * 1.6)
 	{
 		// Waiting for a turn is not standing still: prowl sideways round the player.
 		const Vec out = (a.in.pos - p->known).flat().unit();
@@ -565,16 +574,16 @@ void Brain::steer(Agent& a, double dt, AgentOut& o)
 		else want = prowl;
 		speed = k.walk;
 	}
-	else if (!a.token && far < k.ringMax * 1.2 && a.role != Role::CutOff && a.role != Role::FallBack) speed = k.run * 0.7;
+	else if (!a.token && away < k.ringMax * 1.2 && a.role != Role::CutOff && a.role != Role::FallBack) speed = k.run * 0.7;
 
 	// Step out of the sights. Only sometimes, and never twice in a row.
-	if (k.dodges && now > a.nextDodge && far > 450 && far < 3500)
+	if (k.dodges && now > a.nextDodge && away > 450 && away < 3500)
 	{
 		const Vec to = (a.in.pos + Vec{0, 0, k.height * 0.5} - (p->in.pos + Eye));
 		if (to.unit().dot(p->in.aim) > std::cos(0.06) && sees(a, *p))
 		{
 			a.dodgeSide = rnd(0, 1) < 0.5 ? -1 : 1;
-			const Vec s = to.flat().unit().turned(M_PI / 2 * a.dodgeSide);
+			const Vec s = to.flat().unit().turned(Pi / 2 * a.dodgeSide);
 			if (!map.walkLine(a.in.pos, a.in.pos + s * 160, k.radius, std::min(k.height, 200.0))) a.dodgeSide = -a.dodgeSide;
 			a.dodgeUntil = now + 0.28;
 			a.nextDodge = now + rnd(1.2, 2.6);
@@ -583,7 +592,7 @@ void Brain::steer(Agent& a, double dt, AgentOut& o)
 	Vec v = want.unit() * speed;
 	if (now < a.dodgeUntil)
 	{
-		const Vec s = (a.in.pos - p->in.pos).flat().unit().turned(M_PI / 2 * a.dodgeSide);
+		const Vec s = (a.in.pos - p->in.pos).flat().unit().turned(Pi / 2 * a.dodgeSide);
 		if (map.walkLine(a.in.pos, a.in.pos + s * 80, k.radius, std::min(k.height, 200.0))) v = v * 0.35 + s * k.run;
 	}
 	// Keep off each other.
@@ -597,7 +606,7 @@ void Brain::steer(Agent& a, double dt, AgentOut& o)
 	const double top = k.run * (a.token || a.role == Role::CutOff ? 1.15 : 1);
 	if (v.len2d() > top) v = v.flat().unit() * top;
 	o.move = v;
-	if (v.len2d() > 200 && far > 500 && !a.token) o.look = a.in.pos + v;
+	if (v.len2d() > 200 && away > 500 && !a.token) o.look = a.in.pos + v;
 
 	a.stuck = v.len2d() > 100 && dist2d(a.in.pos, a.lastPos) < 20 * dt ? a.stuck + dt : 0;
 	if (a.stuck > 0.6) { a.stuck = 0; a.goal = -1; a.side = -a.side; a.dodgeUntil = 0; }
@@ -632,7 +641,7 @@ void Brain::update(double dt, const std::vector<PlayerIn>& inPlayers, const std:
 			a->cool[size_t(Act::Summon)] = now + 6;
 		}
 		a->in = inAgents[i]; a->alive = true;
-		a->actTime += dt;
+		a->actTime += dt * a->actRate;
 		index[i] = size_t(a - agents.data());
 	}
 	out.assign(inAgents.size(), {});
@@ -675,7 +684,7 @@ void Brain::update(double dt, const std::vector<PlayerIn>& inPlayers, const std:
 		attack(a, o);
 		steer(a, dt, o);
 		o.role = a.role; o.target = a.target; o.token = a.token;
-		o.act = a.act; o.actTime = a.actTime; o.actFrom = a.actFrom; o.actTo = a.actTo;
+		o.act = a.act; o.actTime = a.actTime; o.actRate = a.actRate; o.actFrom = a.actFrom; o.actTo = a.actTo;
 	}
 	agents.erase(std::remove_if(agents.begin(), agents.end(), [](const Agent& a) { return !a.alive; }), agents.end());
 }

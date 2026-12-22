@@ -42,7 +42,7 @@ bool Map::build(int budget)
 {
 	while (!done && budget-- > 0)
 	{
-		if (next < nodes.size()) expand(int(next++));
+		if (next < nodes.size() && nodes.size() < MaxNodes) expand(int(next++));
 		else if (finished < nodes.size()) finishNode(int(finished++));
 		else
 		{
@@ -71,7 +71,7 @@ void Map::expand(int n)
 		// 2. A ledge: nothing in the way at body height, and a floor further down. Straight directions only.
 		if (d[0] && d[1]) continue;
 		const Vec chest{0, 0, 70};
-		if (!world->clear(from + chest, flat + chest) || !world->floorAt(flat, 40, DeepestDrop, floor)) continue;
+		if (!world->passable(from + chest, flat + chest) || !world->floorAt(flat, 40, DeepestDrop, floor)) continue;
 		const double fall = from.z - floor.z;
 		if (fall < 100 || !world->fits(floor, SmallRadius, SmallHeight)) continue;
 		const int to = addNode(floor);

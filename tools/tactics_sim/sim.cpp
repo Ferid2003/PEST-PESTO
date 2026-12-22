@@ -287,7 +287,7 @@ int main(int argc, char** argv)
 				if (it == orders.end()) continue;
 				const AgentOut& o = it->second;
 				const ActData& d = actData(b.in.kind, o.act);
-				b.actTime += o.act != Act::None ? dt : 0;
+				b.actTime += o.act != Act::None ? dt * o.actRate : 0;
 				v = o.move;
 				if (o.act != Act::None)
 				{
