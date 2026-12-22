@@ -18,8 +18,8 @@ TAG = "ArenaPortal"
 # Plan metres (east, north, up). The chapel door, the nave and the portal share the axis x = 68.
 FLOOR, PORTAL, DOOR_STEP = 7.66, (68.0, 62.0), 55.55
 STARTS = ((66.4, 44.5), (69.6, 44.5), (66.4, 42.3), (69.6, 42.3))      # the open lawn, facing the portal
-RUBBLE = ((64.9, 62.9, 20, 0.8), (71.4, 61.2, 200, 0.7), (65.2, 54.6, 75, 0.75), (70.9, 54.4, 310, 0.9), (72.4, 66.0, 130, 1.0))
-CHAPEL_STONE = {"Trim": (2.7, 2.45, 2.15), "Stone": (1.65, 1.48, 1.28)}     # the pale limestone of the ruin
+RUBBLE = ((64.5, 53.9, 75, 0.75), (71.9, 53.8, 310, 0.9))        # beside the steps; the nave has its own in SM_VC_Debris
+CHAPEL_STONE = {"Trim": (2.85, 2.75, 2.62), "Stone": (1.65, 1.48, 1.28)}     # the pale limestone of the ruin
 EAL, MEL, MP = bm.EAL, bm.MEL, bm.MP
 
 
@@ -27,10 +27,10 @@ def _vec(x, y, z):
     return unreal.Vector(x * 100, -y * 100, z * 100)
 
 
-def _asset_material(name):
-    path = f"{ROOT}/{name}"
+def _asset_material(name, root=ROOT):
+    path = f"{root}/{name}"
     mat = unreal.load_asset(path) if EAL.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
-        name, ROOT, unreal.Material, unreal.MaterialFactoryNew())
+        name, root, unreal.Material, unreal.MaterialFactoryNew())
     MEL.delete_all_material_expressions(mat)
     return mat
 

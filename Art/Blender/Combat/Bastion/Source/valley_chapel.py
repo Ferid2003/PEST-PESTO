@@ -1,6 +1,6 @@
 """Ruined chapel around the arena portal in L_Valley, laid stone by stone like the Bastion kit.
 
-    python valley_chapel.py build <out> [Piece ...]     .fbx files and chapel_report.json
+    python valley_chapel.py build <out> [Piece ...]     .fbx files and chapel_report.json, ivy as separate <Piece>Ivy files
     python valley_chapel.py render <out.jpg> <view>     preview with the portal arch in place
 
 Every piece shares one origin: the middle of the chapel floor, plan (68, 64), front faces -y (south).
@@ -284,8 +284,8 @@ def front(m):
     for n in niches:
         frame(f, n, mould=False)
         cx, half, spring, apex, sill = n
-        zs = np.linspace(sill, apex, 12)
-        w = arch_half_width(zs, half + 0.05, spring, apex)
+        zs = np.linspace(sill, apex + 0.24, 12)                 # reaches in behind the arch stones, so no gap shows
+        w = np.maximum(arch_half_width(zs, half + 0.24, spring, apex + 0.24), 0.02)
         f.add([(cx + s * a, 0.62, z) for a, z in zip(w, zs) for s in (-1, 1)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(11)], "Stone", 0.5, 0.35)
     a, b = np.array((-5.95, 6.05)), np.array((-1.55, 9.05))      # surviving gable coping
     d = b - a
@@ -451,21 +451,40 @@ def make(name, mats):
     return mesh.to_object("SM_VC_" + name, mats)
 
 
+def split_ivy(name, obj):
+    """Ivy gets its own mesh, <Piece>Ivy: Nanite merges loose leaves into a few big triangles, so it must stay outside Nanite."""
+    if "M_BA_Leaf" not in [m.name for m in obj.data.materials]:
+        return [(name, obj)]
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.mesh.separate(type="MATERIAL")
+    parts = list(bpy.context.selected_objects)
+    leaves = [o for o in parts if o.data.materials[0].name == "M_BA_Leaf"]
+    stone = [o for o in parts if o not in leaves]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in stone:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = stone[0]
+    bpy.ops.object.join()
+    return [(name, stone[0]), (name + "Ivy", leaves[0])]
+
+
 def build(out, only):
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats, report = materials(), {}
     for name in only or PIECES:
-        obj = make(name, mats)
-        bpy.ops.object.select_all(action="DESELECT")
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.export_scene.fbx(filepath=os.path.join(out, "SM_VC_" + name + ".fbx"), use_selection=True, mesh_smooth_type="FACE",
-                                 colors_type="LINEAR", add_leaf_bones=False, bake_anim=False)
-        lo, hi = np.array(obj.bound_box).min(0), np.array(obj.bound_box).max(0)
-        report[name] = dict(triangles=len(obj.data.polygons) * 2, min=lo.round(2).tolist(), max=hi.round(2).tolist(),
-                            materials=[mat.name for mat in obj.data.materials])
-        print(name, report[name])
+        for part, obj in split_ivy(name, make(name, mats)):
+            bpy.ops.object.select_all(action="DESELECT")
+            obj.select_set(True)
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.export_scene.fbx(filepath=os.path.join(out, "SM_VC_" + part + ".fbx"), use_selection=True, mesh_smooth_type="FACE",
+                                     colors_type="LINEAR", add_leaf_bones=False, bake_anim=False)
+            lo, hi = np.array(obj.bound_box).min(0), np.array(obj.bound_box).max(0)
+            report[part] = dict(triangles=len(obj.data.polygons) * 2, min=lo.round(2).tolist(), max=hi.round(2).tolist(),
+                                materials=[mat.name for mat in obj.data.materials])
+            print(part, report[part])
     if not only:
         json.dump(report, open(os.path.join(out, "chapel_report.json"), "w"), indent=1)
 
