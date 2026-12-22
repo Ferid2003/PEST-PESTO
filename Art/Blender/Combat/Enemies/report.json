@@ -1,42 +1,42 @@
 {
  "SM_Enemy_BroodTyrant": {
   "dims_m": [
-   4.561,
-   2.807,
-   3.32
+   4.57,
+   2.796,
+   3.317
   ],
   "sculpt_verts": 1507847,
   "texture": 4096,
-  "tris": 69998
+  "tris": 150000
  },
  "SM_Enemy_Gnawling": {
   "dims_m": [
-   1.499,
-   0.674,
-   0.79
+   1.5,
+   0.673,
+   0.786
   ],
   "sculpt_verts": 619301,
-  "texture": 2048,
-  "tris": 21997
+  "texture": 4096,
+  "tris": 49999
  },
  "SM_Enemy_Husk": {
   "dims_m": [
-   1.42,
-   2.086,
-   2.176
+   1.423,
+   2.09,
+   2.182
   ],
   "sculpt_verts": 1127099,
-  "texture": 2048,
-  "tris": 41995
+  "texture": 4096,
+  "tris": 90000
  },
  "SM_Enemy_Sporemaw": {
   "dims_m": [
-   2.447,
-   1.884,
-   2.149
+   2.449,
+   1.885,
+   2.151
   ],
   "sculpt_verts": 1231877,
-  "texture": 2048,
-  "tris": 35994
+  "texture": 4096,
+  "tris": 80000
  }
 }

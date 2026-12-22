@@ -12,15 +12,15 @@ from sculpt import surface, studio, game
 ROOT = Path(__file__).resolve().parent.parent
 QUICK = "QUICK" in os.environ                       # QUICK=1: small previews of two angles, into /tmp/prev
 #        module         asset name      triangles  texture  label
-KIT = {"gnawling": ("Gnawling", 22000, 2048), "husk": ("Husk", 42000, 2048),
-       "sporemaw": ("Sporemaw", 36000, 2048), "broodtyrant": ("BroodTyrant", 70000, 4096)}
+KIT = {"gnawling": ("Gnawling", 50000, 4096), "husk": ("Husk", 90000, 4096),
+       "sporemaw": ("Sporemaw", 80000, 4096), "broodtyrant": ("BroodTyrant", 150000, 4096)}
 
 
 def one(key):
     m = importlib.import_module(key); name, tris, size = KIT[key]; t = time.time(); out = ROOT/name; out.mkdir(exist_ok=True)
     S = m.build(); v, f, vol, lo = S.mesh(m.VOXEL); d = surface.finish(S, v, f, vol, lo, m.VOXEL, m.LOOK); del vol
     print(f"{name}: sculpt {len(d['v'])} verts, {time.time() - t:.0f} s"); studio.reset()
-    print(f"  surface {time.time() - t:.0f} s"); o = game.light_mesh(f"SM_Enemy_{name}", d, tris); game.bake(o, d, str(out/"Textures"), size, m.VOXEL*4); print(f"  baked, {time.time() - t:.0f} s")
+    print(f"  surface {time.time() - t:.0f} s"); o = game.light_mesh(f"SM_Enemy_{name}", d, tris, size); game.bake(o, d, str(out/"Textures"), size, m.VOXEL*4); print(f"  baked, {time.time() - t:.0f} s")
     game.export(o, str(out/f"SM_Enemy_{name}")); h = float(d["v"][:, 2].max()); studio.stage(h); V = m.VIEW
     for shot, (az, el, k, tg) in m.SHOTS.items():
         if QUICK and shot in ("Front", "Back"):

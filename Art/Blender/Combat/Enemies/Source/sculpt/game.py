@@ -2,26 +2,42 @@
 import os
 import bpy
 import numpy as np
-import fast_simplification
 import xatlas
-from scipy.spatial import cKDTree
+from scipy import sparse
+from scipy.sparse import csgraph  # noqa: F401 (loads sparse.csgraph)
+from . import detail
 from .studio import to_object
 
 
-def light_mesh(name, d, tris):
+def _small_patches(d, mask, limit, radius=0.045):
+    """Vertices of separate glowing patches no wider than `radius` (eyes), largest first until `limit` vertices are used."""
+    f = d["f"][mask[d["f"]].all(1)]; n = len(mask); A = sparse.csr_matrix((np.ones(len(f)*2, np.int8), (f[:, :2].T.ravel(), f[:, 1:].T.ravel())), shape=(n, n))
+    lab = sparse.csgraph.connected_components(A, directed=False)[1]; keep = np.zeros(n, bool); used = 0; at = np.flatnonzero(mask); size = np.bincount(lab[at], minlength=lab.max() + 1)
+    for c in np.argsort(-size):
+        if size[c] < 40 or used + size[c] > limit:
+            if size[c] < 40:
+                break
+            continue
+        i = at[lab[at] == c]
+        if np.ptp(d["v"][i], axis=0).max() <= radius*2:
+            keep[i] = True; used += len(i)
+    print(f"  {used} vertices kept whole for the eyes"); return keep
+
+
+def light_mesh(name, d, tris, size):
     """Quadric reduction to about `tris` triangles, then an automatic UV atlas."""
-    v, f = fast_simplification.simplify(d["v"], d["f"], target_count=tris*5, agg=4)        # quick rough cut
-    me = bpy.data.meshes.new("Rough"); me.from_pydata(v.tolist(), [], f.tolist()); me.validate(); me.update()
+    me = bpy.data.meshes.new("Rough"); me.from_pydata(d["v"].tolist(), [], d["f"].tolist()); me.update()
     o = bpy.data.objects.new("Rough", me); bpy.context.collection.objects.link(o)
-    glow = d["emit"][cKDTree(d["v"]).query(v, workers=-1)[1]] > 0.12*d["emit"].max(); g = o.vertex_groups.new(name="Reduce")   # keep eyes and cores round
-    g.add(np.flatnonzero(~glow).tolist(), 1.0, 'REPLACE'); g.add(np.flatnonzero(glow).tolist(), 0.35, 'REPLACE')
-    q = o.modifiers.new("Reduce", 'DECIMATE'); q.ratio = tris/len(me.polygons); q.use_collapse_triangulate = True; q.vertex_group = "Reduce"; q.vertex_group_factor = 1.0  # careful final cut
+    glow = d["emit"] > 0.12*d["emit"].max(); eye = _small_patches(d, glow, tris//8); g = o.vertex_groups.new(name="Reduce")   # a low weight keeps detail
+    for pick, weight in ((~glow, 1.0), (glow & ~eye, 0.93), (eye, 0.0)):                                          # small round eyes keep every triangle
+        g.add(np.flatnonzero(pick).tolist(), weight, 'REPLACE')
+    q = o.modifiers.new("Reduce", 'DECIMATE'); q.ratio = tris/len(me.polygons); q.use_collapse_triangulate = True; q.vertex_group = "Reduce"; q.vertex_group_factor = 1.0
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles()
     v = np.empty(len(e.vertices)*3, np.float32); e.vertices.foreach_get("co", v); v = v.reshape(-1, 3)
     f = np.empty(len(e.loop_triangles)*3, np.int32); e.loop_triangles.foreach_get("vertices", f); f = f.reshape(-1, 3)
     bpy.data.objects.remove(o); keep = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f = f[keep].astype(np.uint32)
-    a = xatlas.Atlas(); a.add_mesh(v, f); c = xatlas.ChartOptions(); c.max_iterations = 2; c.max_cost = 6.0
-    p = xatlas.PackOptions(); p.padding = 6; p.resolution = 2048; p.bruteForce = False; a.generate(c, p)
+    a = xatlas.Atlas(); a.add_mesh(v, f); c = xatlas.ChartOptions(); c.max_iterations = 3; c.max_cost = 9.0
+    p = xatlas.PackOptions(); p.padding = 5; p.resolution = size; p.bruteForce = False; a.generate(c, p)
     vm, fi, uv = a[0]; used = a.utilization
     me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(), [], f.tolist()); me.update()
     lay = me.uv_layers.new(name="UVMap"); lay.data.foreach_set("uv", uv[fi.ravel()].astype(np.float32).ravel())
@@ -47,13 +63,18 @@ def bake(low, d, folder, size, reach):
         t = ln.nodes.new("ShaderNodeTexImage"); t.image = im; ln.nodes.active = t; t.label = key
         if attr:
             at.attribute_name = attr
-            if key == "E":                                                                  # keep hot spots inside 0..1
+            if key in ("E", "ORM"):                                                          # keep hot spots inside 0..1
                 a = high.data.attributes["emi"]; q = np.empty(len(d["v"])*4, np.float32); a.data.foreach_get("color", q); a.data.foreach_set("color", np.clip(q, 0, 1))
             bpy.ops.object.bake(type='EMIT')
         else:
             bpy.ops.object.bake(type='NORMAL', normal_space='TANGENT')
-        im.filepath_raw = os.path.join(folder, f"{name}_{key}.png"); im.file_format = 'PNG'; im.save(); imgs[key] = t
-    bpy.data.objects.remove(high); _wire(ln, imgs); return m
+        imgs[key] = t
+    bpy.data.objects.remove(high); detail.add(low, d, {k: t.image for k, t in imgs.items()}, size)
+    for key, t in imgs.items():
+        if key in ("E", "ORM"):                                                             # glow and roughness are fine at half size
+            t.image.scale(size//2, size//2)
+        t.image.filepath_raw = os.path.join(folder, f"{name}_{key}.png"); t.image.file_format = 'PNG'; t.image.save()
+    _wire(ln, imgs); return m
 
 
 def _wire(nt, t):

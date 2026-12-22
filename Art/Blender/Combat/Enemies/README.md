@@ -33,7 +33,8 @@ Each folder holds `SM_Enemy_<Name>.blend`, `.glb` and `.fbx`, a `Textures/` fold
   - `N`: tangent-space normal, OpenGL style. In Unreal, tick **Flip Green Channel**.
   - `ORM`: occlusion in red, roughness in green, metalness in blue. Turn sRGB off.
   - `E`: glow colour (sRGB). Multiply it by an `EmissiveStrength` parameter, which can pulse or flash on a hit.
-- Textures are 2K, except the Brood Tyrant, whose source textures are 4K. Cap it with **Maximum Texture Size** in Unreal if memory is tight.
+- `BC` and `N` are 4K, `ORM` and `E` are 2K. Cap them with **Maximum Texture Size** in Unreal if memory is tight.
+- The triangle budgets (50k to 150k) assume Nanite. Without it, let Unreal generate LODs.
 
 ## How they are built
 The models are sculpted by script, in `Source/`:
@@ -45,10 +46,11 @@ The models are sculpted by script, in `Source/`:
 | `sculpt/anatomy.py` | Shared parts: muscles, hands, feet, teeth, spikes, chains, hooks, torn leather |
 | `sculpt/surface.py` | Real surface relief and paint for hide, torn muscle, bone, horn, iron, plates and glow |
 | `sculpt/game.py` | Reduces the sculpt to a game mesh, unwraps it, and bakes the detail into textures |
+| `sculpt/detail.py` | Adds pores, creases, muscle strands, bone cracks and scratches to the baked textures |
 | `sculpt/studio.py` | Arena lighting and preview renders |
 
 ```bash
-pip install bpy pillow numba scipy scikit-image fast-simplification xatlas
+pip install bpy pillow numba scipy scikit-image xatlas
 cd Art/Blender/Combat/Enemies/Source
 python preview.py husk 1.5            # quick look at the dense sculpt, into /tmp/prev
 python build.py husk                  # full build of one monster

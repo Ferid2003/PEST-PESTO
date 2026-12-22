@@ -133,7 +133,7 @@ def finish(S, V, F, vol, lo, voxel, look=None, seed=3, log=print):
             pe = sstep(0.05, 0.4, peb[:, 1] - peb[:, 0])
             wart = cells(p, 26.0, 8); wa = (wart[:, 2] > 0.8)*sstep(0.34, 0.1, wart[:, 0])
             sk = 0.0045 - wr*0.0058*L["wrinkle"] + pe*0.0011*L["pebble"] + 0.003*wa + fibre[i]*0.0038*scale[i]*L["fibre"] \
-                + 0.0042*vein[i] + 0.0060*lip[i] + 0.004*mid[i] - 0.0085*wrap[i]*np.clip(scale[i], 0.35, 1.2)*L["folds"] - 0.011*gash[i] + 0.0035*welt[i]
+                + 0.0056*vein[i] + 0.0060*lip[i] + 0.004*mid[i] - 0.0085*wrap[i]*np.clip(scale[i], 0.35, 1.2)*L["folds"] - 0.011*gash[i] + 0.0035*welt[i]
             return mus*t + sk*(1 - t), dict(t=t, wr=wr, pe=pe, wa=wa)
         if m in (BONE, TEETH):
             q = 0.35 if m == TEETH else 1.0
@@ -199,7 +199,7 @@ def finish(S, V, F, vol, lo, voxel, look=None, seed=3, log=print):
             t = c["t"]; lowz = sstep(0.9, 0.1, P[i, 2]/P[:, 2].max())
             sk = mix(np.broadcast_to(C["hide"], (K, 3)), C["hide2"], sstep(0.30, 0.80, b01*0.8 + m01*0.2))
             sk = mix(sk, C["hide_dark"], np.clip(0.75*sstep(0.45, 0.8, 1 - b01) + 0.25*lowz, 0, 0.85)); sk = mix(sk, C["hide_dark"], 0.38*c["wr"])
-            sk = mix(sk, C["vein_col"], 0.55*np.clip(vein[i], 0, 1)); sk = mix(sk, C["muscle"], 0.5*c["wa"])
+            sk = mix(sk, C["vein_col"], 0.78*np.clip(vein[i], 0, 1)); sk = mix(sk, C["muscle"], 0.5*c["wa"])
             sk = mix(sk, C["muscle"], np.clip(L["blood"]*(0.9*sstep(0.36, 0.5, T[i]) + 0.35*sstep(0.45, 0.8, m01)*sstep(0.2, 0.5, T[i])), 0, 1))
             mu = mix(np.broadcast_to(C["muscle"], (K, 3)), C["muscle2"], sstep(0.3, 0.9, fibre[i])*0.8)
             mu = mix(mu, C["fat"], 0.55*sstep(0.62, 0.95, fib_fine[i])*sstep(0.45, 0.7, m01)); mu = mix(mu, C["gore"], 0.75*sstep(0.45, 0.05, fibre[i]))
@@ -245,4 +245,5 @@ def finish(S, V, F, vol, lo, voxel, look=None, seed=3, log=print):
             np.add.at(dst, i, src.astype(np.float32))
     each(paint)
     return dict(v=V2.astype(np.float32), f=F.astype(np.int32), n=N2.astype(np.float32), color=np.clip(col, 0, 1), rough=np.clip(rough, 0.05, 1),
-                metal=np.clip(metal, 0, 1), emit=emit*L["glow_power"], ao=ao.astype(np.float32), mat=mat, glow=C["glow"])
+                metal=np.clip(metal, 0, 1), emit=emit*L["glow_power"], ao=ao.astype(np.float32), mat=mat, glow=C["glow"],
+                torn=torn.astype(np.float32), axis=axis.astype(np.float32))
