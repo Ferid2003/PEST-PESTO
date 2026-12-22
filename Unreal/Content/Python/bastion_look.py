@@ -54,8 +54,8 @@ def sky():
     b = _tex(g, CLOUDS, _pan(g, g.mul(plane, 0.41), 0.0030, -0.0012))
     cover = g.one("Saturate", g.mul(g.op("Subtract", g.add(g.mul((a, "R"), 0.75), g.mul((b, "R"), 0.45)), 0.22), 1.9))
     fall = g.one("Power", g.op("Subtract", 1.0, z), const_exponent=4.0)
-    clear = g.lerp(g.vector("Top", (0.018, 0.007, 0.016, 1)), g.vector("Horizon", (0.42, 0.075, 0.045, 1)), fall)
-    cloud = g.lerp(g.vector("CloudDark", (0.012, 0.005, 0.009, 1)), g.vector("CloudLit", (0.62, 0.13, 0.06, 1)),
+    clear = g.lerp(g.vector("Top", (0.050, 0.020, 0.028, 1)), g.vector("Horizon", (0.40, 0.145, 0.055, 1)), fall)
+    cloud = g.lerp(g.vector("CloudDark", (0.020, 0.010, 0.014, 1)), g.vector("CloudLit", (0.56, 0.20, 0.075, 1)),
                    g.one("Saturate", g.mul(fall, 0.9)))
     g.out(g.mul(g.lerp(clear, cloud, g.mul(cover, 0.85)), g.scalar("Power", 1.0)), MP.MP_EMISSIVE_COLOR)
     _finish(mat)
@@ -121,8 +121,9 @@ return side * side * saturate(up * 5) * saturate((1 - up) * 1.6) * saturate((A *
 
 
 DECALS = {   # colour, roughness, amount, noise tiling
-    "Moss": ((0.045, 0.062, 0.018), 0.95, 0.9, 0.9), "Soot": ((0.006, 0.005, 0.005), 0.98, 0.95, 0.4),
-    "Wet": ((0.022, 0.020, 0.021), 0.10, 0.75, 0.35), "Grime": ((0.020, 0.015, 0.011), 0.85, 0.85, 0.6)}
+    "Moss": ((0.030, 0.034, 0.015), 0.95, 0.75, 0.9), "Soot": ((0.006, 0.005, 0.005), 0.98, 0.95, 0.4),
+    "Wet": ((0.022, 0.020, 0.021), 0.16, 0.7, 0.35), "Grime": ((0.020, 0.015, 0.011), 0.85, 0.8, 0.6),
+    "Streak": ((0.012, 0.011, 0.010), 0.9, 0.85, 0.6)}
 
 
 def decals():
@@ -134,8 +135,14 @@ def decals():
     uv = g.node("TextureCoordinate")
     world = g.custom("return (P.xy + P.z * float2(0.7, 1.3)) / 420.0 * S;", "CMOT_FLOAT2", P=g.node("WorldPosition"), S=g.scalar("NoiseTiling", 0.6))
     n1, n2 = _tex(g, NOISE, world), _tex(g, NOISE, g.mul(world, 3.7))
-    shape = g.custom("float d = length((UV - 0.5) * 2); return smoothstep(0.30, 0.75, (1 - d) * 1.1 + (A - 0.5) * 0.9 + (B - 0.5) * 0.55) * saturate((1 - d) * 5);",
-                     "CMOT_FLOAT1", UV=uv, A=(n1, "R"), B=(n2, "G"))
+    # patch: noise decides the outline, the box edge only fades it. streak: thin runs of soot and leaks down a wall
+    shape = g.custom(bm.NOISE_HLSL + """
+float2 q = (UV - 0.5) * 2; float edge = saturate((1 - max(abs(q.x), abs(q.y))) * 2.2);
+float n = F.n(P / 95.0 * S2) * 0.5 + F.n(P / 34.0 * S2) * 0.3 + F.n(P / 11.0) * 0.2;
+float patch = smoothstep(0.42, 0.72, n + 0.28 * (1 - dot(q, q)) + (A - 0.5) * 0.25) * edge;
+float3 w = float3(P.xy / 13.0, P.z / 420.0);
+float runs = smoothstep(0.50, 0.85, F.n(w) * 0.65 + F.n(w * 2.7 + 5) * 0.35 + (B - 0.5) * 0.1) * edge * (0.35 + 0.65 * n);
+return lerp(patch, runs, K);""", "CMOT_FLOAT1", UV=uv, A=(n1, "R"), B=(n2, "G"), P=g.node("WorldPosition"), S2=g.scalar("Detail", 1.0), K=g.scalar("Streak", 0.0))
     g.out(g.mul(g.vector("Color", (0.03, 0.03, 0.03, 1)), g.add(g.mul((n2, "R"), 0.9), 0.55)), MP.MP_BASE_COLOR)
     g.out(g.scalar("Rough", 0.8), MP.MP_ROUGHNESS)
     g.out(g.mul(shape, g.scalar("Amount", 0.8)), MP.MP_OPACITY)
@@ -143,7 +150,7 @@ def decals():
     for name, (colour, rough, amount, tiling) in DECALS.items():
         mi = bm._instance(f"MI_BA_Decal{name}", mat)
         MEL.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*colour, 1))
-        for key, value in (("Rough", rough), ("Amount", amount), ("NoiseTiling", tiling)):
+        for key, value in (("Rough", rough), ("Amount", amount), ("NoiseTiling", tiling), ("Streak", float(name == "Streak"))):
             MEL.set_material_instance_scalar_parameter_value(mi, key, value)
         EAL.save_loaded_asset(mi, only_if_is_dirty=False)
 
@@ -208,17 +215,20 @@ def _wear(spawn, vec, layout):
         back = (-math.sin(a), math.cos(a))
         side = (math.cos(a), math.sin(a))
         if name == "Brazier":
-            decal("Soot", x, y, z + 1.7, back, (0.75, 1.15))
+            decal("Soot", x, y, z + 1.9, back, (1.1, 1.7))
+            decal("Streak", x, y, z + 3.0, back, (0.8, 2.6))
             decal("Soot", x - back[0] * 0.8, y - back[1] * 0.8, z - (z % 4 if z < 4 else z - 4) + 0.02, "floor", (0.7, 0.7), 0.25)
         elif name in ("WallA", "WallB", "WallC", "WallLow") and z == 0:
             for kind, chance in (("Moss", 0.75), ("Grime", 0.5)):
                 if rnd.random() < chance:
                     off = rnd.uniform(-1.3, 1.3)
-                    decal(kind, x + side[0] * off, y + side[1] * off, rnd.uniform(0.1, 0.5), back, (rnd.uniform(0.9, 1.7), rnd.uniform(0.6, 1.2)))
+                    decal(kind, x + side[0] * off, y + side[1] * off, rnd.uniform(0.1, 0.5), back, (rnd.uniform(1.6, 2.8), rnd.uniform(0.9, 1.7)))
+            if rnd.random() < 0.55:      # leaks from the top of the wall
+                decal("Streak", x + side[0] * rnd.uniform(-1, 1), y + side[1] * rnd.uniform(-1, 1), rnd.uniform(3.0, 4.6), back, (rnd.uniform(0.8, 1.8), rnd.uniform(1.8, 3.0)))
             if rnd.random() < 0.6:
                 off, out = rnd.uniform(-1.4, 1.4), rnd.uniform(0.5, 1.1)
                 decal(rnd.choice(("Moss", "Wet", "Grime")), x + side[0] * off - back[0] * out, y + side[1] * off - back[1] * out, 0.02,
-                      "floor", (rnd.uniform(0.7, 1.4), rnd.uniform(0.7, 1.4)), 0.25)
+                      "floor", (rnd.uniform(1.4, 2.6), rnd.uniform(1.4, 2.6)), 0.25)
             if rnd.random() < 0.3:
                 off = rnd.uniform(-1.4, 1.4)
                 rubble = spawn(unreal.StaticMeshActor, f"Rubble_{count[0]:03d}", vec(x + side[0] * off - back[0] * 0.45, y + side[1] * off - back[1] * 0.45, -0.02),
@@ -230,7 +240,7 @@ def _wear(spawn, vec, layout):
         elif name == "Stairs" and rnd.random() < 0.8:
             decal(rnd.choice(("Moss", "Grime")), x + rnd.uniform(-0.8, 0.8), y + rnd.uniform(0.5, 6), 1.5, "floor", (1.1, 1.5), 2.2)
     for _ in range(16):      # puddles in the courtyard
-        decal("Wet", rnd.uniform(-16, 16), rnd.uniform(-20, 6), 0.02, "floor", (rnd.uniform(1.0, 2.4), rnd.uniform(0.8, 1.6)), 0.25)
+        decal("Wet", rnd.uniform(-16, 16), rnd.uniform(-20, 6), 0.02, "floor", (rnd.uniform(1.8, 3.6), rnd.uniform(1.6, 3.0)), 0.25)
 
 
 def dress(spawn, vec, layout):
@@ -253,11 +263,12 @@ def dress(spawn, vec, layout):
     _wear(spawn, vec, layout)
 
     fog = spawn(unreal.ExponentialHeightFog, "Fog", vec(0, 0, 0), folder="Look").component
-    fog.set_editor_property("fog_density", 0.016)
-    fog.set_editor_property("fog_height_falloff", 0.12)
-    fog.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.085, 0.055, 0.085))
-    fog.set_editor_property("fog_max_opacity", 0.55)
-    fog.set_editor_property("start_distance", 1200.0)
+    fog.set_editor_property("fog_density", 0.034)
+    fog.set_editor_property("fog_height_falloff", 0.05)
+    fog.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.31, 0.115, 0.045))   # warm haze: near walls, far walls and towers separate
+    fog.set_editor_property("fog_max_opacity", 0.86)
+    fog.set_editor_property("start_distance", 2500.0)
+    fog.set_editor_property("fog_cutoff_distance", 200000.0)      # keeps the clouds: the sky brings its own warm horizon
 
     volume = spawn(unreal.PostProcessVolume, "Look", vec(0, 0, 0), folder="Look")
     volume.set_editor_property("unbound", True)

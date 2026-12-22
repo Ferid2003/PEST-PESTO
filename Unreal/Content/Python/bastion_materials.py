@@ -14,17 +14,24 @@ SRC = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "
 SETS = ("rock_boulder_dry", "rock_surface", "rusty_metal_04")
 # name: (texture set, scalars, vectors)
 INSTANCES = {
-    "Stone": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.32, RoughMul=1.05, Metallic=0.0, Moss=0.85, NormalFlat=0.0, JointDark=0.32),
+    "Stone": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.48, RoughMul=1.05, Metallic=0.0, Moss=0.8, NormalFlat=0.0, JointDark=0.26, EdgeWear=0.2),
               dict(Tint=(0.50, 0.44, 0.40, 1))),
-    "Vault": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.32, RoughMul=1.1, Metallic=0.0, Moss=0.3, NormalFlat=0.6, JointDark=0.32),
+    "Vault": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.48, RoughMul=1.5, Metallic=0.0, Moss=0.0, NormalFlat=0.0, JointDark=0.32, EdgeWear=0.0),
               dict(Tint=(0.50, 0.44, 0.40, 1))),
-    "Trim": ("rock_surface", dict(Tiling=2.3, TintVar=0.22, RoughMul=1.1, Metallic=0.0, Moss=0.6, NormalFlat=0.45, JointDark=0.35),
-             dict(Tint=(1.05, 1.0, 0.98, 1))),
+    "Trim": ("rock_surface", dict(Tiling=1.6, TintVar=0.34, RoughMul=1.2, Metallic=0.0, Moss=0.55, NormalFlat=0.0, JointDark=0.18, EdgeWear=0.55, Chisel=0.22),
+             dict(Tint=(0.92, 0.86, 0.82, 1))),
     "Slate": ("rock_surface", dict(Tiling=1.6, TintVar=0.4, RoughMul=0.8, Metallic=0.0, Moss=0.3, NormalFlat=0.0, JointDark=0.3),
               dict(Tint=(0.32, 0.36, 0.46, 1))),
     "Iron": ("rusty_metal_04", dict(Tiling=1.5, TintVar=0.2, RoughMul=0.95, Metallic=0.65, Moss=0.0, NormalFlat=0.0, JointDark=0.5),
              dict(Tint=(0.42, 0.38, 0.38, 1))),
 }
+NOISE_HLSL = """struct Fn {
+ float h(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
+ float n(float3 p) { float3 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+  return lerp(lerp(lerp(h(i), h(i + float3(1,0,0)), f.x), lerp(h(i + float3(0,1,0)), h(i + float3(1,1,0)), f.x), f.y),
+   lerp(lerp(h(i + float3(0,0,1)), h(i + float3(1,0,1)), f.x), lerp(h(i + float3(0,1,1)), h(i + float3(1,1,1)), f.x), f.y), f.z); }
+} F;
+"""
 MEL, EAL = unreal.MaterialEditingLibrary, unreal.EditorAssetLibrary
 MP = unreal.MaterialProperty
 
@@ -134,7 +141,12 @@ class Graph:
 def _stone_uv(g, vc):
     """World scale UVs, shifted per stone so neighbours never show the same patch of rock."""
     shift = g.op("AppendVector", g.mul((vc, "R"), 7.31), g.mul((vc, "R"), 3.17))
-    return g.add(g.mul(g.node("TextureCoordinate"), g.scalar("Tiling", 1.0)), shift)
+    near = g.add(g.mul(g.node("TextureCoordinate"), g.scalar("Tiling", 1.0)), shift)
+    # the cliffs and the far fortress: one tile covers 24 m, so the rock never repeats in small squares
+    return g.custom("""
+if (max(abs(O.x), abs(O.y)) < 6000) return UV;
+float3 a = abs(N); return (a.z > max(a.x, a.y) ? P.xy : (a.x > a.y ? P.yz : P.xz)) / 2400.0;""", "CMOT_FLOAT2", UV=near,
+                    P=g.node("WorldPosition"), N=g.node("VertexNormalWS"), O=g.node("ObjectPositionWS"))
 
 
 def _world_uv(g):
@@ -155,20 +167,49 @@ def master():
     tint = g.add(g.mul(g.mul(centred, 2.0), var), g.node("Constant", r=1.0))
     joint = g.lerp(g.scalar("JointDark", 0.3), 1.0, (vc, "G"))
     colour = g.mul(g.mul(g.mul((base, "RGB"), g.vector("Tint", (0.5, 0.45, 0.4, 1))), tint), joint)
-    # moss: near the ground, more on top faces, broken up by the rock texture
-    up = g.one("Saturate", g.one("ComponentMask", g.node("VertexNormalWS"), r=False, g=False, b=True))
-    spread = g.mul((vc, "B"), g.add(g.mul(up, 0.6), 0.55))
-    patch = g.one("Saturate", g.mul(g.op("Subtract", g.add(spread, g.mul((base, "G"), 1.1)), 1.08), 2.8))
+    pos, up = g.node("WorldPosition"), g.one("Saturate", g.one("ComponentMask", g.node("VertexNormalWS"), r=False, g=False, b=True))
+    # x: broad dirt, y: damp hollows. Two sizes of smooth noise in world space, so nothing repeats with the kit
+    macro = g.custom(NOISE_HLSL + "return float2(F.n(P / 520.0) * 0.6 + F.n(P / 170.0) * 0.4, F.n(P / 760.0 + 31.7) * 0.7 + F.n(P / 210.0 + 9.1) * 0.3);",
+                     "CMOT_FLOAT2", P=pos)
+    dirt, damp = (g.one("ComponentMask", macro, r=i == 0, g=i == 1, b=False) for i in (0, 1))
+    wet = g.mul(g.mul(g.one("Saturate", g.mul(g.op("Subtract", damp, 0.56), 6.0)), up), g.mul((vc, "B"), 0.8))
+    # chipped edges show paler rock; the lower 3 m of the walls stay pale so that dark enemies stand out
+    chip = g.mul(g.one("Saturate", g.mul(g.op("Subtract", g.add((vc, "G"), g.mul((base, "G"), 0.5)), 1.05), 3.0)), g.scalar("EdgeWear", 0.2))
+    pale = g.custom("return 1 + 0.45 * saturate(1 - abs(N.z) * 2) * saturate((380 - P.z) / 160);", "CMOT_FLOAT1", P=pos, N=g.node("VertexNormalWS"))
+    shade = g.mul(g.mul(g.lerp(0.62, 1.3, dirt), g.lerp(1.0, 0.5, wet)), g.mul(pale, g.add(chip, 1.0)))
+    calm = g.custom("return max(abs(O.x), abs(O.y)) < 6000 ? C : C * 0.45;", "CMOT_FLOAT3", C=g.mul(colour, shade), O=g.node("ObjectPositionWS"))
+    colour = calm
+    # moss: only in joints, at the foot of walls and in damp spots, never as a carpet on the walked stone
+    where = g.custom("return saturate((0.5 - E) * 2.2) + saturate((D - 0.6) * 5) * 0.9 + saturate(1 - U * 3) * saturate((B - 0.72) * 3) * 0.8;",
+                     "CMOT_FLOAT1", E=(vc, "G"), D=damp, U=up, B=(vc, "B"))
+    patch = g.one("Saturate", g.mul(g.mul(g.op("Subtract", g.add(g.mul(where, 0.75), (base, "G")), 0.78), 2.4), (vc, "B")))
     moss = g.mul(patch, g.scalar("Moss", 0.8))
     mossy = g.mul((base, "RGB"), g.vector("MossColor", (0.17, 0.21, 0.07, 1)))
     g.out(g.lerp(colour, mossy, moss), MP.MP_BASE_COLOR)
     rough = g.add(g.mul((arm, "G"), g.scalar("RoughMul", 1.0)), g.mul(centred, 0.16))
-    g.out(g.one("Saturate", g.lerp(rough, 0.95, moss)), MP.MP_ROUGHNESS)
-    g.out(g.node("Constant", r=0.22), MP.MP_SPECULAR)     # chamfers must not glint white next to torches
+    g.out(g.one("Saturate", g.lerp(g.lerp(rough, 0.42, wet), 0.95, moss)), MP.MP_ROUGHNESS)
+    far = g.custom("return step(6000, max(abs(O.x), abs(O.y)));", "CMOT_FLOAT1", O=g.node("ObjectPositionWS"))
+    g.out(g.lerp(0.13, 0.0, far), MP.MP_SPECULAR)     # no white glints on chamfers, wet floor or the far cliffs
     g.out(g.mul(g.scalar("Metallic", 0.0), (arm, "B")), MP.MP_METALLIC)
     g.out(g.mul((arm, "R"), g.lerp(0.45, 1.0, (vc, "G"))), MP.MP_AMBIENT_OCCLUSION)
     flat = g.node("Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 1))
-    g.out(g.lerp((nor, "RGB"), flat, g.scalar("NormalFlat", 0.0)), MP.MP_NORMAL)
+    mesh_n = g.lerp((nor, "RGB"), flat, g.scalar("NormalFlat", 0.0))
+    # slanted chisel strokes, uneven in length and depth
+    chisel = g.custom(NOISE_HLSL + """
+float2 u = float2(UV.x * 0.8 + UV.y * 0.6, UV.y * 0.8 - UV.x * 0.6);
+float row = floor(u.y * 61), h = frac(sin(row * 12.99) * 43758.5);
+float on = smoothstep(0.48, 0.72, F.n(float3(u.x * 13 + h * 40, row * 0.71, 1)));
+float t = frac(u.y * 61) - 0.5;
+return normalize(float3(T.xy + float2(0.6, 0.8) * t * on * S * 1.6, T.z));""", "CMOT_FLOAT3", UV=uv, T=mesh_n, S=g.scalar("Chisel", 0.0))
+    # vaults: rebuild the normal from the world projection, their stretched mesh UVs smear it into shiny streaks
+    world_n = g.custom("""
+float3 a = abs(N); float2 t = T.xy;
+float3 d = a.z > max(a.x, a.y) ? float3(t, 0) : (a.x > a.y ? float3(0, t) : float3(t.x, 0, t.y));
+return normalize(N + d);""", "CMOT_FLOAT3", N=g.node("VertexNormalWS"), T=(nor, "RGB"))
+    turn = g.node("Transform", transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
+                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
+    g.link(world_n, turn)
+    g.out(g.switch("WorldUV", turn, chisel), MP.MP_NORMAL)
     MEL.recompile_material(mat)
     EAL.save_loaded_asset(mat, only_if_is_dirty=False)
     return mat
@@ -186,7 +227,15 @@ def blight():
     rim = g.node("Fresnel", exponent=3.2, base_reflect_fraction=0.02)
     deep, bright = g.vector("Deep", (0.004, 0.045, 0.012, 1)), g.vector("Bright", (0.13, 1.0, 0.16, 1))
     # dark core, lit edges, cloudy veins inside
-    body = g.lerp(deep, bright, g.one("Saturate", g.add(g.mul(rim, 0.8), g.mul(veins, 0.34))))
+    # the tip (vertex G) and thin cracks glow, the core stays dark
+    lit = g.custom("return saturate(R * 0.35 + pow(saturate((G - 0.42) * 1.9), 2.2) * (0.45 + V * 0.6) + smoothstep(0.55, 0.95, 1 - abs(V - 0.5) * 6) * 0.5);",
+                   "CMOT_FLOAT1", R=rim, G=(vc, "G"), V=veins)
+    # flat strips are engraved runes (ring round the altar): each one flickers in its own rhythm, vertex R tells them apart
+    rune = g.custom("""
+float flat = step(0.9, N.z) * step(abs(G - 0.4), 0.06);
+return lerp(1.0, 0.25 + 0.75 * smoothstep(0.2, 0.9, 0.5 + 0.5 * sin(T * (0.7 + R * 1.9) + R * 40.0)), flat);""", "CMOT_FLOAT1",
+                    N=g.node("VertexNormalWS"), G=(vc, "G"), R=(vc, "R"), T=g.node("Time"))
+    body = g.mul(g.lerp(deep, bright, lit), rune)
     # every crystal and every cluster has its own strength, a few are almost dead
     cluster = g.custom("return frac(sin(dot(P.xy, float2(0.0129, 0.0782))) * 4375.85);", "CMOT_FLOAT1", P=g.node("ObjectPositionWS"))
     strength = g.mul(g.lerp(0.22, 1.25, (vc, "R")), g.lerp(0.45, 1.1, cluster))
@@ -220,7 +269,8 @@ return float2(id, smoothstep(0.02, 0.10, e) * (0.45 + 0.55 * smoothstep(0.05, 0.
     fire = g.add(g.mul((g.tex("Fire", "T_BA_rock_boulder_dry_diff", pan, "diff"), "R"), 1.3), 0.25)
     colour = g.lerp(g.vector("Red", (0.55, 0.018, 0.012, 1)), g.vector("Amber", (0.95, 0.30, 0.045, 1)), ident)
     g.out(g.mul(g.mul(g.mul(colour, fire), g.add(g.mul(lead, 0.98), 0.02)), g.scalar("Power", 1.5)), MP.MP_EMISSIVE_COLOR)
-    g.out(g.node("Constant", r=0.35), MP.MP_ROUGHNESS)
+    g.out(g.node("Constant", r=0.8), MP.MP_ROUGHNESS)      # smoother glass mirrors the sky and turns pink
+    g.out(g.node("Constant", r=0.08), MP.MP_SPECULAR)
     g.out(g.mul(colour, 0.05), MP.MP_BASE_COLOR)
     MEL.recompile_material(mat)
     EAL.save_loaded_asset(mat, only_if_is_dirty=False)

@@ -35,8 +35,8 @@ TAG = "BastionBuild"
 
 LIGHT_SCALE = 0.02   # one knob for all point lights
 LIGHT_COLORS = {"blight": (70, 255, 60), "torch": (255, 160, 92), "rune": (255, 40, 20)}
-SKY_LIGHT = 0.7
-MOON_INTENSITY = 3.6
+SKY_LIGHT = 0.4
+MOON_INTENSITY = 9.0
 
 
 def _vec(x, y, z):
@@ -155,7 +155,7 @@ def _build_lights():
         comp.set_attenuation_radius(spec["radius"] * 100)
         comp.set_cast_shadows(False)   # GPU budget: the moon is the only shadow caster
     moon = _spawn(unreal.DirectionalLight, "BloodMoon", _vec(0, 0, 40),
-                  unreal.Rotator(roll=0, pitch=-42, yaw=-60), folder="Lights").light_component
+                  unreal.Rotator(roll=0, pitch=-30, yaw=-60), folder="Lights").light_component
     moon.set_mobility(unreal.ComponentMobility.MOVABLE)
     moon.set_intensity(MOON_INTENSITY)
     moon.set_light_color(unreal.LinearColor(0.50, 0.66, 1.0))
