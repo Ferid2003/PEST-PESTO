@@ -1,0 +1,30 @@
+# Bastion kit: gothic fortress for the night arena
+
+Modular pieces for `/Game/Combat/Maps/L_Arena_Bastion`, on a 4 m grid. Every wall, arch and floor is built from separate worn stones, so nothing reads as a plain box ([visual quality bar](../../../../Docs/Design/VisualQuality.md)). Own work, no third-party files.
+
+| Pieces | Use |
+| --- | --- |
+| `WallA`, `WallB` (lancets), `WallC` (damaged), `WallLow`, `DoorWall`, `GateWall` (12 m, portcullis), `Merlon` | Courtyard, halls, gatehouse |
+| `ArcadeBay`, `ArcadeBlind`, `VaultBay`, `Parapet`, `Stairs`, `StairsAltar`, `StairCheek`, `Pedestal` | Ramparts and stairs |
+| `FloorA`, `FloorB`, `FloorSeal` | Paving and the rune ring around the altar |
+| `Altar`, `BlightCluster`, `Tomb`, `Brazier`, `Pillar`, `LowWall3`, `LowWall4`, `RubblePile` | Landmark, cover and dressing |
+| `Tower`, `Keep` | Skyline above the walls |
+| `PortalArch` | The portal in the valley's ruined chapel (opening 3.2 x 4.3 m) |
+
+The build writes `Export/SM_BA_*.fbx` (metres, fronts facing -y) and `Export/report.json` with sizes and triangle counts. The FBX files (45 MB) are not in git, because the script recreates them exactly in about 10 seconds. Meshes are dense and meant for Nanite.
+
+![The Bastion from the gatehouse](Previews/start.jpg)
+
+Previews are Blender renders with stand-in procedural stone, not Unreal screenshots.
+
+## Materials
+Slots are `M_BA_Stone`, `Trim`, `Slate`, `Iron`, `Blight` (green crystal) and `Glow` (red light). UVs are world scale: 1 UV unit is 2 m. Vertex colour `Col`: R is a random value per stone (tint), G is edge exposure (0 in the joints), B is closeness to the ground (moss and dirt).
+
+## Rebuild
+```bash
+pip install bpy numpy
+python Source/bastion_kit.py build Export                 # all pieces, about 10 seconds
+python Source/bastion_kit.py scene courtyard.jpg courtyard  # the assembled arena
+blender -b --python Source/bastion_kit.py -- build Export    # the same with an installed Blender
+```
+Views: `start`, `courtyard`, `rampart`, `arcade`, `hall`, `aerial`. The scene uses the placements in `Unreal/Content/Python/arena_bastion_layout.py`, the same data that builds the Unreal map. Collision is separate: hidden boxes in that file, checked by `python tools/check_arena.py`.
