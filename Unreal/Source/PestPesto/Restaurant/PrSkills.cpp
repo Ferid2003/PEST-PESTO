@@ -48,6 +48,7 @@ namespace pr
 			beat = .85f;
 			phase = -beat * .5f;
 		}
+		for (const Need& Entry : Step.inputs) { if (foods.size() < 3 && D.items[Entry.item].kind != ItemKind::Basic) { foods.push_back(D.items[Entry.item].id); } }
 	}
 
 	void SkillGame::StartDrink(const Data& D, int Drink, float WindowScale, bool bEasyHands)
@@ -74,6 +75,7 @@ namespace pr
 			window = Def.window * .5f;
 			rate = 1.f;
 		}
+		foods.push_back(Def.id);
 	}
 
 	void SkillGame::StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint)
@@ -81,7 +83,7 @@ namespace pr
 		const DishDef& Def = D.dishes[Dish];
 		Begin(SkillKind::Plating, Def.name, "Place each part in the middle of the plate", WindowScale, bEasyHands);
 		// Oil is drizzled with its own key, so a guest can ask for none.
-		for (const Need& Entry : Def.inputs) { if (parts.size() < 3 && D.items[Entry.item].id != "OliveOil") { parts.push_back(D.items[Entry.item].name); } }
+		for (const Need& Entry : Def.inputs) { if (parts.size() < 3 && D.items[Entry.item].id != "OliveOil") { parts.push_back(D.items[Entry.item].name); foods.push_back(D.items[Entry.item].id); } }
 		total = static_cast<int>(parts.size());
 		wantedSalt = Def.salt;
 		plate = PlatingInput();

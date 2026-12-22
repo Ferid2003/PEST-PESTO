@@ -842,7 +842,19 @@ namespace pr
 		if (game.IsActive())
 		{
 			Out.game = &game;
-			if (game.kind == SkillKind::Plating) { Out.keys = game.done >= game.total ? std::vector<std::pair<std::string, std::string>>{ { "E", "Send it to the pass" }, { "Right click", "Stop" } } : std::vector<std::pair<std::string, std::string>>{ { "Click", "Place" }, { "Right click", "Stop" } }; }
+			switch (game.kind)
+			{
+			case SkillKind::Rhythm: Out.keys = { { "Click", "Cut" } }; break;
+			case SkillKind::Press: Out.keys = { { "Click", "Press" } }; break;
+			case SkillKind::Circle: Out.keys = { { "Mouse", "Circle" } }; break;
+			case SkillKind::Pour: Out.keys = { { "Hold click", "Pour" } }; break;
+			case SkillKind::Stop: Out.keys = { { "Click", "Stop now" } }; break;
+			default:
+				if (game.done < game.total) { Out.keys = { { "Click", "Place" } }; }
+				else { Out.keys = { { "E", "Send it to the pass" } }; }
+				break;
+			}
+			Out.keys.push_back({ "Right click", "Walk away" });
 			return;
 		}
 

@@ -77,7 +77,7 @@ int main(int, char** Args)
 		SkillGame Game;
 		Game.StartOp(D, D.Op("MakeSoffritto"), 1.f, false);
 		for (int I = 0; I < 220; ++I) { Game.Tick(.01f); if (Game.phase >= static_cast<float>(Game.done) * Game.beat + .02f * static_cast<float>(Game.done % 4)) { Game.Press(); } }
-		V.game = &Game;
+		V.game = &Game; V.keys = { { "Click", "Cut" }, { "Right click", "Walk away" } };
 		Emit("3_chop", V, "kitchen");
 	}
 	{ // Mortar
@@ -85,7 +85,7 @@ int main(int, char** Args)
 		SkillGame Game;
 		Game.StartOp(D, D.Op("GrindPesto"), 1.f, false);
 		for (int I = 0; I < 200; ++I) { Game.Tick(.016f); const float A = static_cast<float>(I) * .016f * 6.2832f * 1.25f; Game.Move(std::cos(A), std::sin(A), .016f); }
-		V.game = &Game;
+		V.game = &Game; V.keys = { { "Mouse", "Circle" }, { "Right click", "Walk away" } };
 		Emit("4_mortar", V, "kitchen");
 	}
 	{ // Plating
@@ -104,8 +104,24 @@ int main(int, char** Args)
 		Game.StartDrink(D, D.Drink("Lemonade"), 1.f, false);
 		Game.Press();
 		for (int I = 0; I < 170; ++I) { Game.Tick(.016f); }
-		V.game = &Game;
+		V.game = &Game; V.keys = { { "Hold click", "Pour" }, { "Right click", "Walk away" } };
 		Emit("6_pour", V, "kitchen");
+	}
+	{ // Kneading
+		HudView V = Service();
+		SkillGame Game;
+		Game.StartOp(D, D.Op("PastaDough"), 1.f, false);
+		for (int I = 0; I < 225; ++I) { Game.Tick(.01f); if (Game.phase >= static_cast<float>(Game.done) * Game.beat) { Game.Press(); } }
+		V.game = &Game; V.keys = { { "Click", "Press" }, { "Right click", "Walk away" } };
+		Emit("11_knead", V, "kitchen");
+	}
+	{ // Coffee
+		HudView V = Service();
+		SkillGame Game;
+		Game.StartDrink(D, D.Drink("GrainCoffee"), 1.f, false);
+		while (Game.level < Game.target * .8f) { Game.Tick(.016f); }
+		V.game = &Game; V.keys = { { "Click", "Stop now" }, { "Right click", "Walk away" } };
+		Emit("12_coffee", V, "kitchen");
 	}
 	{ // Dining room with an order being taken
 		HudView V = Service();

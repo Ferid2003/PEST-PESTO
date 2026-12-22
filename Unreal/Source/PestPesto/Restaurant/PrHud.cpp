@@ -126,7 +126,7 @@ namespace pr
 		/** One key hint: a small key cap followed by what it does. Returns the width used. */
 		static float Key(Painter& P, float X, float Y, const std::string& Cap, const std::string& Action, Color TextColor)
 		{
-			const float CapWidth = std::max(30.f, 16.f + 11.f * static_cast<float>(Cap.size()));
+			const float CapWidth = std::max(30.f, 16.f + 8.8f * static_cast<float>(Cap.size()));
 			P.Box(X, Y + 2.f, CapWidth, 28.f, 6.f, Ink, Ink, 0.f);
 			P.Box(X, Y - 1.f, CapWidth, 27.f, 6.f, White, Ink, 2.f);
 			P.Text(X + CapWidth * .5f, Y + 2.f, Cap, 18.f, Face::Bold, Ink, Align::Center, 0.f);
@@ -137,7 +137,7 @@ namespace pr
 		static float KeysWidth(const std::vector<std::pair<std::string, std::string>>& Keys)
 		{
 			float Width = 0.f;
-			for (const auto& Entry : Keys) { Width += std::max(30.f, 16.f + 11.f * static_cast<float>(Entry.first.size())) + 8.f + 9.6f * static_cast<float>(Entry.second.size()) + 24.f; }
+			for (const auto& Entry : Keys) { Width += std::max(30.f, 16.f + 8.8f * static_cast<float>(Entry.first.size())) + 8.f + 9.6f * static_cast<float>(Entry.second.size()) + 24.f; }
 			return std::max(0.f, Width - 24.f);
 		}
 
@@ -349,15 +349,49 @@ namespace pr
 
 		// ------------------------------------------------------------ Hands-on actions
 
+		static Color Mix(Color From, Color To, float Share)
+		{
+			Share = Limit(Share, 0.f, 1.f);
+			return { From.r + (To.r - From.r) * Share, From.g + (To.g - From.g) * Share, From.b + (To.b - From.b) * Share, From.a + (To.a - From.a) * Share };
+		}
+
+		/** The colour of what is being worked on. Ids are matched by a part of their name, so SlicedTomato is as red as Tomato. */
+		static Color FoodColor(const SkillGame& Game, size_t Which)
+		{
+			static const struct { const char* part; unsigned color; } Table[] = {
+				{ "Tomato", 0xD2432B }, { "Pomodoro", 0xD2432B }, { "Carrot", 0xEE8A2C }, { "Soffritto", 0xEE8A2C }, { "Pumpkin", 0xE9862B }, { "Onion", 0xF1E3CC }, { "Garlic", 0xF6EEDC },
+				{ "Cabbage", 0xA9C76B }, { "Lettuce", 0x8DBB4C }, { "Salad", 0x8DBB4C }, { "Cucumber", 0xB9D88A }, { "Pesto", 0x6E9B3C }, { "Basil", 0x5E9440 }, { "Eggplant", 0x7B4A83 },
+				{ "Mushroom", 0xC9A37C }, { "Pepper", 0xC93A2C }, { "Rice", 0xF5EBD3 }, { "Risotto", 0xEAD9AE }, { "Grain", 0x9A6A3A }, { "Wheat", 0xDDB365 }, { "Corn", 0xF2C23E }, { "Truffle", 0x5B4334 },
+				{ "Cocoa", 0x6B3F28 }, { "Chocolate", 0x6B3A24 }, { "Coffee", 0x5A3420 }, { "Cappuccino", 0xB98556 }, { "HoneyMilk", 0xF0D9A2 }, { "Honey", 0xE8A62E }, { "Lemonade", 0xF2CB4B },
+				{ "Canarino", 0xEDC04A }, { "Lemon", 0xF5D34A }, { "Spritz", 0xC4C85A }, { "Granita", 0xE0564F }, { "Watermelon", 0xE0564F }, { "Red", 0x7A1E2C }, { "White", 0xE8D487 }, { "Water", 0xA9D3DE },
+				{ "Tiramisu", 0xC79A6B }, { "Pizza", 0xE2A04A }, { "Omelette", 0xF3C94F }, { "Egg", 0xF6D27A }, { "Bread", 0xD9A25B }, { "Tart", 0xE6AE55 }, { "Lasagna", 0xD87A3E }, { "Parmigiana", 0xC9573A },
+				{ "Sauce", 0xCB4530 }, { "Milk", 0xFBF5E6 }, { "Mozzarella", 0xFBF5E6 }, { "Ricotta", 0xFBF5E6 }, { "Butter", 0xF6DE8D }, { "Pecorino", 0xF0D68E }, { "Cream", 0xF8ECCF } };
+			const std::string Id = Game.foods.empty() ? std::string() : Game.foods[std::min(Which, Game.foods.size() - 1)];
+			for (const auto& Entry : Table) { if (Id.find(Entry.part) != std::string::npos) { return Hex(Entry.color); } }
+			// Dough, pasta and everything else made of flour
+			return Hex(0xF3DFB3);
+		}
+
+		static void WoodBoard(Painter& P, float X, float Y, float W, float H)
+		{
+			P.Box(X, Y + 5.f, W, H, 14.f, Hex(0x9A6235), None, 0.f);
+			P.Box(X, Y, W, H, 14.f, Hex(0xDCA566), Ink, 2.5f);
+			for (int Index = 1; Index < 5; ++Index)
+			{
+				const float Row = Y + H * static_cast<float>(Index) / 5.f, Bend = Index % 2 ? 4.f : -3.f;
+				P.Line({ { X + 14.f, Row }, { X + W * .35f, Row + Bend }, { X + W * .7f, Row - Bend }, { X + W - 14.f, Row + Bend * .5f } }, Hex(0xC48A4C, .65f), 2.5f);
+			}
+		}
+
 		static void DrawGame(Painter& P, const HudView& View)
 		{
 			if (!View.game || !View.game->IsActive()) { return; }
 			const SkillGame& Game = *View.game;
 			const float X = 960.f;
 			const bool bPlating = Game.kind == SkillKind::Plating;
-			const float Y = bPlating ? 450.f : 640.f;
+			const float Y = bPlating ? 450.f : 620.f;
 			const float Width = bPlating ? 720.f : 560.f;
-			const float Height = bPlating ? 480.f : 250.f;
+			const float Height = bPlating ? 480.f : 300.f;
 			Card(P, X - Width * .5f, Y, Width, Height, 22.f);
 			P.Text(X, Y + 12.f, Game.title, 30.f, Face::Title, Ink, Align::Center, Width - 40.f);
 			P.Text(X, Y + 50.f, Game.hint, 19.f, Face::Body, InkSoft, Align::Center, Width - 40.f);
@@ -366,56 +400,135 @@ namespace pr
 
 			if (Game.kind == SkillKind::Rhythm)
 			{
-				// Cuts slide to the blade line.
-				const float Blade = X - 130.f, Mid = Y + 142.f;
-				P.Box(X - 240.f, Mid - 34.f, 480.f, 68.f, 12.f, Hex(0xE7B981), Ink, 2.f);
+				// The food slides under the knife. A line on it shows where the next cut falls.
+				const float Blade = X - 120.f, Mid = Y + 158.f, Left = X - 244.f, Right = X + 244.f, Step = 210.f * Game.beat;
+				WoodBoard(P, X - 252.f, Mid - 50.f, 504.f, 100.f);
+				for (int Index = 0; Index <= Game.total; ++Index)
+				{
+					// Cut slices drift apart, the rest is still one piece.
+					const bool bCut = Index < Game.done;
+					const float End = Blade + (static_cast<float>(Index) * Game.beat - Game.phase) * 210.f;
+					const float From = std::max(Left, End - Step + (bCut ? 5.f : 0.f)), To = std::min(Right, End - (bCut ? 5.f : 0.f));
+					if (To - From < 8.f) { continue; }
+					const Color Flesh = FoodColor(Game, static_cast<size_t>(Index) * Game.foods.size() / static_cast<size_t>(Game.total + 1));
+					P.Box(From, Mid - 29.f, To - From, 58.f, bCut ? 12.f : 5.f, Flesh, Ink, 2.5f);
+					P.Line({ { From + 7.f, Mid - 17.f }, { To - 7.f, Mid - 17.f } }, Fade(White, .45f), 5.f);
+				}
 				for (int Index = Game.done; Index < Game.total; ++Index)
 				{
 					const float At = Blade + (static_cast<float>(Index) * Game.beat - Game.phase) * 210.f;
-					if (At > X + 226.f || At < X - 226.f) { continue; }
-					P.Line({ { At, Mid - 24.f }, { At, Mid + 24.f } }, Terracotta, 7.f);
+					if (At > Right - 6.f || At < Left + 6.f) { continue; }
+					P.Line({ { At, Mid - 35.f }, { At, Mid + 35.f } }, White, 6.f);
+					P.Line({ { At, Mid - 35.f }, { At, Mid + 35.f } }, Ink, 2.f);
 				}
-				P.Box(Blade - 11.f, Mid - 44.f, 22.f, 88.f, 8.f, Fade(HitColor, Glow * .75f), Ink, 3.f);
+				// The knife dips with every cut.
+				const float Dip = Glow > .4f ? (Glow - .4f) * 26.f : 0.f;
+				P.Box(Blade - 8.f, Mid - 62.f + Dip, 16.f, 106.f, 7.f, Hex(0xE9EEF0), Ink, 2.5f);
+				P.Line({ { Blade + 3.f, Mid - 50.f + Dip }, { Blade + 3.f, Mid + 32.f + Dip } }, Hex(0xB9C6CB), 3.f);
+				P.Box(Blade - 11.f, Mid - 86.f + Dip, 22.f, 34.f, 8.f, Hex(0x7A4A2B), Ink, 2.5f);
+				if (Glow > 0.f) { P.Line({ { Blade - 24.f, Mid + 60.f }, { Blade + 24.f, Mid + 60.f } }, Fade(HitColor, Glow), 8.f); }
 			}
 			else if (Game.kind == SkillKind::Press)
 			{
-				const float Mid = Y + 146.f;
+				const float Mid = Y + 160.f;
 				const float Left = static_cast<float>(Game.done) * Game.beat - Game.phase;
-				P.Disc(X, Mid, 34.f, Glow > 0.f ? Fade(HitColor, .35f + Glow * .6f) : Cream, Ink, 3.f);
-				if (Left > -.2f) { P.Arc(X, Mid, 34.f + std::max(0.f, Left) * 80.f, 0.f, Pi * 2.f, Terracotta, 6.f); }
+				const float Squash = Glow * 9.f;
+				WoodBoard(P, X - 170.f, Mid - 62.f, 340.f, 124.f);
+				static const float Dust[7][3] = { { -118.f, -30.f, 5.f }, { -96.f, 26.f, 7.f }, { -132.f, 8.f, 4.f }, { 104.f, -34.f, 6.f }, { 126.f, 12.f, 5.f }, { 92.f, 34.f, 4.f }, { 140.f, -14.f, 4.f } };
+				for (const auto& Speck : Dust) { P.Disc(X + Speck[0], Mid + Speck[1], Speck[2], Hex(0xFFF9EC, .85f), None, 0.f); }
+				P.Box(X - 42.f - Squash, Mid - 40.f + Squash * .7f, 84.f + Squash * 2.f, 80.f - Squash * 1.4f, 38.f, FoodColor(Game, 0), Ink, 3.f);
+				P.Arc(X - 6.f, Mid - 4.f, 24.f, Pi * 1.05f, Pi * 1.7f, Fade(White, .7f), 5.f);
+				P.Arc(X + 4.f, Mid + 2.f, 17.f, .1f, 1.5f, Fade(Ink, .28f), 3.f);
+				if (Glow > 0.f) { P.Arc(X, Mid, 50.f + (1.f - Glow) * 12.f, 0.f, Pi * 2.f, Fade(HitColor, Glow), 7.f); }
+				if (Left > -.2f) { P.Arc(X, Mid, 44.f + std::max(0.f, Left) * 32.f, 0.f, Pi * 2.f, Terracotta, 6.f); }
 			}
 			else if (Game.kind == SkillKind::Circle)
 			{
-				const float Mid = Y + 148.f;
-				P.Disc(X - 130.f, Mid, 60.f, Cream, Ink, 3.f);
-				P.Arc(X - 130.f, Mid, 42.f, 0.f, Pi * 2.f, Fade(InkSoft, .3f), 4.f);
-				P.Disc(X - 130.f + std::cos(Game.angle) * 42.f, Mid + std::sin(Game.angle) * 42.f, 13.f, Terracotta, Ink, 2.5f);
+				const float Mid = Y + 164.f, Bowl = X - 150.f;
+				const Color Paste = FoodColor(Game, 0);
+				P.Disc(Bowl, Mid, 74.f, Hex(0xF3EFE8), Ink, 3.f);
+				P.Disc(Bowl, Mid, 58.f, Hex(0xD9D2C6), Fade(Ink, .55f), 2.f);
+				P.Disc(Bowl, Mid, 47.f, Paste, None, 0.f);
+				for (int Index = 0; Index < 11; ++Index)
+				{
+					// Bits get smaller the longer they are ground.
+					const float A = Game.angle * .6f + 2.4f * static_cast<float>(Index), Out = 10.f + 3.f * static_cast<float>(Index);
+					const float Bit = 7.f - 4.5f * Limit(Game.turned / std::max(.1f, Game.wantedTurns), 0.f, 1.f);
+					P.Disc(Bowl + std::cos(A) * Out, Mid + std::sin(A) * Out, Bit, Index % 3 == 0 ? FoodColor(Game, 1) : Mix(Paste, Index % 2 ? White : Ink, .22f), None, 0.f);
+				}
+				const float TX = Bowl + std::cos(Game.angle) * 30.f, TY = Mid + std::sin(Game.angle) * 30.f;
+				const float HX = Bowl + std::cos(Game.angle) * 62.f + 16.f, HY = Mid + std::sin(Game.angle) * 62.f - 30.f;
+				P.Line({ { TX, TY }, { HX, HY } }, Ink, 27.f);
+				P.Line({ { TX, TY }, { HX, HY } }, Hex(0xB98A50), 21.f);
+				P.Line({ { TX + (HX - TX) * .2f - 4.f, TY + (HY - TY) * .2f - 2.f }, { HX - 4.f, HY - 2.f } }, Hex(0xDDB57C), 4.f);
+				P.Disc(HX, HY, 13.f, Hex(0xC99B61), Ink, 2.5f);
 				// Speed gauge with the steady band
-				const float Bar = 270.f, Base = X - 30.f;
-				P.Box(Base, Mid - 30.f, Bar, 22.f, 11.f, White, Ink, 2.f);
-				P.Box(Base + Bar * .325f, Mid - 28.f, Bar * .35f, 18.f, 5.f, Fade(Sage, .75f), None, 0.f);
-				const float Needle = Base + Bar * Limit(Game.speed / (Game.wantedSpeed * 2.f), 0.f, 1.f);
-				P.Line({ { Needle, Mid - 38.f }, { Needle, Mid } }, Red, 5.f);
-				P.Box(Base, Mid + 18.f, Bar, 14.f, 7.f, White, Ink, 2.f);
-				P.Box(Base + 2.f, Mid + 20.f, std::max(8.f, (Bar - 4.f) * Limit(Game.turned / std::max(.1f, Game.wantedTurns), 0.f, 1.f)), 10.f, 5.f, Lemon, None, 0.f);
+				const float Bar = 270.f, Base = X - 22.f;
+				P.Text(Base, Mid - 66.f, "Speed", 18.f, Face::Bold, InkSoft, Align::Left, 0.f);
+				P.Text(Base + Bar, Mid - 66.f, Game.speed < Game.wantedSpeed * .65f ? "Faster" : (Game.speed > Game.wantedSpeed * 1.35f ? "Slower" : "Steady"), 18.f, Face::Bold,
+					std::fabs(Game.speed - Game.wantedSpeed) <= Game.wantedSpeed * .35f ? Sage : Red, Align::Right, 0.f);
+				P.Box(Base, Mid - 40.f, Bar, 24.f, 12.f, White, Ink, 2.f);
+				P.Box(Base + Bar * .325f, Mid - 38.f, Bar * .35f, 20.f, 5.f, Fade(Sage, .75f), None, 0.f);
+				const float Needle = Base + Bar * Limit(Game.speed / (Game.wantedSpeed * 2.f), .02f, .98f);
+				P.Line({ { Needle, Mid - 47.f }, { Needle, Mid - 9.f } }, Ink, 8.f);
+				P.Line({ { Needle, Mid - 46.f }, { Needle, Mid - 10.f } }, Red, 4.f);
+				P.Text(Base, Mid + 6.f, "Ground", 18.f, Face::Bold, InkSoft, Align::Left, 0.f);
+				P.Box(Base, Mid + 32.f, Bar, 18.f, 9.f, White, Ink, 2.f);
+				P.Box(Base + 2.f, Mid + 34.f, std::max(14.f, (Bar - 4.f) * Limit(Game.turned / std::max(.1f, Game.wantedTurns), 0.f, 1.f)), 14.f, 7.f, Lemon, None, 0.f);
 			}
 			else if (Game.kind == SkillKind::Pour)
 			{
-				const float Top = Y + 84.f, Tall = 150.f, Wide = 92.f, L = X - Wide * .5f;
-				const float Fill = Limit(Game.level, 0.f, 1.f) * Tall;
-				P.Box(L + 5.f, Top + Tall - Fill, Wide - 10.f, Fill, 6.f, Hex(0xF2C64B), None, 0.f);
-				P.Line({ { L, Top }, { L + 4.f, Top + Tall }, { L + Wide - 4.f, Top + Tall }, { L + Wide, Top } }, Ink, 4.f);
-				const float Mark = Top + Tall * (1.f - Game.target);
-				P.Line({ { L - 26.f, Mark }, { L + Wide + 26.f, Mark } }, Red, 3.5f);
+				const float Top = Y + 100.f, Tall = 138.f, Wide = 108.f, L = X - Wide * .5f;
+				const Color Drink = FoodColor(Game, 0);
+				const float Fill = Limit(Game.level, 0.f, 1.f) * Tall, Surface = Top + Tall - Fill;
+				if (Game.bHolding)
+				{
+					P.Line({ { X + 16.f, Top - 18.f }, { X + 16.f, std::max(Top, Surface) + 5.f } }, Mix(Drink, Ink, .25f), 15.f);
+					P.Line({ { X + 16.f, Top - 18.f }, { X + 16.f, std::max(Top, Surface) + 5.f } }, Drink, 11.f);
+				}
+				if (Fill > 4.f)
+				{
+					P.Box(L + 6.f, Surface, Wide - 12.f, Fill, 8.f, Drink, None, 0.f);
+					P.Box(L + 6.f, Surface, Wide - 12.f, std::min(Fill, 8.f), 4.f, Mix(Drink, White, .45f), None, 0.f);
+					for (int Index = 0; Index < 4; ++Index)
+					{
+						const float Rise = std::fmod(Game.time * .35f + .27f * static_cast<float>(Index), 1.f);
+						if (Fill > 26.f) { P.Disc(L + 24.f + 20.f * static_cast<float>(Index), Top + Tall - 10.f - Rise * (Fill - 24.f), 3.f, Fade(White, .6f * (1.f - Rise)), None, 0.f); }
+					}
+				}
+				P.Line({ { L + 17.f, Top + 12.f }, { L + 18.f, Top + Tall - 22.f } }, Fade(White, .65f), 6.f);
+				P.Line({ { L, Top - 4.f }, { L + 5.f, Top + Tall }, { L + Wide - 5.f, Top + Tall }, { L + Wide, Top - 4.f } }, Ink, 4.f);
+				P.Line({ { L + 8.f, Top + Tall + 3.f }, { L + Wide - 8.f, Top + Tall + 3.f } }, Ink, 8.f);
+				const float Mark = Top + Tall * (1.f - Game.target), Band = std::max(4.f, Game.window * Tall);
+				P.Box(L - 30.f, Mark - Band, Wide + 60.f, Band * 2.f, 4.f, Fade(Sage, .28f), None, 0.f);
+				P.Line({ { L - 30.f, Mark }, { L - 6.f, Mark } }, Sage, 5.f);
+				P.Line({ { L + Wide + 6.f, Mark }, { L + Wide + 30.f, Mark } }, Sage, 5.f);
 			}
 			else if (Game.kind == SkillKind::Stop)
 			{
 				const float Span = std::max(.1f, Game.target + Game.window * 5.f);
-				const float Bar = 440.f, L = X - Bar * .5f, Mid = Y + 142.f;
-				P.Box(L, Mid - 20.f, Bar, 40.f, 20.f, White, Ink, 2.5f);
-				P.Box(L + 3.f, Mid - 17.f, std::max(34.f, (Bar - 6.f) * Limit(Game.level / Span, 0.f, 1.f)), 34.f, 17.f, Hex(0xC88A3A), None, 0.f);
+				const Color Pale = Hex(0xF3DFB2), Drink = FoodColor(Game, 0), Dark = Mix(Drink, Hex(0x1E0E06), .7f);
+				const auto Shade = [&](float At) { return At < Game.target ? Mix(Pale, Drink, At / Game.target) : Mix(Drink, Dark, (At - Game.target) / std::max(.01f, Span - Game.target)); };
+				// The cup shows the colour, the bar shows when to stop.
+				const float CX = X - 178.f, Mid = Y + 166.f;
+				P.Arc(CX + 48.f, Mid - 4.f, 19.f, -1.3f, 1.3f, Ink, 11.f);
+				P.Arc(CX + 48.f, Mid - 4.f, 19.f, -1.3f, 1.3f, White, 6.f);
+				P.Box(CX - 72.f, Mid + 38.f, 144.f, 13.f, 6.f, White, Ink, 2.5f);
+				P.Box(CX - 50.f, Mid - 42.f, 100.f, 84.f, 24.f, White, Ink, 3.f);
+				P.Box(CX - 42.f, Mid - 34.f, 84.f, 26.f, 13.f, Shade(Game.level), Ink, 2.f);
+				for (int Index = 0; Index < 3; ++Index)
+				{
+					const float SX = CX - 22.f + 22.f * static_cast<float>(Index), Wave = std::sin(Game.time * 2.2f + static_cast<float>(Index)) * 5.f;
+					P.Line({ { SX, Mid - 52.f }, { SX + Wave, Mid - 61.f }, { SX - Wave * .5f, Mid - 70.f } }, Fade(InkSoft, .35f), 4.f);
+				}
+				const float Bar = 316.f, L = X - 66.f;
+				P.Box(L - 3.f, Mid - 23.f, Bar + 6.f, 46.f, 9.f, Ink, None, 0.f);
+				for (int Index = 0; Index < 24; ++Index) { P.Box(L + Bar / 24.f * static_cast<float>(Index), Mid - 20.f, Bar / 24.f + .8f, 40.f, 0.f, Shade(Span * (static_cast<float>(Index) + .5f) / 24.f), None, 0.f); }
 				const float From = L + Bar * (Game.target - Game.window) / Span, To = L + Bar * (Game.target + Game.window) / Span;
-				P.Box(From, Mid - 27.f, To - From, 54.f, 8.f, Fade(Sage, .3f), Sage, 4.f);
+				P.Box(From, Mid - 31.f, To - From, 62.f, 8.f, Fade(White, .22f), Sage, 5.f);
+				const float Needle = L + Bar * Limit(Game.level / Span, 0.f, 1.f);
+				P.Line({ { Needle, Mid - 38.f }, { Needle, Mid + 38.f } }, Ink, 9.f);
+				P.Line({ { Needle, Mid - 36.f }, { Needle, Mid + 36.f } }, White, 4.f);
 			}
 			else
 			{
@@ -423,7 +536,6 @@ namespace pr
 				P.Disc(PX, PY, R, White, Ink, 3.f);
 				P.Arc(PX, PY, R - 24.f, 0.f, Pi * 2.f, Hex(0x3A2418, .16f), 2.5f);
 				P.Disc(PX, PY, 22.f, Fade(Sage, .16f), Sage, 3.f);
-				static const Color Food[3] = { Terracotta, Hex(0xF7E3B0), Hex(0x8FB86A) };
 				for (int Index = 0; Index < Game.done; ++Index)
 				{
 					const float Off = (100.f - Game.marks[static_cast<size_t>(Index)]) * .5f;
@@ -434,7 +546,7 @@ namespace pr
 					for (int Slice = 0; Slice < 7; ++Slice)
 					{
 						const float A = Pi * 2.f * static_cast<float>(Slice) / 7.f + .4f * static_cast<float>(Index);
-						P.Disc(CX + std::cos(A) * Reach, CY + std::sin(A) * Reach, Size, Food[Index % 3], Ink, 2.f);
+						P.Disc(CX + std::cos(A) * Reach, CY + std::sin(A) * Reach, Size, FoodColor(Game, static_cast<size_t>(Index)), Ink, 2.f);
 						P.Arc(CX + std::cos(A) * Reach, CY + std::sin(A) * Reach, Size * .62f, A - .7f, A + 1.2f, Fade(White, .55f), 3.f);
 					}
 				}
@@ -490,9 +602,10 @@ namespace pr
 				{
 					const bool bDone = Index < static_cast<int>(Game.marks.size());
 					const float Mark = bDone ? Game.marks[static_cast<size_t>(Index)] : 0.f;
-					P.Disc(X + (static_cast<float>(Index) - static_cast<float>(Game.total - 1) * .5f) * Gap, Y + 225.f, 7.f, !bDone ? None : (Mark >= 92.f ? Sage : (Mark >= 45.f ? Lemon : Red)), Ink, 2.f);
+					P.Disc(X + (static_cast<float>(Index) - static_cast<float>(Game.total - 1) * .5f) * Gap, Y + 238.f, 7.f, !bDone ? None : (Mark >= 92.f ? Sage : (Mark >= 45.f ? Lemon : Red)), Ink, 2.f);
 				}
 			}
+			KeyRow(P, X, Y + Height - 44.f, View.keys, Ink);
 		}
 
 		// ------------------------------------------------------------ Panels

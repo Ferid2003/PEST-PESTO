@@ -16,6 +16,8 @@ namespace pr
 	{
 		SkillKind kind = SkillKind::None;
 		std::string title, hint;
+		/** Item or drink ids of what is worked on, so the screen can show it in its own colours. */
+		std::vector<std::string> foods;
 		bool bDone = false;
 		/** 0 to 100, final once bDone. */
 		float score = 0.f;
