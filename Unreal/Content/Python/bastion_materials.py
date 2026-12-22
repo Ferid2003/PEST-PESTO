@@ -14,11 +14,11 @@ SRC = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "
 SETS = ("rock_boulder_dry", "rock_surface", "rusty_metal_04")
 # name: (texture set, scalars, vectors)
 INSTANCES = {
-    "Stone": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.48, RoughMul=1.05, Metallic=0.0, Moss=0.8, NormalFlat=0.0, JointDark=0.26, EdgeWear=0.2),
+    "Stone": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.48, RoughMul=1.3, Metallic=0.0, Moss=0.8, NormalFlat=0.0, JointDark=0.26, EdgeWear=0.2, PaleLow=0.45),
               dict(Tint=(0.50, 0.44, 0.40, 1))),
     "Vault": ("rock_boulder_dry", dict(Tiling=1.0, TintVar=0.48, RoughMul=1.5, Metallic=0.0, Moss=0.0, NormalFlat=0.0, JointDark=0.32, EdgeWear=0.0),
               dict(Tint=(0.50, 0.44, 0.40, 1))),
-    "Trim": ("rock_surface", dict(Tiling=1.6, TintVar=0.34, RoughMul=1.2, Metallic=0.0, Moss=0.55, NormalFlat=0.0, JointDark=0.18, EdgeWear=0.55, Chisel=0.22),
+    "Trim": ("rock_surface", dict(Tiling=1.6, TintVar=0.34, RoughMul=1.2, Metallic=0.0, Moss=0.55, NormalFlat=0.0, JointDark=0.12, EdgeWear=0.45, Chisel=0.22, Contrast=1.7),
              dict(Tint=(0.92, 0.86, 0.82, 1))),
     "Slate": ("rock_surface", dict(Tiling=1.6, TintVar=0.4, RoughMul=0.8, Metallic=0.0, Moss=0.3, NormalFlat=0.0, JointDark=0.3),
               dict(Tint=(0.32, 0.36, 0.46, 1))),
@@ -144,7 +144,7 @@ def _stone_uv(g, vc):
     near = g.add(g.mul(g.node("TextureCoordinate"), g.scalar("Tiling", 1.0)), shift)
     # the cliffs and the far fortress: one tile covers 24 m, so the rock never repeats in small squares
     return g.custom("""
-if (max(abs(O.x), abs(O.y)) < 6000) return UV;
+if (max(abs(O.x), abs(O.y)) < 10000) return UV;
 float3 a = abs(N); return (a.z > max(a.x, a.y) ? P.xy : (a.x > a.y ? P.yz : P.xz)) / 2400.0;""", "CMOT_FLOAT2", UV=near,
                     P=g.node("WorldPosition"), N=g.node("VertexNormalWS"), O=g.node("ObjectPositionWS"))
 
@@ -166,7 +166,8 @@ def master():
     centred = g.op("Subtract", (vc, "R"), 0.5)
     tint = g.add(g.mul(g.mul(centred, 2.0), var), g.node("Constant", r=1.0))
     joint = g.lerp(g.scalar("JointDark", 0.3), 1.0, (vc, "G"))
-    colour = g.mul(g.mul(g.mul((base, "RGB"), g.vector("Tint", (0.5, 0.45, 0.4, 1))), tint), joint)
+    rock = g.custom("float l = max(dot(C, float3(0.3, 0.59, 0.11)), 0.001); return C * pow(l / 0.2, K - 1);", "CMOT_FLOAT3", C=(base, "RGB"), K=g.scalar("Contrast", 1.0))
+    colour = g.mul(g.mul(g.mul(rock, g.vector("Tint", (0.5, 0.45, 0.4, 1))), tint), joint)
     pos, up = g.node("WorldPosition"), g.one("Saturate", g.one("ComponentMask", g.node("VertexNormalWS"), r=False, g=False, b=True))
     # x: broad dirt, y: damp hollows. Two sizes of smooth noise in world space, so nothing repeats with the kit
     macro = g.custom(NOISE_HLSL + "return float2(F.n(P / 520.0) * 0.6 + F.n(P / 170.0) * 0.4, F.n(P / 760.0 + 31.7) * 0.7 + F.n(P / 210.0 + 9.1) * 0.3);",
@@ -175,9 +176,10 @@ def master():
     wet = g.mul(g.mul(g.one("Saturate", g.mul(g.op("Subtract", damp, 0.56), 6.0)), up), g.mul((vc, "B"), 0.8))
     # chipped edges show paler rock; the lower 3 m of the walls stay pale so that dark enemies stand out
     chip = g.mul(g.one("Saturate", g.mul(g.op("Subtract", g.add((vc, "G"), g.mul((base, "G"), 0.5)), 1.05), 3.0)), g.scalar("EdgeWear", 0.2))
-    pale = g.custom("return 1 + 0.45 * saturate(1 - abs(N.z) * 2) * saturate((380 - P.z) / 160);", "CMOT_FLOAT1", P=pos, N=g.node("VertexNormalWS"))
+    pale = g.custom("return 1 + K * saturate(1 - abs(N.z) * 2) * saturate((380 - P.z) / 160);", "CMOT_FLOAT1", P=pos, N=g.node("VertexNormalWS"),
+                    K=g.scalar("PaleLow", 0.0))     # wall stone only: on steps it would make fronts and treads the same grey
     shade = g.mul(g.mul(g.lerp(0.62, 1.3, dirt), g.lerp(1.0, 0.5, wet)), g.mul(pale, g.add(chip, 1.0)))
-    calm = g.custom("return max(abs(O.x), abs(O.y)) < 6000 ? C : C * 0.45;", "CMOT_FLOAT3", C=g.mul(colour, shade), O=g.node("ObjectPositionWS"))
+    calm = g.custom("return max(abs(O.x), abs(O.y)) < 10000 ? C : C * 0.45;", "CMOT_FLOAT3", C=g.mul(colour, shade), O=g.node("ObjectPositionWS"))
     colour = calm
     # moss: only in joints, at the foot of walls and in damp spots, never as a carpet on the walked stone
     where = g.custom("return saturate((0.5 - E) * 2.2) + saturate((D - 0.6) * 5) * 0.9 + saturate(1 - U * 3) * saturate((B - 0.72) * 3) * 0.8;",
@@ -187,8 +189,8 @@ def master():
     mossy = g.mul((base, "RGB"), g.vector("MossColor", (0.17, 0.21, 0.07, 1)))
     g.out(g.lerp(colour, mossy, moss), MP.MP_BASE_COLOR)
     rough = g.add(g.mul((arm, "G"), g.scalar("RoughMul", 1.0)), g.mul(centred, 0.16))
-    g.out(g.one("Saturate", g.lerp(g.lerp(rough, 0.42, wet), 0.95, moss)), MP.MP_ROUGHNESS)
-    far = g.custom("return step(6000, max(abs(O.x), abs(O.y)));", "CMOT_FLOAT1", O=g.node("ObjectPositionWS"))
+    g.out(g.one("Saturate", g.lerp(g.lerp(rough, 0.55, wet), 0.95, moss)), MP.MP_ROUGHNESS)
+    far = g.custom("return step(10000, max(abs(O.x), abs(O.y)));", "CMOT_FLOAT1", O=g.node("ObjectPositionWS"))
     g.out(g.lerp(0.13, 0.0, far), MP.MP_SPECULAR)     # no white glints on chamfers, wet floor or the far cliffs
     g.out(g.mul(g.scalar("Metallic", 0.0), (arm, "B")), MP.MP_METALLIC)
     g.out(g.mul((arm, "R"), g.lerp(0.45, 1.0, (vc, "G"))), MP.MP_AMBIENT_OCCLUSION)
