@@ -120,7 +120,7 @@ def main():
             clear(arm); act, n = bake(arm, rig, name, (c, spec[1]), spec[0], spec[2], spec[3] if len(spec) > 3 else None, CM); sc.frame_start, sc.frame_end = 0, n; fbx(out/"Anims"/f"A_{name}_{c}.fbx", [arm], True)
         clear(arm); bpy.ops.wm.save_as_mainfile(filepath=str(out/f"SK_Enemy_{name}.blend"), compress=True)
         f = skeletons.FACTS[name]; ue = lambda p: [round(p[0]*CM, 1), round(-p[1]*CM, 1), round(p[2]*CM, 1)]
-        report[name] = dict(bones=len(rig.bones), clips={c: dict(seconds=s[0], loop=s[2], speed=round(motion.SPEED[name].get(c, 0)*CM)) for c, s in clips.items()}, legs=[leg["chain"][:3] for leg in rig.legs.values()], look=f["look"], tilt=f["tilt"],
+        report[name] = dict(bones=len(rig.bones), clips={c: dict(seconds=s[0], loop=s[2], speed=round(motion.SPEED[name].get(c, 0)*CM)) for c, s in clips.items()}, legs=[leg["chain"][:3] for leg in rig.legs.values()], look=f["look"], tilt=f["tilt"], height=round(float(np.max([v.co.z for v in mesh.data.vertices]))),
                             muzzle=dict(bone=f["muzzle"][0], centre=ue(f["muzzle"][1])), weak=[dict(bone=b, centre=ue(p), radius=round(r*CM, 1)) for b, p, r in f["weak"]]); print(name, len(clips), "clips")
     if report:
         p = HERE/"rigs.json"; old = json.loads(p.read_text()) if p.exists() else {}; p.write_text(json.dumps(old | report, indent=1, sort_keys=True) + "\n")

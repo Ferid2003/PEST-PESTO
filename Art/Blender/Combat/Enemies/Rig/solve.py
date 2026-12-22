@@ -68,6 +68,9 @@ class Rig:
         d = C - A; r = np.linalg.norm(d); lim = (l1 + l2)*0.996
         if r > lim:                                                   # too far: the heel comes along instead of the leg stretching
             C = A + d/r*lim; d = C - A; r = lim
+        short = abs(l1 - l2)*1.004
+        if r < short:                                                 # folded tighter than the bones allow, only happens in the air
+            C = A + d/r*short; d = C - A; r = short
         # bend plane: the bind pose plane, carried by the body, turned to contain the new hip to ankle line
         n = P[:3, :3] @ L["n"]; h0 = unit(c - a); h1 = unit(d); n = unit(turn(P[:3, :3] @ h0, h1) @ n); n = unit(n - h1*np.dot(n, h1))
         cosa = np.clip((l1*l1 + r*r - l2*l2)/(2*l1*r), -1, 1); s = np.sqrt(1 - cosa*cosa); side = np.cross(n, h1)

@@ -1,5 +1,10 @@
 // The body of one enemy. Goes on BP_EnemyBase. On the server it walks, leaps, charges and strikes as the
 // squad brain orders. On every machine it plays the clips, keeps the feet on the ground and turns the head.
+//
+// The Blueprint supplies three functions, called by name on the server. Its floats are double precision.
+//   BodyStrike(Player: Actor, Damage: Float)                      a player was hit
+//   BodyShoot(From: Vector, Direction: Vector, Damage: Float)     fire one projectile
+//   BodySummon(Count: Integer)                                    call in minions
 #pragma once
 
 #include "Combat/PestEnemyAnim.h"
@@ -113,7 +118,7 @@ private:
 	bool bSeenDeath = false, bWasFalling = false;
 	double DeathTime = 0, LandTime = -10, BornTime = 0;
 	FVector SmoothVel = FVector::ZeroVector, SmoothAcc = FVector::ZeroVector;
-	float LastYaw = 0.f, YawRate = 0.f, Flash = 0.f, Glow = 1.f;
+	float LastYaw = 0.f, YawRate = 0.f, Flash = 0.f, Glow = 1.f, Duck = 0.f;
 	FVector2D Flinch = FVector2D::ZeroVector, FlinchVel = FVector2D::ZeroVector;
 	float SkinYaw = 0.f;
 	TArray<float> LegForward;        // how far ahead of the middle each foot stands
@@ -124,6 +129,7 @@ private:
 	void PickClip(float DeltaTime, FPestAnimFrame& Frame, const pest::ActData& Data, double Time);
 	void Play(FPestAnimFrame& Frame, FName Name, double Time, bool bLoop, float Fade) const;
 	void PlantFeet(float DeltaTime, FPestAnimFrame& Frame, bool bPlant) const;
+	void DuckUnder(float DeltaTime, FPestAnimFrame& Frame);
 	void AimHead(float DeltaTime, FPestAnimFrame& Frame, float Amount) const;
 	void Cue(const FString& Name) const;
 	double ServerNow() const;

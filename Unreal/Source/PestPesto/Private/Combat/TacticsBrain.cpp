@@ -13,7 +13,7 @@ KindData& editKind(Kind k)
 		{38, 100, 220, 620, 9.0, 650, 480, 480, 780, true},        // Gnawling
 		{60, 200, 170, 330, 5.0, 480, 0, 1000, 1900, true},        // Sporemaw
 		{60, 220, 150, 300, 3.2, 480, 0, 350, 650, false},         // Husk
-		{120, 330, 170, 360, 2.4, 0, 0, 450, 1100, false},         // Tyrant
+		{120, 290, 170, 360, 2.4, 0, 0, 450, 1100, false},         // Tyrant; its horns reach higher, and the body ducks under arches
 	};
 	return data[size_t(k)];
 }

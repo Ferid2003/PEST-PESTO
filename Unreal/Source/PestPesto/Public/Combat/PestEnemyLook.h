@@ -8,6 +8,7 @@
 
 class UAnimSequence;
 class USkeletalMesh;
+class USoundBase;
 
 /** A spot that takes extra damage. It follows its bone. */
 USTRUCT(BlueprintType)
@@ -19,6 +20,17 @@ struct FPestWeakSpot
 	/** Centimetres from the feet in the bind pose: X forward, Y right, Z up. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") FVector Centre = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") float Radius = 15.f;
+};
+
+/** What an enemy sounds like at one moment. */
+USTRUCT(BlueprintType)
+struct FPestEnemySound
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") TObjectPtr<USoundBase> Sound;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") float Volume = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") float Pitch = 1.f;
 };
 
 /** Three bones that keep one foot on the ground. */
@@ -49,8 +61,12 @@ public:
 	/** Body bone every leg hangs from. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") FName Pelvis = TEXT("pelvis");
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") TArray<FPestWeakSpot> WeakSpots;
+	/** Cue to sound. Cues: Step, Land, Death, Windup.<Act>, Act.<Act>, such as Windup.Charge or Act.Spit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") TMap<FName, FPestEnemySound> Sounds;
 	/** Where spit leaves the body. Same space as the weak spots. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") FPestWeakSpot Muzzle;
+	/** Centimetres from the feet to the top of the horns. Bodies duck where the ceiling is lower. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") float Height = 200.f;
 	/** Four-legged bodies tilt with the slope. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest") bool bTilts = true;
 

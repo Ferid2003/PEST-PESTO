@@ -13,6 +13,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/GameStateBase.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "PestPesto.h"
@@ -23,7 +25,6 @@ namespace PestEnemyBody
 	struct FStrikeArgs { AActor* Player; double Damage; };
 	struct FShootArgs { FVector From, Direction; double Damage; };
 	struct FSummonArgs { int32 Count; };
-	struct FCueArgs { FName Cue; };
 
 	static const TCHAR* ActNames[] = {TEXT("None"), TEXT("Bite"), TEXT("Leap"), TEXT("Spit"), TEXT("Charge"), TEXT("Cleave"), TEXT("Slam"), TEXT("Summon"), TEXT("Traverse"), TEXT("Stagger")};
 	static_assert(UE_ARRAY_COUNT(ActNames) == size_t(pest::Act::Count));
@@ -83,7 +84,11 @@ void UPestEnemyBody::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) 
 	DOREPLIFETIME(UPestEnemyBody, bDead);
 }
 
-void UPestEnemyBody::Cue(const FString& Name) const { PestReflect::Call(Owner, TEXT("BodyCue"), PestEnemyBody::FCueArgs{FName(*Name)}); }
+void UPestEnemyBody::Cue(const FString& Name) const
+{
+	const FPestEnemySound* Found = Look ? Look->Sounds.Find(FName(*Name)) : nullptr;
+	if (Found && Found->Sound) UGameplayStatics::PlaySoundAtLocation(this, Found->Sound, Owner->GetActorLocation(), Found->Volume, Found->Pitch * FMath::FRandRange(0.88f, 1.12f));
+}
 
 double UPestEnemyBody::ServerNow() const
 {
@@ -623,6 +628,23 @@ void UPestEnemyBody::PlantFeet(float DeltaTime, FPestAnimFrame& Frame, bool bPla
 		Frame.LeanPitch -= FMath::RadiansToDegrees(FMath::Atan2(Front / Fronts - Back / Backs, FrontAt / Fronts - BackAt / Backs));
 }
 
+void UPestEnemyBody::DuckUnder(float DeltaTime, FPestAnimFrame& Frame)
+{
+	// Horns that would scrape an arch make the body crouch and lower its head.
+	const FVector Feet = GetFeet(), Head = Skin->GetSocketLocation(Look->LookBones.Last()), Side = Owner->GetActorRightVector() * pest::kindData(Kind).radius * 0.55;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(PestDuck), false, Owner);
+	float Room = Look->Height;
+	for (int32 i = -1; i <= 1; ++i)
+	{
+		const FVector At(Head.X + Side.X * i, Head.Y + Side.Y * i, Feet.Z + Look->Height * 0.55);
+		FHitResult Hit;
+		if (GetWorld()->LineTraceSingleByObjectType(Hit, At, FVector(At.X, At.Y, Feet.Z + Look->Height + 10), FCollisionObjectQueryParams(ECC_WorldStatic), Params) && !Hit.bStartPenetrating)
+			Room = FMath::Min(Room, float(Hit.ImpactPoint.Z - Feet.Z) - 6.f);
+	}
+	Duck = FMath::FInterpTo(Duck, FMath::Min(Look->Height - Room, Look->Height * 0.2f), DeltaTime, 6.f);
+	Frame.Drop -= Duck;
+}
+
 void UPestEnemyBody::VisualTick(float DeltaTime)
 {
 	UPestEnemyAnim* Anim = Cast<UPestEnemyAnim>(Skin->GetAnimInstance());
@@ -703,7 +725,11 @@ void UPestEnemyBody::VisualTick(float DeltaTime)
 			Frame.Drop = -float((1 - FMath::SmoothStep(0.0, 0.5, Born)) * pest::kindData(Kind).height);
 			Frame.LeanPitch = -25.f * float(1 - FMath::SmoothStep(0.2, 0.5, Born));
 		}
-		else PlantFeet(DeltaTime, Frame, !bFalling && !(bActing && (Act == pest::Act::Leap || Act == pest::Act::Traverse)));
+		else
+		{
+			PlantFeet(DeltaTime, Frame, !bFalling && !(bActing && (Act == pest::Act::Leap || Act == pest::Act::Traverse)));
+			if (Look->LookBones.Num()) DuckUnder(DeltaTime, Frame);
+		}
 		AimHead(DeltaTime, Frame, bClimbing ? 0.f : bActing ? 0.35f : 1.f);
 	}
 
