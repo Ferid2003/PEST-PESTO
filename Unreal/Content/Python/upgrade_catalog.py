@@ -50,8 +50,7 @@ Animal.DoubleChance: chance of a double product
 Animal.PenSlots: extra animals per pen
 """)
 _stats("farm", "flag", """
-Farm.GiantPlot: one plot per field can grow a giant crop
-Farm.GoosePatrol: a goose walks the fields and scares pests off
+Farm.GiantPlot: superb crops can grow giant
 """)
 _stats("restaurant", "pct", """
 Kitchen.CookSpeed: speed of every station
@@ -125,6 +124,12 @@ Player.HighFive: two players can high-five
 Player.OrderMemory: carried dishes show whose they are
 """)
 _stats("effects", "add", "Drops.Luck: luck on arena drop rolls")
+
+# Read without a player, so personal upgrades, perks and meals can't use them.
+TEAM_ONLY = """Farm.GrowthSpeed Farm.WeedChance Farm.PestChance Farm.WitherTime Farm.SprinklerRange Farm.PeakTime Animal.Speed
+Animal.HappinessDecay Animal.PenSlots Dining.GuestRate Dining.Patience Dining.QueuePatience Dining.PriceMult Dining.DrinkPrice Dining.EatSpeed
+Dining.SpillChance Dining.Tables Dining.PartySize Dining.PlateStock Dining.GoldenGuestChance Pantry.KeepDays Pantry.Slots
+Menu.Slots Kitchen.FreshTime Kitchen.HeatLoss Drops.Luck""".split()
 
 EVENTS = """
 Day.Started Farm.Composted Farm.PestRemoved Farm.JobDone Farm.SuperbHarvest Farm.Milled Farm.Pressed Farm.Tilled Farm.Planted Farm.Watered Farm.Weeded Farm.Harvested
@@ -241,9 +246,8 @@ up("farm", "DominoHarvest", "Domino Harvest", 3, 3,
    "Baskets hop along the row, one after another.",
    triggers=[t("Farm.Harvested", "HarvestPlots", every=[14, 11, 8], radius=3)])
 up("farm", "GiantsBed", "The Giant's Bed", 4, 1,
-   "Mark one plot in each field. Its crop takes three times as long, grows as tall as you and gives 10 harvests at once.",
-   "A plot ringed with white stones and a ladder leaning on it.", [m("Farm.GiantPlot", 1)],
-   custom="Farm: a marked plot with a 3x grow time, a scaled mesh and a 10x harvest.")
+   "A superb crop has a 3% chance to grow giant. A giant crop gives three times as much.",
+   "White stones ring the best beds, and a ladder leans on the fence, just in case.", [m("Farm.GiantPlot", 1)])
 up("farm", "MoonGarden", "Moon Garden", 3, 4,
    "Each arena wave you clear at night grows every planted crop by {percent}. You see it when you come home.",
    "Pale night flowers open between the rows while the team is away.",
@@ -262,10 +266,10 @@ up("farm", "BarnRadio", "Barn Radio", 3, 1, "Pick the station the animals listen
    paths=[path("Opera Hour", "One more product from every collection.", [m("Animal.Yield", 1)]),
           path("Barn Jazz", "Animals work 35% faster.", [m("Animal.Speed", .35)]),
           path("Farm Report", "Crops grow 20% faster, because someone finally listens to the forecast.", [m("Farm.GrowthSpeed", .2)])])
-up("farm", "GoosePatrol", "Goose on Patrol", 3, 1,
-   "A goose marches along your fields and chases pests off, so they come 40% less often. It also chases players, a little.",
-   "A white goose with a tiny guard's cap.", [m("Farm.GoosePatrol", 1), m("Farm.PestChance", -.4)],
-   custom="Farm: a goose that walks between fields. Art: goose model.")
+up("farm", "DuckPatrol", "Ducks on Patrol", 3, 1,
+   "A squad of ducks eats the pests on your fields, so they come 40% less often.",
+   "Three ducks waddle along the rows in single file. The first one has a tiny cap.", [m("Farm.PestChance", -.4)],
+   custom="Farm: ducks walking between fields. The effect works without them.")
 up("farm", "BeeHighway", "Bee Highway", 3, 1,
    "Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds.",
    "Flower garlands strung on poles from the hives to the fields.",
@@ -470,7 +474,7 @@ JOBS = {
                   triggers=[t("Farm.Harvested", "GrowPlots", every=30, radius=6, percent=1.0)])]}),
     "Rancher": dict(xp={"Animal.Fed": 2, "Animal.Petted": 1, "Animal.Collected": 3, "Farm.Milled": 2, "Farm.Pressed": 2},
         passive=m("Animal.DoubleChance", .003), perks={
-        5: [path("Gentle Voice", "Animals stay happy 15% longer.", [m("Animal.HappinessDecay", -.15)]),
+        5: [path("Gentle Voice", "Every animal you feed pays 1 more Tip.", triggers=[t("Animal.Fed", "PayTips", amount=1)]),
             path("Strong Back", "3 more backpack slots.", [m("Player.CarrySlots", 3)])],
         10: [path("Treats in Every Pocket", "Petting pays 1 more Tip.", triggers=[t("Animal.Petted", "PayTips", cooldown=20, amount=1)]),
              path("Quick Milker", "Your hold actions on the farm are 15% faster.", [m("Player.InteractSpeed", .15, "OnFarm")])],

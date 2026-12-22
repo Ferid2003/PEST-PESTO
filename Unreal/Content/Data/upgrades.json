@@ -143,12 +143,7 @@
   "Farm.GiantPlot": {
    "kind": "flag",
    "owner": "farm",
-   "meaning": "one plot per field can grow a giant crop"
-  },
-  "Farm.GoosePatrol": {
-   "kind": "flag",
-   "owner": "farm",
-   "meaning": "a goose walks the fields and scares pests off"
+   "meaning": "superb crops can grow giant"
   },
   "Kitchen.CookSpeed": {
    "kind": "pct",
@@ -1100,8 +1095,8 @@
    "name": "The Giant's Bed",
    "tier": 4,
    "levels": 1,
-   "desc": "Mark one plot in each field. Its crop takes three times as long, grows as tall as you and gives 10 harvests at once.",
-   "look": "A plot ringed with white stones and a ladder leaning on it.",
+   "desc": "A superb crop has a 3% chance to grow giant. A giant crop gives three times as much.",
+   "look": "White stones ring the best beds, and a ladder leans on the fence, just in case.",
    "mods": [
     {
      "stat": "Farm.GiantPlot",
@@ -1115,9 +1110,9 @@
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Farm: a marked plot with a 3x grow time, a scaled mesh and a 10x harvest.",
+   "custom": null,
    "requires": [],
-   "text": "Mark one plot in each field. Its crop takes three times as long, grows as tall as you and gives 10 harvests at once."
+   "text": "A superb crop has a 3% chance to grow giant. A giant crop gives three times as much."
   },
   {
    "area": "farm",
@@ -1313,18 +1308,13 @@
   },
   {
    "area": "farm",
-   "id": "GoosePatrol",
-   "name": "Goose on Patrol",
+   "id": "DuckPatrol",
+   "name": "Ducks on Patrol",
    "tier": 3,
    "levels": 1,
-   "desc": "A goose marches along your fields and chases pests off, so they come 40% less often. It also chases players, a little.",
-   "look": "A white goose with a tiny guard's cap.",
+   "desc": "A squad of ducks eats the pests on your fields, so they come 40% less often.",
+   "look": "Three ducks waddle along the rows in single file. The first one has a tiny cap.",
    "mods": [
-    {
-     "stat": "Farm.GoosePatrol",
-     "value": 1,
-     "when": null
-    },
     {
      "stat": "Farm.PestChance",
      "value": -0.4,
@@ -1337,9 +1327,9 @@
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Farm: a goose that walks between fields. Art: goose model.",
+   "custom": "Farm: ducks walking between fields. The effect works without them.",
    "requires": [],
-   "text": "A goose marches along your fields and chases pests off, so they come 40% less often. It also chases players, a little."
+   "text": "A squad of ducks eats the pests on your fields, so they come 40% less often."
   },
   {
    "area": "farm",
@@ -3686,15 +3676,21 @@
     "5": [
      {
       "name": "Gentle Voice",
-      "desc": "Animals stay happy 15% longer.",
-      "mods": [
+      "desc": "Every animal you feed pays 1 more Tip.",
+      "mods": [],
+      "triggers": [
        {
-        "stat": "Animal.HappinessDecay",
-        "value": -0.15,
-        "when": null
+        "on": "Animal.Fed",
+        "do": "PayTips",
+        "every": 1,
+        "chance": 1.0,
+        "cooldown": 0,
+        "match": null,
+        "args": {
+         "amount": 1
+        }
        }
-      ],
-      "triggers": []
+      ]
      },
      {
       "name": "Strong Back",

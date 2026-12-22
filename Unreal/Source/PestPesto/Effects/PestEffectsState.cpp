@@ -1,5 +1,6 @@
 #include "Effects/PestEffectsState.h"
 
+#include "Effects/PestUpgradeBoard.h"
 #include "PestPesto.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -224,6 +225,8 @@ void UPestEffectsSubsystem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	if (!bLoaded) return;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		if (It->IsValid() && (*It)->IsLocalController() && (*It)->WasInputKeyJustPressed(EKeys::K)) SPestUpgradeBoard::Open(It->Get());
 	SinceUpdate += DeltaTime;
 	SinceSave += DeltaTime;
 	if (SinceUpdate < 0.25f) return;

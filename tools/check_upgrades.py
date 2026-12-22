@@ -18,7 +18,6 @@ import upgrade_catalog as c  # noqa: E402
 
 JSON_OUT = ROOT / "Unreal" / "Content" / "Data" / "upgrades.json"
 DOC_OUT = ROOT / "Docs" / "Design" / "Upgrades_Catalogue.md"
-LOWER = {n for n, s in c.STATS.items() if "lower is better" in s["meaning"]}
 errors = []
 
 
@@ -52,8 +51,10 @@ def text(entry):
     return re.sub(r"\{(\w+)\}", lambda g: fill.get(g[1], g[0]), entry["desc"])
 
 
-def check_mods(where, mods, levels=1):
+def check_mods(where, mods, levels=1, personal=False):
     for mod in mods:
+        if personal and mod["stat"] in c.TEAM_ONLY:
+            errors.append(f"{where}: {mod['stat']} is read for the whole team, so one player can't change it")
         if mod["stat"] not in c.STATS:
             errors.append(f"{where}: unknown stat {mod['stat']}")
             continue
@@ -87,7 +88,7 @@ def check():
     for group in (ids, names):
         errors.extend(f"used twice: {x}" for x in sorted({x for x in group if group.count(x) > 1}))
     for u in c.UPGRADES:
-        check_mods(u["id"], u["mods"], u["levels"])
+        check_mods(u["id"], u["mods"], u["levels"], u["area"] == "player")
         check_triggers(u["id"], u["triggers"], u["levels"])
         if u["area"] not in c.AREAS or not 1 <= u["tier"] <= 5:
             errors.append(f"{u['id']}: bad area or tier")
@@ -102,9 +103,9 @@ def check():
         if "{" in text(u):
             errors.append(f"{u['id']}: unfilled text: {text(u)}")
     for s in c.STATUSES.values():
-        check_mods(s["id"], s["mods"])
+        check_mods(s["id"], s["mods"], personal=s["scope"] == "player")
     for job, j in c.JOBS.items():
-        check_mods(job, [j["passive"]])
+        check_mods(job, [j["passive"]], personal=True)
         for e in j["xp"]:
             if e not in c.EVENTS:
                 errors.append(f"{job}: unknown event {e}")
@@ -112,13 +113,13 @@ def check():
             if len(perks) != 2:
                 errors.append(f"{job} {level}: needs two perks")
             for p in perks:
-                check_mods(p["name"], p["mods"])
+                check_mods(p["name"], p["mods"], personal=True)
                 check_triggers(p["name"], p["triggers"])
     for e in c.TASK_TIPS:
         if e not in c.EVENTS:
             errors.append(f"Tips: unknown event {e}")
     for x in c.CONSUMABLES:
-        check_mods(x["id"], x["mods"])
+        check_mods(x["id"], x["mods"], personal=x["scope"] == "player")
         for a in x["actions"]:
             if a["do"] not in c.ACTIONS:
                 errors.append(f"{x['id']}: unknown action {a['do']}")

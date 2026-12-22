@@ -30,11 +30,11 @@ Shared: paid from the team bank.
 | **Domino Harvest** | 3 | 3 | Every 14, 11 or 8 harvests, ripe crops within 3 m harvest themselves in a chain. | Baskets hop along the row, one after another. |
 | **Moon Garden** | 4 | 3 | Each arena wave you clear at night grows every planted crop by 4%, 6%, 8% or 10%. You see it when you come home. | Pale night flowers open between the rows while the team is away. |
 | **Barn Radio** | 1 | 3 | Pick the station the animals listen to. | A wooden radio on a barn beam. The animals sway to it. |
-| **Goose on Patrol** | 1 | 3 | A goose marches along your fields and chases pests off, so they come 40% less often. It also chases players, a little. | A white goose with a tiny guard's cap. |
+| **Ducks on Patrol** | 1 | 3 | A squad of ducks eats the pests on your fields, so they come 40% less often. | Three ducks waddle along the rows in single file. The first one has a tiny cap. |
 | **Bee Highway** | 1 | 3 | Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds. | Flower garlands strung on poles from the hives to the fields. |
 | **Second Wind Vines** | 2 | 3 | Tomatoes, basil and other regrowing plants give 1 more picking. | Thicker stems tied with red string. |
 | **Bottled Thunder** | 3 | 4 | Each morning there is a 10%, 20% or 30% chance that lightning strikes one of your fields and every crop in it is ripe at once. | Copper lightning rods with blue sparks in glass jars. |
-| **The Giant's Bed** | 1 | 4 | Mark one plot in each field. Its crop takes three times as long, grows as tall as you and gives 10 harvests at once. | A plot ringed with white stones and a ladder leaning on it. |
+| **The Giant's Bed** | 1 | 4 | A superb crop has a 3% chance to grow giant. A giant crop gives three times as much. | White stones ring the best beds, and a ladder leans on the fence, just in case. |
 | **The Golden Nest** | 3 | 4 | Every 40, 32 or 25 collections, someone lays a golden egg. Cook with it to raise a dish by one grade. | A velvet-lined nest box with a small lamp. |
 | **Copper Rain** | 3 | 4 | Sprinklers water every plot within 1 more plot of them, so nobody has to. | Copper pipes along the rows and small spinning roses. They leave rainbows in the morning. |
 
@@ -175,7 +175,7 @@ Every player levels every job by doing it, so nobody is locked into a role. Each
 
 | Level | One perk | Or this one |
 | --- | --- | --- |
-| 5 | *Gentle Voice*: Animals stay happy 15% longer. | *Strong Back*: 3 more backpack slots. |
+| 5 | *Gentle Voice*: Every animal you feed pays 1 more Tip. | *Strong Back*: 3 more backpack slots. |
 | 10 | *Treats in Every Pocket*: Petting pays 1 more Tip. | *Quick Milker*: Your hold actions on the farm are 15% faster. |
 | 15 | *Barn Party*: Every 12 collections, all animals work 30% faster for 30 seconds. | *Lucky Horseshoe*: 8% more chance of a double product. |
 | 20 | *Heart of the Herd*: One more product from every collection. | *Prize Breeder*: Every 20 collections, you find a Golden Egg. |
@@ -254,9 +254,8 @@ Everything else runs from the data alone, once the other systems read the stats.
 
 | Idea | What has to be built |
 | --- | --- |
-| The Giant's Bed | Farm: a marked plot with a 3x grow time, a scaled mesh and a 10x harvest. |
 | Moon Garden | Effects: keep the growth in the save while the farm map is unloaded. |
-| Goose on Patrol | Farm: a goose that walks between fields. Art: goose model. |
+| Ducks on Patrol | Farm: ducks walking between fields. The effect works without them. |
 | Signature Dish | Restaurant: choose a dish on the menu board and read its price and order weight. |
 | The Good Table | Restaurant: mark one table, with a 2x bill, less patience and a minimum star rating. |
 | Nonna at Table Four | Art: Nonna character with a sitting and a scolding animation. |
