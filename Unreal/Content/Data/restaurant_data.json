@@ -30,7 +30,7 @@
   {"id": "Truffle", "name": "Truffle", "kind": "ingredient", "source": "forage", "tier": 4},
   {"id": "Salt", "name": "Salt", "kind": "basic", "source": "free"},
   {"id": "PepperCorn", "name": "Black pepper", "kind": "basic", "source": "free"},
-  {"id": "Water", "name": "Water", "kind": "basic", "source": "free"},
+  {"id": "Water", "name": "WellWater", "kind": "basic", "source": "free"},
   {"id": "Sugar", "name": "Sugar", "kind": "basic", "source": "free"},
   {"id": "Yeast", "name": "Yeast", "kind": "basic", "source": "free"},
   {"id": "Ice", "name": "Ice", "kind": "basic", "source": "free"},
@@ -57,7 +57,7 @@
   {"id": "DicedPumpkin", "name": "Diced pumpkin", "kind": "component", "source": "kitchen", "keep": 2},
   {"id": "SlicedEggplant", "name": "Sliced eggplant", "kind": "component", "source": "kitchen", "keep": 1},
   {"id": "SlicedMushroom", "name": "Sliced mushrooms", "kind": "component", "source": "kitchen", "keep": 1},
-  {"id": "StuffedPeppers", "name": "Stuffed peppers", "kind": "component", "source": "kitchen", "keep": 1},
+  {"id": "FilledPeppers", "name": "Stuffed peppers", "kind": "component", "source": "kitchen", "keep": 1},
   {"id": "Sponge", "name": "Savoiardi sponge", "kind": "component", "source": "kitchen", "keep": 3},
   {"id": "GroundGrain", "name": "Roasted grain coffee", "kind": "component", "source": "kitchen", "keep": 3},
   {"id": "MascarponeCream", "name": "Mascarpone cream", "kind": "component", "source": "kitchen", "keep": 2},
@@ -89,7 +89,7 @@
   {"id": "DicePumpkin", "name": "Dice pumpkin", "station": "Board", "skill": "chop", "inputs": {"Pumpkin": 1}, "output": "DicedPumpkin", "portions": 4, "cuts": 8, "bpm": 80},
   {"id": "SliceEggplant", "name": "Slice eggplant", "station": "Board", "skill": "chop", "inputs": {"Eggplant": 2}, "output": "SlicedEggplant", "portions": 4, "cuts": 8, "bpm": 100},
   {"id": "SliceMushroom", "name": "Slice mushrooms", "station": "Board", "skill": "chop", "inputs": {"Mushroom": 3}, "output": "SlicedMushroom", "portions": 4, "cuts": 9, "bpm": 140},
-  {"id": "StuffPeppers", "name": "Stuff peppers", "station": "Board", "skill": "chop", "inputs": {"Pepper": 2, "Rice": 1, "ChoppedTomato": 1}, "output": "StuffedPeppers", "portions": 2, "cuts": 6, "bpm": 90},
+  {"id": "StuffPeppers", "name": "Stuff peppers", "station": "Board", "skill": "chop", "inputs": {"Pepper": 2, "Rice": 1, "ChoppedTomato": 1}, "output": "FilledPeppers", "portions": 2, "cuts": 6, "bpm": 90},
   {"id": "GrindPesto", "name": "Pound pesto", "station": "Mortar", "skill": "grind", "inputs": {"Basil": 2, "Garlic": 1, "Pecorino": 1, "OliveOil": 1}, "output": "Pesto", "portions": 4, "turns": 8, "speed": 1.2},
   {"id": "GrindGrain", "name": "Grind roasted grain", "station": "Mortar", "skill": "grind", "inputs": {"Wheat": 2}, "output": "GroundGrain", "portions": 6, "turns": 6, "speed": 1.6},
   {"id": "BreadDough", "name": "Knead bread dough", "station": "Bench", "skill": "knead", "inputs": {"Flour": 2, "Yeast": 1, "Water": 1}, "output": "Dough", "portions": 4, "rest": 20, "presses": 8},
@@ -123,7 +123,7 @@
   {"id": "BakeSponge", "name": "Bake savoiardi", "station": "Oven", "skill": "bake", "inputs": {"Egg": 2, "Flour": 1, "Sugar": 1}, "output": "Sponge", "portions": 6, "time": 24, "tempLow": 170, "tempHigh": 230, "cues": [], "burn": 14},
   {"id": "BakeTart", "name": "Bake lemon tart", "station": "Oven", "skill": "bake", "inputs": {"PastryDough": 3, "LemonCurd": 3}, "output": "TartWhole", "portions": 6, "time": 32, "tempLow": 170, "tempHigh": 230, "cues": [{"at": 0.6, "do": "Turn"}], "burn": 14},
   {"id": "BakeParmigiana", "name": "Bake parmigiana", "station": "Oven", "skill": "bake", "inputs": {"SlicedEggplant": 4, "TomatoSauce": 2, "Mozzarella": 2}, "output": "ParmigianaTray", "portions": 4, "time": 36, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
-  {"id": "RoastPeppers", "name": "Roast stuffed peppers", "station": "Oven", "skill": "bake", "inputs": {"StuffedPeppers": 2, "OliveOil": 1}, "output": "PeppersTray", "portions": 2, "time": 28, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
+  {"id": "RoastPeppers", "name": "Roast stuffed peppers", "station": "Oven", "skill": "bake", "inputs": {"FilledPeppers": 2, "OliveOil": 1}, "output": "PeppersTray", "portions": 2, "time": 28, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
   {"id": "BakeLasagna", "name": "Bake garden lasagna", "station": "Oven", "skill": "bake", "inputs": {"PastaSheets": 4, "TomatoSauce": 2, "Ricotta": 2, "ChoppedVeg": 2}, "output": "LasagnaTray", "portions": 4, "time": 40, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
   {"id": "LayerTiramisu", "name": "Layer tiramisu", "station": "Bench", "skill": "knead", "inputs": {"Sponge": 3, "MascarponeCream": 3, "GroundGrain": 1, "Cocoa": 1}, "output": "TiramisuTray", "portions": 6, "rest": 20, "presses": 6}
  ],
@@ -149,7 +149,7 @@
   {"id": "LemonRavioli", "name": "Lemon ricotta ravioli", "italian": "Ravioli al limone", "tier": 4, "price": 40, "course": "main", "tags": ["pasta", "warm", "light", "cheese"], "inputs": {"RavioliHot": 1, "Butter": 1}, "vessel": "PastaBowl", "salt": 1, "garnish": "Lemon", "requests": ["LightSalt", "ExtraCheese"], "mesh": ""}
  ],
  "drinks": [
-  {"id": "Water", "name": "Well water", "italian": "Acqua fresca", "tier": 1, "price": 2, "tags": ["cold"], "inputs": {"Water": 1}, "skill": "pour", "vessel": "Glass", "fill": 0.8, "rate": 0.6},
+  {"id": "WellWater", "name": "Well water", "italian": "Acqua fresca", "tier": 1, "price": 2, "tags": ["cold"], "inputs": {"Water": 1}, "skill": "pour", "vessel": "Glass", "fill": 0.8, "rate": 0.6},
   {"id": "Lemonade", "name": "Lemonade", "italian": "Limonata", "tier": 1, "price": 7, "tags": ["cold", "sweet", "kids"], "inputs": {"LemonSyrup": 1, "Water": 1, "Ice": 1}, "skill": "pour", "vessel": "TallGlass", "fill": 0.85, "rate": 0.7},
   {"id": "Canarino", "name": "Hot lemon canarino", "italian": "Canarino", "tier": 1, "price": 6, "tags": ["warm"], "inputs": {"Lemon": 1, "Water": 1}, "skill": "steep", "vessel": "Cup", "time": 12, "window": 5},
   {"id": "CarrotJuice", "name": "Carrot and lemon juice", "italian": "Succo di carota", "tier": 1, "price": 8, "tags": ["cold", "light"], "inputs": {"Carrot": 2, "Lemon": 1}, "skill": "press", "vessel": "TallGlass", "presses": 5},
@@ -182,7 +182,7 @@
  ],
  "regulars": [
   {"id": "Bianca", "name": "Signora Bianca", "guest": "Nonna", "dish": "TomatoSoup", "drink": "Canarino", "day": 1, "note": "Taught half the valley to cook. Says your soup is almost right."},
-  {"id": "Tullio", "name": "Tullio the miller", "guest": "Farmer", "dish": "Bruschetta", "drink": "Water", "day": 1, "note": "Checks your bread before he checks the menu."},
+  {"id": "Tullio", "name": "Tullio the miller", "guest": "Farmer", "dish": "Bruschetta", "drink": "WellWater", "day": 1, "note": "Checks your bread before he checks the menu."},
   {"id": "Ines", "name": "Ines from the post", "guest": "Worker", "dish": "Omelette", "drink": "GrainCoffee", "day": 2, "note": "Eight minutes for lunch. Brings the critic's letters."},
   {"id": "Orlando", "name": "Orlando", "guest": "Musician", "dish": "Minestrone", "drink": "HouseRed", "day": 3, "note": "Pays with songs when the week is bad."},
   {"id": "Rosa", "name": "Rosa and Pip", "guest": "Family", "dish": "PizzaMargherita", "drink": "Lemonade", "day": 4, "note": "Pip counts the basil leaves out loud."},

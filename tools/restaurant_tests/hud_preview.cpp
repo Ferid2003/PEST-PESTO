@@ -129,7 +129,7 @@ int main(int, char** Args)
 		for (const char* Id : { "Tomato", "Onion", "Garlic", "Basil", "Carrot", "Lemon", "OliveOil", "Flour" }) { S.Deposit(D.Item(Id), 1, 9); }
 		S.Deposit(D.Item("Egg"), 1, 6); S.Deposit(D.Item("CowMilk"), 1, 4);
 		std::string Why;
-		for (const char* Id : { "TomatoSoup", "Caprese", "PizzaMargherita", "Omelette", "Lemonade", "Water" }) { S.SetOnMenu(D.Item(Id), true, Why); }
+		for (const char* Id : { "TomatoSoup", "Caprese", "PizzaMargherita", "Omelette", "Lemonade", "WellWater" }) { S.SetOnMenu(D.Item(Id), true, Why); }
 		S.SetSpecial(D.Dish("PizzaMargherita"));
 		S.masteryXp[static_cast<size_t>(D.Dish("TomatoSoup"))] = 30;
 		HudView V;

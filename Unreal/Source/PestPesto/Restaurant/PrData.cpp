@@ -136,6 +136,12 @@ namespace pr
 			drinks.push_back(Def);
 		}
 
+		// Saves, tickets and the farm all name things by id, so two things must never share one.
+		for (size_t Index = 0; Index < items.size(); ++Index)
+		{
+			if (Item(items[Index].id) != static_cast<int>(Index)) { Error = "Two things are called " + items[Index].id; return false; }
+		}
+
 		const auto ReadNeeds = [&](const Json& Node, std::vector<Need>& Out, const std::string& Owner) -> bool
 		{
 			for (const auto& Field : Node.fields)

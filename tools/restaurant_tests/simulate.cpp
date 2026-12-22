@@ -270,7 +270,7 @@ int main(int Count, char** Args)
 {
 	const Data D = LoadData(Args[1]);
 	const std::vector<Setup> Setups = {
-		{ 1, { "TomatoSoup", "Caprese", "Omelette", "Bruschetta" }, { "Water", "Lemonade" }, 2 },
+		{ 1, { "TomatoSoup", "Caprese", "Omelette", "Bruschetta" }, { "WellWater", "Lemonade" }, 2 },
 		{ 2, { "PizzaMargherita", "PestoSpaghetti", "TomatoSoup", "GnocchiPomodoro", "Caprese" }, { "Lemonade", "HoneyMilk", "GrainCoffee" }, 6 },
 		{ 3, { "MushroomRisotto", "Parmigiana", "PizzaMargherita", "PumpkinSoup", "Tiramisu", "LemonTart" }, { "BasilSpritz", "Cappuccino", "Lemonade" }, 12 } };
 	std::printf("tier players skill | guests lost  stars  income  tips  rep  burnt streak | averages over 6 days\n");

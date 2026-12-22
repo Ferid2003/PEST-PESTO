@@ -138,7 +138,8 @@ namespace pr
 		{
 		case SlotState::Empty:
 			To.note = Inst.kind == StationKind::Oven ? OvenAdvice(Inst.temp, nullptr) : StationNotes[static_cast<int>(Inst.kind)];
-			if (bHandsFull) { To.note = "Your hands are full. Serve or put the plates back first."; }
+			if (!bFree && !Inst.slots.empty()) { To.note = "Every place here is in use."; }
+			else if (bHandsFull) { To.note = "Your hands are full. Serve or put the plates back first."; }
 			else
 			{
 				To.opens = HudPanel::Recipes;
