@@ -163,7 +163,7 @@
   "Kitchen.PrepSpeed": {
    "kind": "pct",
    "owner": "restaurant",
-   "meaning": "board, mortar and kneading speed"
+   "meaning": "less work per prep step: fewer cuts, turns and presses"
   },
   "Kitchen.BurnTime": {
    "kind": "pct",
@@ -275,11 +275,6 @@
    "owner": "restaurant",
    "meaning": "extra portions per cook"
   },
-  "Pantry.Slots": {
-   "kind": "add",
-   "owner": "restaurant",
-   "meaning": "extra pantry slots"
-  },
   "Pantry.KeepDays": {
    "kind": "add",
    "owner": "restaurant",
@@ -333,7 +328,7 @@
   "Kitchen.SignatureDish": {
    "kind": "flag",
    "owner": "restaurant",
-   "meaning": "the team can name one signature dish a day"
+   "meaning": "the daily special gains mastery twice as fast"
   },
   "Kitchen.AutoStir": {
    "kind": "flag",
@@ -378,12 +373,7 @@
   "Dining.PlateThrow": {
    "kind": "flag",
    "owner": "restaurant",
-   "meaning": "plates can be thrown to a teammate"
-  },
-  "Dining.PlateZipline": {
-   "kind": "flag",
-   "owner": "restaurant",
-   "meaning": "dishes ride a line from the pass to the terrace"
+   "meaning": "plates reach a teammate 12 m away"
   },
   "Player.MoveSpeed": {
    "kind": "pct",
@@ -1593,7 +1583,7 @@
    "name": "Olive-Wood Boards",
    "tier": 1,
    "levels": 5,
-   "desc": "Chopping, grinding and kneading go {0} faster.",
+   "desc": "Prep takes {0} less work: fewer cuts, turns and presses.",
    "look": "Thick olive-wood boards and a heavier mortar.",
    "mods": [
     {
@@ -1627,7 +1617,7 @@
     },
     {
      "name": "Butcher's Block",
-     "desc": "Prep goes another 25% faster.",
+     "desc": "Prep takes another 25% less work.",
      "mods": [
       {
        "stat": "Kitchen.PrepSpeed",
@@ -1641,7 +1631,7 @@
    "replaces": "PrepCounter",
    "custom": null,
    "requires": [],
-   "text": "Chopping, grinding and kneading go 10% faster."
+   "text": "Prep takes 10% less work: fewer cuts, turns and presses."
   },
   {
    "area": "kitchen",
@@ -1936,17 +1926,12 @@
    "name": "Root Cellar",
    "tier": 2,
    "levels": 5,
-   "desc": "Ingredients keep {0} more day, and the pantry gets {1} more slots.",
+   "desc": "Ingredients keep {0} more day.",
    "look": "Stone steps down to cool shelves and hanging braids of garlic.",
    "mods": [
     {
      "stat": "Pantry.KeepDays",
      "value": 1,
-     "when": null
-    },
-    {
-     "stat": "Pantry.Slots",
-     "value": 8,
      "when": null
     }
    ],
@@ -1958,7 +1943,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Ingredients keep 1 more day, and the pantry gets 8 more slots."
+   "text": "Ingredients keep 1 more day."
   },
   {
    "area": "kitchen",
@@ -2158,8 +2143,8 @@
    "name": "Signature Dish",
    "tier": 3,
    "levels": 1,
-   "desc": "Each morning the team names one signature dish. It sells for 30% more, and guests order it more often.",
-   "look": "The dish gets a painted portrait by the menu board.",
+   "desc": "The daily special gains mastery twice as fast.",
+   "look": "The special gets a painted portrait by the menu board.",
    "mods": [
     {
      "stat": "Kitchen.SignatureDish",
@@ -2173,9 +2158,9 @@
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Restaurant: choose a dish on the menu board and read its price and order weight.",
+   "custom": null,
    "requires": [],
-   "text": "Each morning the team names one signature dish. It sells for 30% more, and guests order it more often."
+   "text": "The daily special gains mastery twice as fast."
   },
   {
    "area": "kitchen",
@@ -2397,7 +2382,7 @@
    "name": "Host Stand",
    "tier": 2,
    "levels": 3,
-   "desc": "Seat guests from a stand at the door. They wait there {1} longer.",
+   "desc": "The stand seats guests after 3 seconds instead of 15. They wait at the door {1} longer.",
    "look": "A walnut stand with a guest book and a reading lamp.",
    "mods": [
     {
@@ -2423,7 +2408,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "text": "Seat guests from a stand at the door. They wait there 20% longer."
+   "text": "The stand seats guests after 3 seconds instead of 15. They wait at the door 20% longer."
   },
   {
    "area": "dining",
@@ -2589,7 +2574,7 @@
    "name": "The Good Table",
    "tier": 3,
    "levels": 1,
-   "desc": "Choose one table as the Good Table. Its guests expect better food, wait less and pay double.",
+   "desc": "Press R at a free table to make it the Good Table. Guests there stay 20% calmer and tip 30% more.",
    "look": "White linen, a silver candlestick and the best view.",
    "mods": [
     {
@@ -2604,9 +2589,9 @@
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Restaurant: mark one table, with a 2x bill, less patience and a minimum star rating.",
+   "custom": null,
    "requires": [],
-   "text": "Choose one table as the Good Table. Its guests expect better food, wait less and pay double."
+   "text": "Press R at a free table to make it the Good Table. Guests there stay 20% calmer and tip 30% more."
   },
   {
    "area": "dining",
@@ -2780,7 +2765,7 @@
    "name": "Flying Plates",
    "tier": 3,
    "levels": 1,
-   "desc": "Throw a plate to a teammate. A clean catch keeps the dish hot. A miss is a mess.",
+   "desc": "Pass a plate to a teammate up to 12 m away, instead of 3 m.",
    "look": "Rubber-rimmed plates and a painted warning sign.",
    "mods": [
     {
@@ -2795,34 +2780,38 @@
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Restaurant: throw and catch a carried plate. Player: throw and catch animations.",
+   "custom": "Player: throw and catch animations. The effect works without them.",
    "requires": [],
-   "text": "Throw a plate to a teammate. A clean catch keeps the dish hot. A miss is a mess."
+   "text": "Pass a plate to a teammate up to 12 m away, instead of 3 m."
   },
   {
    "area": "dining",
-   "id": "PlateZipline",
-   "name": "Plate Zipline",
+   "id": "FrontPage",
+   "name": "Front Page News",
    "tier": 4,
    "levels": 1,
-   "desc": "Clip a dish to the line and it rides from the pass to the terrace.",
-   "look": "A brass cable with little swinging trays.",
-   "mods": [
+   "desc": "Every critic's review brings in a Golden Guest who read it.",
+   "look": "A newspaper stand by the door, with your best review on the front page.",
+   "mods": [],
+   "triggers": [
     {
-     "stat": "Dining.PlateZipline",
-     "value": 1,
-     "when": null
+     "on": "Dining.CriticReview",
+     "do": "SpawnGoldenGuest",
+     "every": 1,
+     "chance": 1.0,
+     "cooldown": 0,
+     "match": null,
+     "args": {}
     }
    ],
-   "triggers": [],
    "currency": "Coins",
    "base": 2700,
    "growth": 2.2,
    "paths": [],
    "replaces": null,
-   "custom": "Restaurant: a line with two stops that moves dishes.",
+   "custom": null,
    "requires": [],
-   "text": "Clip a dish to the line and it rides from the pass to the terrace."
+   "text": "Every critic's review brings in a Golden Guest who read it."
   },
   {
    "area": "dining",
@@ -4118,7 +4107,7 @@
     "5": [
      {
       "name": "Knife Skills",
-      "desc": "Prep goes 15% faster.",
+      "desc": "Prep takes 15% less work.",
       "mods": [
        {
         "stat": "Kitchen.PrepSpeed",

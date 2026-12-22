@@ -56,7 +56,7 @@ _stats("restaurant", "pct", """
 Kitchen.CookSpeed: speed of every station
 Kitchen.OvenSpeed: oven speed
 Kitchen.StoveSpeed: stove speed
-Kitchen.PrepSpeed: board, mortar and kneading speed
+Kitchen.PrepSpeed: less work per prep step: fewer cuts, turns and presses
 Kitchen.BurnTime: time before food burns
 Kitchen.PerfectWindow: size of the perfect zone in cooking steps
 Kitchen.FreshTime: how long a plated dish stays hot
@@ -81,7 +81,6 @@ Kitchen.MiseSlots: extra prep tubs
 Kitchen.QualityBonus: extra points on the dish score (0 to 100)
 Kitchen.IngredientSaveChance: chance that a dish uses no ingredients
 Kitchen.BatchSize: extra portions per cook
-Pantry.Slots: extra pantry slots
 Pantry.KeepDays: extra days ingredients stay fresh
 Menu.DrinkSlots: extra drinks on the menu board
 Menu.Slots: extra dishes on the menu board
@@ -94,7 +93,7 @@ Dining.StreakHold: bad tables forgiven a day before the serving streak ends
 _stats("restaurant", "flag", """
 Kitchen.NoPanFires: pans can't catch fire
 Kitchen.WarmPass: dishes on the pass never cool
-Kitchen.SignatureDish: the team can name one signature dish a day
+Kitchen.SignatureDish: the daily special gains mastery twice as fast
 Kitchen.AutoStir: pots stir themselves
 Kitchen.SeasoningHint: the pan shows when the salt is right
 Dining.BreadBasket: bread can be given to waiting tables
@@ -103,8 +102,7 @@ Dining.DessertCart: dessert can be given to raise a rating
 Bar.Espresso: the espresso machine is open
 Dining.HostStand: guests can be seated from a stand at the door
 Dining.GoodTable: one table can be made the Good Table
-Dining.PlateThrow: plates can be thrown to a teammate
-Dining.PlateZipline: dishes ride a line from the pass to the terrace
+Dining.PlateThrow: plates reach a teammate 12 m away
 """)
 _stats("player", "pct", """
 Player.MoveSpeed: walking speed
@@ -138,7 +136,7 @@ _stats("effects", "add", "Drops.Luck: luck on arena drop rolls")
 # Read without a player, so personal upgrades, perks and meals can't use them.
 TEAM_ONLY = """Farm.GrowthSpeed Farm.WeedChance Farm.PestChance Farm.WitherTime Farm.SprinklerRange Farm.PeakTime Animal.Speed
 Animal.HappinessDecay Animal.PenSlots Dining.GuestRate Dining.Patience Dining.QueuePatience Dining.PriceMult Dining.DrinkPrice Dining.EatSpeed
-Dining.SpillChance Dining.Tables Dining.PartySize Dining.PlateStock Dining.GoldenGuestChance Pantry.KeepDays Pantry.Slots
+Dining.SpillChance Dining.Tables Dining.PartySize Dining.PlateStock Dining.GoldenGuestChance Pantry.KeepDays
 Menu.Slots Menu.DrinkSlots Dining.ReputationGain Dining.StreakHold Kitchen.StationSlots Kitchen.MiseSlots Kitchen.NoPanFires Kitchen.WarmPass Kitchen.FreshTime Kitchen.HeatLoss Drops.Luck""".split()
 
 EVENTS = """
@@ -300,10 +298,10 @@ up("kitchen", "StoneHearth", "Stone Hearth", 1, 5, "The oven bakes {0} faster.",
    "The oven gains new brickwork, then brass doors, then a gold rim.", [m("Kitchen.OvenSpeed", .1)], replaces="Oven")
 up("kitchen", "BigBurners", "Big Burners", 1, 5, "The stove cooks {0} faster.",
    "Wider burners with taller blue flames.", [m("Kitchen.StoveSpeed", .1)], replaces="Stove")
-up("kitchen", "OliveBoards", "Olive-Wood Boards", 1, 5, "Chopping, grinding and kneading go {0} faster.",
+up("kitchen", "OliveBoards", "Olive-Wood Boards", 1, 5, "Prep takes {0} less work: fewer cuts, turns and presses.",
    "Thick olive-wood boards and a heavier mortar.", [m("Kitchen.PrepSpeed", .1)], replaces="PrepCounter",
    paths=[path("Rhythm Section", "Every 8 prep steps make the whole team 12% faster for 8 seconds.", triggers=[t("Kitchen.PrepDone", "GrantStatus", every=8, status="HotPlate")]),
-          path("Butcher's Block", "Prep goes another 25% faster.", [m("Kitchen.PrepSpeed", .25)])])
+          path("Butcher's Block", "Prep takes another 25% less work.", [m("Kitchen.PrepSpeed", .25)])])
 up("kitchen", "HooksRacks", "Hooks and Racks", 2, 3, "Every station gets {0} more slot.",
    "Copper pans hang over each station.", [m("Kitchen.StationSlots", 1)])
 up("kitchen", "PrepShelf", "The Prep Shelf", 1, 4, "Keep {0} more tubs of prepared ingredients.",
@@ -327,8 +325,8 @@ up("kitchen", "WasteNot", "Waste-Not Shelf", 3, 5, "{0} chance that a dish uses 
    "Jars of stock, peel and rind on a high shelf.", [m("Kitchen.IngredientSaveChance", .04)])
 up("kitchen", "BigPot", "The Big Pot", 3, 3, "Cook {0} more portion of the same dish at once.",
    "A pot so large that it needs its own stool.", [m("Kitchen.BatchSize", 1)])
-up("kitchen", "RootCellar", "Root Cellar", 2, 5, "Ingredients keep {0} more day, and the pantry gets {1} more slots.",
-   "Stone steps down to cool shelves and hanging braids of garlic.", [m("Pantry.KeepDays", 1), m("Pantry.Slots", 8)])
+up("kitchen", "RootCellar", "Root Cellar", 2, 5, "Ingredients keep {0} more day.",
+   "Stone steps down to cool shelves and hanging braids of garlic.", [m("Pantry.KeepDays", 1)])
 up("kitchen", "CopperPass", "The Copper Pass", 3, 1, "A perfect cook makes the whole team 12% faster for 8 seconds.",
    "The pass gets a copper top and a brass service bell.",
    triggers=[t("Kitchen.PerfectCook", "GrantStatus", status="HotPlate")])
@@ -345,9 +343,8 @@ up("kitchen", "BurntOfferings", "Burnt Offerings", 2, 2, "Burnt food becomes {co
    triggers=[t("Kitchen.Burnt", "GiveItem", item="BlackCompost", count=[1, 2])])
 up("kitchen", "SudsMachine", "The Suds Machine", 2, 4, "Dishes wash {0} faster, and you own {1} more plates.",
    "A copper washing machine that hiccups bubbles.", [m("Kitchen.WashSpeed", .2), m("Dining.PlateStock", 2)])
-up("kitchen", "SignatureDish", "Signature Dish", 3, 1, "Each morning the team names one signature dish. It sells for 30% more, and guests order it more often.",
-   "The dish gets a painted portrait by the menu board.", [m("Kitchen.SignatureDish", 1)],
-   custom="Restaurant: choose a dish on the menu board and read its price and order weight.")
+up("kitchen", "SignatureDish", "Signature Dish", 3, 1, "The daily special gains mastery twice as fast.",
+   "The special gets a painted portrait by the menu board.", [m("Kitchen.SignatureDish", 1)])
 up("kitchen", "DragonHearth", "The Dragon Hearth", 5, 1, "A great oven shaped like a sleeping dragon. Choose how it breathes.",
    "Dragon-headed oven with ember eyes. It snores at night.",
    paths=[path("Dragon's Breath", "All cooking is 50% faster, but food burns 30% sooner.", [m("Kitchen.CookSpeed", .5), m("Kitchen.BurnTime", -.3)]),
@@ -367,7 +364,7 @@ up("dining", "LongerMenu", "One More Page", 2, 3, "Put {0} more dish and {1} mor
    "The menu board gets a hinged extra panel.", [m("Menu.Slots", 1), m("Menu.DrinkSlots", 1)])
 up("dining", "TipJar", "The Smiling Tip Jar", 1, 5, "Guests tip {0} more.",
    "A ceramic pig in a chef's hat. It grins wider at each level.", [m("Dining.TipMult", .1)])
-up("dining", "HostStand", "Host Stand", 2, 3, "Seat guests from a stand at the door. They wait there {1} longer.",
+up("dining", "HostStand", "Host Stand", 2, 3, "The stand seats guests after 3 seconds instead of 15. They wait at the door {1} longer.",
    "A walnut stand with a guest book and a reading lamp.", [m("Dining.HostStand", [1, 1, 1]), m("Dining.QueuePatience", .2)])
 up("dining", "QuickCloth", "Quick Cloth", 1, 4, "Clear and mop {0} faster. Spills happen {1} less often.",
    "Striped cloths on hooks by every table.", [m("Dining.CleanSpeed", .15), m("Dining.SpillChance", -.1)])
@@ -381,9 +378,8 @@ up("dining", "GoldenBell", "Golden Guest Bell", 3, 4, "{0} more chance that a gu
 up("dining", "OnARoll", "On a Roll", 2, 1, "Every dish served raises all prices by 1%, up to 15%. One guest walking out resets it.",
    "A brass counter on the wall flips up with each plate.",
    triggers=[t("Dining.Served", "GrantStatus", status="OnARoll")])
-up("dining", "GoodTable", "The Good Table", 3, 1, "Choose one table as the Good Table. Its guests expect better food, wait less and pay double.",
-   "White linen, a silver candlestick and the best view.", [m("Dining.GoodTable", 1)],
-   custom="Restaurant: mark one table, with a 2x bill, less patience and a minimum star rating.")
+up("dining", "GoodTable", "The Good Table", 3, 1, "Press R at a free table to make it the Good Table. Guests there stay 20% calmer and tip 30% more.",
+   "White linen, a silver candlestick and the best view.", [m("Dining.GoodTable", 1)])
 up("dining", "NonnaTable", "Nonna at Table Four", 3, 3, "Nonna scolds a guest who is about to leave, and that guest gets 40% patience back. She rests for {cooldown} seconds.",
    "Nonna sits with her knitting and wags a finger.",
    triggers=[t("Dining.PatienceLow", "AddPatience", cooldown=[90, 65, 40], percent=.4, scope="guest")],
@@ -400,12 +396,12 @@ up("dining", "MusicCorner", "Music Corner", 2, 1, "Hire the band and choose what
    paths=[path("Tarantella", "Guests eat 30% faster, so tables free up sooner.", [m("Dining.EatSpeed", .3)]),
           path("Serenade", "Guests tip 25% more and eat 10% slower.", [m("Dining.TipMult", .25), m("Dining.EatSpeed", -.1)]),
           path("Lullaby", "Guests wait 25% longer.", [m("Dining.Patience", .25)])])
-up("dining", "FlyingPlates", "Flying Plates", 3, 1, "Throw a plate to a teammate. A clean catch keeps the dish hot. A miss is a mess.",
+up("dining", "FlyingPlates", "Flying Plates", 3, 1, "Pass a plate to a teammate up to 12 m away, instead of 3 m.",
    "Rubber-rimmed plates and a painted warning sign.", [m("Dining.PlateThrow", 1)],
-   custom="Restaurant: throw and catch a carried plate. Player: throw and catch animations.")
-up("dining", "PlateZipline", "Plate Zipline", 4, 1, "Clip a dish to the line and it rides from the pass to the terrace.",
-   "A brass cable with little swinging trays.", [m("Dining.PlateZipline", 1)],
-   custom="Restaurant: a line with two stops that moves dishes.")
+   custom="Player: throw and catch animations. The effect works without them.")
+up("dining", "FrontPage", "Front Page News", 4, 1, "Every critic's review brings in a Golden Guest who read it.",
+   "A newspaper stand by the door, with your best review on the front page.",
+   triggers=[t("Dining.CriticReview", "SpawnGoldenGuest")])
 up("dining", "LastOrders", "Last Orders Fever", 3, 3, "During last orders, dishes sell for {0} more.",
    "Red lamps come on and the room starts to sing.", [m("Dining.PriceMult", .1, "LastOrders")])
 up("dining", "Sommelier", "The Cellar Key", 3, 4, "Drinks sell for {0} more, and the perfect pour is {1} easier.",
@@ -512,7 +508,7 @@ JOBS = {
                   triggers=[t("Animal.Collected", "GiveItem", every=20, item="GoldenEgg", count=1)])]}),
     "Chef": dict(xp={"Kitchen.PrepDone": 1, "Kitchen.Cooked": 3, "Kitchen.PerfectCook": 3, "Kitchen.Plated": 1, "Kitchen.DishWashed": 1, "Bar.DrinkMade": 2},
         passive=m("Kitchen.PerfectWindow", .01), passive_text="the perfect zone in your cooking steps is 1% larger", perks={
-        5: [path("Knife Skills", "Prep goes 15% faster.", [m("Kitchen.PrepSpeed", .15)]),
+        5: [path("Knife Skills", "Prep takes 15% less work.", [m("Kitchen.PrepSpeed", .15)]),
             path("Steady Flame", "Food takes 15% longer to burn.", [m("Kitchen.BurnTime", .15)])],
         10: [path("Showman", "Each perfect cook gives the room 2% patience.",
                   triggers=[t("Kitchen.PerfectCook", "AddPatience", percent=.02, scope="room")]),

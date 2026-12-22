@@ -55,7 +55,7 @@ Shared: paid from the team bank.
 | --- | --- | --- | --- | --- |
 | **Stone Hearth** | 5 | 1 | The oven bakes 10% faster. | The oven gains new brickwork, then brass doors, then a gold rim. |
 | **Big Burners** | 5 | 1 | The stove cooks 10% faster. | Wider burners with taller blue flames. |
-| **Olive-Wood Boards** | 5 | 1 | Chopping, grinding and kneading go 10% faster. | Thick olive-wood boards and a heavier mortar. |
+| **Olive-Wood Boards** | 5 | 1 | Prep takes 10% less work: fewer cuts, turns and presses. | Thick olive-wood boards and a heavier mortar. |
 | **The Prep Shelf** | 4 | 1 | Keep 2 more tubs of prepared ingredients. | Labelled tubs line up on a marble shelf. |
 | **Copper Bottoms** | 4 | 1 | Food takes 15% longer to burn. | Thick copper pans that glow at the base. |
 | **Hooks and Racks** | 3 | 2 | Every station gets 1 more slot. | Copper pans hang over each station. |
@@ -64,7 +64,7 @@ Shared: paid from the team bank.
 | **Heat Lamps** | 4 | 2 | Plated dishes stay hot 20% longer. | Copper lamps lowered over the pass. |
 | **The Tasting Spoon** | 5 | 2 | Every 14, 12, 10, 8 or 6 dishes plated, Nonna's spoon finds the missing pinch and the dish goes up one grade. | A silver spoon hangs over the pass and tips by itself. |
 | **Salt Whisperer** | 1 | 2 | The pan tells you when the salt is just right. | A salt pig with one raised eyebrow. |
-| **Root Cellar** | 5 | 2 | Ingredients keep 1 more day, and the pantry gets 8 more slots. | Stone steps down to cool shelves and hanging braids of garlic. |
+| **Root Cellar** | 5 | 2 | Ingredients keep 1 more day. | Stone steps down to cool shelves and hanging braids of garlic. |
 | **Two Cooks, One Soup** | 3 | 2 | Cook 8% faster while a teammate is within 4 m. | Paired aprons on one hook, tied together. |
 | **Burnt Offerings** | 2 | 2 | Burnt food becomes 1 or 2 Black Compost, which you can throw on your fields. | A cast-iron bin with a smiling face on the lid. |
 | **The Suds Machine** | 4 | 2 | Dishes wash 20% faster, and you own 2 more plates. | A copper washing machine that hiccups bubbles. |
@@ -74,12 +74,12 @@ Shared: paid from the team bank.
 | **The Copper Pass** | 1 | 3 | A perfect cook makes the whole team 12% faster for 8 seconds. | The pass gets a copper top and a brass service bell. |
 | **Flame Show** | 3 | 3 | Each perfect cook sends up a tall flame. The whole room gets 3%, 5% or 8% of its patience back. | The kitchen wall opens so that guests can watch. |
 | **In the Zone** | 3 | 3 | Every 9, 7 or 5 dishes you cook, your stations run at double speed for 12 seconds. | The tiles around your station light up in sequence. |
-| **Signature Dish** | 1 | 3 | Each morning the team names one signature dish. It sells for 30% more, and guests order it more often. | The dish gets a painted portrait by the menu board. |
+| **Signature Dish** | 1 | 3 | The daily special gains mastery twice as fast. | The special gets a painted portrait by the menu board. |
 | **The Dragon Hearth** | 1 | 5 | A great oven shaped like a sleeping dragon. Choose how it breathes. | Dragon-headed oven with ember eyes. It snores at night. |
 
 **Olive-Wood Boards: choose one at the last level** (free to change once a day)
 - *Rhythm Section*: Every 8 prep steps make the whole team 12% faster for 8 seconds.
-- *Butcher's Block*: Prep goes another 25% faster.
+- *Butcher's Block*: Prep takes another 25% less work.
 
 **The Dragon Hearth: choose one** (free to change once a day)
 - *Dragon's Breath*: All cooking is 50% faster, but food burns 30% sooner.
@@ -98,7 +98,7 @@ Shared: paid from the team bank.
 | **Quick Cloth** | 4 | 1 | Clear and mop 15% faster. Spills happen 10% less often. | Striped cloths on hooks by every table. |
 | **Hand-Lettered Menus** | 5 | 2 | Every dish sells for 8% more. | Menus go from chalk to card to leather and gold. |
 | **One More Page** | 3 | 2 | Put 1 more dish and 1 more drink on the menu board. | The menu board gets a hinged extra panel. |
-| **Host Stand** | 3 | 2 | Seat guests from a stand at the door. They wait there 20% longer. | A walnut stand with a guest book and a reading lamp. |
+| **Host Stand** | 3 | 2 | The stand seats guests after 3 seconds instead of 15. They wait at the door 20% longer. | A walnut stand with a guest book and a reading lamp. |
 | **On the House** | 3 | 2 | New gifts for impatient guests: first a bread basket, then coffee, then the dessert cart. | A sideboard fills with bread, tiny cups and a cart with squeaky wheels. |
 | **The Hissing Machine** | 1 | 2 | Make espresso at the bar. | A brass espresso machine with an eagle on top. It hisses at strangers. |
 | **On a Roll** | 1 | 2 | Every dish served raises all prices by 1%, up to 15%. One guest walking out resets it. | A brass counter on the wall flips up with each plate. |
@@ -106,14 +106,14 @@ Shared: paid from the team bank.
 | **Music Corner** | 1 | 2 | Hire the band and choose what they play. | A small stage with an accordion, a mandolin and a stool. |
 | **Name on the Map** | 5 | 2 | Happy guests give 6% more Reputation. | Your sign appears on the road, then in the village, then on the coast. |
 | **Golden Guest Bell** | 4 | 3 | 1% more chance that a guest is golden and pays a multiple of the bill. | A gold bell over the door with its own small balcony. |
-| **The Good Table** | 1 | 3 | Choose one table as the Good Table. Its guests expect better food, wait less and pay double. | White linen, a silver candlestick and the best view. |
+| **The Good Table** | 1 | 3 | Press R at a free table to make it the Good Table. Guests there stay 20% calmer and tip 30% more. | White linen, a silver candlestick and the best view. |
 | **Nonna at Table Four** | 3 | 3 | Nonna scolds a guest who is about to leave, and that guest gets 40% patience back. She rests for 90, 65 or 40 seconds. | Nonna sits with her knitting and wags a finger. |
-| **Flying Plates** | 1 | 3 | Throw a plate to a teammate. A clean catch keeps the dish hot. A miss is a mess. | Rubber-rimmed plates and a painted warning sign. |
+| **Flying Plates** | 1 | 3 | Pass a plate to a teammate up to 12 m away, instead of 3 m. | Rubber-rimmed plates and a painted warning sign. |
 | **Last Orders Fever** | 3 | 3 | During last orders, dishes sell for 10% more. | Red lamps come on and the room starts to sing. |
 | **The Cellar Key** | 4 | 3 | Drinks sell for 10% more, and the perfect pour is 10% easier. | A locked cellar door, then racks, then a tasting barrel. |
 | **The Whole Family** | 2 | 3 | Parties can be 1 guest larger. | Tables that pull together under one long cloth. |
 | **Wall of Fame** | 3 | 4 | Every 25, 20 or 15 five-star guests, a photo goes up and a Golden Guest walks in. | Framed photos of your real guests fill the wall. |
-| **Plate Zipline** | 1 | 4 | Clip a dish to the line and it rides from the pass to the terrace. | A brass cable with little swinging trays. |
+| **Front Page News** | 1 | 4 | Every critic's review brings in a Golden Guest who read it. | A newspaper stand by the door, with your best review on the front page. |
 | **Theme Nights** | 1 | 5 | Choose tonight's theme each morning. | The room redecorates itself: bunting, candles or white linen. |
 
 **Music Corner: choose one** (free to change once a day)
@@ -192,7 +192,7 @@ Every player levels every job by doing it, so nobody is locked into a role. Each
 
 | Level | One perk | Or this one |
 | --- | --- | --- |
-| 5 | *Knife Skills*: Prep goes 15% faster. | *Steady Flame*: Food takes 15% longer to burn. |
+| 5 | *Knife Skills*: Prep takes 15% less work. | *Steady Flame*: Food takes 15% longer to burn. |
 | 10 | *Showman*: Each perfect cook gives the room 2% patience. | *Frugal Cook*: 6% chance that a dish uses no ingredients. |
 | 15 | *Kitchen Duet*: Cook 15% faster while a teammate is within 4 m. | *Solo Maestro*: Cook 10% faster, with or without company. |
 | 20 | *Golden Touch*: Every 10 perfect cooks, that dish goes up one grade. | *Double Portion*: Cook one more portion at once. |
@@ -264,12 +264,9 @@ Everything else runs from the data alone, once the other systems read the stats.
 | --- | --- |
 | Moon Garden | Effects: keep the growth in the save while the farm map is unloaded. |
 | Duck Stampede | Farm: ducks that run to the pest. The effect works without them. |
-| Signature Dish | Restaurant: choose a dish on the menu board and read its price and order weight. |
-| The Good Table | Restaurant: mark one table, with a 2x bill, less patience and a minimum star rating. |
 | Nonna at Table Four | Art: Nonna character with a sitting and a scolding animation. |
 | Cat in the Window | Art: cat with sleeping, walking and lap animations. Restaurant: pause patience for 60 seconds. |
-| Flying Plates | Restaurant: throw and catch a carried plate. Player: throw and catch animations. |
-| Plate Zipline | Restaurant: a line with two stops that moves dishes. |
+| Flying Plates | Player: throw and catch animations. The effect works without them. |
 | Espresso Legs | Player: the float and the wall jump. |
 | High Five | Player: a two-player high-five interaction with animations. |
 | Dash | Player: the dash move, for day and arena. |
