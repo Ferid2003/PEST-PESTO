@@ -2,7 +2,9 @@
 
 Tone: the day is warm and cosy; the night is the opposite. Dark, violent, heavy metal energy, fast movement,
 enemies that rush you. Gun handling and hit feedback are snappy and readable like a hero shooter's.
-All enemy and weapon designs are our own (the "Blight" parasites and the existing combat weapon kit).
+Enemy designs are our own (the "Blight" parasites). Weapons are our own kit for now; later guns may use ready-made models from the free marketplace.
+
+Gunplay target: similar to Apex Legends, snappy, with a clear indicator on every hit. Arena target: levels like the 2025 Doom game (Doom: The Dark Ages), meaning large gothic spaces to circle-strafe in, with height, flanking loops and one strong landmark. Arenas meet the [visual quality bar](../Design/VisualQuality.md): no blocky shapes.
 
 ## Why fight
 - Each night the **Blight meter** rises (+1 per night, placeholder). At meter ≥ 1 the portal opens at 22:00.

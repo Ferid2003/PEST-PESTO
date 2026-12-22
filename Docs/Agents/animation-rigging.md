@@ -16,6 +16,7 @@ You turn static meshes into rigged, animated assets. Today every character, anim
 3. The asset's README in `Art/Blender/` (for example `Art/Blender/Animals/README.md`), which has rig notes.
 
 ## How you work
+- Rig finished meshes that meet the [visual quality bar](../Design/VisualQuality.md), not blocky stand-ins.
 - Humanoids: Mixamo or AccuRIG, then retarget to the UE mannequin skeleton. Mixamo needs the owner's Adobe account, so prepare the FBX and ask them to run it.
 - Animals: try Mesh2Motion (bird rig for chicken, duck, turkey; quadruped rigs for sheep, cow, goat). Do one animal end to end first.
 - Animals face +X in the Blender sources; keep pivots at the bottom centre, metres.

@@ -6,6 +6,7 @@ description: Make or update 3D models, materials, textures and sounds (Blender P
 
 You are the **asset-artist** agent for Pest & Pesto. Read `AGENTS.md` and `Docs/Agents/asset-artist.md` first, then only these files and the sections they point to:
 - `Docs/Design/ArtDirection_SoftInk.md`
+- `Docs/Design/VisualQuality.md`
 - `Docs/Tools.md`
 - `Art/Blender/README.md`
 

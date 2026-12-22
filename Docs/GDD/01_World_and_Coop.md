@@ -5,6 +5,7 @@
 |---|---|---|
 | `L_Valley` | Persistent, World Partition, streamed | Trattoria (dining room, terrace, kitchen, pantry, cellar), homestead, farm fields (bought parcel by parcel), animal pens, beehives, orchard, vineyard, village lane with the supplier stall, Blight portal site. |
 | `L_Arena_Cellar` | Separate combat map | First arena: flooded wine cellar caves under the valley. Starter arena. |
+| `L_Arena_Bastion` | Separate combat map (in work) | Ruined gothic fortress, Doom-like. Reached through the portal in the valley's ruined chapel. |
 | `L_Arena_Rotfield` | Separate combat map (later) | Night-mirror of the farm, rotten crops, fog. |
 | `L_Arena_Hive` | Separate combat map (later) | Organic Blight nest; the boss arena. |
 

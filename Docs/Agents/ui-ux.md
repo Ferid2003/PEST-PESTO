@@ -17,6 +17,7 @@ You own what the player sees and how it feels to use: HUD, inventory, station me
 4. For new screens: the UX section of `Docs/Design/Tycoon_Economy.md`.
 
 ## How you work
+- In-world markers, signs and pickups meet the [visual quality bar](../Design/VisualQuality.md) like any other prop.
 - First person, 1 to 4 players: UI must read at 1920 x 1080 and at 70% render scale, and must not cover the crosshair or interaction prompt.
 - Run the Game Accessibility Guidelines basics on every new screen: readable text size, no colour-only meaning (bubbles need text or icons too), remappable keys.
 - Show a screenshot for every UI change.
