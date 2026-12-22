@@ -12,6 +12,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |
 | Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
 | Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
+| How enemies think and move, tactics simulator | [Systems/Combat](Systems/Combat.md) "How enemies think and move" | `Unreal/Source/PestPesto/*/Combat`, `tools/tactics_sim` |
 | Find any asset path | `Generated/CONTENT_INDEX.md` (run `python tools/gen_content_index.py`) | |
 
 ## Design (where it's heading)

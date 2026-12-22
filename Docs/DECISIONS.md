@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-33 | 2026-12-22 | Combat | **Enemies fight as a squad.** They predict, flank, cut off and take turns instead of swarming, so running in circles while shooting is not enough. The logic reads any map by itself, including levels with several storeys, and enemies visibly walk, leap and climb instead of gliding. | Active |
 | D-30 | 2026-12-22 | Tech | The project targets DirectX 12 with Shader Model 6, so Nanite draws dense models at full detail. PCs without DirectX 12 can't run the game. | Active |
 | D-29 | 2026-12-22 | Art | **No blocky visuals.** Nothing the player sees is built from plain polygons: no bare engine shapes, no untextured or flat-coloured low-poly forms. The look has to be worth Unreal's performance cost. Applies to every level, prop, weapon, character and effect, and to every agent. How to meet it: [Visual quality bar](Design/VisualQuality.md). | Active |
 | D-28 | 2026-12-22 | World | Work builds on the latest valley world (`L_Valley` with its terrain, rocks and vegetation). A portal in that world leads to the combat arena; no separate stand-in world. | Active |
@@ -31,7 +32,7 @@ How to use it:
 | D-12 | 2026-12-18 | Progression | The never-spent progression number is called **Reputation** (Farm & Feast's Hype). Tiers are gated by it. | Active |
 | D-11 | 2026-12-18 | Co-op | Solo-only pauses are the lowest priority; the game is co-op first. | Active |
 | D-10 | 2026-12-18 | Player | Players start with 1 jump. Extra jumps are an upgrade. | Active |
-| D-09 | 2026-12-18 | Combat | A real enemy behaviour system comes later. | Active |
+| D-09 | 2026-12-18 | Combat | A real enemy behaviour system comes later. | Superseded by D-33 |
 | D-08 | 2026-12-17 | World | One streamed day world (restaurant + farm). Combat arenas are separate maps. | Active |
 | D-07 | 2026-12-17 | Co-op | One shared team bank for up to 4 players. | Active |
 | D-06 | 2026-12-17 | Economy | Money comes only from serving restaurant food. Crops and animal products cannot be sold. | Active |
