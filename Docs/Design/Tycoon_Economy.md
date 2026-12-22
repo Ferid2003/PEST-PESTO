@@ -32,7 +32,7 @@ There is one shared currency and a personal wallet for each player. The shared b
 | **Blight Essence** | Personal | Combat: kills, assists, revives, waves survived and time survived | Jumps, dash, slide, Vitality, Shield, gun mastery |
 | *Reserved slot* | Personal | For example Medals from achievements, if the upgrade list needs it | Decided later |
 
-**Stars** are not a currency. They are the restaurant’s lifetime reputation, rising with good ratings, and they gate section tiers.
+**Reputation** is not a currency. It rises with good ratings, is never spent, and opens area levels (D-12).
 
 This keeps the GDD rule that bank money comes only from serving food. Tips never go into the bank and can’t buy base items.
 
@@ -106,7 +106,7 @@ Examples by tier: Tomato seed (Common), Cherry tomato (Uncommon), San Marzano (R
 
 ## Tycoon build-out and unlocks
 
-The valley starts almost empty and is built from **buy-pads** paid from the team bank. This is the classic tycoon button, adapted to first person. Each section (Restaurant, Kitchen, Farm, Animals, Storage, Armory) has five **tiers**, and each tier holds 4 to 8 buy-pads. Buying every pad in a tier, plus a Star threshold, opens the next tier.
+The valley starts almost empty and is built from **buy-pads** paid from the team bank. This is the classic tycoon button, adapted to first person. Each section (Restaurant, Kitchen, Farm, Animals, Storage, Armory) has five **tiers**, and each tier holds 4 to 8 buy-pads. Buying every pad in a tier, plus a Reputation threshold, opens the next tier.
 
 ### How a buy-pad works in first person
 
@@ -131,7 +131,7 @@ The valley starts almost empty and is built from **buy-pads** paid from the team
 | Gate to open the tier | Tier II | Tier III | Tier IV | Tier V |
 | --- | --- | --- | --- | --- |
 | Pads in the previous tier | All | All | All | All |
-| Stars (lifetime) | 50 | 250 | 1,000 | 4,000 |
+| Reputation | 500 | 1,500 | 4,000 | 10,000 |
 | Other | none | First arena clear | Ricettario page 3 | One Legendary in that section |
 
 New content later means a Tier VI and beyond, new pads in existing tiers, or new sections. Each is a set of rows that unlocks for every save that meets the gate.
@@ -179,7 +179,7 @@ The achievement board in the office lists team and personal achievements with th
 | --- | --- | --- |
 | Green Thumb | Harvest 500 crops | Rare seed set (San Marzano, Genovese basil) |
 | Old MacNonna | Own one of every basic animal | Epic animal: Silkie hen |
-| Five Stars | Reach a 5-star rating | Lucky Coin tonic unlocked in the shop |
+| Five Stars | Reach a 5-star rating | A Lucky Coin |
 | Night Shift | Clear the Cellar arena | Lantern 09 unlock |
 | Mother’s Day Off | Defeat the Broodmother | Legendary roll guaranteed |
 | Full Book | Complete any Ricettario page | That page’s Secret item |
@@ -350,7 +350,7 @@ Everything is a data table, and the systems read through `UPestModifierSubsystem
 | `DT_Currencies` | Currency | Id, shared or personal, icon, HUD order |
 | `DT_TaskPayouts` | Task | Task id, currency, amount, daily cap |
 | `DT_TycoonPads` | Buy-pad | Section, tier, cost, prerequisites, actor class to spawn, unlocks |
-| `DT_SectionTiers` | Section tier | Section, tier, Stars needed, other gate |
+| `DT_SectionTiers` | Section tier | Section, tier, Reputation needed, other gate |
 | `DT_UpgradeTracks` | Track level | Track id, level, cost, modifier list |
 | `DT_MarketStock` | Shop item | Item id, price, unlock (section tier) |
 | `DT_DropTables` | Drop entry | Table id (arena, boss, milestone, Gilded), item id, rarity, weight |
@@ -359,7 +359,7 @@ Everything is a data table, and the systems read through `UPestModifierSubsystem
 | `DT_PowerUps` | Power-up | Kind, scope, rarity, stat, op, value, duration, cost, source |
 | `DT_Ricettario` | Book slot | Page, item id, set bonus |
 
-Save data: base state lives in the host save (`PestPesto_Tycoon`): pads owned, track levels, Stars, pantry, Vault and Ricettario. Player state lives in each player’s own save (`PestPesto_Player`): Tips, Essence, personal upgrades, relics, shards and pity counters.
+Save data: base state lives in the host save (`PestPesto_Tycoon`): pads owned, track levels, Reputation, pantry, Vault and Ricettario. Player state lives in each player’s own save (`PestPesto_Player`): Tips, Essence, personal upgrades, relics, shards and pity counters.
 
 ## Build plan
 
