@@ -23,6 +23,9 @@ SEAT, PLATE, TOP = 0.80, 0.32, 0.765                   # L_Valley: feet and plat
 EAL, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
 Kind = unreal.PestSpotKind if hasattr(unreal, "PestSpotKind") else None
 
+KINDS = ("BOARD", "MORTAR", "BENCH", "DAIRY", "STOVE", "OVEN", "PLATING", "BAR", "SINK", "TABLE", "PASS", "MENU_BOARD", "PANTRY", "SIGN",
+         "ENTRANCE", "QUEUE")
+
 # What the rules ask for by name, and the meshes that can play the part. The first one that is imported wins.
 MODELS = {
     "Plate": ("SM_Restaurant_DinnerPlate",), "SidePlate": ("SM_Restaurant_SidePlate",), "Bowl": ("SM_Restaurant_SoupBowl",),
@@ -120,14 +123,15 @@ class Build:
         return actor
 
     def spot(self, kind, at, half, yaw=0.0, order=0, places=(), plates=(), route=(), approach=(), start=True, furniture=()):
-        """at: middle of the box a player looks at. half: half its size in cm. Places and plates: (x, y, z, yaw) of the layout."""
+        """at: middle of the box a player looks at. half: half its size in cm. Places and plates: (x, y, z, yaw, scale)."""
         label = f"Spot_{str(kind).split('.')[-1].split(':')[0].title()}_{order + 1}"
         actor = self.spawn(unreal.PestSpot, label, self.frame.pos(*at), self.frame.yaw(yaw))
         actor.get_editor_property("area").set_box_extent(unreal.Vector(*half), True)
         own = actor.get_actor_transform()
 
         def inside(p):
-            world = unreal.Transform(location=self.frame.pos(*p[:3]), rotation=_rot(self.frame.yaw(p[3] if len(p) > 3 else 0)))
+            world = unreal.Transform(location=self.frame.pos(*p[:3]), rotation=_rot(self.frame.yaw(p[3] if len(p) > 3 else 0)),
+                                    scale=unreal.Vector(1, 1, 1) * (p[4] if len(p) > 4 else 1.0))
             return unreal.MathLibrary.make_relative_transform(world, own)
         for name, value in (("kind", kind), ("order", order), ("places", [inside(p) for p in places]), ("plates", [inside(p) for p in plates]),
                             ("route", [inside(p).translation for p in route]), ("approach", [inside(p).translation for p in approach]),
@@ -266,17 +270,19 @@ def farm_valley(b):
     b.spot(Kind.PANTRY, (-362, back, 110), (40, 36, 100))
     station(Kind.BOARD, -240, 88, places=[(-234, back + 18, top)])
     station(Kind.MORTAR, -176, 36)
-    station(Kind.STOVE, -118, 66, places=[(-107, -612, 143.5), (-130, -612, 143.5), (-118, -596, 143.5)])
+    station(Kind.STOVE, -118, 66, places=[(x, y, 143.5, 0, 0.55) for x, y in ((-105, -612), (-131, -612), (-105, -596), (-131, -596))])
     station(Kind.BENCH, 0, 120)
     station(Kind.SINK, 98.5, 74)
     station(Kind.DAIRY, 182, 78)
-    station(Kind.OVEN, 262, 68, places=[(262, -600, 110), (262, -600, 124), (262, -600, 138)])
+    station(Kind.OVEN, 262, 68, places=[(262, -600, z, 0, 0.55) for z in (108, 118, 128)])
     station(Kind.BAR, 356, 96)
     station(Kind.PLATING, -160, 130, y=-440, z=96)
     b.spot(Kind.PASS, (85, -438, 112), (85, 34, 34), places=[(85 + 34 * (i % 3 - 1), -438 + 15 * (1 if i > 2 else -1), 96) for i in range(6)])
 
+    b.prop("SM_Station_Mortar", (-176, back, top), scale=0.8)
+    b.prop("SM_Station_Mortar_Pestle", (-172, back, top + 11), scale=0.8)
     for names, x, y, z, yaw in (
-            ("SM_Station_Mortar", -176, back, top, 0), ("SM_Station_Mortar_Pestle", -170, back, top + 14, 0), ("SM_Kitchen_RollingPin", -10, back + 6, top, 0),
+            ("SM_Kitchen_RollingPin", -10, back + 6, top, 0),
             ("SM_Kitchen_StockPot", 170, back, top, 0), ("SM_Kitchen_MokaPot", 326, back, top, 30), ("SM_Drink_Glass", 352, back + 8, top, 0),
             ("SM_Drink_Glass", 362, back + 2, top, 0), ("SM_Restaurant_DinnerPlate", -205, -440, 96, 0), ("SM_Restaurant_SoupBowl", -180, -444, 96, 0),
             ("SM_Farm_Basil_Potted", -118, -446, 96, 0)):
@@ -289,7 +295,7 @@ def farm_valley(b):
     b.prop("SM_Sign_OpenClosed", (-88, 20, 178))
 
     b.spot(Kind.ENTRANCE, (0, 100, 60), (60, 60, 60), places=[(1300, 420, -5), (0, 420, -5), (0, 240, -5), (0, -60, 0)])
-    b.spot(Kind.QUEUE, (120, 200, 60), (60, 60, 60), places=[(95, 150, 0, 90), (110, 290, -5, 90), (180, 400, -5, 180), (320, 400, -5, 180)])
+    b.spot(Kind.QUEUE, (-175, 200, 60), (60, 60, 60), places=[(-175, 90, 0, -90), (-175, 260, -5, -90), (260, 330, -5, 180), (430, 330, -5, 180)])
 
     # The two tables of Trattoria L1: guests sit left and right of each.
     for order, (centre, side) in enumerate(((-236.6, 1), (236.6, -1))):
@@ -402,7 +408,7 @@ def check():
     spots = [a for a in actors if isinstance(a, unreal.PestSpot)]
     kinds = {}
     for spot in spots: kinds.setdefault(spot.get_editor_property("kind"), []).append(spot)
-    problems = [f"no spot for {kind}" for kind in Kind if kind not in kinds]
+    problems = [f"no spot for {name}" for name in KINDS if getattr(Kind, name) not in kinds]
     count = len([a for a in actors if isinstance(a, unreal.PestRestaurant)])
     if count != 1: problems.append(f"{count} restaurant actors instead of 1")
     for table in kinds.get(Kind.TABLE, []):
