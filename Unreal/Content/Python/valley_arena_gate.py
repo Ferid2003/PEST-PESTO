@@ -17,7 +17,7 @@ GATE = "/Game/Combat/Blueprints/BP_ValleyGate"
 TAG = "ArenaPortal"
 # Plan metres (east, north, up). The chapel door, the nave and the portal share the axis x = 68.
 FLOOR, PORTAL, DOOR_STEP = 7.66, (68.0, 62.0), 55.55
-STARTS = ((53.0, 51.0), (54.6, 49.6), (51.4, 50.0), (53.0, 48.6))
+STARTS = ((66.4, 44.5), (69.6, 44.5), (66.4, 42.3), (69.6, 42.3))      # the open lawn, facing the portal
 RUBBLE = ((64.9, 62.9, 20, 0.8), (71.4, 61.2, 200, 0.7), (65.2, 54.6, 75, 0.75), (70.9, 54.4, 310, 0.9), (72.4, 66.0, 130, 1.0))
 CHAPEL_STONE = {"Trim": (2.7, 2.45, 2.15), "Stone": (1.65, 1.48, 1.28)}     # the pale limestone of the ruin
 EAL, MEL, MP = bm.EAL, bm.MEL, bm.MP
@@ -39,7 +39,7 @@ def assets():
     """M_PortalSwirl, two stone instances in the colour of the chapel, and the gate Blueprint."""
     mat = _asset_material("M_PortalSwirl")
     mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
     g = bm.Graph(mat)
     swirl = g.custom(bm.NOISE_HLSL + """
 float2 p = (UV - 0.5) * float2(3.3, 4.4); p.y += 0.25;
@@ -55,7 +55,6 @@ return float3(saturate(n * n * 0.7 + arms * 0.22 * n), veins * (0.35 + 0.65 * ar
     colour = g.vector("Color", (0.10, 1.0, 0.16, 1))
     light = g.add(g.add(g.mul(body, 0.22), g.mul(veins, 0.95)), g.mul(rim, 0.30))
     g.out(g.mul(g.mul(colour, light), g.scalar("Power", 1.05)), MP.MP_EMISSIVE_COLOR)
-    g.out(g.node("Constant", r=0.97), MP.MP_OPACITY)
     MEL.recompile_material(mat)
     EAL.save_loaded_asset(mat, only_if_is_dirty=False)
 
@@ -161,7 +160,7 @@ def build():
     for i, (x, y) in enumerate(STARTS):
         ground = unreal.SystemLibrary.line_trace_single(world, _vec(x, y, 30), _vec(x, y, -5), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
                                                         True, [], unreal.DrawDebugTrace.NONE, False).to_tuple()[4]
-        look = unreal.MathLibrary.find_look_at_rotation(_vec(x, y, 0), _vec(PORTAL[0], 56, 0)).yaw
+        look = unreal.MathLibrary.find_look_at_rotation(_vec(x, y, 0), _vec(*PORTAL, 0)).yaw
         _spawn(unreal.PlayerStart, f"Valley start {i + 1}", ground + unreal.Vector(0, 0, 100), yaw=look)
     world.get_world_settings().set_editor_property("default_game_mode", EAL.load_blueprint_class(GAME_MODE))
     if not levels.save_current_level():
