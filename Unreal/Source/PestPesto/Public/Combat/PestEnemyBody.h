@@ -67,6 +67,8 @@ public:
 	// For UPestTacticsSubsystem.
 	pest::AgentIn Report() const;
 	void Obey(const pest::AgentOut& Order, ACharacter* Target);
+	/** Stand still until the next order. */
+	void Halt() { Order.move = {}; }
 	bool IsFighting() const { return !bDead && bReady; }
 	FVector GetFeet() const;
 
@@ -84,6 +86,9 @@ private:
 	UPROPERTY(Replicated) FPestEnemyAction Action;
 	UPROPERTY(Replicated) TObjectPtr<ACharacter> Focus;
 	UPROPERTY(Replicated) bool bDead = false;
+	/** Server clock, so someone who joins late doesn't see old arrivals and deaths again. */
+	UPROPERTY(Replicated) double BornAt = 0;
+	UPROPERTY(Replicated) double DiedAt = 0;
 
 	UFUNCTION(NetMulticast, Unreliable) void MulticastFlinch(FVector_NetQuantize At, uint8 Strength);
 
@@ -96,6 +101,7 @@ private:
 	bool bActive = false;            // past the wind-up
 	bool bFinished = false;          // past the strike
 	bool bOnLedge = false;
+	bool bBacking = false;
 	float Blocked = 0.f;
 	FVector LedgeFrom = FVector::ZeroVector, LedgeWall = FVector::ZeroVector;
 	TArray<TWeakObjectPtr<ACharacter>> Struck;
@@ -108,15 +114,14 @@ private:
 	void Strike(const pest::ActData& Data);
 	void Fire(const pest::ActData& Data);
 	void MoveAlongLedge(double Progress);
-	void PassThroughOthers(bool bPass);
 	void FaceTowards(const FVector& Point, float DeltaTime, float Haste);
 
 	// Every machine: what it looks like.
 	FName LocoClip;
 	double LocoPhase = 0, IdleTime = 0;
 	uint8 SeenSerial = 0, CuedPhase = 0;
-	bool bSeenDeath = false, bWasFalling = false;
-	double DeathTime = 0, LandTime = -10, BornTime = 0;
+	bool bSeenDeath = false, bWasFalling = false, bGhost = false;
+	double LandTime = -10;
 	FVector SmoothVel = FVector::ZeroVector, SmoothAcc = FVector::ZeroVector;
 	float LastYaw = 0.f, YawRate = 0.f, Flash = 0.f, Glow = 1.f, Duck = 0.f;
 	FVector2D Flinch = FVector2D::ZeroVector, FlinchVel = FVector2D::ZeroVector;
@@ -125,6 +130,8 @@ private:
 	FVector MuzzleInBone = FVector::ZeroVector;
 
 	void SetUpSkin();
+	void UpdateGhost();
+	double ActionTime() const;
 	void VisualTick(float DeltaTime);
 	void PickClip(float DeltaTime, FPestAnimFrame& Frame, const pest::ActData& Data, double Time);
 	void Play(FPestAnimFrame& Frame, FName Name, double Time, bool bLoop, float Fade) const;

@@ -446,7 +446,7 @@ void Brain::repath(Agent& a)
 
 void Brain::start(Agent& a, Act act, const Vec& to)
 {
-	a.act = act; a.actTime = 0; a.hit = false;
+	a.act = act; ++a.serial; a.actTime = 0; a.hit = false;
 	a.actFrom = a.in.pos; a.actTo = to;
 	a.actRate = act == Act::Traverse ? clamp(260 / std::max(1.0, std::abs(to.z - a.in.pos.z)), 0.45, 1) : 1;
 	a.cool[size_t(act)] = now + actData(a.in.kind, act).cooldown * rnd(0.85, 1.25);
@@ -684,9 +684,17 @@ void Brain::update(double dt, const std::vector<PlayerIn>& inPlayers, const std:
 		attack(a, o);
 		steer(a, dt, o);
 		o.role = a.role; o.target = a.target; o.token = a.token;
-		o.act = a.act; o.actTime = a.actTime; o.actRate = a.actRate; o.actFrom = a.actFrom; o.actTo = a.actTo;
+		o.act = a.act; o.actSerial = a.serial; o.actTime = a.actTime; o.actRate = a.actRate; o.actFrom = a.actFrom; o.actTo = a.actTo;
 	}
 	agents.erase(std::remove_if(agents.begin(), agents.end(), [](const Agent& a) { return !a.alive; }), agents.end());
+}
+
+void Brain::mapLevel(const World& world, const std::vector<Vec>& seeds)
+{
+	map.begin(world, seeds);
+	danger.clear(); crowd.clear();
+	for (Agent& a : agents) { a.node = a.goal = a.linkFrom = a.linkTo = -1; a.path.clear(); a.step = 0; }
+	for (Player& p : players) { p.node = -1; p.toMe.clear(); p.traffic.clear(); p.visible.clear(); p.visCursor = 0; }
 }
 
 void Brain::onDamaged(int id, double part, int playerId)
@@ -707,8 +715,7 @@ void Brain::onDamaged(int id, double part, int playerId)
 
 void Brain::onDied(int id, const Vec& pos)
 {
-	if (danger.empty()) return;
-	const int n = map.nearest(pos);
+	const int n = map.ready() && danger.size() == map.nodes.size() ? map.nearest(pos) : -1;
 	if (n >= 0) { danger[n] += 1; for (const Link& l : map.nodes[n].links) danger[l.to] += 0.6f; }
 	if (Agent* a = agent(id)) a->alive = false;
 }

@@ -87,6 +87,7 @@ struct AgentOut
 	Vec move;                // wanted velocity, cm/s
 	Vec look;                // point to face
 	Act act = Act::None;
+	uint32_t actSerial = 0;  // changes with every new action
 	double actTime = 0;      // seconds since the action started
 	double actRate = 1;      // below 1 on a tall ledge, where the climb takes longer
 	bool hitNow = false;     // true on the one update where the action lands or fires

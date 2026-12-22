@@ -13,6 +13,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -82,6 +83,8 @@ void UPestEnemyBody::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) 
 	DOREPLIFETIME(UPestEnemyBody, Action);
 	DOREPLIFETIME(UPestEnemyBody, Focus);
 	DOREPLIFETIME(UPestEnemyBody, bDead);
+	DOREPLIFETIME(UPestEnemyBody, BornAt);
+	DOREPLIFETIME(UPestEnemyBody, DiedAt);
 }
 
 void UPestEnemyBody::Cue(const FString& Name) const
@@ -104,7 +107,8 @@ FVector UPestEnemyBody::GetFeet() const
 
 float UPestEnemyBody::GetCorpseTime() const
 {
-	const UAnimSequence* Clip = Look ? Look->Clip(TEXT("Death")) : nullptr;
+	if (!Look) return 0.6f;
+	const UAnimSequence* Clip = Look->Clip(TEXT("Death"));
 	return (Clip ? Clip->GetPlayLength() : 0.6f) + PestEnemyExtras().CorpseSeconds;
 }
 
@@ -143,7 +147,7 @@ void UPestEnemyBody::BeginPlay()
 	Owner->bUseControllerRotationYaw = false;
 	Move->AddTickPrerequisiteComponent(this);
 
-	BornTime = GetWorld()->GetTimeSeconds();
+	if (Owner->HasAuthority()) BornAt = ServerNow();
 	LastYaw = Owner->GetActorRotation().Yaw;
 	SeenSerial = Action.Serial;
 	SetUpSkin();
@@ -176,11 +180,11 @@ void UPestEnemyBody::SetUpSkin()
 
 	Skin->SetAnimInstanceClass(UPestEnemyAnim::StaticClass());
 	Skin->VisibilityBasedAnimTickOption = Owner->HasAuthority() ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
-	Skin->bEnableUpdateRateOptimizations = true;
+	Skin->bEnableUpdateRateOptimizations = !Owner->HasAuthority();     // the server tests hits on these bones
 	Skin->AddTickPrerequisiteComponent(this);
 	// Bullets hit the body and not the capsule round it.
 	Skin->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	Skin->SetCollisionObjectType(ECC_Pawn);
+	Skin->SetCollisionObjectType(ECC_WorldDynamic);
 	Skin->SetCollisionResponseToAllChannels(ECR_Ignore);
 	Skin->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 
@@ -218,7 +222,7 @@ void UPestEnemyBody::SetUpSkin()
 		Marker->SetupAttachment(Skin, Spot.Bone);
 		Marker->RegisterComponent();
 		Marker->SetRelativeLocation(At);
-		Marker->SetWorldScale3D(FVector(Spot.Radius));
+		Marker->SetWorldScale3D(FVector(Spot.Radius + 4));       // hits land on simple shapes a little off the skin
 	}
 	InBone(Look->Muzzle.Bone, Look->Muzzle.Centre, MuzzleInBone);
 
@@ -249,7 +253,7 @@ void UPestEnemyBody::Obey(const pest::AgentOut& NewOrder, ACharacter* Target)
 {
 	if (bDead || NewOrder.id < 0) return;
 	Focus = Target;
-	const bool bNew = NewOrder.act != Order.act || (NewOrder.act != pest::Act::None && NewOrder.actTime < ActTime - 0.15);
+	const bool bNew = NewOrder.act != Order.act || (NewOrder.act != pest::Act::None && NewOrder.actSerial != Order.actSerial);
 	if (bNew) { End(); Begin(NewOrder); return; }
 	const pest::Vec From = Order.actFrom, To = Order.actTo;
 	Order = NewOrder;
@@ -276,17 +280,7 @@ void UPestEnemyBody::End()
 {
 	UCharacterMovementComponent* Move = Owner->GetCharacterMovement();
 	if (bOnLedge) { bOnLedge = false; Move->SetMovementMode(MOVE_Falling); }
-	if (Order.act == pest::Act::Charge || Order.act == pest::Act::Leap) PassThroughOthers(false);
 	Move->MaxAcceleration = 2600.f;
-}
-
-void UPestEnemyBody::PassThroughOthers(bool bPass)
-{
-	const UPestTacticsSubsystem* Squad = GetWorld()->GetSubsystem<UPestTacticsSubsystem>();
-	if (!Squad) return;
-	for (const TWeakObjectPtr<UPestEnemyBody>& B : Squad->GetBodies())
-		if (B.IsValid() && B.Get() != this) Owner->GetCapsuleComponent()->IgnoreActorWhenMoving(B->GetOwner(), bPass);
-	if (!bPass) for (const TWeakObjectPtr<ACharacter>& P : Struck) if (P.IsValid()) Owner->GetCapsuleComponent()->IgnoreActorWhenMoving(P.Get(), false);
 }
 
 void UPestEnemyBody::FaceTowards(const FVector& Point, float DeltaTime, float Haste)
@@ -303,13 +297,23 @@ void UPestEnemyBody::Walk(float DeltaTime)
 	const FVector Want = ToUE(Order.move), Feet = Owner->GetActorLocation();
 	const float Speed = Want.Size2D();
 	if (!Move->IsMovingOnGround()) return;
-	Move->MaxWalkSpeed = FMath::Max(Speed, 1.f);
-	if (Speed > 5) Owner->AddMovementInput(Want.GetSafeNormal2D());
-	const FVector ToLook = (ToUE(Order.look) - Feet).GetSafeNormal2D();
-	if (Speed < 60) { FaceTowards(Feet + ToLook * 100, DeltaTime, 1.f); return; }
+	const FVector Ahead = Want.GetSafeNormal2D(), ToLook = (ToUE(Order.look) - Feet).GetSafeNormal2D();
+	if (Speed < 60)
+	{
+		bBacking = false;
+		Move->MaxWalkSpeed = FMath::Max(Speed, 1.f);
+		if (Speed > 5) Owner->AddMovementInput(Ahead);
+		FaceTowards(Feet + ToLook * 100, DeltaTime, 1.f);
+		return;
+	}
 	// Bodies walk where they point. Backing away is the one exception: eyes stay on the player.
-	const FVector Ahead = Want.GetSafeNormal2D();
-	FaceTowards(Feet + (FVector::DotProduct(Ahead, ToLook) < -0.4 ? -Ahead : Ahead) * 100, DeltaTime, 1.f);
+	bBacking = FVector::DotProduct(Ahead, ToLook) < (bBacking ? -0.2 : -0.5);
+	const FVector Point = bBacking ? -Ahead : Ahead;
+	FaceTowards(Feet + Point * 100, DeltaTime, 1.f);
+	// Turn first, then pick up speed, or a heavy body would slide sideways through every corner.
+	const double Lined = FVector::DotProduct(Owner->GetActorForwardVector(), Point);
+	Move->MaxWalkSpeed = FMath::Max(20.f, Speed * float(FMath::Lerp(0.12, 1.0, FMath::SmoothStep(0.0, 0.85, Lined))));
+	Owner->AddMovementInput(Ahead);
 }
 
 void UPestEnemyBody::ServerTick(float DeltaTime)
@@ -320,6 +324,7 @@ void UPestEnemyBody::ServerTick(float DeltaTime)
 	ActTime += DeltaTime * Order.actRate;
 	const double T = ActTime - Data.windup;
 	if (T < 0) { FaceTowards(ToUE(Order.actTo), DeltaTime, 1.8f); return; }
+	if (Order.act == pest::Act::Traverse) FaceTowards(ToUE(Order.actTo), DeltaTime, 2.5f);
 	const bool bFirst = !bActive;
 	if (bFirst) { bActive = true; OnActive(Data); }
 	if (T < Data.active || bFirst)
@@ -365,16 +370,14 @@ void UPestEnemyBody::OnActive(const pest::ActData& Data)
 	{
 	case pest::Act::Leap:
 	{
-		// A thrown arc that comes down on the target after exactly the time the squad planned with.
-		const double T = FMath::Max(Data.active, 0.1);
-		FVector Launch = (To - Feet) / T;
+		// A thrown arc that comes down just short of the target after exactly the time the squad planned with.
+		const double T = FMath::Max(Data.active, 0.1), Gap = pest::kindData(Kind).radius + 40;
+		FVector Launch = (To - Feet).GetSafeNormal2D() * FMath::Max(0.0, (To - Feet).Size2D() - Gap) / T;
 		Launch.Z = (To.Z - Feet.Z) / T - 0.5 * Move->GetGravityZ() * T;
-		PassThroughOthers(true);
 		Owner->LaunchCharacter(Launch, true, true);
 		break;
 	}
 	case pest::Act::Charge:
-		PassThroughOthers(true);
 		Move->MaxAcceleration = 6000.f;
 		Move->MaxWalkSpeed = Data.speed;
 		break;
@@ -432,12 +435,17 @@ void UPestEnemyBody::Strike(const pest::ActData& Data)
 		// Height counts: someone on a rampart is out of reach from below, and walls stop claws.
 		const FVector To = ToUE(P.In.pos) - Feet;
 		if (FMath::Abs(To.Z) > (bContact ? 200 : 130)) continue;
-		if (To.Size2D() > Data.reach + (bContact || bAround ? 0 : 60)) continue;
+		if (To.Size2D() > Data.reach + (bContact ? FMath::Max(0.0, pest::kindData(Kind).radius - 60) : bAround ? 0.0 : 60.0)) continue;
 		if (!bContact && !bAround && To.Size2D() > 50 && FVector::DotProduct(To.GetSafeNormal2D(), Ahead) < 0.5) continue;
 		const FVector Chest(0, 0, 90);
 		if (!Squad->GetProbe().clear(ToPest(Feet + Chest), ToPest(ToUE(P.In.pos) + Chest))) continue;
 		Struck.Add(P.Pawn);
-		if (bContact) Owner->GetCapsuleComponent()->IgnoreActorWhenMoving(Player, true);      // knock past them instead of stopping dead
+		if (Order.act == pest::Act::Leap)
+		{
+			// The pounce ends on the player instead of carrying the body through them.
+			UCharacterMovementComponent* Move = Owner->GetCharacterMovement();
+			Move->Velocity = FVector(Move->Velocity.X * 0.15, Move->Velocity.Y * 0.15, FMath::Min(Move->Velocity.Z, 0.0));
+		}
 		PestReflect::Call(Owner, TEXT("BodyStrike"), PestEnemyBody::FStrikeArgs{Player, Data.damage});
 	}
 }
@@ -468,6 +476,7 @@ void UPestEnemyBody::NotifyDied()
 	if (bDead || !bReady) return;
 	End();
 	bDead = true;
+	DiedAt = ServerNow();
 	Order = {};
 	if (UPestTacticsSubsystem* Squad = GetWorld()->GetSubsystem<UPestTacticsSubsystem>())
 	{
@@ -494,7 +503,32 @@ void UPestEnemyBody::TickComponent(float DeltaTime, ELevelTick TickType, FActorC
 	Super::TickComponent(DeltaTime, TickType, Function);
 	if (!bReady || DeltaTime <= 0) return;
 	if (Owner->HasAuthority() && !bDead) ServerTick(DeltaTime);
+	UpdateGhost();
 	if (Look) VisualTick(DeltaTime);
+}
+
+double UPestEnemyBody::ActionTime() const
+{
+	return Action.Act == uint8(pest::Act::None) ? 0 : FMath::Max(0.0, (ServerNow() - Action.Start) * Action.Rate);
+}
+
+void UPestEnemyBody::UpdateGhost()
+{
+	// Leaping, charging and dead bodies pass through others on every machine. Afterwards they turn solid once
+	// nobody stands inside them, so no one gets shoved or stuck.
+	const pest::Act Act = pest::Act(Action.Act);
+	const pest::ActData& Data = pest::actData(Kind, Act);
+	const double Time = ActionTime();
+	const bool bWant = bDead || ((Act == pest::Act::Leap || Act == pest::Act::Charge) && Time >= Data.windup && Time < Data.windup + Data.active);
+	if (bWant == bGhost) return;
+	UCapsuleComponent* Capsule = Owner->GetCapsuleComponent();
+	if (!bWant)
+	{
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(PestGhost), false, Owner);
+		if (GetWorld()->OverlapAnyTestByObjectType(Owner->GetActorLocation(), FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn), Capsule->GetCollisionShape(), Params)) return;
+	}
+	bGhost = bWant;
+	Capsule->SetCollisionResponseToChannel(ECC_Pawn, bGhost ? ECR_Ignore : ECR_Block);
 }
 
 void UPestEnemyBody::Play(FPestAnimFrame& Frame, FName Name, double Time, bool bLoop, float Fade) const
@@ -543,7 +577,7 @@ void UPestEnemyBody::PickClip(float DeltaTime, FPestAnimFrame& Frame, const pest
 			if (U > 0 && U < 0.95) { const UAnimSequence* Clip = Look->Clip(TEXT("Climb")); Play(Frame, TEXT("Climb"), Clip ? FMath::Fmod(Time / Action.Rate, double(Clip->GetPlayLength())) : 0, true, 0.10f); return; }
 		}
 		else if (Look->Clip(TEXT("Leap"))) { Play(Frame, TEXT("Leap"), PestEnemyBody::ClipTime(Kind, pest::Act::Leap, pest::actData(Kind, pest::Act::Leap), 0.3 + FMath::Max(U, 0.0) * 0.67), false, 0.10f); return; }
-		else if (U >= 1) { Play(Frame, TEXT("Land"), Time - Data.windup - Data.active, false, 0.06f); return; }
+		else { Play(Frame, TEXT("Land"), FMath::Max(0.0, Time - Data.windup - Data.active), false, U >= 1 ? 0.06f : 0.12f); return; }      // braced on the way down
 	}
 	else if (bActing)
 	{
@@ -557,6 +591,7 @@ void UPestEnemyBody::PickClip(float DeltaTime, FPestAnimFrame& Frame, const pest
 	const float Ground = SmoothVel.Size2D(), Pivot = FMath::DegreesToRadians(FMath::Abs(YawRate)) * float(pest::kindData(Kind).radius);
 	const float Speed = FMath::Max(Ground, Pivot > 40 ? Pivot : 0.f);
 	const FName Before = LocoClip;
+	const double PhaseBefore = LocoPhase;
 	if (Speed < (LocoClip == TEXT("Idle") ? 18.f : 10.f)) LocoClip = TEXT("Idle");
 	else LocoClip = Speed > FMath::Lerp(WalkSpeed, RunSpeed, LocoClip == TEXT("Run") ? 0.15f : 0.35f) ? TEXT("Run") : TEXT("Walk");
 	const UAnimSequence* Clip = Look->Clip(LocoClip);
@@ -572,6 +607,10 @@ void UPestEnemyBody::PickClip(float DeltaTime, FPestAnimFrame& Frame, const pest
 	const double Next = LocoPhase + DeltaTime * Rate / Length;
 	if (FMath::FloorToInt(Next * 2) != FMath::FloorToInt(LocoPhase * 2) && !bFalling) Cue(TEXT("Step"));
 	LocoPhase = Next - FMath::FloorToDouble(Next);
+	// The gait that fades out keeps stepping, so its feet don't drag.
+	for (FPestAnimLayer& Layer : Frame.Layers)
+		if (Layer.Clip && Layer.Name != LocoClip && (Layer.Name == TEXT("Walk") || Layer.Name == TEXT("Run")))
+			Layer.Time = FMath::Frac(Layer.Time / Layer.Clip->GetPlayLength() + LocoPhase - PhaseBefore) * Layer.Clip->GetPlayLength();
 	Play(Frame, LocoClip, LocoPhase * Length, true, Before == TEXT("Idle") ? 0.15f : 0.22f);
 }
 
@@ -668,10 +707,10 @@ void UPestEnemyBody::VisualTick(float DeltaTime)
 
 	const pest::Act Act = pest::Act(Action.Act);
 	const pest::ActData& Data = pest::actData(Kind, Act);
-	const double Time = Act == pest::Act::None ? 0 : FMath::Max(0.0, (ServerNow() - Action.Start) * Action.Rate);
+	const double Time = ActionTime(), Born = FMath::Max(0.0, ServerNow() - BornAt);
 	const bool bActing = Act != pest::Act::None && Time < PestEnemyBody::Total(Data);
 	const bool bFalling = Owner->GetCharacterMovement()->IsFalling();
-	if (bWasFalling && !bFalling && Since(BornTime) > 0.5 && Act != pest::Act::Leap) { LandTime = GetWorld()->GetTimeSeconds(); Cue(TEXT("Land")); }
+	if (bWasFalling && !bFalling && Born > 0.5 && Act != pest::Act::Leap) { LandTime = GetWorld()->GetTimeSeconds(); Cue(TEXT("Land")); }
 	bWasFalling = bFalling;
 
 	if (Action.Serial != SeenSerial) { SeenSerial = Action.Serial; CuedPhase = 0; }
@@ -693,13 +732,11 @@ void UPestEnemyBody::VisualTick(float DeltaTime)
 		if (!bSeenDeath)
 		{
 			bSeenDeath = true;
-			DeathTime = GetWorld()->GetTimeSeconds();
-			Cue(TEXT("Death"));
+			if (ServerNow() - DiedAt < 1) Cue(TEXT("Death"));
 			Skin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Owner->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 		}
 		const UAnimSequence* Clip = Look->Clip(TEXT("Death"));
-		const double Dead = Since(DeathTime), Lies = (Clip ? Clip->GetPlayLength() : 0.6) + PestEnemyExtras().CorpseSeconds - 1.2;
+		const double Dead = FMath::Max(0.0, ServerNow() - DiedAt), Lies = (Clip ? Clip->GetPlayLength() : 0.6) + PestEnemyExtras().CorpseSeconds - 1.2;
 		Play(Frame, TEXT("Death"), Dead, false, 0.08f);
 		Frame.Legs.Reset();
 		Frame.LeanPitch = Frame.LeanRoll = 0.f;
@@ -710,7 +747,6 @@ void UPestEnemyBody::VisualTick(float DeltaTime)
 	{
 		PickClip(DeltaTime, Frame, Data, Time);
 		const bool bClimbing = bActing && Act == pest::Act::Traverse && Action.To.Z > Action.From.Z;
-		const double Born = Since(BornTime);
 		if (bClimbing)
 		{
 			const double U = Data.active > 0 ? (Time - Data.windup) / Data.active : 1;

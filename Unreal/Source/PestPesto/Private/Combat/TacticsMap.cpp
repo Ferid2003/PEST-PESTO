@@ -19,10 +19,11 @@ void Map::begin(const World& w, const std::vector<Vec>& seeds)
 	{
 		// Seeds snap to the shared grid, so floods from different spawns join up.
 		const double gx = std::round((s.x - origin.x) / Step) * Step + origin.x, gy = std::round((s.y - origin.y) / Step) * Step + origin.y;
-		for (const auto& d : {std::pair<int, int>{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}})
+		static const int Near[5][2] = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+		for (const auto& d : Near)
 		{
 			Vec f;
-			if (world->floorAt({gx + d.first * Step, gy + d.second * Step, s.z}, 60, 200, f) && world->fits(f, SmallRadius, SmallHeight)) { addNode(f); break; }
+			if (world->floorAt({gx + d[0] * Step, gy + d[1] * Step, s.z}, 60, 200, f) && world->fits(f, SmallRadius, SmallHeight)) { addNode(f); break; }
 		}
 	}
 }

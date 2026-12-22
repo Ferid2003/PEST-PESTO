@@ -78,7 +78,8 @@ void UPestTacticsSubsystem::PrepareArena()
 	bAsked = false;
 	bStarted = true;
 	Probe.IgnoreMovers();
-	Brain.map.begin(Probe, Seeds);
+	Brain.mapLevel(Probe, Seeds);
+	for (const TWeakObjectPtr<UPestEnemyBody>& B : Bodies) if (B.IsValid()) B->Halt();
 }
 
 void UPestTacticsSubsystem::Register(UPestEnemyBody* Body)

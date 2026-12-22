@@ -29,6 +29,8 @@ public:
 
 	// Call at about 10 to 20 Hz. `out` lines up with `agents`.
 	void update(double dt, const std::vector<PlayerIn>& players, const std::vector<AgentIn>& agents, std::vector<AgentOut>& out);
+	// Starts mapping a level again. Everything that points into the old map is dropped.
+	void mapLevel(const World& world, const std::vector<Vec>& seeds);
 	void onDamaged(int agentId, double part, int playerId);
 	void onDied(int agentId, const Vec& pos);
 	// The body hit a wall during a charge, or finished a ledge.
@@ -69,6 +71,7 @@ private:
 		bool token = false;
 		double tokenUntil = 0;
 		Act act = Act::None;
+		uint32_t serial = 0;
 		double actTime = 0, actRate = 1;
 		bool hit = false;
 		Vec actFrom, actTo;
