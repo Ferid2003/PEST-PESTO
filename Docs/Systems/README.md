@@ -5,6 +5,7 @@ One file per game system. Each describes the game **as it runs now** in the Unre
 | System | File | Status |
 | --- | --- | --- |
 | Player, input, inventory, HUD | [Player_Inventory.md](Player_Inventory.md) | Prototype |
+| Player body, animations, consumables (C++) | [Player_Body.md](Player_Body.md) | Planned |
 | Farm, crops, fields, valley map | [Farm.md](Farm.md) | Prototype |
 | Animals and pens | [Animals.md](Animals.md) | Prototype |
 | Kitchen, restaurant, customers | [Kitchen_Restaurant.md](Kitchen_Restaurant.md) | Prototype |

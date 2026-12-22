@@ -35,8 +35,9 @@ Open `Content/Farm/Maps/FarmValley`, Play with 2 players (listen server). Check 
 
 ## Known limits
 - The player starts with a double jump in the arena; the design says 1 jump, extra jumps as upgrades (not built yet).
-- No rigged character or real animations yet.
+- No rigged character or real animations in the build yet. They are written and waiting to be installed: [Player_Body](Player_Body.md).
 - Recompiling a Blueprint while Play is running crashed the editor once: stop Play before editing.
 
 ## Changes
+- 2026-12-22: C++ replacement for the body, inventory and hotbar written, not connected yet ([Player_Body](Player_Body.md)).
 - 2026-12-18: WASD bug fixed (PR 16). `BP_Interactable` replaced cast chains in `BP_Farmer`.
