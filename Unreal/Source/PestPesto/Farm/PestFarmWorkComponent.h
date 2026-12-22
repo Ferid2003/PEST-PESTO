@@ -1,5 +1,5 @@
 // The farming hands of a player: hold the use key and sweep along a row.
-// Make a Blueprint child (BPC_FarmWork), connect the inventory events there, and add it to BP_Farmer.
+// Add it to BP_Farmer, next to the inventory and the player body, and fill in Tools.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -8,10 +8,11 @@
 #include "PestFarmWorkComponent.generated.h"
 
 class UPestPlotComponent;
+class UStaticMesh;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPestFarmWorkChanged, EPestFarmAction, Action, FName, WorkAnimation);
 
-UCLASS(Blueprintable, ClassGroup = "Pest", meta = (BlueprintSpawnableComponent))
+UCLASS(ClassGroup = "Pest", meta = (BlueprintSpawnableComponent))
 class PESTPESTO_API UPestFarmWorkComponent : public UActorComponent
 {
 	GENERATED_BODY()
@@ -27,7 +28,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") void StartWork();
 	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") void StopWork();
 
-	/** Everyone: the player started another action, or stopped (None). Play WorkAnimation and show the tool. */
+	/** Everyone: the player started another action, or stopped (None). The body and the tool are already handled. */
 	UPROPERTY(BlueprintAssignable, Category = "Pest|Farm") FPestFarmWorkChanged OnWorkChanged;
 
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") int32 GetWater() const { return Water; }
@@ -36,12 +37,15 @@ public:
 	/** The plot under the crosshair, for the prompt and the highlight. */
 	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") UPestPlotComponent* FindPlot() const;
 
-	/** Connect these four to the inventory in the Blueprint child. */
-	UFUNCTION(BlueprintImplementableEvent, BlueprintPure, Category = "Pest|Farm") FName GetHeldItem() const;
-	UFUNCTION(BlueprintImplementableEvent, Category = "Pest|Farm") bool ConsumeHeldItem();
-	/** 0 Plain, 1 Fine, 2 Superb. */
-	UFUNCTION(BlueprintImplementableEvent, BlueprintPure, Category = "Pest|Farm") int32 GetHeldGrade() const;
-	UFUNCTION(BlueprintImplementableEvent, Category = "Pest|Farm") void GiveItem(FName Item, int32 Count, int32 Grade);
+	/** The tool shown for each work animation: Hoe, Water, Scythe, Weed (hand fork), Tend (snips), Spread (compost sack), Shovel. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TMap<FName, TObjectPtr<UStaticMesh>> Tools;
+
+	// The player's backpack.
+	FName GetHeldItem() const;
+	int32 GetHeldGrade() const;
+	bool ConsumeHeldItem();
+	/** What doesn't fit lands on the ground. */
+	void GiveItem(FName Item, int32 Count, int32 Grade);
 
 	virtual void TickComponent(float Dt, ELevelTick Type, FActorComponentTickFunction* Tick) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
@@ -57,6 +61,7 @@ private:
 	AActor* FindTarget() const;
 	void BeginAction();
 	void FinishAction();
+	void ShowWork();
 	void SetAction(EPestFarmAction New, FName Animation);
 	float Duration(EPestFarmAction For) const;
 	int32 ExtraPlots(EPestFarmAction For) const;

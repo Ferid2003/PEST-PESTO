@@ -27,7 +27,7 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 **To connect it in the editor:**
 1. Items in `DA_GameData`: `Greens`, `Compost`, `Flour`, `OliveOil`, and a crop and a `<Crop>Seed` item for each new crop. Import the new crop models.
 2. `BP_FarmPlot`: add `PestPlotComponent`, delete the old growth logic, and on `OnChanged` swap the stage mesh, set the soil material's Wetness and Richness, and show weeds, pests and withering. `GetPrompt` calls the component's prompt.
-3. `BPC_FarmWork` (child of `PestFarmWorkComponent`): connect `GetHeldItem`, `GetHeldGrade`, `ConsumeHeldItem` and `GiveItem` to `BPC_Inventory`. Add it to `BP_Farmer`; the use key calls `StartWork` and `StopWork`.
+3. `BP_Farmer`: add `PestFarmWorkComponent` and fill in its `Tools`. It uses the C++ inventory and player body directly. The use key calls `StartWork` and `StopWork`.
 4. `BP_FieldSection`: set `bUnlocked` and `FieldId` on its plots.
 5. `SG_PestPesto`: add one `PestFarmSave` variable. Call `SaveFarm` before saving and `LoadFarm` after loading, with the seconds spent in the arena.
 6. New Blueprints for the mill (2 Wheat, 20 s, Flour), press (3 Olive, 30 s, OliveOil), compost bin (Greens 1, any crop 2, batch 4, 45 s, Compost), sprinkler, well and taps.

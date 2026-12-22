@@ -7,8 +7,12 @@
 #include "Farm/PestFarmSubsystem.h"
 #include "Farm/PestPlotComponent.h"
 #include "Farm/PestWaterSourceComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
 #include "Net/UnrealNetwork.h"
+#include "PestPesto.h"
+#include "Player/PestInventoryComponent.h"
+#include "Player/PestPlayerBodyComponent.h"
 
 const FName UPestFarmWorkComponent::CompostItem("Compost");
 const FName UPestFarmWorkComponent::GreensItem("Greens");
@@ -52,6 +56,38 @@ FName UPestFarmWorkComponent::CropOfSeed(const UObject* World, FName Item)
 	if (!Farm || !Name.RemoveFromEnd(TEXT("Seed"))) return NAME_None;
 	const FPestCrop* Crop = Farm->FindCrop(FName(Name));
 	return Crop && !Crop->bTree ? Crop->Name : NAME_None;
+}
+
+FName UPestFarmWorkComponent::GetHeldItem() const
+{
+	const UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
+	return Bag ? Bag->HeldName() : NAME_None;
+}
+
+int32 UPestFarmWorkComponent::GetHeldGrade() const
+{
+	const UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
+	return Bag ? Bag->HeldGrade() : 0;
+}
+
+bool UPestFarmWorkComponent::ConsumeHeldItem()
+{
+	UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
+	return Bag && Bag->ConsumeHeld();
+}
+
+void UPestFarmWorkComponent::GiveItem(FName Item, int32 Count, int32 Grade)
+{
+	UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
+	if (!Bag || Count <= 0) return;
+	const int32 Id = Bag->FindItem(Item);
+	if (Id < 0)
+	{
+		UE_LOG(LogPest, Warning, TEXT("Farm: DA_GameData has no item %s"), *Item.ToString());
+		return;
+	}
+	const int32 Left = Bag->GiveByName(Item, Count, Grade);
+	if (Left > 0) Bag->DropStack(Id, Left, Grade);
 }
 
 int32 UPestFarmWorkComponent::GetCanSize() const
@@ -137,7 +173,8 @@ float UPestFarmWorkComponent::Duration(EPestFarmAction For) const
 
 void UPestFarmWorkComponent::BeginAction()
 {
-	AActor* T = FindTarget();
+	const UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(GetOwner());
+	AActor* T = Body && Body->IsCarrying() ? nullptr : FindTarget();      // no farming with a crate in both hands
 	EPestFarmAction New = EPestFarmAction::None;
 	FName Animation;
 	if (const UPestPlotComponent* Plot = T ? T->FindComponentByClass<UPestPlotComponent>() : nullptr)
@@ -214,7 +251,16 @@ void UPestFarmWorkComponent::SetAction(EPestFarmAction New, FName Animation)
 	if (New == Action && Animation == WorkAnimation) return;
 	Action = New;
 	WorkAnimation = Animation;
-	OnWorkChanged.Broadcast(Action, WorkAnimation);
+	if (UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(GetOwner())) Body->SetWorkAction(WorkAnimation);
+	ShowWork();
 }
 
-void UPestFarmWorkComponent::OnRep_Action() { OnWorkChanged.Broadcast(Action, WorkAnimation); }
+void UPestFarmWorkComponent::OnRep_Action() { ShowWork(); }
+
+// Every machine.
+void UPestFarmWorkComponent::ShowWork()
+{
+	const TObjectPtr<UStaticMesh>* Tool = Tools.Find(WorkAnimation);
+	if (UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(GetOwner())) Body->SetHandProp(Tool ? Tool->Get() : nullptr);
+	OnWorkChanged.Broadcast(Action, WorkAnimation);
+}
