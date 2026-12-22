@@ -69,6 +69,7 @@ public:
 	static bool HasFlag(const UObject* World, FName Flag, const AActor* Player = nullptr);
 
 	/** Server: tell upgrades, Tips and job XP that something happened. Kind narrows it, such as "Bee" for Animal.Collected.
+	 *  Player.HighFived: pass the other player as Subject. Day.Started: pass no player, once.
 	 *  Don't call it for things you did because of OnAction: those must not trigger more upgrades. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Effects", meta = (WorldContext = "World", DefaultToSelf = "World", AdvancedDisplay = "Subject,Kind"))
 	static void Notify(const UObject* World, FName Event, AActor* Player, FVector Location, AActor* Subject = nullptr, FName Kind = NAME_None);
@@ -93,6 +94,17 @@ public:
 	static int32 GetReputation(const UObject* World);
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Economy", meta = (WorldContext = "World", DefaultToSelf = "World"))
 	static void AddReputation(const UObject* World, int32 Amount);
+
+	/** Server: Tips for one player, such as what a guest leaves. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Economy", meta = (WorldContext = "World", DefaultToSelf = "World"))
+	static void AddTips(const UObject* World, AActor* Player, int32 Amount);
+	/** Server: Essence from the arena for one player. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Economy", meta = (WorldContext = "World", DefaultToSelf = "World"))
+	static void AddEssence(const UObject* World, AActor* Player, int32 Amount);
+
+	/** Server: call when last orders start and end. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Effects", meta = (WorldContext = "World", DefaultToSelf = "World"))
+	static void SetLastOrders(const UObject* World, bool bOn);
 
 	/** Server: subscribe in BeginPlay to carry out the actions your system owns. Null when the world is not a game world. */
 	static FPestEffectActionEvent* OnAction(const UObject* World);

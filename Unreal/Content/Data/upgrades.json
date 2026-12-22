@@ -771,7 +771,8 @@
    ],
    "replaces": "Soil",
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Crops grow 8% faster."
   },
   {
    "area": "farm",
@@ -795,7 +796,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Each plot needs 12% less water."
   },
   {
    "area": "farm",
@@ -819,7 +821,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Watering also reaches 1 more plot beside the one you aim at."
   },
   {
    "area": "farm",
@@ -848,7 +851,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "The watering can holds 2 more waterings and fills 15% faster."
   },
   {
    "area": "farm",
@@ -877,7 +881,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Till and plant 1 more plot in the same row at once."
   },
   {
    "area": "farm",
@@ -901,7 +906,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "One swing harvests 1 more ripe plot."
   },
   {
    "area": "farm",
@@ -925,7 +931,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "10% chance to get your seed back when you harvest."
   },
   {
    "area": "farm",
@@ -949,7 +956,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "6% chance of one extra item per harvest."
   },
   {
    "area": "farm",
@@ -978,7 +986,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Weeds and pests show up 15% less often."
   },
   {
    "area": "farm",
@@ -1012,7 +1021,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every 16, 13 or 10 plots you water, the greenhouse hums a chord and all crops grow 40% faster for 20 seconds."
   },
   {
    "area": "farm",
@@ -1046,7 +1056,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Each morning there is a 10%, 20% or 30% chance that lightning strikes one of your fields and every crop in it is ripe at once."
   },
   {
    "area": "farm",
@@ -1080,7 +1091,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every 14, 11 or 8 harvests, ripe crops within 3 m harvest themselves in a chain."
   },
   {
    "area": "farm",
@@ -1104,7 +1116,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Farm: a marked plot with a 3x grow time, a scaled mesh and a 10x harvest.",
-   "requires": []
+   "requires": [],
+   "text": "Mark one plot in each field. Its crop takes three times as long, grows as tall as you and gives 10 harvests at once."
   },
   {
    "area": "farm",
@@ -1139,7 +1152,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Effects: keep the growth in the save while the farm map is unloaded.",
-   "requires": []
+   "requires": [],
+   "text": "Each arena wave you clear at night grows every planted crop by 4%, 6%, 8% or 10%. You see it when you come home."
   },
   {
    "area": "farm",
@@ -1163,7 +1177,8 @@
    "paths": [],
    "replaces": "Animals",
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Animals make products 8% faster."
   },
   {
    "area": "farm",
@@ -1187,7 +1202,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Each pen holds 1 more animal."
   },
   {
    "area": "farm",
@@ -1211,7 +1227,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Animals stay happy 12% longer."
   },
   {
    "area": "farm",
@@ -1235,7 +1252,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "6% chance of a double product."
   },
   {
    "area": "farm",
@@ -1290,7 +1308,8 @@
    ],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Pick the station the animals listen to."
   },
   {
    "area": "farm",
@@ -1319,7 +1338,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Farm: a goose that walks between fields. Art: goose model.",
-   "requires": []
+   "requires": [],
+   "text": "A goose marches along your fields and chases pests off, so they come 40% less often. It also chases players, a little."
   },
   {
    "area": "farm",
@@ -1349,7 +1369,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds."
   },
   {
    "area": "farm",
@@ -1384,7 +1405,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every 40, 32 or 25 collections, someone lays a golden egg. Cook with it to raise a dish by one grade."
   },
   {
    "area": "farm",
@@ -1408,7 +1430,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Sprinklers water every plot within 1 more plot of them, so nobody has to."
   },
   {
    "area": "farm",
@@ -1432,7 +1455,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Tomatoes, basil and other regrowing plants give 1 more picking."
   },
   {
    "area": "farm",
@@ -1461,7 +1485,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "The mill and the olive press work 15% faster."
   },
   {
    "area": "kitchen",
@@ -1485,7 +1510,8 @@
    "paths": [],
    "replaces": "Oven",
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "The oven bakes 10% faster."
   },
   {
    "area": "kitchen",
@@ -1509,7 +1535,8 @@
    "paths": [],
    "replaces": "Stove",
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "The stove cooks 10% faster."
   },
   {
    "area": "kitchen",
@@ -1533,7 +1560,8 @@
    "paths": [],
    "replaces": "PrepCounter",
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Chopping, grinding and kneading go 10% faster."
   },
   {
    "area": "kitchen",
@@ -1557,7 +1585,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every station gets 1 more slot."
   },
   {
    "area": "kitchen",
@@ -1581,7 +1610,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Keep 2 more tubs of prepared ingredients."
   },
   {
    "area": "kitchen",
@@ -1605,7 +1635,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Food takes 15% longer to burn."
   },
   {
    "area": "kitchen",
@@ -1629,7 +1660,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "The perfect zone in every cooking step is 10% larger."
   },
   {
    "area": "kitchen",
@@ -1653,7 +1685,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "The wood oven loses heat 12% slower."
   },
   {
    "area": "kitchen",
@@ -1677,7 +1710,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Plated dishes stay hot 20% longer."
   },
   {
    "area": "kitchen",
@@ -1701,7 +1735,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every dish scores 2 more points."
   },
   {
    "area": "kitchen",
@@ -1725,7 +1760,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "4% chance that a dish uses no ingredients."
   },
   {
    "area": "kitchen",
@@ -1749,7 +1785,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Cook 1 more portion of the same dish at once."
   },
   {
    "area": "kitchen",
@@ -1778,7 +1815,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Ingredients keep 20% longer, and the pantry gets 8 more slots."
   },
   {
    "area": "kitchen",
@@ -1808,7 +1846,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "A perfect cook makes the whole team 12% faster for 8 seconds."
   },
   {
    "area": "kitchen",
@@ -1843,7 +1882,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Each perfect cook sends up a tall flame. The whole room gets 3%, 5% or 8% of its patience back."
   },
   {
    "area": "kitchen",
@@ -1877,7 +1917,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every 9, 7 or 5 dishes you cook, your stations run at double speed for 12 seconds."
   },
   {
    "area": "kitchen",
@@ -1901,7 +1942,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Cook 8% faster while a teammate is within 4 m."
   },
   {
    "area": "kitchen",
@@ -1935,7 +1977,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Burnt food becomes 1 or 2 Black Compost, which you can throw on your fields."
   },
   {
    "area": "kitchen",
@@ -1964,7 +2007,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Dishes wash 20% faster, and you own 2 more plates."
   },
   {
    "area": "kitchen",
@@ -1988,7 +2032,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Restaurant: choose a dish on the menu board and read its price and order weight.",
-   "requires": []
+   "requires": [],
+   "text": "Each morning the team names one signature dish. It sells for 30% more, and guests order it more often."
   },
   {
    "area": "kitchen",
@@ -2046,7 +2091,8 @@
    ],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "A great oven shaped like a sleeping dragon. Choose how it breathes."
   },
   {
    "area": "dining",
@@ -2070,7 +2116,8 @@
    "paths": [],
    "replaces": "Dining",
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Room for 2 more tables."
   },
   {
    "area": "dining",
@@ -2094,7 +2141,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Guests wait 8% longer."
   },
   {
    "area": "dining",
@@ -2118,7 +2166,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Guests arrive 8% more often."
   },
   {
    "area": "dining",
@@ -2142,7 +2191,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every dish sells for 8% more."
   },
   {
    "area": "dining",
@@ -2166,7 +2216,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Put 1 more dish on the menu board."
   },
   {
    "area": "dining",
@@ -2190,7 +2241,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Guests tip 10% more."
   },
   {
    "area": "dining",
@@ -2223,7 +2275,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Seat guests from a stand at the door. They wait there 20% longer."
   },
   {
    "area": "dining",
@@ -2252,7 +2305,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Clear and mop 15% faster. Spills happen 10% less often."
   },
   {
    "area": "dining",
@@ -2276,7 +2330,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "1% more chance that a guest is golden and pays a multiple of the bill."
   },
   {
    "area": "dining",
@@ -2306,7 +2361,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every dish served raises all prices by 1%, up to 15%. One guest walking out resets it."
   },
   {
    "area": "dining",
@@ -2330,7 +2386,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Restaurant: mark one table, with a 2x bill, less patience and a minimum star rating.",
-   "requires": []
+   "requires": [],
+   "text": "Choose one table as the Good Table. Its guests expect better food, wait less and pay double."
   },
   {
    "area": "dining",
@@ -2365,7 +2422,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Art: Nonna character with a sitting and a scolding animation.",
-   "requires": []
+   "requires": [],
+   "text": "Nonna scolds a guest who is about to leave, and that guest gets 40% patience back. She rests for 90, 65 or 40 seconds."
   },
   {
    "area": "dining",
@@ -2400,7 +2458,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Art: cat with sleeping, walking and lap animations. Restaurant: pause patience for 60 seconds.",
-   "requires": []
+   "requires": [],
+   "text": "Every 12, 9 or 6 parties seated, the cat picks a lap. That table's patience is full again and drains only when the cat leaves."
   },
   {
    "area": "dining",
@@ -2432,7 +2491,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every 25, 20 or 15 five-star guests, a photo goes up and a Golden Guest walks in."
   },
   {
    "area": "dining",
@@ -2492,7 +2552,8 @@
    ],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Hire the band and choose what they play."
   },
   {
    "area": "dining",
@@ -2516,7 +2577,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Restaurant: throw and catch a carried plate. Player: throw and catch animations.",
-   "requires": []
+   "requires": [],
+   "text": "Throw a plate to a teammate. A clean catch keeps the dish hot. A miss is a mess."
   },
   {
    "area": "dining",
@@ -2540,7 +2602,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Restaurant: a line with two stops that moves dishes.",
-   "requires": []
+   "requires": [],
+   "text": "Clip a dish to the line and it rides from the pass to the terrace."
   },
   {
    "area": "dining",
@@ -2564,7 +2627,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "During last orders, dishes sell for 10% more."
   },
   {
    "area": "dining",
@@ -2593,7 +2657,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Drinks sell for 10% more, and the perfect pour is 10% easier."
   },
   {
    "area": "dining",
@@ -2617,7 +2682,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Parties can be 1 guest larger."
   },
   {
    "area": "dining",
@@ -2641,7 +2707,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Happy guests give 6% more Reputation."
   },
   {
    "area": "dining",
@@ -2716,7 +2783,8 @@
    ],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Choose tonight's theme each morning."
   },
   {
    "area": "player",
@@ -2768,7 +2836,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Player: jump count, float, and the level 5 wall jump from the Tycoon design.",
-   "requires": []
+   "requires": [],
+   "text": "More air: a second jump, then full speed in the air, a third jump, a short float, and a wall jump."
   },
   {
    "area": "player",
@@ -2792,7 +2861,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Sprint 4% faster."
   },
   {
    "area": "player",
@@ -2816,7 +2886,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "3 more backpack slots."
   },
   {
    "area": "player",
@@ -2840,7 +2911,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Every hold action is 6% faster."
   },
   {
    "area": "player",
@@ -2864,7 +2936,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Carry 1 more plate."
   },
   {
    "area": "player",
@@ -2888,7 +2961,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Reach 12% farther."
   },
   {
    "area": "player",
@@ -2912,7 +2986,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "1 more quick consumable slot."
   },
   {
    "area": "player",
@@ -2936,7 +3011,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Your own consumables last 10% longer."
   },
   {
    "area": "player",
@@ -2960,7 +3036,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Keep two different meals active at once."
   },
   {
    "area": "player",
@@ -2984,7 +3061,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "1 more relic Charm slot."
   },
   {
    "area": "player",
@@ -3008,7 +3086,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Move 5% faster on the farm."
   },
   {
    "area": "player",
@@ -3032,7 +3111,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Move 5% faster in the kitchen."
   },
   {
    "area": "player",
@@ -3056,7 +3136,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Earn 6% more job XP."
   },
   {
    "area": "player",
@@ -3092,7 +3173,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "5%, 10%, 15% or 20% chance that a seed you plant starts half grown."
   },
   {
    "area": "player",
@@ -3127,7 +3209,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "After you finish a prep step, you cook 10%, 20% or 30% faster for 15 seconds."
   },
   {
    "area": "player",
@@ -3157,7 +3240,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Clearing a table makes you sprint 20% faster for 6 seconds."
   },
   {
    "area": "player",
@@ -3187,7 +3271,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Petting an animal makes your hold actions 20% faster for 60 seconds."
   },
   {
    "area": "player",
@@ -3217,7 +3302,8 @@
    "paths": [],
    "replaces": null,
    "custom": null,
-   "requires": []
+   "requires": [],
+   "text": "Each dish you serve gives you 1 more health in tonight's arena, up to 30."
   },
   {
    "area": "player",
@@ -3241,7 +3327,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Restaurant: a small table tag over carried dishes, for this player only.",
-   "requires": []
+   "requires": [],
+   "text": "Dishes in your hands show which table and guest they belong to."
   },
   {
    "area": "player",
@@ -3278,7 +3365,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Player: a two-player high-five interaction with animations.",
-   "requires": []
+   "requires": [],
+   "text": "High-five a teammate: you both move and work faster for 60 seconds."
   },
   {
    "area": "player",
@@ -3296,7 +3384,8 @@
    "paths": [],
    "replaces": null,
    "custom": "Combat: the four dash levels from the Tycoon design. They work by day too.",
-   "requires": []
+   "requires": [],
+   "text": "A quick burst forward: unlock it, shorten its wait twice, then store two."
   }
  ],
  "reputation_gates": [

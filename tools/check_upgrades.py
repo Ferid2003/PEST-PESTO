@@ -189,13 +189,19 @@ def doc():
     return "\n".join(o) + "\n"
 
 
+def game_data():
+    data = c.runtime()
+    data["upgrades"] = [{**u, "text": text(u)} for u in c.UPGRADES]
+    return data
+
+
 def main():
     check()
     for e in errors:
         print("ERROR  ", e)
     if errors:
         return 1
-    outputs = {JSON_OUT: json.dumps(c.runtime(), indent=1, ensure_ascii=False) + "\n", DOC_OUT: doc()}
+    outputs = {JSON_OUT: json.dumps(game_data(), indent=1, ensure_ascii=False) + "\n", DOC_OUT: doc()}
     for path, content in outputs.items():
         if "--write" in sys.argv:
             path.parent.mkdir(parents=True, exist_ok=True)
