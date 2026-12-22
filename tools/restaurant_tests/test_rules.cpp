@@ -187,7 +187,7 @@ int main(int, char** Args)
 		EXPECT(S.mise.empty() && S.stations[K.board].slots[0].bNoRoom);
 		H.add["Kitchen.MiseSlots"] = 0.f;
 		EXPECT(S.Take(K.board, 0, 0, Why));
-		EXPECT(S.mise.size() == 1 && S.mise[0].count == 4);
+		EXPECT(S.mise.size() == 1 && S.mise[0].count == D.ops[D.Op("ChopTomato")].portions);
 	}
 
 	{ // A table from the door to the bank: order, wrong plate refused, serve, exact bill, stars, dirty plates.
