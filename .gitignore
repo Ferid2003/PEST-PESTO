@@ -2,3 +2,9 @@
 build/
 __pycache__/
 Art/Blender/Combat/Bastion/Export/
+Unreal/Binaries/
+Unreal/Intermediate/
+Unreal/Saved/
+Unreal/DerivedDataCache/
+Unreal/*.sln
+Unreal/.vs/
