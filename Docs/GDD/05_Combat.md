@@ -57,6 +57,8 @@ Loadout: 2 guns + Warden can't be dropped in v1 (slot 1 = Warden, slot 2 = choic
 | **Husk** | Heavy | 600 (300 armour) | Armoured brute, slow walk then a charge in a straight line; ground slam | Exposed Blight core after armour breaks |
 | **Broodmother** | Boss (wave 5) | 6,000 | Three phases: spawns Gnawers from her abdomen; acid rain; enraged charges. Opens to a core at 66% and 33% | Core (×3) |
 
+**Look:** Doom-style monsters of our own design: torn hide over visible muscle, bone, horns, claws and rusted kitchen iron. Each type has its own outline and hide colour, and the green glow marks the weak spot. Models and notes: [`Art/Blender/Combat/Enemies`](../../Art/Blender/Combat/Enemies/README.md).
+
 Enemy AI: Behavior Trees + EQS for positioning; a shared **Director** (`APestWaveDirector`) controls spawns, pacing and
 pressure (when players are low HP it waits 2 s longer between spawn bursts).
 

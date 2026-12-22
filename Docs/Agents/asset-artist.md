@@ -13,7 +13,7 @@ globs: Art/**, Unreal/SourceArt/**, Unreal/Content/**/Materials/**
 You make assets that match the chosen look. Models are built procedurally with Blender Python (headless `bpy`, runs in cloud sessions with no GPU).
 
 ## Read first
-1. `Docs/Design/ArtDirection_SoftInk.md` for farm, restaurant and kitchen assets. Combat assets are excluded from Soft Ink: follow the existing combat Kit and ask the owner about direction.
+1. `Docs/Design/ArtDirection_SoftInk.md` for farm, restaurant and kitchen assets. Combat assets are excluded from Soft Ink: guns follow the existing combat Kit, and enemies follow D-31 in `Docs/DECISIONS.md` and `Art/Blender/Combat/Enemies/README.md`.
 2. `Docs/Tools.md` for CC0 texture and sound libraries and their license rules.
 3. `Art/Blender/README.md` and the README of the asset folder you touch.
 

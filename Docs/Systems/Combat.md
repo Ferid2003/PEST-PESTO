@@ -141,11 +141,13 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - The portal and the Blight crystals glow green. [GDD 01](../GDD/01_World_and_Coop.md) describes a violet glow; the owner has not chosen yet.
 - The victory banner is cut off in small windows (960 x 540).
 - All four guns are carried at once. The GDD's two-slot loadout is not in yet.
+- The arena still uses the first, smooth enemy meshes. The Doom-style replacements in `Art/Blender/Combat/Enemies` (D-31) are not imported yet, and they are unrigged static meshes.
 - The Heron has no pierce or charge shot yet.
 - The Cellar arena is built from engine shapes with the combat materials, so it does not meet the [visual quality bar](../Design/VisualQuality.md) yet.
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-22: all four enemy models redesigned as Doom-style monsters in the source art. Unreal import still to do.
 - 2026-12-22: portal from `L_Valley` to the Bastion and back, ammo colour.
 - 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.
