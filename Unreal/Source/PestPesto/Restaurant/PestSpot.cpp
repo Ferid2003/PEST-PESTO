@@ -85,19 +85,19 @@ float APestSpot::DistanceTo(const FVector& Point) const
 	return static_cast<float>(FVector::Dist(Box.TransformPosition(Inside), Point));
 }
 
-TMap<EPestSpot, TArray<APestSpot*>> APestSpot::Collect(const UWorld* World)
+TMap<EPestSpotKind, TArray<APestSpot*>> APestSpot::Collect(const UWorld* World)
 {
-	TMap<EPestSpot, TArray<APestSpot*>> Out;
+	TMap<EPestSpotKind, TArray<APestSpot*>> Out;
 	for (TActorIterator<APestSpot> It(World); It; ++It) { Out.FindOrAdd(It->Kind).Add(*It); }
-	for (TPair<EPestSpot, TArray<APestSpot*>>& Group : Out)
+	for (TPair<EPestSpotKind, TArray<APestSpot*>>& Group : Out)
 	{
 		// Order first. The name settles a tie the same way everywhere, because placed actors share their names.
 		Group.Value.Sort([](const APestSpot& A, const APestSpot& B) { return A.Order != B.Order ? A.Order < B.Order : A.GetName() < B.GetName(); });
 	}
 	int32 Station = 0;
-	for (uint8 Kind = 0; Kind <= static_cast<uint8>(EPestSpot::Queue); ++Kind)
+	for (uint8 Kind = 0; Kind <= static_cast<uint8>(EPestSpotKind::Queue); ++Kind)
 	{
-		TArray<APestSpot*>* Group = Out.Find(static_cast<EPestSpot>(Kind));
+		TArray<APestSpot*>* Group = Out.Find(static_cast<EPestSpotKind>(Kind));
 		if (!Group) { continue; }
 		int32 Number = 0;
 		for (APestSpot* Spot : *Group) { Spot->Index = Spot->IsStation() ? Station++ : Number++; }

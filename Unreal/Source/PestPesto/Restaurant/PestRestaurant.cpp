@@ -140,11 +140,11 @@ void APestRestaurant::BeginPlay()
 {
 	Super::BeginPlay();
 	Spots = APestSpot::Collect(GetWorld());
-	for (uint8 Kind = 0; Kind <= static_cast<uint8>(EPestSpot::Queue); ++Kind)
+	for (uint8 Kind = 0; Kind <= static_cast<uint8>(EPestSpotKind::Queue); ++Kind)
 	{
-		const TArray<APestSpot*>& Group = SpotsOf(static_cast<EPestSpot>(Kind));
+		const TArray<APestSpot*>& Group = SpotsOf(static_cast<EPestSpotKind>(Kind));
 		Every.Append(Group);
-		if (Kind <= static_cast<uint8>(EPestSpot::Sink)) { Stations.Append(Group); }
+		if (Kind <= static_cast<uint8>(EPestSpotKind::Sink)) { Stations.Append(Group); }
 	}
 	bLoaded = LoadData();
 	if (!bLoaded) { return; }
@@ -162,8 +162,8 @@ void APestRestaurant::BeginPlay()
 void APestRestaurant::StartRules()
 {
 	Sim = MakeUnique<pr::Sim>(Data, *Bridge, static_cast<uint32_t>(FMath::Rand32()));
-	for (const APestSpot* Spot : Stations) { Sim->AddStation(static_cast<pr::StationKind>(Spot->Kind), FMath::Max(1, Spot->BaseSlots)); }
-	for (const APestSpot* Spot : SpotsOf(EPestSpot::Table))
+	for (const APestSpot* Spot : Stations) { Sim->AddStation(static_cast<pr::StationKind>(Spot->Kind)); }
+	for (const APestSpot* Spot : SpotsOf(EPestSpotKind::Table))
 	{
 		Sim->AddTable(FMath::Max(1, Spot->Places.Num()), Spot->bFromStart);
 		if (Spot->bFromStart) { ++BaseTables; }
@@ -211,7 +211,7 @@ APawn* APestRestaurant::PawnOf(int32 Player) const
 	return Crew.IsValidIndex(Player) && Crew[Player] ? Crew[Player]->GetPawn() : nullptr;
 }
 
-const TArray<APestSpot*>& APestRestaurant::SpotsOf(EPestSpot Kind) const
+const TArray<APestSpot*>& APestRestaurant::SpotsOf(EPestSpotKind Kind) const
 {
 	static const TArray<APestSpot*> None;
 	const TArray<APestSpot*>* Found = Spots.Find(Kind);
@@ -222,7 +222,7 @@ APestSpot* APestRestaurant::StationSpot(int32 Station) const { return Stations.I
 
 APestSpot* APestRestaurant::TableSpot(int32 Table) const
 {
-	const TArray<APestSpot*>& All = SpotsOf(EPestSpot::Table);
+	const TArray<APestSpot*>& All = SpotsOf(EPestSpotKind::Table);
 	return All.IsValidIndex(Table) ? All[Table] : nullptr;
 }
 
@@ -241,7 +241,7 @@ float APestRestaurant::DistanceTo(const FVector& Point) const
 	float Best = TNumericLimits<float>::Max();
 	for (const APestSpot* Spot : Every)
 	{
-		if (Spot->Kind != EPestSpot::Entrance && Spot->Kind != EPestSpot::Queue) { Best = FMath::Min(Best, Spot->DistanceTo(Point)); }
+		if (Spot->Kind != EPestSpotKind::Entrance && Spot->Kind != EPestSpotKind::Queue) { Best = FMath::Min(Best, Spot->DistanceTo(Point)); }
 	}
 	return Best;
 }
@@ -313,7 +313,7 @@ void APestRestaurant::UpdateCrew()
 
 void APestRestaurant::UpdateTables()
 {
-	Sim->SetTables(FMath::Min(SpotsOf(EPestSpot::Table).Num(), BaseTables + FMath::RoundToInt(UPestEffects::StatAdd(this, TEXT("Dining.Tables")))));
+	Sim->SetTables(FMath::Min(SpotsOf(EPestSpotKind::Table).Num(), BaseTables + FMath::RoundToInt(UPestEffects::StatAdd(this, TEXT("Dining.Tables")))));
 }
 
 // ---------------------------------------------------------------- sending the view
@@ -425,7 +425,7 @@ void APestRestaurant::DriveDay()
 TArray<FVector> APestRestaurant::EntrancePath() const
 {
 	TArray<FVector> Path;
-	for (const APestSpot* Spot : SpotsOf(EPestSpot::Entrance))
+	for (const APestSpot* Spot : SpotsOf(EPestSpotKind::Entrance))
 	{
 		for (int32 Point = 0; Point < Spot->Places.Num(); ++Point) { Path.Add(Spot->PlaceAt(Point).GetLocation()); }
 	}
@@ -435,7 +435,7 @@ TArray<FVector> APestRestaurant::EntrancePath() const
 
 int32 APestRestaurant::QueueStop(const TArray<FVector>& Path, int32 Place) const
 {
-	const TArray<APestSpot*>& Queue = SpotsOf(EPestSpot::Queue);
+	const TArray<APestSpot*>& Queue = SpotsOf(EPestSpotKind::Queue);
 	if (Queue.IsEmpty()) { return FMath::Max(0, Path.Num() - 2); }
 	const FVector Goal = Queue[0]->PlaceAt(Place).GetLocation();
 	int32 Best = 0;
@@ -501,7 +501,7 @@ void APestRestaurant::Arrange(const pr::Party& Who, FGroup& Group)
 		case pr::PartyState::Arriving:
 		{
 			for (int32 Point = 0; Point <= Stop; ++Point) { Way.Add(Path[Point]); }
-			const TArray<APestSpot*>& Queue = SpotsOf(EPestSpot::Queue);
+			const TArray<APestSpot*>& Queue = SpotsOf(EPestSpotKind::Queue);
 			if (!Queue.IsEmpty())
 			{
 				const FTransform Place = Queue[0]->PlaceAt(Group.QueuePlace);
@@ -629,7 +629,7 @@ void APestRestaurant::OnEffectAction(const FPestEffectAction& Action)
 		else if (Guest) { Sim->AddPatience(Guest->Party, Action.Percent); }
 		else if (const APestSpot* Spot = Cast<APestSpot>(Action.Subject))
 		{
-			if (Spot->Kind == EPestSpot::Table && Spot->Index < static_cast<int32>(Sim->tables.size()) && Sim->tables[Spot->Index].party >= 0) { Sim->AddPatience(Sim->tables[Spot->Index].party, Action.Percent); }
+			if (Spot->Kind == EPestSpotKind::Table && Spot->Index < static_cast<int32>(Sim->tables.size()) && Sim->tables[Spot->Index].party >= 0) { Sim->AddPatience(Sim->tables[Spot->Index].party, Action.Percent); }
 		}
 	}
 	else if (Action.Action == TEXT("RaiseGrade"))
@@ -653,7 +653,7 @@ void APestRestaurant::OnEffectAction(const FPestEffectAction& Action)
 	}
 	else if (Action.Action == TEXT("CleanTables"))
 	{
-		const TArray<APestSpot*>& Tables = SpotsOf(EPestSpot::Table);
+		const TArray<APestSpot*>& Tables = SpotsOf(EPestSpotKind::Table);
 		for (int32 Table = 0; Table < Tables.Num(); ++Table)
 		{
 			if (Tables[Table] == Action.Subject || (Action.Radius > 0.f && Tables[Table]->DistanceTo(Action.Location) <= Action.Radius)) { Sim->CleanTable(Table); }
@@ -667,18 +667,18 @@ bool APestRestaurant::CanReach(const APawn* Pawn, int32 Number, const pr::Comman
 {
 	const FVector From = Pawn->GetActorLocation();
 	const auto Close = [&From](const APestSpot* Spot) { return Spot && Spot->DistanceTo(From) <= Reach; };
-	const auto CloseToAny = [&](EPestSpot Kind) { return SpotsOf(Kind).ContainsByPredicate(Close); };
+	const auto CloseToAny = [&](EPestSpotKind Kind) { return SpotsOf(Kind).ContainsByPredicate(Close); };
 	switch (Command.act)
 	{
 	case pr::Act::Open:
-	case pr::Act::EndDay: return CloseToAny(EPestSpot::Sign);
+	case pr::Act::EndDay: return CloseToAny(EPestSpotKind::Sign);
 	case pr::Act::ToggleMenu:
-	case pr::Act::SetSpecial: return CloseToAny(EPestSpot::MenuBoard);
+	case pr::Act::SetSpecial: return CloseToAny(EPestSpotKind::MenuBoard);
 	case pr::Act::DiscardTub:
 	case pr::Act::DiscardShelf:
-	case pr::Act::Deposit: return CloseToAny(EPestSpot::Pantry);
+	case pr::Act::Deposit: return CloseToAny(EPestSpotKind::Pantry);
 	case pr::Act::PickUp:
-	case pr::Act::PutBack: return CloseToAny(EPestSpot::Pass);
+	case pr::Act::PutBack: return CloseToAny(EPestSpotKind::Pass);
 	case pr::Act::Clear:
 	case pr::Act::Mop:
 	case pr::Act::GoodTable: return Close(TableSpot(Command.a));
@@ -803,7 +803,7 @@ void APestRestaurant::DressRoom()
 		if (Mesh) { Wanted.Add((Group << 24) | (static_cast<uint32>(Index) << 8) | static_cast<uint32>(Part), FProp{ Mesh, At }); }
 	};
 
-	const TArray<APestSpot*>& Passes = SpotsOf(EPestSpot::Pass);
+	const TArray<APestSpot*>& Passes = SpotsOf(EPestSpotKind::Pass);
 	for (int32 Index = 0; Index < static_cast<int32>(View.pass.size()) && !Passes.IsEmpty(); ++Index) { Put(1, 0, Index, ModelOf(View.pass[Index].item), Passes[0]->PlaceAt(Index)); }
 
 	UStaticMesh* const Crumbs = ModelNamed(TEXT("DirtyPlate"));
@@ -812,6 +812,12 @@ void APestRestaurant::DressRoom()
 		const APestSpot* Spot = TableSpot(Table);
 		if (!Spot) { continue; }
 		const pr::TableView& Now = View.tables[Table];
+		for (AActor* Piece : Spot->Furniture)
+		{
+			if (!Piece || Piece->IsHidden() != Now.bUnlocked) { continue; }
+			Piece->SetActorHiddenInGame(!Now.bUnlocked);
+			Piece->SetActorEnableCollision(Now.bUnlocked);
+		}
 		if (Now.party < 0) { for (int32 Plate = 0; Plate < Now.dirty; ++Plate) { Put(4, Table, Plate, Crumbs, Spot->PlateAt(Plate)); } }
 		if (Now.bSpill) { Put(5, Table, 0, ModelNamed(TEXT("Spill")), FTransform(Spot->ApproachAt(0) + FVector(0.f, 0.f, 1.f))); }
 		const pr::PartyView* Who = View.FindParty(Now.party);

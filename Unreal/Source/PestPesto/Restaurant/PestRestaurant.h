@@ -93,7 +93,7 @@ public:
 	/** The number the rules know this player by, or -1. */
 	int32 NumberOf(const APlayerState* Player) const;
 	APawn* PawnOf(int32 Player) const;
-	const TArray<APestSpot*>& SpotsOf(EPestSpot Kind) const;
+	const TArray<APestSpot*>& SpotsOf(EPestSpotKind Kind) const;
 	/** The spot of a station number in the rules. */
 	APestSpot* StationSpot(int32 Station) const;
 	APestSpot* TableSpot(int32 Table) const;
@@ -204,7 +204,7 @@ private:
 	/** The tool each body holds on this machine. */
 	TMap<TWeakObjectPtr<UPestPlayerBodyComponent>, FName> Tools;
 
-	TMap<EPestSpot, TArray<APestSpot*>> Spots;
+	TMap<EPestSpotKind, TArray<APestSpot*>> Spots;
 	TArray<APestSpot*> Every, Stations;
 
 	// Server

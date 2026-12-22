@@ -75,7 +75,7 @@ public:
 
 	virtual bool PassPlate(int Slot, float& X, float& Y) const override
 	{
-		const TArray<APestSpot*>& Pass = Room.SpotsOf(EPestSpot::Pass);
+		const TArray<APestSpot*>& Pass = Room.SpotsOf(EPestSpotKind::Pass);
 		return !Pass.IsEmpty() && Find(Pass[0]->PlaceAt(Slot).GetLocation() + FVector(0.f, 0.f, 24.f), 420.f, X, Y);
 	}
 
@@ -195,22 +195,22 @@ pr::Focus UPestChefComponent::FindFocus(const APlayerController& Player, const A
 	float BestAway = Reach;
 	for (const APestSpot* Spot : Room.AllSpots())
 	{
-		if (Spot->Kind == EPestSpot::Entrance || Spot->Kind == EPestSpot::Queue) { continue; }
+		if (Spot->Kind == EPestSpotKind::Entrance || Spot->Kind == EPestSpotKind::Queue) { continue; }
 		const float Away = Spot->Hit(From, Way, Reach);
 		if (Away < 0.f || Away >= BestAway) { continue; }
 		pr::Focus Found;
 		Found.index = Spot->Index;
 		switch (Spot->Kind)
 		{
-		case EPestSpot::Table:
+		case EPestSpotKind::Table:
 			// Tables that aren't bought yet are only furniture.
 			if (Spot->Index >= static_cast<int32>(Room.Seen().tables.size()) || !Room.Seen().tables[Spot->Index].bUnlocked) { continue; }
 			Found.kind = pr::FocusKind::Table;
 			break;
-		case EPestSpot::Pass: Found.kind = pr::FocusKind::Pass; Found.slot = Spot->NearestPlace(From, Way); break;
-		case EPestSpot::MenuBoard: Found.kind = pr::FocusKind::MenuBoard; break;
-		case EPestSpot::Pantry: Found.kind = pr::FocusKind::Pantry; break;
-		case EPestSpot::Sign: Found.kind = pr::FocusKind::Sign; break;
+		case EPestSpotKind::Pass: Found.kind = pr::FocusKind::Pass; Found.slot = Spot->NearestPlace(From, Way); break;
+		case EPestSpotKind::MenuBoard: Found.kind = pr::FocusKind::MenuBoard; break;
+		case EPestSpotKind::Pantry: Found.kind = pr::FocusKind::Pantry; break;
+		case EPestSpotKind::Sign: Found.kind = pr::FocusKind::Sign; break;
 		default: Found.kind = pr::FocusKind::Station; Found.slot = Spot->NearestPlace(From, Way); break;
 		}
 		Best = Found;
