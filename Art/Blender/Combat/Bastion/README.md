@@ -4,7 +4,7 @@ Modular pieces for `/Game/Combat/Maps/L_Arena_Bastion`, on a 4 m grid. Every wal
 
 | Pieces | Use |
 | --- | --- |
-| `WallA`, `WallB` (lancets), `WallC` (damaged), `WallLow`, `DoorWall`, `GateWall` (12 m, portcullis), `Merlon` | Courtyard, halls, gatehouse |
+| `WallA`, `WallB` (lancets), `WallC` (damaged), `WallLow`, `DoorWall`, `GateWall` (12 m, portcullis), `Merlon`, `Corner` and `CornerLow` (close the joint where two walls meet) | Courtyard, halls, gatehouse |
 | `ArcadeBay`, `ArcadeBlind`, `VaultBay`, `Parapet`, `Stairs`, `StairsAltar`, `StairCheek`, `Pedestal` | Ramparts and stairs |
 | `FloorA`, `FloorB`, `FloorSeal` | Paving and the rune ring around the altar |
 | `Altar`, `BlightCluster`, `Tomb`, `Brazier`, `Pillar`, `LowWall3`, `LowWall4`, `RubblePile` | Landmark, cover and dressing |

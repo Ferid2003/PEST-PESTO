@@ -130,6 +130,10 @@ for i, c in enumerate(GRID):
 place("GateWall", 0, -HALF, yaw=180)
 place("GateWall", 0, -HALF - WALL_T)
 
+for x in (-HALF - 0.2, HALF + 0.2):
+    for y in (-HALF - 0.2, HALF + 0.2):
+        place("Corner", x, y)
+
 # Tall hidden walls on top: a double jump plus dash from the rampart must not get out.
 for side, s in (("West", -1), ("East", 1)):
     box(f"Blocker_{side}", s * HALF, s * (HALF + WALL_T), -24, 24, WALL_H, WALL_H + 12)
@@ -150,6 +154,9 @@ for side, s in (("West", -1), ("East", 1)):
     for x in (26, 30, 34):
         place("WallLow", s * x, -6, yaw=180)
         place("WallLow", s * x, 18)
+    for y in (-6.2, 18.2):
+        place("Corner", s * 23.8, y)
+        place("CornerLow", s * 36.2, y)
     place("BlightCluster", s * 35, -5, yaw=40)
     place("RubblePile", s * 34.8, 16.8, yaw=70)
     place("BlightCluster", s * 25, 17.2, yaw=200)
@@ -165,6 +172,9 @@ for c in (-34, -30, -26):
     place("WallLow", 6, c, yaw=-90)
 for x in (-4, 0, 4):
     place("WallLow", x, -36, yaw=180)
+for x in (-6.2, 6.2):
+    place("CornerLow", x, -36.2)
+    place("CornerLow", x, -23.8)
 torch(-6, -32, 2.7, 90)
 torch(6, -32, 2.7, -90)
 

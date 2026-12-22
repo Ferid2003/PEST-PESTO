@@ -68,12 +68,10 @@ def wall_field(m, z1, openings=(), missing=0.0, piers=True):
     if piers:
         for s in (-1, 1):
             pilaster(m, s * 1.83, 0.95, z1 - 0.7, 0.34, y=0.05)
-    # Mortar core: closes the band behind the corbels, the corners and the joint with the floor.
+    # Mortar core: closes the band behind the corbels and the joint with the floor.
     m.box(-2, 2, 0.26, 0.66, z1 - 0.8, z1 - 0.25)
     for a, b in runs(-2, 2):
         m.box(a, b, -0.25, 0.7, -0.4, -0.03)
-    for s in (-1, 1):
-        m.box(min(s * 1.97, s * 2.7), max(s * 1.97, s * 2.7), 0.5, 0.66, -0.4, z1 - 0.05)
     corbels(m, -2, 2, z1 - 0.78, 6, y=0.2)
     rail(m, -2, 2, z1 - 0.3, y=0.12, scale=1.3)
     courses(m, -2, 2, z1 - 0.32, z1, y=0.1, depth=0.6, height=0.32, length=1.0, jitter=0.03)
@@ -128,11 +126,12 @@ def wall_low(m):
 def door_reveal(m, half, spring, apex, thick, wide=0.5):
     """Voussoirs on both faces plus the stone tunnel between them."""
     for s in (-1, 1):
-        courses(m, min(s * half, s * (half + wide)), max(s * half, s * (half + wide)), 0, spring, y=-0.02, depth=0.55,
-                height=0.4, length=2, jitter=0.01, mat="Trim")
+        for y in (-0.02, 0.5):
+            courses(m, min(s * half, s * (half + wide)), max(s * half, s * (half + wide)), 0, spring, y=y, depth=thick - 0.52,
+                    height=0.4, length=2, jitter=0.01, mat="Trim", free=True)
     voussoirs(m, half, spring, apex, y=0, depth=0.55, thick=0.46, proud=0.04)
     m.sweep(ARCH_MOULD, arch_path(half + 0.46, spring, apex + 0.5, y=0.02))
-    path = arch_path(half + 0.07, spring, apex + 0.07, base=0.0, n=16)
+    path = arch_path(half + 0.03, spring, apex + 0.03, n=16)
     rows = np.arange(0.45, thick + 0.01, 0.28)
     v = np.concatenate([path + (0, y, 0) for y in rows])
     v += np.stack([noise3(v, k) for k in range(3)], 1) * 0.02
@@ -144,6 +143,23 @@ def door_reveal(m, half, spring, apex, thick, wide=0.5):
 def noise3(v, k):
     from masonry import noise
     return noise(v, 2.7, 40 + k)
+
+
+def corner_pier(m, z1):
+    """Square pier that closes the inner corner where two walls meet."""
+    courses(m, -0.42, 0.42, -0.1, z1 - 0.1, y=-0.42, depth=0.84, height=0.5, length=2, jitter=0.01, mat="Trim", free=True, detail=7)
+    for z, w, h in ((0.2, 0.5, 0.2), (z1 - 0.75, 0.47, 0.09), (z1 + 0.02, 0.52, 0.13)):
+        m.stones([(0, 0, z)], [(w, w, h)], bevel=0.06, mat="Trim", detail=7)
+
+
+@piece
+def corner(m):
+    corner_pier(m, 10)
+
+
+@piece
+def corner_low(m):
+    corner_pier(m, 7)
 
 
 @piece
@@ -183,7 +199,7 @@ def gate_wall(m):
 
 @piece
 def merlon(m):
-    courses(m, -1.0, 1.0, 0, 1.15, y=-0.1, depth=0.9, height=0.4, length=0.8, jitter=0.03)
+    courses(m, -1.0, 1.0, 0, 1.15, y=-0.1, depth=0.9, height=0.4, length=0.8, jitter=0.03, free=True)
     m.stones([(0, 0.35, 1.27)], [(1.12, 0.58, 0.12)], bevel=0.05, mat="Trim", detail=7)
     m.stones([(0, 0.35, 1.46)], [(0.8, 0.36, 0.1)], bevel=0.08, mat="Trim", detail=7)
 
@@ -241,7 +257,7 @@ def arcade_bay(m):
     half, spring, apex = BAY
     for s in (-1, 1):
         x0, x1 = sorted((s * 1.62, s * 2.0))
-        courses(m, x0, x1, 0.35, spring, y=0.02, depth=0.76, height=0.42, length=2, jitter=0.008, mat="Trim")
+        courses(m, x0, x1, 0.35, spring, y=0.02, depth=0.76, height=0.42, length=2, jitter=0.008, mat="Trim", free=True)
         m.stones([(s * 1.8, 0.4, 0.17)], [(0.27, 0.48, 0.18)], bevel=0.05, mat="Trim", detail=7)
         m.stones([(s * 1.8, 0.4, spring)], [(0.27, 0.47, 0.09)], bevel=0.04, mat="Trim", detail=7)
         m.lathe([(0.1, 0.35), (0.075, 0.45), (0.07, spring - 0.25), (0.09, spring - 0.2), (0.13, spring - 0.05)], (s * 1.62, 0.0), 12)
@@ -271,7 +287,10 @@ def vault_bay(m):
           "Stone", 0.45, 0.25)
     rib = [(0, -0.12), (0.09, -0.1), (0.15, 0), (0.09, 0.1), (0, 0.12)]
     for s in (-1, 1):
-        m.sweep(rib, [(t, s * t, float(height(t)) + 0.02) for t in np.linspace(-1.95, 1.95, 25)], normal=(0, 0, -1))
+        m.sweep(rib, [(t, s * t, float(height(t)) + 0.02) for t in np.linspace(-1.72, 1.72, 25)], normal=(0, 0, -1))
+        for t in (-1.72, 1.72):
+            z = float(height(t))
+            m.lathe([(0.02, z - 0.42), (0.09, z - 0.34), (0.1, z - 0.2), (0.17, z - 0.08), (0.18, z + 0.04), (0.1, z + 0.1)], (t, s * t), 14)
     m.lathe([(0.02, apex - 0.28), (0.13, apex - 0.24), (0.2, apex - 0.12), (0.22, apex + 0.05)], sides=12)
 
 
@@ -280,7 +299,7 @@ def parapet(m):
     """1 m of rampart parapet, 0.8 m high and 0.4 m deep."""
     for y in (0.02, 0.2):
         courses(m, -0.5, 0.5, 0, 0.66, y=y, depth=0.18, height=0.22, length=0.42, jitter=0.0, bed=False)
-    m.box(-0.5, 0.5, 0.08, 0.32, 0, 0.64)
+    m.box(-0.44, 0.44, 0.08, 0.32, 0, 0.64)
     m.stones([(0, 0.2, 0.73)], [(0.503, 0.25, 0.075)], bevel=0.045, mat="Trim", detail=7)
 
 
@@ -333,7 +352,7 @@ def pedestal(m):
     """2 x 2 x 4 m block beside the grand stair, with a horned gargoyle brazier bowl on top."""
     for k in range(4):
         side = Mesh(int(m.rng.integers(1 << 30)))
-        courses(side, -0.95, 0.95, 0.5, 3.6, y=-0.95, depth=0.35, height=0.44, length=0.8, opening=[(0, 0.5, 2.3, 3.0, 1.0)])
+        courses(side, -0.95, 0.95, 0.5, 3.6, y=-0.95, depth=0.35, height=0.44, length=0.8, opening=[(0, 0.5, 2.3, 3.0, 1.0)], free=True)
         blind_arch(side, 0, 0.5, 1.0, 2.3, 3.0, y=-0.95, deep=0.2)
         m.extend(side, yaw=k * math.pi / 2)
     m.stones([(0, 0, 0.25), (0, 0, 3.72), (0, 0, 3.9)], [(1.0, 1.0, 0.25), (0.98, 0.98, 0.12), (1.0, 1.0, 0.1)], bevel=0.07, mat="Trim", detail=7)
@@ -382,7 +401,7 @@ def low_wall_piece(m, length):
     half = length / 2
     for flip in (1, -1):
         side = Mesh(int(m.rng.integers(1 << 30)))
-        courses(side, -half, half, 0, 0.98, y=-0.38, depth=0.38, height=0.33, length=0.6, jitter=0.03, detail=7)
+        courses(side, -half, half, 0, 0.98, y=-0.38, depth=0.38, height=0.33, length=0.6, jitter=0.03, detail=7, free=True)
         m.extend(side, yaw=0 if flip > 0 else math.pi)
     xs = np.arange(-half + 0.3, half - 0.1, 0.6)
     m.stones([(x, 0, 1.06) for x in xs], [(0.29, 0.42, 0.09)] * len(xs), bevel=0.05, wear=0.03, mat="Trim", detail=7, tilt=0.03)
@@ -405,7 +424,7 @@ def altar(m):
     """8 x 8 x 1.2 m dais with a horned obelisk that the blight has split open."""
     for k in range(4):
         side = Mesh(int(m.rng.integers(1 << 30)))
-        courses(side, -4, 4, 0, 1.0, y=-3.94, depth=0.5, height=0.33, length=0.9, jitter=0.03, detail=7)
+        courses(side, -4, 4, 0, 1.0, y=-3.94, depth=0.5, height=0.33, length=0.9, jitter=0.03, detail=7, free=True)
         rail(side, -4, 4, 0.98, y=-3.94, scale=0.7)
         for x in np.arange(-3.5, 3.6, 1.0):
             side.stones([(x, -3.95, 0.52)], [(0.16, 0.06, 0.4)], bevel=0.04, mat="Trim")
@@ -448,7 +467,7 @@ def tomb(m):
             side = Mesh(int(m.rng.integers(1 << 30)))
             count = 5 if k == 0 else 2
             d = 0.95 if k == 0 else 2.25
-            courses(side, -length / 2, length / 2, 0.24, 0.98, y=-d, depth=0.2, height=0.74, length=length / count, jitter=0.01, detail=7)
+            courses(side, -length / 2, length / 2, 0.24, 0.98, y=-d, depth=0.2, height=0.74, length=length / count, jitter=0.01, detail=7, free=True)
             for i in range(count):
                 blind_arch(side, -length / 2 + (i + 0.5) * length / count, length / count * 0.3, 0.32, 0.62, 0.88, y=-d - 0.03, deep=0.02)
             m.extend(side, yaw=(math.pi / 2 if k == 0 else 0) + (math.pi if s < 0 else 0))
@@ -505,7 +524,7 @@ def tower(m):
         corbels(side, -x, x, 16.5, 5, y=-apothem - 0.05)
         rail(side, -x - 0.12, x + 0.12, 17, y=-apothem - 0.15, scale=1.8)
         courses(side, -x - 0.1, x + 0.1, 17.1, 18, y=-apothem - 0.3, depth=0.5, height=0.45, length=0.9)
-        courses(side, -0.75, 0.75, 18, 18.9, y=-apothem - 0.3, depth=0.5, height=0.45, length=0.8)
+        courses(side, -0.75, 0.75, 18, 18.9, y=-apothem - 0.3, depth=0.5, height=0.45, length=0.8, free=True)
         m.extend(side, yaw=k * math.tau / count)
         a = (k + 0.5) * math.tau / count
         r = apothem / math.cos(math.pi / count)
@@ -547,7 +566,7 @@ def keep(m):
     for z in (11, 15.4, 26):
         rail(m, -7.6, 7.6, z, y=-0.05, scale=2.0)
     for x in np.arange(-6, 6.1, 2.4):
-        courses(m, x - 0.75, x + 0.75, 26.3, 27.7, y=-0.1, depth=0.7, height=0.47, length=0.9)
+        courses(m, x - 0.75, x + 0.75, 26.3, 27.7, y=-0.1, depth=0.7, height=0.47, length=0.9, free=True)
     for s in (-1, 1):
         side = Mesh(int(m.rng.integers(1 << 30)))
         tower(side)
@@ -571,7 +590,7 @@ def portal_arch(m):
         face = Mesh(int(m.rng.integers(1 << 30)))
         for s in (-1, 1):
             x0, x1 = sorted((s * half, s * (half + 0.75)))
-            courses(face, x0, x1, 0.4, spring, y=-0.55, depth=0.55, height=0.42, length=0.8, jitter=0.02, mat="Trim", detail=7)
+            courses(face, x0, x1, 0.4, spring, y=-0.55, depth=0.55, height=0.42, length=0.8, jitter=0.02, mat="Trim", detail=7, free=True)
             face.lathe([(0.17, 0.4), (0.12, 0.55), (0.1, spring - 0.3), (0.13, spring - 0.25), (0.2, spring - 0.05)], (s * (half + 0.05), -0.62), 14)
         voussoirs(face, half, spring, apex, y=-0.55, depth=0.55, thick=0.6, proud=0.05)
         voussoirs(face, half + 0.6, spring, apex + 0.75, y=-0.45, depth=0.45, thick=0.4, proud=0.0, mat="Stone")

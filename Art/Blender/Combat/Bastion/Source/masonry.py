@@ -270,8 +270,10 @@ def arch_path(half, spring, apex, y=0.0, base=None, n=14, cx=0.0):
 
 
 def courses(mesh, x0, x1, z0, z1, y=0.0, depth=0.35, height=0.42, length=0.85, opening=None,
-            jitter=0.03, mat="Stone", detail=5, missing=0.0, bed=True):
-    """Running-bond stonework filling a rectangle, leaving `opening` = [(cx, half, spring, apex, sill)]."""
+            jitter=0.03, mat="Stone", detail=5, missing=0.0, bed=True, free=False):
+    """Running-bond stonework filling a rectangle, leaving `opening` = [(cx, half, spring, apex, sill)].
+
+    free: the ends and the back can be seen, so the mortar bed stays inside the stones."""
     rng = mesh.rng
     rows = max(1, round((z1 - z0) / height))
     edges = np.linspace(z0, z1, rows + 1)
@@ -288,7 +290,8 @@ def courses(mesh, x0, x1, z0, z1, y=0.0, depth=0.35, height=0.42, length=0.85, o
                 spans = [s for a, b in spans for s in ((a, min(b, cx - w)), (max(a, cx + w), b)) if s[1] - s[0] > 0.02]
         for a, b in spans:
             if bed:
-                mesh.box(a, b, y + 0.07, y + depth + 0.05, lo, hi)
+                inset = 0.06 if free else 0
+                mesh.box(a + inset, b - inset, y + max(0.07, jitter + 0.04), y + depth + (-inset or 0.05), lo, hi)
             cuts = [a]
             step = length * (0.5 if i % 2 else 1.0)
             while cuts[-1] + step < b - length * 0.4:
