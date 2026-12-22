@@ -32,7 +32,37 @@ When the night ends, by victory or by defeat, everyone returns to FarmValley aut
 | 3 | Maw 03 | Over/under shotgun, 2 shells, 9 pellets |
 | 4 | Heron 05 | Railgun, 4 rounds, scope, huge crits |
 
-Hits show a white hit marker, yellow for weak-spot crits, red for kills. Damage numbers pop up (yellow crit, blue armoured). Enemy weak spots are the glowing sacs and eyes.
+Enemy weak spots are the glowing sacs and eyes.
+
+## Gunplay
+The target is a snappy, Apex-like feel (see [GDD 05](../GDD/05_Combat.md)).
+
+- **Recoil** is a fixed pattern per gun, so it can be learned. The view recovers when you stop firing.
+- **Accuracy:** aimed shots are close to exact. Hip fire spreads, more so while moving or firing continuously.
+- **Responsiveness:** a click just before a gun is ready is kept for 0.1 s and fires as soon as it can. Firing out of a sprint takes 0.2 s and swapping guns 0.35 s. The fire rate does not depend on the frame rate.
+- **Moving parts:** reloads move the real cylinder, magazine, bolt, barrels, shells, battery and charger. The Maw and the Heron also cycle between shots.
+- **Hit markers** appear after the server confirms the hit: white for body, yellow for a weak spot, blue for armour, a blue hexagon when armour breaks, red for a kill. Damage from one burst adds up in one number.
+
+The shooter sees the shot at once. The server decides hits, damage and ammo, and refuses shots that come faster than the gun allows or during a reload.
+
+`BP_CombatCharacter` holds the guns, recoil and view model (`UpdateViewModel`); `BP_CombatHUD` draws the crosshair and markers. The moving gun parts are in `Content/Combat/Art/Guns/Parts`. `Unreal/Scripts/export_gun_parts.py` exports them from the Blender files and `Unreal/Content/Python/combat_gun_parts.py` imports them and sets up their components.
+
+## Data
+Placeholder numbers, set in `BP_CombatCharacter`.
+
+| | Warden | Hornet | Maw | Heron |
+| --- | --- | --- | --- | --- |
+| Damage | 45 | 12 | 10 × 9 | 120 |
+| Weak-spot multiplier | 2 | 1.5 | 1.5 | 2.5 |
+| Time between shots | 0.43 s | 0.067 s | 0.5 s | 1.5 s |
+| Magazine | 6 | 32 | 2 | 4 |
+| Reload | 2.4 s | 1.9 s | 2.6 s | 3.0 s |
+| Aim time | 0.22 s | 0.20 s | 0.24 s | 0.30 s |
+| Aim field of view | 70° | 75° | 80° | 30° |
+| Spread, aimed | 0.03° | 0.12° | 2.0° | 0° |
+| Spread, hip | 0.7° | 1.5° | 6.0° | 1.0° |
+| Extra spread when moving | 0.8° | 1.0° | 0.7° | 1.5° |
+| Extra spread per shot (max) | 0.6° (1.5°) | 0.3° (1.9°) | 0 | 1.0° (1.5°) |
 
 ## Enemies and waves
 - **Gnawling**: fast fodder that leaps at you.
@@ -66,6 +96,11 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
   - firing, ammo and weapon switching;
   - downed state and team defeat;
   - the automatic return to FarmValley.
+- Checked on 2026-12-22, solo and with a host plus one joining player on the same PC:
+  - fire rate, ammo, reloads and every hit marker type;
+  - the server refusing shots that are too fast or during a reload.
+- For gunplay changes, test at 60 FPS and again at about 20 FPS (`t.MaxFPS 20`), and check the markers on the joining player's screen. Pictures: `Art/Renders/CombatGunplay/`.
+- Not yet checked: gunplay over a real internet connection.
 - Not yet checked by hand: a full five-wave victory, opening the Night Chest on the farm, and reviving.
 
 ## Known limits
@@ -75,4 +110,5 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.
 - 2026-12-18: arena, guns, enemies, waves (PR 13). Hit registration, travel and empty-arena fixes (PRs 14, 15).
