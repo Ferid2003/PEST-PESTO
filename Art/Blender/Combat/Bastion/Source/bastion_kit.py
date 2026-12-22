@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, *[".."] * 5, "Unreal", "Content", "Python"))
 
 from masonry import Mesh, arch_half_width, arch_path, courses, voussoirs  # noqa: E402
+from sculpt import add_field, sentinel, skull, spires  # noqa: E402
 
 CORNICE = [(0, -0.22), (0.05, -0.2), (0.07, -0.12), (0.16, -0.05), (0.2, 0.03), (0.2, 0.12), (0.1, 0.17), (0, 0.2)]
 ROLL = [(0, -0.1), (0.05, -0.09), (0.1, -0.04), (0.11, 0.02), (0.08, 0.08), (0, 0.1)]
@@ -72,12 +73,14 @@ def wall_field(m, z1, openings=(), missing=0.0, piers=True):
     m.box(-2, 2, 0.26, 0.66, z1 - 0.8, z1 - 0.25)
     for a, b in runs(-2, 2):
         m.box(a, b, -0.25, 0.7, -0.4, -0.03)
+    if not gaps:
+        m.box(-2, 2, 0.86, 0.95, 0, z1 - 0.3)
     corbels(m, -2, 2, z1 - 0.78, 6, y=0.2)
     rail(m, -2, 2, z1 - 0.3, y=0.12, scale=1.3)
     courses(m, -2, 2, z1 - 0.32, z1, y=0.1, depth=0.6, height=0.32, length=1.0, jitter=0.03)
 
 
-def blind_arch(m, cx, half, sill, spring, apex, y=0.24, deep=0.3, glow=False):
+def blind_arch(m, cx, half, sill, spring, apex, y=0.24, deep=0.3, glow=False, bars=0):
     """Recessed lancet niche with a moulded edge."""
     voussoirs(m, half, spring, apex, y=y, depth=0.35, thick=0.22, cx=cx, proud=0.06)
     path = arch_path(half, spring, apex, y=y - 0.06, base=sill, cx=cx)
@@ -87,6 +90,17 @@ def blind_arch(m, cx, half, sill, spring, apex, y=0.24, deep=0.3, glow=False):
     w = arch_half_width(zs, half, spring, apex)
     v = [(cx + s * a, y + deep, z) for a, z in zip(w, zs) for s in (-1, 1)]
     m.add(v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(zs) - 1)], "Glow" if glow else "Stone", 0.5, 0.0)
+    # Stone cheeks, so the depth of the niche is solid from every angle.
+    edge = arch_path(half + 0.02, spring, apex + 0.02, y=0, base=sill, cx=cx)
+    cheek = np.concatenate([edge + (0, d, 0) for d in (y + 0.05, y + deep)])
+    n = len(edge)
+    m.add(cheek, [(j, n + j, n + j + 1, j + 1) for j in range(n - 1)], "Stone", 0.4, 0.15)
+    for x in np.linspace(cx - half, cx + half, bars + 2)[1:-1] if bars else ():
+        top = max(z for z in np.linspace(spring, apex, 40) if arch_half_width(z, half, spring, apex) >= abs(x - cx) - 1e-6)
+        m.lathe([(0.03, sill), (0.03, top)], (x, y + 0.12), 8, "Iron", wear=0.01)
+    if bars:
+        for z in np.linspace(sill, spring, 4)[1:]:
+            m.stones([(cx, y + 0.12, z)], [(half, 0.018, 0.04)], bevel=0.01, wear=0.004, mat="Iron")
     if glow:        # iron tracery in front of the light
         m.sweep([(0, -0.05), (0.06, 0), (0, 0.05)], [(cx, y + 0.12, z) for z in np.linspace(sill, apex, 8)], "Iron")
         for z in np.arange(sill + 0.8, spring + 0.3, 0.9):
@@ -104,7 +118,7 @@ def wall_b(m):
     lancets = [(s * 0.72, 0.42, 7.2, 8.0, 5.4) for s in (-1, 1)]
     wall_field(m, 10, lancets)
     for cx, half, spring, apex, sill in lancets:
-        blind_arch(m, cx, half, sill, spring, apex)
+        blind_arch(m, cx, half, sill, spring, apex, deep=0.55, bars=2)
     rail(m, -2, 2, 4.35, scale=1.1, y=0.18)
 
 
@@ -112,7 +126,7 @@ def wall_b(m):
 def wall_c(m):
     """Damaged: stones have fallen out of the panel."""
     wall_field(m, 10, missing=0.09)
-    rail(m, -2, -0.5, 4.35, scale=1.1, y=0.18)
+    rail(m, -2, 2, 4.35, scale=1.1, y=0.18)
     rubble(m, 14, 1.5, 0.5, y=-0.35)
 
 
@@ -120,8 +134,26 @@ def wall_c(m):
 def wall_low(m):
     niche = [(0, 0.8, 3.2, 4.6, 1.3)]
     wall_field(m, 7, niche)
-    blind_arch(m, *(0, 0.8, 1.3, 3.2, 4.6))
+    blind_arch(m, *(0, 0.8, 1.3, 3.2, 4.6), deep=0.6, bars=5)
 
+
+@piece
+def wall_ruin(m):
+    """Collapsed bay: solid to 7 m, then a broken edge. The rest of the kit's 10 m is open sky."""
+    courses(m, -2, 2, 0, 0.9, y=0.0, depth=0.5, height=0.45, length=1.1, jitter=0.02, detail=7)
+    rail(m, -2, 2, 0.95, ROLL, y=0.12, scale=1.2)
+    rail(m, -2, 2, 4.35, scale=1.1, y=0.18)
+    m.box(-2, 2, -0.25, 0.7, -0.4, -0.03)
+    m.box(-2, 2, 0.86, 1.2, 0, 6.2)
+    courses(m, -2, 2, 0.95, 6.2, y=0.24, depth=0.8, height=0.43, length=0.85, jitter=0.08, missing=0.05)
+    edge = np.interp(np.arange(-1.75, 2, 0.5), [-2, -1.2, -0.2, 0.7, 1.3, 2], [9.7, 8.3, 6.7, 6.9, 8.4, 9.8])
+    for x, top in zip(np.arange(-1.75, 2, 0.5), edge):          # stubs step down to the hole, front and back
+        top += m.rng.uniform(-0.25, 0.25)
+        for y in (0.24, 0.75):
+            courses(m, x - 0.25, x + 0.25, 6.2, top - m.rng.uniform(0, 0.4), y=y, depth=0.5, height=0.4, length=0.5, jitter=0.1, bed=False, detail=7)
+    m.stones([(x, 0.6, z) for x, z in ((-0.5, 6.95), (0.35, 7.0), (0.9, 7.35))], [(0.3, 0.3, 0.16), (0.26, 0.35, 0.15), (0.2, 0.24, 0.13)],
+             bevel=0.06, wear=0.05, detail=7, yaw=np.array([0.3, 1.1, 0.6]), tilt=0.2)
+    rubble(m, 60, 2.6, 0.9, y=-0.55, size=(0.08, 0.38))
 
 def door_reveal(m, half, spring, apex, thick, wide=0.5):
     """Voussoirs on both faces plus the stone tunnel between them."""
@@ -172,6 +204,54 @@ def door_wall(m):
 
 
 @piece
+def sealed_door(m):
+    """Huge iron-bound door above the grand stair, 6 m wide and 5.7 m high. Stands against a wall."""
+    half, spring, apex = 2.1, 2.4, 4.7
+    for s in (-1, 1):
+        x0, x1 = sorted((s * half, s * (half + 0.8)))
+        courses(m, x0, x1, 0.3, spring, y=-0.3, depth=0.6, height=0.42, length=2, jitter=0.02, mat="Trim", free=True, detail=7)
+        m.stones([(s * (half + 0.4), -0.05, 0.16)], [(0.52, 0.36, 0.16)], bevel=0.05, mat="Trim", detail=7)
+        for k in range(2):
+            m.lathe([(0.15, 0.32), (0.1, 0.45), (0.09, spring - 0.3), (0.13, spring - 0.22), (0.18, spring - 0.02)], (s * (half + 0.1 + 0.5 * k), -0.36), 14)
+    voussoirs(m, half, spring, apex, y=-0.3, depth=0.6, thick=0.55, proud=0.05)
+    voussoirs(m, half + 0.55, spring, apex + 0.7, y=-0.18, depth=0.45, thick=0.35, proud=0.0, mat="Stone")
+    m.sweep(ARCH_MOULD, arch_path(half + 0.08, spring, apex + 0.1, y=-0.34))
+    m.sweep([(a * 1.2, b * 1.2) for a, b in ARCH_MOULD], arch_path(half + 0.9, spring, apex + 1.08, y=-0.2))
+    zs = np.linspace(0, apex + 0.05, 30)              # light that leaks around the planks
+    w = arch_half_width(zs, half + 0.05, spring, apex + 0.05)
+    m.add([(k * a, 0.12, z) for a, z in zip(w, zs) for k in (-1, 1)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(29)], "Glow", 0.5, 0.3)
+    edges = np.linspace(-half, half, 13)
+    for a, b in zip(edges, edges[1:]):
+        gap = m.rng.uniform(0.008, 0.03)
+        inner = max(abs(a), abs(b))
+        top = max([z for z in np.linspace(spring, apex, 60) if arch_half_width(z, half, spring, apex) >= inner - 0.12] or [spring])
+        for z0, z1 in ((0.02, top),):
+            if z1 - z0 > 0.1:
+                m.stones([((a + b) / 2, 0.02 + m.rng.uniform(-0.015, 0.015), (z0 + z1) / 2)], [((b - a) / 2 - gap / 2, 0.06, (z1 - z0) / 2)], bevel=0.02, wear=0.01, mat="Iron", detail=7)
+    for z in (0.55, 1.75, 2.95, 3.8):
+        reach = float(arch_half_width(z, half, spring, apex))
+        for s in (-1, 1):
+            m.stones([(s * reach / 2, -0.07, z)], [(reach / 2 - 0.05, 0.03, 0.11)], bevel=0.015, wear=0.006, mat="Iron", detail=7)
+            for x in np.arange(0.25, reach - 0.1, 0.36):
+                m.crystal((s * x, -0.09, z), (s * x, -0.2, z), 0.055, "Iron", 6)
+    ring = [(0.62 * math.sin(t), -0.16, 2.35 + 0.62 * math.cos(t)) for t in np.linspace(0, math.tau, 41)[:-1]]
+    m.sweep([(0, -0.09), (0.07, -0.06), (0.1, 0), (0.07, 0.06), (0, 0.09)], ring, "Iron", closed=True)
+    m.sweep([(0, -0.015), (0.015, 0), (0, 0.015)], [(x * 0.8, y, 2.35 + (z - 2.35) * 0.8) for x, y, z in ring], "Blight", closed=True)
+    for k in range(5):                                # horned seal
+        t = math.tau * k / 5
+        m.horn([((0.6 + 0.65 * u) * math.sin(t + 0.5 * u * u), -0.16 - 0.25 * u * (1 - u), 2.35 + (0.6 + 0.65 * u) * math.cos(t + 0.5 * u * u)) for u in np.linspace(0, 1, 24)], 0.1)
+    for s in (-1, 1):                                 # skull keystones at the springing
+        head = Mesh(int(m.rng.integers(1 << 30)))
+        add_field(head, skull, (-0.36, -0.42, -0.5), (0.36, 0.36, 0.42), 0.02, reach=0.06)
+        m.extend(head, offset=(s * (half + 0.4), -0.42, spring + 0.22), scale=1.05)
+    head = Mesh(int(m.rng.integers(1 << 30)))
+    add_field(head, skull, (-0.36, -0.42, -0.5), (0.36, 0.36, 0.42), 0.02, reach=0.06)
+    m.extend(head, offset=(0, -0.5, apex + 0.42), scale=1.7)
+    for s in (-1, 1):
+        m.horn([(s * (0.42 + 0.95 * math.sin(t * 1.7)), -0.42 - 0.1 * t, apex + 0.75 + 0.95 * t * t) for t in np.linspace(0, 1, 40)], 0.17)
+
+
+@piece
 def gate_wall(m):
     """12 m wide: the way out of the gatehouse, big enough for the boss."""
     half, spring, apex = GATE
@@ -204,7 +284,15 @@ def merlon(m):
     m.stones([(0, 0.35, 1.46)], [(0.8, 0.36, 0.1)], bevel=0.08, mat="Trim", detail=7)
 
 
-def floor_field(m, x0, x1, y0, y1, z=0.0, size=0.78, lift=0.02):
+@piece
+def merlon_broken(m):
+    courses(m, -1.0, 1.0, 0, 0.42, y=-0.1, depth=0.9, height=0.4, length=0.8, jitter=0.05, free=True, detail=7)
+    courses(m, -1.0, 0.1, 0.42, 0.85, y=-0.1, depth=0.9, height=0.4, length=0.7, jitter=0.08, bed=False, detail=7)
+    m.stones([(-0.55, 0.3, 1.0), (0.55, 0.2, 0.55)], [(0.35, 0.36, 0.15), (0.3, 0.3, 0.14)], bevel=0.06, wear=0.05, detail=7, tilt=0.15)
+    m.stones([(0.3, 0.5, 0.5), (0.72, 0.55, 0.49), (-0.1, 0.1, 0.92)], [(0.1, 0.12, 0.08), (0.08, 0.07, 0.06), (0.12, 0.1, 0.07)], bevel=0.04, wear=0.04, detail=7, tilt=0.25)
+
+
+def floor_field(m, x0, x1, y0, y1, z=0.0, size=0.78, lift=0.02, tilt=0.006, missing=0.0):
     rows = round((y1 - y0) / (size * 0.8))
     ys = np.linspace(y0, y1, rows + 1)
     c, h = [], []
@@ -214,9 +302,11 @@ def floor_field(m, x0, x1, y0, y1, z=0.0, size=0.78, lift=0.02):
             cuts.append(cuts[-1] + size * m.rng.uniform(0.7, 1.45))
         cuts.append(x1)
         for a, b in zip(cuts, cuts[1:]):
+            if missing and m.rng.random() < missing:
+                continue
             c.append(((a + b) / 2, (ys[i] + ys[i + 1]) / 2, z - 0.12 + m.rng.uniform(-lift, lift * 0.3)))
             h.append(((b - a) / 2 - 0.012, (ys[i + 1] - ys[i]) / 2 - 0.012, 0.12))
-    m.stones(c, h, bevel=0.028, wear=0.012, detail=7, tilt=0.006)
+    m.stones(c, h, bevel=0.028, wear=0.012, detail=7, tilt=tilt)
     m.box(x0, x1, y0, y1, z - 0.3, z - 0.07)
 
 
@@ -228,6 +318,13 @@ def floor_a(m):
 @piece
 def floor_b(m):
     floor_field(m, -2, 2, -2, 2, size=0.62, lift=0.035)
+
+
+@piece
+def floor_c(m):
+    """Heaved and broken paving. Stays within 7 cm of flat, so the hidden floor still fits."""
+    floor_field(m, -2, 2, -2, 2, size=0.7, lift=0.05, tilt=0.03, missing=0.14)
+    rubble(m, 22, 2.6, 2.6, size=(0.03, 0.09))
 
 
 @piece
@@ -245,10 +342,18 @@ def floor_seal(m):
             h.append(((r1 - r0) / 2 - 0.01, math.tau * r / n / 2 - 0.014, 0.1))
             yaw.append(a)
     m.stones(c, h, bevel=0.03, wear=0.01, detail=7, yaw=np.array(yaw), mat="Trim")
-    n = 96
-    a = np.arange(n) / n * math.tau
-    v = [(r * math.cos(t), r * math.sin(t), 0.012) for r in (4.88, 5.17) for t in a]
-    m.add(v, [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)], "Blight", 0.5, 0.4)
+    n = 40                                  # engraved runes instead of a closed band of light
+    for i in range(n):
+        a, wide = math.tau * i / n, math.tau / n * m.rng.uniform(0.3, 0.42)
+        strokes = [((4.9, a - wide), (4.9, a + wide))] if i % 3 else [((5.15, a - wide), (5.15, a + wide))]
+        for _ in range(m.rng.integers(2, 4)):
+            strokes.append(((4.9, a + m.rng.uniform(-wide, wide)), (5.15, a + m.rng.uniform(-wide, wide))))
+        for ends in strokes:
+            p, q = (np.array([r * math.cos(t), r * math.sin(t)]) for r, t in ends)
+            along = (q - p) / np.linalg.norm(q - p)
+            side = np.array([-along[1], along[0]]) * m.rng.uniform(0.014, 0.024)
+            m.add([(*(e + k), 0.012) for e, k in ((p, -side), (q, -side * 0.4), (q, side * 0.4), (p, side))], [(0, 1, 2, 3)], "Blight", m.rng.random(), 0.4)
+    m.lathe([(4.86, -0.06), (4.9, 0.004), (5.15, 0.004), (5.19, -0.06)], sides=96, mat="Stone")
 
 
 @piece
@@ -427,7 +532,9 @@ def altar(m):
         courses(side, -4, 4, 0, 1.0, y=-3.94, depth=0.5, height=0.33, length=0.9, jitter=0.03, detail=7, free=True)
         rail(side, -4, 4, 0.98, y=-3.94, scale=0.7)
         for x in np.arange(-3.5, 3.6, 1.0):
-            side.stones([(x, -3.95, 0.52)], [(0.16, 0.06, 0.4)], bevel=0.04, mat="Trim")
+            side.stones([(x, -3.97, 0.5)], [(0.1, 0.09, 0.44)], bevel=0.04, mat="Trim", detail=7)
+            if x < 3:
+                blind_arch(side, x + 0.5, 0.28, 0.16, 0.52, 0.86, y=-3.98, deep=0.02)
         m.extend(side, yaw=k * math.pi / 2)
     floor_field(m, -3.98, 3.98, -3.98, 3.98, z=1.2, size=1.0, lift=0.01)
     for k in range(4):                    # four leaning ribs hold the crystal heart
@@ -436,6 +543,13 @@ def altar(m):
         for i, (p, q) in enumerate(zip(path, path[1:])):
             w = 0.42 * (1 - i / 16)
             rib.stones([((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2)], [(w, w * 0.62, (q[2] - p[2]) / 2 + 0.02)], bevel=0.06, mat="Trim", detail=7)
+            rib.stones([(p[0] + side * w * 0.72, (p[1] + q[1]) / 2 - w * 0.6, (p[2] + q[2]) / 2) for side in (-1, 1)],
+                       [(w * 0.2, 0.07, (q[2] - p[2]) / 2 + 0.03)] * 2, bevel=0.04, mat="Trim")
+            if i % 2:
+                mid, up = (p[1] + q[1]) / 2 - w * 0.62 - 0.012, (p[2] + q[2]) / 2
+                r = w * 0.42
+                loop = [(r * math.sin(t), mid, up + r * 0.8 * math.cos(t)) for t in np.linspace(0, math.tau, 5 + i % 4)[:-1]]
+                rib.sweep([(0, -0.03), (0.02, 0), (0, 0.03)], loop, "Blight", closed=True)
         rib.horn([(0, -0.72 - 0.9 * math.sin(t * 2.3) * t, 5.5 + 2.5 * t) for t in np.linspace(0, 1, 48)], 0.23)
         m.extend(rib, yaw=k * math.pi / 2)
     m.crystal((0, 0, 1.1), (0.1, 0.05, 6.4), 0.62)
@@ -572,6 +686,29 @@ def keep(m):
         tower(side)
         side.parts = [(v * (0.95, 0.95, 1.42) + (s * 10.2, 1.5, 0), *rest) for v, *rest in side.parts]
         m.extend(side)
+
+
+@piece
+def statue(m):
+    """Horned sentinel leaning on its sword, 7 m with the plinth, 2.6 m square at the foot."""
+    m.stones([(0, 0, 0.22), (0, 0, 0.58), (0, 0, 0.9)], [(1.3, 1.3, 0.22), (1.16, 1.16, 0.16), (1.24, 1.24, 0.12)], bevel=0.07, mat="Trim", detail=7)
+    figure = Mesh(int(m.rng.integers(1 << 30)))
+    add_field(figure, sentinel, (-1.5, -1.35, -0.06), (1.5, 1.2, 5.75), 0.034)
+    m.extend(figure, offset=(0, 0.08, 1.0))
+    for s in (-1, 1):
+        m.horn([(s * (0.36 + 0.62 * math.sin(t * 2.0)), 0.1 + 0.25 * t, 6.05 + 1.15 * t * t + 0.1 * t) for t in np.linspace(0, 1, 40)], 0.13, mat="Trim")
+
+
+@piece
+def crag_ridge(m):
+    """Backdrop cliff, about 170 m wide and 105 m high. Out of reach; never used close up."""
+    spires(m, [(-66, 4, 46, 24), (-40, -4, 82, 25), (-13, 5, 66, 22), (8, 0, 105, 28), (33, -4, 62, 23), (54, 4, 88, 22), (76, 0, 40, 22)], 5)
+
+
+@piece
+def crag_spire(m):
+    """Backdrop spires, about 80 m wide and 130 m high."""
+    spires(m, [(-22, 3, 62, 17), (0, 0, 130, 23), (19, -3, 92, 16), (34, 2, 44, 15)], 21)
 
 
 @piece

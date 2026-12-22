@@ -12,6 +12,8 @@ Read the root [`AGENTS.md`](../AGENTS.md) first. This file only adds what is spe
 ## Development performance
 Budget for a Ryzen 7 4800H, 16 GB RAM, a GTX 1650 Ti with 4 GB VRAM and roughly 150 GB free storage. On 2026-12-15 Unreal and NVIDIA identified the audit machine's active GPU as a GTX 1660 Ti with 6144 MiB VRAM. Recheck free space before large imports or cache builds. The 4 GB target still needs a hardware test.
 
+The project targets **DirectX 12 with Shader Model 6** (`Config/DefaultEngine.ini`, decision D-30). Nanite does not run without it: on Shader Model 5, Unreal silently draws reduced fallback meshes. If a dense mesh looks coarse, check the log line that names the RHI and feature level first.
+
 Use Medium for everyday editing. `Config/DefaultEditor.ini` sets the desktop viewport to 70% with no 720p floor. The SystemSettingsEditor section in `Config/DefaultEngine.ini` selects temporal AA and disables Lumen passes. Keep conventional shadows, ray tracing off, and few shadow-casting lights (the trattoria uses 2 of 7). Profile extra shadow casters.
 
 Targets at 1920 x 1080 output and 70% internal scale: 60 FPS (16.7 ms), p95 frame time below 33.3 ms, GPU time below 12 ms, at least 2 GB system RAM free, under 3.5 GB dedicated GPU memory on the 4 GB target. The editor once froze at about 20 GB RAM during a big scripted import: save after every step and avoid huge single calls.
