@@ -28,6 +28,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Valley layout, coordinates, building sizes, kitchen stations K01 to K17 | [Design/LevelArchitecture](Design/LevelArchitecture.md) (open the heading you need) |
 | UE5 level setup (World Partition, data layers, slots) | [Design/LevelArchitecture: UE5 level setup](Design/LevelArchitecture.md#ue5-level-setup) |
 | Look of farm, restaurant, kitchen; palette; ink line; master material | [Design/ArtDirection_SoftInk](Design/ArtDirection_SoftInk.md) |
+| How good anything visible must look (no blocky visuals) | [Design/VisualQuality](Design/VisualQuality.md) |
 | Performance budget | [`Unreal/AGENTS.md`](../Unreal/AGENTS.md) |
 
 ## Making assets

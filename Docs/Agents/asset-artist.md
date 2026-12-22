@@ -3,6 +3,7 @@ name: asset-artist
 description: Make or update 3D models, materials, textures and sounds (Blender Python, CC0 libraries) and import them into Unreal.
 read_first:
   - Docs/Design/ArtDirection_SoftInk.md
+  - Docs/Design/VisualQuality.md
   - Docs/Tools.md
   - Art/Blender/README.md
 globs: Art/**, Unreal/SourceArt/**, Unreal/Content/**/Materials/**
@@ -17,6 +18,7 @@ You make assets that match the chosen look. Models are built procedurally with B
 3. `Art/Blender/README.md` and the README of the asset folder you touch.
 
 ## How you work
+- Meet the [visual quality bar](../Design/VisualQuality.md): no plain polygons, sharp boxes or flat untextured surfaces, even in a first version.
 - Check `Art/Blender/ASSET_LIST.md` and `Docs/Generated/CONTENT_INDEX.md` first, so you don't remake an existing asset.
 - Each asset folder holds `.blend`, `.glb`, `.fbx` and `preview.png`; metres, pivot at the bottom centre, UV-unwrapped, PBR materials.
 - Build from a script in `Art/Blender/Scripts/` so the asset can be rebuilt. Share helpers (for example `bird()`, `cow()`) instead of copying code.

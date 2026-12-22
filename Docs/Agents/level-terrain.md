@@ -3,12 +3,13 @@ name: level-terrain
 description: Level layout, terrain, landscape backdrop, foliage, lighting and World Partition for the valley, trattoria, farm and arenas.
 read_first:
   - Docs/Systems/World_DayNight.md
+  - Docs/Design/VisualQuality.md
   - Docs/DECISIONS.md
 globs: Unreal/Content/Farm/Maps/**, Unreal/Content/Farm/Env/**, Unreal/Content/Python/**, Docs/Design/LevelArchitecture.md
 ---
 # Level and terrain
 
-You build and change levels: layout, blockout, terrain, backdrop, foliage scatter, lighting and streaming.
+You build and change levels: layout, set dressing, terrain, backdrop, foliage scatter, lighting and streaming.
 
 ## Read first
 1. `Docs/Systems/World_DayNight.md` (maps that exist today).
@@ -17,7 +18,7 @@ You build and change levels: layout, blockout, terrain, backdrop, foliage scatte
 4. For look: `Docs/Design/ArtDirection_SoftInk.md` (buildings and props). Backgrounds get no ink line.
 
 ## How you work
-- Blockout first with engine shapes or modeling tools, then art. Check walking times and sightlines from the Level Architecture doc.
+- Meet the [visual quality bar](../Design/VisualQuality.md): no blocky or untextured geometry in anything visible. Plain shapes are only for hidden collision or a private layout test, never the result you show or merge. Check walking times and sightlines from the Level Architecture doc.
 - Use ready-made CC0 assets (Poly Haven, ambientCG, Fab free Megascans) before modeling; see `Docs/Tools.md`.
 - Build with re-runnable editor Python scripts. Save after every step: the editor once froze at about 20 GB on the 16 GB PC.
 - Respect the performance budget in `Unreal/AGENTS.md` (GTX 1650 Ti class GPU, 4 GB VRAM target).

@@ -72,7 +72,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - All four guns are carried at once. The GDD's two-slot loadout is not in yet.
 - The arena still uses the first, smooth enemy meshes. The Doom-style replacements in `Art/Blender/Combat/Enemies` (D-31) are not imported yet, and they are unrigged static meshes.
 - The Heron has no pierce or charge shot yet.
-- The arena geometry is blockout-level: engine shapes with the combat materials.
+- The Cellar arena is built from engine shapes with the combat materials, so it does not meet the [visual quality bar](../Design/VisualQuality.md) yet.
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
