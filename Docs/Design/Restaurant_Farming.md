@@ -73,6 +73,8 @@ A build mode in the dining room and terrace: place tables, chairs, tablecloths, 
 
 ## Pest & Pesto farming design, adapted from Farm & Feast
 
+> Growing crops is now designed in [Farming](Farming.md), which wins where the two differ (tools, watering, quality, compost). This section still holds for the hose, carrying, production chains, animals and foraging.
+
 The farm should be a set of tactile tool minigames and walkable production chains, each ending at the pantry. The GDD’s plots, timers and animal rules stay; what changes is how the work feels in the hands and how chains connect.
 
 ### Tools as first-person minigames
