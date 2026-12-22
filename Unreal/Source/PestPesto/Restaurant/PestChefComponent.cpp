@@ -23,16 +23,22 @@ static TAutoConsoleVariable<bool> CVarPestEasyHands(TEXT("pest.EasyHands"), fals
 /** Same distance as the interaction trace of the farm. */
 static constexpr float PestChefReach = 350.f;
 
-static const TPair<pr::Key, FKey> PestChefKeys[] = {
-	{ pr::Key::Use, EKeys::E }, { pr::Key::Second, EKeys::R }, { pr::Key::Third, EKeys::F }, { pr::Key::Click, EKeys::LeftMouseButton },
-	{ pr::Key::Up, EKeys::W }, { pr::Key::Up, EKeys::Up }, { pr::Key::Down, EKeys::S }, { pr::Key::Down, EKeys::Down },
-	{ pr::Key::Left, EKeys::A }, { pr::Key::Left, EKeys::Left }, { pr::Key::Right, EKeys::D }, { pr::Key::Right, EKeys::Right },
-	{ pr::Key::WheelUp, EKeys::MouseScrollUp }, { pr::Key::WheelDown, EKeys::MouseScrollDown },
-	{ pr::Key::Enter, EKeys::Enter }, { pr::Key::Erase, EKeys::BackSpace }, { pr::Key::Back, EKeys::RightMouseButton }, { pr::Key::Back, EKeys::Escape },
-	{ pr::Key::Num0, EKeys::Zero }, { pr::Key::Num1, EKeys::One }, { pr::Key::Num2, EKeys::Two }, { pr::Key::Num3, EKeys::Three }, { pr::Key::Num4, EKeys::Four },
-	{ pr::Key::Num5, EKeys::Five }, { pr::Key::Num6, EKeys::Six }, { pr::Key::Num7, EKeys::Seven }, { pr::Key::Num8, EKeys::Eight }, { pr::Key::Num9, EKeys::Nine },
-	{ pr::Key::Num0, EKeys::NumPadZero }, { pr::Key::Num1, EKeys::NumPadOne }, { pr::Key::Num2, EKeys::NumPadTwo }, { pr::Key::Num3, EKeys::NumPadThree }, { pr::Key::Num4, EKeys::NumPadFour },
-	{ pr::Key::Num5, EKeys::NumPadFive }, { pr::Key::Num6, EKeys::NumPadSix }, { pr::Key::Num7, EKeys::NumPadSeven }, { pr::Key::Num8, EKeys::NumPadEight }, { pr::Key::Num9, EKeys::NumPadNine } };
+/** Made on first use, because the engine's own key list has to exist before it. */
+static const TArray<TPair<pr::Key, FKey>>& PestChefKeys()
+{
+	static const TArray<TPair<pr::Key, FKey>> Keys = {
+		{ pr::Key::Use, EKeys::E }, { pr::Key::Second, EKeys::R }, { pr::Key::Third, EKeys::F }, { pr::Key::Click, EKeys::LeftMouseButton },
+		{ pr::Key::Up, EKeys::W }, { pr::Key::Up, EKeys::Up }, { pr::Key::Down, EKeys::S }, { pr::Key::Down, EKeys::Down },
+		{ pr::Key::Left, EKeys::A }, { pr::Key::Left, EKeys::Left }, { pr::Key::Right, EKeys::D }, { pr::Key::Right, EKeys::Right },
+		{ pr::Key::WheelUp, EKeys::MouseScrollUp }, { pr::Key::WheelDown, EKeys::MouseScrollDown },
+		{ pr::Key::Enter, EKeys::Enter }, { pr::Key::Erase, EKeys::BackSpace }, { pr::Key::Back, EKeys::RightMouseButton }, { pr::Key::Back, EKeys::Escape },
+		{ pr::Key::Num0, EKeys::Zero }, { pr::Key::Num1, EKeys::One }, { pr::Key::Num2, EKeys::Two }, { pr::Key::Num3, EKeys::Three }, { pr::Key::Num4, EKeys::Four },
+		{ pr::Key::Num5, EKeys::Five }, { pr::Key::Num6, EKeys::Six }, { pr::Key::Num7, EKeys::Seven }, { pr::Key::Num8, EKeys::Eight }, { pr::Key::Num9, EKeys::Nine },
+		{ pr::Key::Num0, EKeys::NumPadZero }, { pr::Key::Num1, EKeys::NumPadOne }, { pr::Key::Num2, EKeys::NumPadTwo }, { pr::Key::Num3, EKeys::NumPadThree }, { pr::Key::Num4, EKeys::NumPadFour },
+		{ pr::Key::Num5, EKeys::NumPadFive }, { pr::Key::Num6, EKeys::NumPadSix }, { pr::Key::Num7, EKeys::NumPadSeven }, { pr::Key::Num8, EKeys::NumPadEight }, { pr::Key::Num9, EKeys::NumPadNine } 
+	};
+	return Keys;
+}
 
 /** Finds the pans, guests and plates on this player's screen, in the 1920 x 1080 space the layout uses. */
 class FPestEyes : public pr::Eyes
@@ -251,7 +257,7 @@ pr::Focus UPestChefComponent::FindFocus(const APlayerController& Player, const A
 pr::ChefInput UPestChefComponent::ReadKeys(const APlayerController& Player) const
 {
 	pr::ChefInput Input;
-	for (const TPair<pr::Key, FKey>& Entry : PestChefKeys) { if (Player.WasInputKeyJustPressed(Entry.Value)) { Input.pressed.push_back(Entry.Key); } }
+	for (const TPair<pr::Key, FKey>& Entry : PestChefKeys()) { if (Player.WasInputKeyJustPressed(Entry.Value)) { Input.pressed.push_back(Entry.Key); } }
 	Input.bUseHeld = Player.IsInputKeyDown(EKeys::E);
 	Input.bClickHeld = Player.IsInputKeyDown(EKeys::LeftMouseButton);
 	Player.GetInputMouseDelta(Input.mouseX, Input.mouseY);

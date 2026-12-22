@@ -55,6 +55,7 @@ void APestGuest::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) cons
 	DOREPLIFETIME_CONDITION(APestGuest, bGolden, COND_InitialOnly);
 	DOREPLIFETIME(APestGuest, Mood);
 	DOREPLIFETIME(APestGuest, bSeated);
+	DOREPLIFETIME(APestGuest, bGhost);
 }
 
 void APestGuest::Setup(int32 InParty, int32 InSeat, UPestPlayerLook* InLook, uint8 InTint, bool bInGolden)
@@ -73,7 +74,7 @@ void APestGuest::BeginPlay()
 {
 	Super::BeginPlay();
 	OnRep_Look();
-	OnRep_Seated();
+	OnRep_Ghost();
 }
 
 void APestGuest::OnRep_Look()
@@ -112,7 +113,9 @@ void APestGuest::SetMood(EPestGuestMood NewMood) { Mood = NewMood; }
 
 void APestGuest::Walk(TArray<FVector> Points, float WaitSeconds)
 {
-	StandUp();
+	// A chair and its table stand closer than two people could pass, so the first steps ignore them.
+	SetGhost(bSeated);
+	bSeated = false;
 	Route = MoveTemp(Points);
 	Leg.Reset();
 	Wait = WaitSeconds;
@@ -138,7 +141,7 @@ void APestGuest::Tick(float Seconds)
 	if (!HasAuthority()) { return; }
 	if (Wait > 0.f) { Wait -= Seconds; return; }
 	if (!Route.IsEmpty()) { Follow(Seconds); }
-	else if (bWantsChair) { SitDown(); }
+	else if (bWantsChair) { SitDown(Seconds); }
 	else if (bWantsFacing && !bSeated)
 	{
 		const FRotator Now = FMath::RInterpConstantTo(GetActorRotation(), FRotator(0.f, Facing.Yaw, 0.f), Seconds, 240.f);
@@ -171,7 +174,7 @@ void APestGuest::Follow(float Seconds)
 	const FVector Way = FVector(Goal.X - Here.X, Goal.Y - Here.Y, 0.0);
 	const float Speed = GetCharacterMovement()->MaxWalkSpeed;
 
-	if (bGliding)
+	if (bGhost)
 	{
 		// Something stood in the way for too long. Walk through it rather than let a table wait forever.
 		const FVector Target = Goal + FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
@@ -184,12 +187,7 @@ void APestGuest::Follow(float Seconds)
 	const bool bLastPoint = Leg.Num() == 1 && Route.Num() == 1;
 	if (Way.SizeSquared() < FMath::Square(bLastPoint ? 18.f : 45.f))
 	{
-		if (bGliding)
-		{
-			bGliding = false;
-			SetActorEnableCollision(true);
-			GetCharacterMovement()->SetMovementMode(MOVE_Walking);
-		}
+		SetGhost(false);
 		Leg.RemoveAt(0);
 		Stuck = 0.f;
 		LastSpot = Here;
@@ -199,37 +197,33 @@ void APestGuest::Follow(float Seconds)
 
 	if (FVector::DistSquared2D(Here, LastSpot) > FMath::Square(25.f)) { LastSpot = Here; Stuck = 0.f; }
 	else { Stuck += Seconds; }
-	if (Stuck > 1.2f && !bGliding)
-	{
-		bGliding = true;
-		SetActorEnableCollision(false);
-		GetCharacterMovement()->SetMovementMode(MOVE_None);
-	}
+	if (Stuck > 1.2f) { SetGhost(true); }
 }
 
-void APestGuest::SitDown()
+/** Slides from beside the chair onto it while the clip sits down. */
+void APestGuest::SitDown(float Seconds)
 {
-	bWantsChair = false;
 	bSeated = true;
-	OnRep_Seated();
-	SetActorLocationAndRotation(Seating.GetLocation() + FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), FRotator(0.f, Seating.Rotator().Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+	SetGhost(true);
+	GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	const FVector Goal = Seating.GetLocation() + FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+	const FRotator Turn(0.f, Seating.Rotator().Yaw, 0.f);
+	const FVector Now = FMath::VInterpConstantTo(GetActorLocation(), Goal, Seconds, 130.f);
+	const FRotator Face = FMath::RInterpConstantTo(GetActorRotation(), Turn, Seconds, 360.f);
+	SetActorLocationAndRotation(Now, Face);
+	bWantsChair = FVector::DistSquared(Now, Goal) > 1.0 || FMath::Abs(FRotator::NormalizeAxis(Face.Yaw - Turn.Yaw)) > 1.0;
 }
 
-void APestGuest::StandUp()
+void APestGuest::SetGhost(bool bOn)
 {
-	if (bGliding) { bGliding = false; SetActorEnableCollision(true); GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
-	if (!bSeated) { return; }
-	bSeated = false;
-	OnRep_Seated();
-}
-
-/** The chair and the table stand closer than a capsule allows. */
-void APestGuest::OnRep_Seated()
-{
-	SetActorEnableCollision(!bSeated);
+	if (bGhost == bOn) { return; }
+	bGhost = bOn;
 	GetCharacterMovement()->StopMovementImmediately();
-	GetCharacterMovement()->SetMovementMode(bSeated ? MOVE_None : MOVE_Walking);
+	GetCharacterMovement()->SetMovementMode(bOn ? MOVE_None : MOVE_Walking);
+	OnRep_Ghost();
 }
+
+void APestGuest::OnRep_Ghost() { SetActorEnableCollision(!bGhost); }
 
 // ---------------------------------------------------------------- animation
 

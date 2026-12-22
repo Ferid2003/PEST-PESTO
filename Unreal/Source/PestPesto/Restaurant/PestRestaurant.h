@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/NetSerialization.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/SaveGame.h"
 #include "Restaurant/PestSpot.h"
@@ -16,6 +17,7 @@ class APestGuest;
 class APlayerController;
 class APlayerState;
 class UMaterialInterface;
+class UPestPlayerBodyComponent;
 class UPestPlayerLook;
 class USoundBase;
 class UStaticMesh;
@@ -73,6 +75,8 @@ public:
 	/** Models by dish, drink or step id, or by a general name: Plate, Bowl, PastaBowl, Board, SidePlate, Glass, TallGlass, Cup, WineGlass,
 	 *  Pot, Pan, Tray, DirtyPlate, Spill. Dishes with their own model in the data file don't need an entry. */
 	UPROPERTY(EditAnywhere, Category = "Restaurant") TMap<FName, TObjectPtr<UStaticMesh>> Models;
+	/** What a cook holds: Tool_Chop, Tool_Stir, Tool_Flip, Tool_Mop, Tool_Write in Models. How each one sits in the hand. */
+	UPROPERTY(EditAnywhere, Category = "Restaurant") TMap<FName, FTransform> ToolGrips;
 	/** Sounds by event, such as Dining.Paid or Restaurant.PanReady. */
 	UPROPERTY(EditAnywhere, Category = "Restaurant") TMap<FName, TObjectPtr<USoundBase>> Sounds;
 	/** Shown on a burning pan. */
@@ -178,6 +182,7 @@ private:
 	UStaticMesh* ModelOf(int32 Item) const;
 	UStaticMesh* ModelNamed(FName Name) const;
 	void DressRoom();
+	void ShowTools();
 	void PutProps(const TMap<uint32, FProp>& Wanted);
 
 	UPROPERTY(ReplicatedUsing = OnRep_Kitchen) FPestBytes KitchenBytes;
@@ -196,6 +201,8 @@ private:
 	TUniquePtr<FBridge> Bridge;
 	TUniquePtr<pr::Sim> Sim;
 	bool bLoaded = false;
+	/** The tool each body holds on this machine. */
+	TMap<TWeakObjectPtr<UPestPlayerBodyComponent>, FName> Tools;
 
 	TMap<EPestSpot, TArray<APestSpot*>> Spots;
 	TArray<APestSpot*> Every, Stations;
@@ -203,7 +210,7 @@ private:
 	// Server
 	TMap<int32, FGroup> Groups;
 	TSet<int32> Gifts;
-	TArray<std::string> SentQuiet, SentCarry;
+	std::vector<std::string> SentQuiet, SentCarry;
 	TWeakObjectPtr<AActor> Sky;
 	FDelegateHandle ActionHandle;
 	float PublishWait = 0.f, SinceFull = 0.f, SlowWait = 0.f, PropWait = 0.f;

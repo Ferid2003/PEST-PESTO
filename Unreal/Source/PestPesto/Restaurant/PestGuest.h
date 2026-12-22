@@ -50,10 +50,11 @@ protected:
 
 private:
 	UFUNCTION() void OnRep_Look();
-	UFUNCTION() void OnRep_Seated();
+	UFUNCTION() void OnRep_Ghost();
+	/** Nothing stops a ghost. Used to get on and off a chair, and to pass whatever blocks the way. */
+	void SetGhost(bool bOn);
 	void Follow(float Seconds);
-	void SitDown();
-	void StandUp();
+	void SitDown(float Seconds);
 	/** Adds the corners of the navigation path, when the level has one. */
 	void PlanLeg();
 
@@ -61,7 +62,8 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Look) uint8 Tint = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Look) bool bGolden = false;
 	UPROPERTY(Replicated) EPestGuestMood Mood = EPestGuestMood::Calm;
-	UPROPERTY(ReplicatedUsing = OnRep_Seated) bool bSeated = false;
+	UPROPERTY(Replicated) bool bSeated = false;
+	UPROPERTY(ReplicatedUsing = OnRep_Ghost) bool bGhost = false;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> HeadMesh;
 
@@ -72,7 +74,7 @@ private:
 	FRotator Facing = FRotator::ZeroRotator;
 	FVector LastSpot = FVector::ZeroVector;
 	float Wait = 0.f, Stuck = 0.f;
-	bool bWantsChair = false, bWantsFacing = false, bPlanned = false, bGliding = false;
+	bool bWantsChair = false, bWantsFacing = false, bPlanned = false;
 };
 
 /** Idle, walk, sit, eat and wave, faded into each other. Uses the players' clips. */

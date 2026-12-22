@@ -168,7 +168,7 @@ void APestRestaurant::StartRules()
 		Sim->AddTable(FMath::Max(1, Spot->Places.Num()), Spot->bFromStart);
 		if (Spot->bFromStart) { ++BaseTables; }
 	}
-	SentQuiet.SetNum(static_cast<int32>(pr::Section::Count));
+	SentQuiet.resize(static_cast<size_t>(pr::Section::Count));
 	Load();
 	if (FPestEffectActionEvent* Actions = UPestEffects::OnAction(this)) { ActionHandle = Actions->AddUObject(this, &APestRestaurant::OnEffectAction); }
 	if (Stations.IsEmpty() || BaseTables == 0) { UE_LOG(LogPest, Warning, TEXT("Restaurant: the level has %d stations and %d tables. Run setup_restaurant.py."), Stations.Num(), BaseTables); }
@@ -277,7 +277,7 @@ void APestRestaurant::Tick(float Seconds)
 		Publish(Seconds);
 	}
 	PropWait -= Seconds;
-	if (PropWait <= 0.f && GetNetMode() != NM_DedicatedServer) { PropWait = .1f; DressRoom(); }
+	if (PropWait <= 0.f && GetNetMode() != NM_DedicatedServer) { PropWait = .1f; DressRoom(); ShowTools(); }
 }
 
 void APestRestaurant::UpdateCrew()
@@ -773,7 +773,7 @@ bool APestRestaurant::Deposit(const UObject* World, FName ItemId, int32 Grade, i
 /** Plates in the hands of a player show on their body. */
 void APestRestaurant::ShowCarry()
 {
-	SentCarry.SetNum(Crew.Num());
+	SentCarry.resize(static_cast<size_t>(Crew.Num()));
 	for (int32 Player = 0; Player < Crew.Num(); ++Player)
 	{
 		UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(PawnOf(Player));
@@ -858,6 +858,32 @@ void APestRestaurant::DressRoom()
 		It.RemoveCurrent();
 	}
 	PutProps(Wanted);
+}
+
+/** Knife, spoon and mop. Every machine puts them in the hands it sees. */
+void APestRestaurant::ShowTools()
+{
+	for (int32 Player = 0; Player < Crew.Num(); ++Player)
+	{
+		UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(PawnOf(Player));
+		if (!Body) { continue; }
+		const FName Work = Body->GetWorkAction();
+		const FName Tool = Work.IsNone() ? NAME_None : FName(*(FString(TEXT("Tool_")) + Work.ToString()));
+		UStaticMesh* Mesh = Tool.IsNone() ? nullptr : ModelNamed(Tool);
+		FName& Held = Tools.FindOrAdd(Body);
+		// Tools of the farm belong to the farm: only touch the hand to show or put away a kitchen tool.
+		if (Mesh && Held != Tool)
+		{
+			Held = Tool;
+			const FTransform* Grip = ToolGrips.Find(Tool);
+			Body->SetHandProp(Mesh, false, Grip ? *Grip : FTransform());
+		}
+		else if (!Mesh && !Held.IsNone())
+		{
+			Held = NAME_None;
+			Body->SetHandProp(nullptr);
+		}
+	}
 }
 
 void APestRestaurant::PutProps(const TMap<uint32, FProp>& Wanted)
