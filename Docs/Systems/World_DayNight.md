@@ -22,7 +22,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 | 20:00 to 21:00 | Closed | No new customers. |
 | 21:00 | Night | Clock stops. The Arena Gate glows; E travels the team to the arena. With no arena map set, the team rests to the next morning. |
 
-- `BP_DayNight`: replicated `Clock`, `Day`, `Phase`; opens and closes `BP_Restaurant`, moves the sun, announces phases. `StartNewDay()`, `SkipToClosing()`. One game hour = `HourSeconds` (30 s).
+- `BP_DayNight`: replicated `Clock`, `Day`, `Phase`; moves the sun, announces phases. `StartNewDay()`, `SkipToClosing()`. One game hour = `HourSeconds` (30 s). In maps with an `APestRestaurant`, the restaurant holds the clock during prep and sets it during service ([Kitchen_Restaurant](Kitchen_Restaurant.md)).
 - `BP_ArenaGate` (west of the pens): `ArenaMap` string, uses `ServerTravel`. E during the day closes early; during the closed hour it skips to night. Saves before travel.
 - `BP_ValleyGate` (ruined chapel in `L_Valley`): child of `BP_ArenaGate` that leads to the Bastion. Without a `BP_DayNight` in the map it is always open. The team returns to the map it left. Details in [Combat](Combat.md).
 - `BP_RewardChest` (Night Chest) sits next to the gate.
@@ -33,7 +33,7 @@ Set `HourSeconds` low, Play, watch the phase change, use the gate at night and c
 ## Known limits
 - Travel reloads the map; the farm state survives only through the save system.
 - Design wants one streamed World Partition day world (`L_Valley`); today FarmValley is a regular map.
-- The prep-phase clock freeze from the design is not built.
+- The prep-phase clock freeze comes with the new restaurant, which has not been played in the engine yet.
 
 ## Changes
 - 2026-12-22: portal in `L_Valley` to the Bastion.

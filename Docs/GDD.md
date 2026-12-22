@@ -8,7 +8,7 @@ This file is the overview and the index. Each system has its own page in [`GDD/`
 |---|---|
 | [01 World and co-op](GDD/01_World_and_Coop.md) | Maps, day/night cycle, co-op rules, save data |
 | [02 Farm and animals](GDD/02_Farm_and_Animals.md) | Plots, crops, animals, ingredient items |
-| [03 Kitchen and restaurant](GDD/03_Kitchen_and_Restaurant.md) | Starter menu, recipes, stations, customer flow |
+| [03 Kitchen and restaurant](GDD/03_Kitchen_and_Restaurant.md) | The day in the trattoria: menu, cooking by hand, guests, stars and money |
 | [04 Economy, upgrades and power-ups](GDD/04_Economy_Upgrades_Powerups.md) | Team bank, tycoon upgrade tracks, power-up shop |
 | [05 Combat](GDD/05_Combat.md) | Gun feel, 4 starter guns, 4 enemies, wave structure |
 | [06 Legendaries and achievements](GDD/06_Legendaries_and_Achievements.md) | Legendary crops, animals, dishes, skins; achievements |

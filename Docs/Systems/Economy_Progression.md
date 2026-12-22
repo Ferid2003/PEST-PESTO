@@ -23,7 +23,7 @@ The build still follows the earlier GDD model (5 rarities, one coin bank). The t
 ## Data
 - `DA_GameData`: the catalog. `Items` (index = item id), `Recipes`, `ShopItems`, `Categories`, `StartingCoins`.
 - `PDA_Item`: name, description, `Category`, icon, mesh, stack size, shop price; power-ups add `EffectId`, `Magnitude`, `Duration`.
-- `PDA_Recipe`: dish item id, ingredient ids (repeat for 2), cook time, serve price.
+- `PDA_Recipe`: dish item id, ingredient ids (repeat for 2), cook time, serve price. Only the old kitchen Blueprints read it; the new restaurant uses `Content/Data/restaurant_data.json`.
 - `PDA_UpgradeTrack`: `MaxLevel`, `Costs[]`, `StatPerLevel[]`. Tracks: Soil, Oven, Stove, PrepCounter, Field, Animals, Dining, plus pen tracks.
 - `DA_Progression`: rarity names, colours, weights 50/28/14/6/2.
 - **All prices and numbers are placeholders** for a balancing pass.

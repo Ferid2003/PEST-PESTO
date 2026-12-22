@@ -7,7 +7,7 @@ One file per game system. Each describes the game **as it runs now** in the Unre
 | Player, input, inventory, HUD | [Player_Inventory.md](Player_Inventory.md) | Prototype |
 | Farm, crops, fields, valley map | [Farm.md](Farm.md) | Prototype |
 | Animals and pens | [Animals.md](Animals.md) | Prototype |
-| Kitchen, restaurant, customers | [Kitchen_Restaurant.md](Kitchen_Restaurant.md) | Prototype |
+| Kitchen, restaurant, guests | [Kitchen_Restaurant.md](Kitchen_Restaurant.md) | Written, not played yet |
 | Economy, upgrades, power-ups, progression, saving | [Economy_Progression.md](Economy_Progression.md) | Prototype |
 | World, maps, day and night | [World_DayNight.md](World_DayNight.md) | Prototype |
 | Night combat arena | [Combat.md](Combat.md) | Prototype |
