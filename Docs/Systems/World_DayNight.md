@@ -6,8 +6,10 @@
 | Map | Path | Use |
 | --- | --- | --- |
 | FarmValley | `/Game/Farm/Maps/FarmValley` | Main day map today (farm, trattoria, pens, gate) |
+| L_Valley | `/Game/Valley/Maps/L_Valley` | New valley with terrain and planting. On the owner's PC only, because it uses licensed assets. Holds the portal to the Bastion |
 | FarmTest | `/Game/Farm/Maps/FarmTest` | Crop test bed |
 | L_Arena_Cellar | `/Game/Combat/Maps/L_Arena_Cellar` | Night arena, see [Combat](Combat.md) |
+| L_Arena_Bastion | `/Game/Combat/Maps/L_Arena_Bastion` | Second night arena, see [Combat](Combat.md) |
 | LookDev (legacy) | `Content/Shots/...` | Old camera studies built by `Content/Python/pp_editor.py`; not part of the game |
 
 Play setting: 2 players, listen server (Play > Number of Players, up to 4).
@@ -22,6 +24,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 
 - `BP_DayNight`: replicated `Clock`, `Day`, `Phase`; opens and closes `BP_Restaurant`, moves the sun, announces phases. `StartNewDay()`, `SkipToClosing()`. One game hour = `HourSeconds` (30 s).
 - `BP_ArenaGate` (west of the pens): `ArenaMap` string, uses `ServerTravel`. E during the day closes early; during the closed hour it skips to night. Saves before travel.
+- `BP_ValleyGate` (ruined chapel in `L_Valley`): child of `BP_ArenaGate` that leads to the Bastion. Without a `BP_DayNight` in the map it is always open. The team returns to the map it left. Details in [Combat](Combat.md).
 - `BP_RewardChest` (Night Chest) sits next to the gate.
 
 ## How to test
@@ -33,4 +36,5 @@ Set `HourSeconds` low, Play, watch the phase change, use the gate at night and c
 - The prep-phase clock freeze from the design is not built.
 
 ## Changes
+- 2026-12-22: portal in `L_Valley` to the Bastion.
 - 2026-12-18: day loop and Arena Gate. Arena travel fixed in PR 14.

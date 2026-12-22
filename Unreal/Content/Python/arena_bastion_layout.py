@@ -83,7 +83,7 @@ def torch(x, y, z, yaw):
     place("Brazier", x, y, z, yaw)
     a = math.radians(yaw)
     light(f"Torch{sum(l['name'].startswith('Torch') for l in lights) + 1}",
-          x + 0.75 * math.sin(a), y - 0.75 * math.cos(a), z + 0.95, "torch", 3200, 13)
+          x + 0.75 * math.sin(a), y - 0.75 * math.cos(a), z + 0.95, "torch", 1700, 14)
 
 
 GRID = [-20 + 4 * i for i in range(11)]        # centres of the 4 m wall modules
@@ -95,7 +95,7 @@ WALLS = ("WallA", "WallB", "WallA", "WallC", "WallB", "WallA", "WallC", "WallB",
 def tiles(xs, ys, z=0.0):
     for x in xs:
         for y in ys:
-            place(_rng.choice(("FloorA", "FloorA", "FloorB")), x, y, z, _rng.choice((0, 90, 180, 270)))
+            place(_rng.choice(("FloorA", "FloorA", "FloorB", "FloorC")), x, y, z, _rng.choice((0, 90, 180, 270)))
 
 
 # --- Ground -----------------------------------------------------------------
@@ -118,15 +118,26 @@ wall("Wall_North", "x", HALF, -24, 24, WALL_H)
 wall("Wall_South", "x", -HALF, -24, 24, WALL_H, [(-4, 4, 6.0)])
 wall("Wall_West", "y", -HALF, -HALF, HALF, WALL_H, side_doors)
 wall("Wall_East", "y", HALF, -HALF, HALF, WALL_H, side_doors)
+RUINS = {("N", -16), ("S", 16), ("W", -12)}    # collapsed bays that open the view; still closed by hidden walls
+
+
+def court_wall(side, mesh, c, x, y, yaw):
+    """One 4 m wall module with its merlon. Every third merlon or so is broken."""
+    ruin = (side, c) in RUINS
+    place("WallRuin" if ruin else mesh, x, y, yaw=yaw)
+    if not ruin:
+        out = math.radians(yaw)
+        place(_rng.choice(("Merlon", "Merlon", "MerlonBroken")), x - 0.3 * math.sin(out), y + 0.3 * math.cos(out), WALL_H, yaw)
+
+
 for i, c in enumerate(GRID):
-    place(WALLS[i], c, HALF)
+    court_wall("N", WALLS[i], c, c, HALF, 0)
     if abs(c) > 6:
-        place(WALLS[-i], c, -HALF, yaw=180)
-    for s in (-1, 1):
-        place("DoorWall" if c in DOORS else WALLS[(i + 3) % 11], s * HALF, c, yaw=-90 * s)
-        place("Merlon", s * (HALF + 0.3), c, WALL_H, -90 * s)
-    place("Merlon", c, HALF + 0.3, WALL_H)
-    place("Merlon", c, -HALF - 0.3, WALL_H, 180)
+        court_wall("S", WALLS[-i], c, c, -HALF, 180)
+    else:
+        place("Merlon", c, -HALF - 0.3, WALL_H, 180)
+    for side, s in (("W", -1), ("E", 1)):
+        court_wall(side, "DoorWall" if c in DOORS else WALLS[(i + 3) % 11], c, s * HALF, c, -90 * s)
 place("GateWall", 0, -HALF, yaw=180)
 place("GateWall", 0, -HALF - WALL_T)
 
@@ -147,7 +158,6 @@ for side, s in (("West", -1), ("East", 1)):
     box(f"{side}Hall_North", s * 24, s * 36, 18, 20, 0, LOW_H)
     block(f"{side}Hall_Tomb", s * 30, 6, 2.4, 5, 0, 1.2)
     place("Tomb", s * 30, 6)
-    light(f"{side}Hall_Glow", s * 30, 6, 2.6, "blight", 2600, 14)
     for y in SIDE_GRID:
         place("WallLow", s * 36, y, yaw=-90 * s)
         place("DoorWall" if y in DOORS else "WallA", s * 24, y, yaw=90 * s)
@@ -158,8 +168,10 @@ for side, s in (("West", -1), ("East", 1)):
         place("Corner", s * 23.8, y)
         place("CornerLow", s * 36.2, y)
     place("BlightCluster", s * 35, -5, yaw=40)
+    light(f"{side}Hall_GrowthS", s * 34.3, -4.3, 0.9, "blight", 700, 5.5)
     place("RubblePile", s * 34.8, 16.8, yaw=70)
     place("BlightCluster", s * 25, 17.2, yaw=200)
+    light(f"{side}Hall_GrowthN", s * 25.7, 16.5, 0.9, "blight", 700, 5.5)
     torch(s * 36, 2, 2.7, -90 * s)
     torch(s * 36, 10, 2.7, -90 * s)
 
@@ -222,7 +234,13 @@ for s in (-1, 1):
     block(f"Pedestal_{'W' if s < 0 else 'E'}", s * 5, 17, 2, 2, 0, WALK_Z)
     place("Pedestal", s * 5, 17)
     place("BlightCluster", s * 5, 17, WALK_Z, 90 * s)
-    light(f"Pedestal_{'W' if s < 0 else 'E'}_Glow", s * 5, 16.4, WALK_Z + 1.6, "blight", 1500, 9)
+    light(f"Pedestal_{'W' if s < 0 else 'E'}_Glow", s * 5, 16.4, WALK_Z + 1.6, "blight", 800, 5.5)
+
+# A sealed door instead of a blank wall at the top.
+place("SealedDoor", 0, HALF, WALK_Z)
+light("SealedDoor_Glow", 0, HALF - 1.3, WALK_Z + 2.4, "rune", 900, 7)
+for s in (-1, 1):
+    block(f"SealedDoor_{'W' if s < 0 else 'E'}", s * 2.5, HALF - 0.2, 0.9, 0.4, WALK_Z, WALK_Z + 3)
 
 # Stepped side walls. The piece grows to its left, so x is the east face of each.
 for name, x, y0 in (("GrandW", -4, 8), ("GrandE", 4.5, 8), ("RampW", -INNER + 0.5, -16), ("RampE", INNER, -16)):
@@ -239,8 +257,8 @@ place("FloorSeal", *ALTAR)
 for s in (-1, 1):
     ramp(f"AltarRamp_{'W' if s < 0 else 'E'}", (s * 8, ALTAR[1], 0), (s * 4, ALTAR[1], 1.2), 4, fill=False)
     place("StairsAltar", s * 8, ALTAR[1], yaw=90 * s)
-light("Altar_Glow", ALTAR[0], ALTAR[1] - 2.6, 3.2, "blight", 5000, 18)
-light("Altar_GlowBack", ALTAR[0], ALTAR[1] + 2.6, 3.2, "blight", 4000, 16)
+light("Altar_Glow", ALTAR[0], ALTAR[1] - 2.6, 3.2, "blight", 1200, 6)
+light("Altar_GlowBack", ALTAR[0], ALTAR[1] + 2.6, 3.2, "blight", 1200, 6)
 
 # --- Cover: tall pillars break sightlines, low walls stop spit -----------------
 for s in (-1, 1):
@@ -248,6 +266,7 @@ for s in (-1, 1):
     for end, y in (("N", 9), ("S", -14)):
         block(f"Pillar_{tag}{end}", s * 11, y, 1.8, 1.8, 0, 6)
         place("Pillar", s * 11, y, yaw=90 * (s + 1) + y * 10)
+    torch(s * 10.1, 9, 2.5, -90 * s)           # a warm pair at the foot of the grand stair
     block(f"LowWall_{tag}Mid", s * 13, -3, 0.8, 4, 0, 1.1)
     place("LowWall4", s * 13, -3, yaw=90)
     block(f"LowWall_{tag}Gate", s * 6.5, -17, 4, 0.8, 0, 1.1)
@@ -257,11 +276,13 @@ for s in (-1, 1):
 
     # Debris and growths against the walls, clear of the running lanes.
     place("RubblePile", s * 20.4, -20.4, yaw=30 * s)
-    place("RubblePile", s * 9.5, -21, yaw=110, scale=0.7)
+    block(f"Statue_{tag}", s * 9.7, -20.6, 2.6, 2.6, 0, 7)
+    place("Statue", s * 9.7, -20.6, yaw=180)
+    place("RubblePile", s * 12.6, -21.2, yaw=110, scale=0.7)
     place("BlightCluster", s * 21, -18.6, yaw=75 * s)
     place("BlightCluster", s * 16.8, -21.2, yaw=10)
     place("BlightCluster", s * 21.2, 21.2, yaw=130)
-    light(f"Growth_{tag}", s * 20, -19.5, 1.4, "blight", 900, 8)
+    light(f"Growth_{tag}", s * 20, -19.5, 1.4, "blight", 800, 6)
     torch(s * 5.4, -HALF, 2.9, 180)
     torch(s * 14, -HALF, 2.9, 180)
     torch(s * HALF, 2, 6.4, -90 * s)
@@ -275,8 +296,19 @@ for s in (-1, 1):
 for sx in (-1, 1):
     for sy in (-1, 1):
         place("Tower", sx * 27, sy * 27)
+    place("Statue", sx * 18.7, 28.5, 5, scale=2.6)       # colossi beside the keep
 place("Keep", 0, 27)
 light("Keep_Glow", 0, 25, 20, "rune", 6000, 22)
+
+# --- The land beyond: a fortress five times the size, and cliffs all round -------
+FAR = 60.0                                    # pieces further out than this never cast shadows
+place("Keep", -176, 68, -20, yaw=69, scale=5)
+for mesh, x, y, yaw, scale in (
+        ("CragRidge", 62, 195, 12, 1.0), ("CragSpire", -62, 215, 0, 1.1),
+        ("CragRidge", 200, 40, 96, 1.2), ("CragSpire", 150, -78, 40, 0.95),
+        ("CragRidge", -20, -205, 178, 1.2), ("CragSpire", 98, -165, 200, 0.9),
+        ("CragSpire", -150, -62, 120, 0.8), ("CragRidge", -290, -20, 95, 1.3)):
+    place(mesh, x, y, -10, yaw, scale)
 
 # --- Gameplay points: (x, y, floor z) -------------------------------------------
 player_starts = [(-3, -32, 0), (3, -32, 0), (-3, -28, 0), (3, -28, 0)]   # facing north

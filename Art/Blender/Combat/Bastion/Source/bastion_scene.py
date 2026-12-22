@@ -14,6 +14,8 @@ VIEWS = {   # camera position, target, field of view
     "rampart": ((-19.6, 20, 5.75), (9, -9, 1.5), 86),
     "arcade": ((-20, 15.5, 1.75), (-15, -12, 1.9), 84),
     "hall": ((26, 16.5, 1.75), (33.5, -4, 1.7), 84),
+    "west": ((17, 2, 5.7), (-22, 6, 9), 86),
+    "stair": ((-3, 2, 1.75), (1, 20, 7.5), 82),
     "aerial": ((34, -58, 44), (0, -1, 2), 52),
 }
 COLORS = dict(blight=(0.30, 1.0, 0.12), torch=(1.0, 0.42, 0.13), rune=(1.0, 0.10, 0.04))
@@ -46,10 +48,33 @@ def _world(scene):
     link(back.outputs[0], out.inputs[0])
 
 
+def _haze(materials, colour=(0.42, 0.13, 0.055), depth=150.0):
+    """Orange distance haze, a stand-in for Unreal's height fog."""
+    for mat in materials.values():
+        tree = mat.node_tree
+        new, link = tree.nodes.new, tree.links.new
+        end = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+        cam, fade, power, flip = new("ShaderNodeCameraData"), new("ShaderNodeMath"), new("ShaderNodeMath"), new("ShaderNodeMath")
+        fade.operation, fade.inputs[1].default_value = "DIVIDE", -depth
+        power.operation, power.inputs[0].default_value = "POWER", math.e
+        flip.operation, flip.inputs[0].default_value = "SUBTRACT", 1.0
+        glow, mix = new("ShaderNodeEmission"), new("ShaderNodeMixShader")
+        glow.inputs[0].default_value, glow.inputs[1].default_value = (*colour, 1), 1.5
+        link(cam.outputs["View Distance"], fade.inputs[0])
+        link(fade.outputs[0], power.inputs[1])
+        link(power.outputs[0], flip.inputs[1])
+        surface = end.inputs[0].links[0].from_socket
+        link(flip.outputs[0], mix.inputs[0])
+        link(surface, mix.inputs[1])
+        link(glow.outputs[0], mix.inputs[2])
+        link(mix.outputs[0], end.inputs[0])
+
+
 def render(path, view, size=(1600, 900), samples=40):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     materials, meshes = kit.make_materials(), {}
+    _haze(materials)
     for item in layout.kit:
         name = item["mesh"]
         if name not in meshes:
@@ -59,10 +84,11 @@ def render(path, view, size=(1600, 900), samples=40):
         obj = bpy.data.objects.new(name, meshes[name])
         obj.location, obj.scale = item["pos"], [item["scale"]] * 3
         obj.rotation_euler.z = math.radians(item["yaw"])
+        obj.visible_shadow = max(map(abs, item["pos"][:2])) < getattr(layout, "FAR", 1e9)
         scene.collection.objects.link(obj)
     for spec in layout.lights:
         lamp = bpy.data.lights.new(spec["name"], "POINT")
-        lamp.energy, lamp.color, lamp.shadow_soft_size = spec["intensity"] * 0.34, COLORS[spec["color"]], 0.25
+        lamp.energy, lamp.color, lamp.shadow_soft_size = spec["intensity"] * 0.5, COLORS[spec["color"]], 0.25
         obj = bpy.data.objects.new(spec["name"], lamp)
         obj.location = spec["pos"]
         scene.collection.objects.link(obj)

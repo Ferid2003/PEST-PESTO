@@ -25,6 +25,7 @@ import os
 import unreal
 
 import arena_bastion_layout as layout
+import bastion_look as look
 
 MAP = "/Game/Combat/Maps/L_Arena_Bastion"
 GAME_MODE = "/Game/Combat/Blueprints/BP_CombatGameMode"
@@ -32,10 +33,10 @@ KIT = "/Game/Combat/Art/Bastion/Kit"
 MATERIALS = "/Game/Combat/Art/Bastion/Materials"
 TAG = "BastionBuild"
 
-LIGHT_SCALE = 1.0   # one knob for all point lights
-LIGHT_COLORS = {"blight": (90, 255, 40), "torch": (255, 130, 45), "rune": (255, 40, 20)}
-SKY_LIGHT = 0.6
-MOON_INTENSITY = 1.5
+LIGHT_SCALE = 0.02   # one knob for all point lights
+LIGHT_COLORS = {"blight": (70, 255, 60), "torch": (255, 160, 92), "rune": (255, 40, 20)}
+SKY_LIGHT = 0.4
+MOON_INTENSITY = 9.0
 
 
 def _vec(x, y, z):
@@ -51,7 +52,7 @@ def _spawn(cls, name, location, rotation=None, tags=(), folder=""):
     return actor
 
 
-def import_kit(folder):
+def import_kit(folder, only=None):
     """Import or re-import the kit FBX files as Nanite meshes and assign the arena materials.
 
     Mesh slots are named M_BA_<Stone|Trim|Slate|Iron|Blight|Glow> and take MI_BA_<same>.
@@ -60,6 +61,8 @@ def import_kit(folder):
     subsystem = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     for path in sorted(glob.glob(os.path.join(folder, "SM_BA_*.fbx"))):
         name = os.path.splitext(os.path.basename(path))[0]
+        if only and name[6:] not in only:
+            continue
         options = unreal.FbxImportUI()
         options.import_mesh = True
         options.import_materials = options.import_textures = options.import_as_skeletal = False
@@ -134,6 +137,10 @@ def _build_kit():
         actor.set_actor_scale3d(unreal.Vector(*[item["scale"]] * 3))
         comp = actor.static_mesh_component
         comp.set_static_mesh(mesh)
+        if item["mesh"] == "SM_BA_VaultBay":
+            comp.set_material(0, unreal.load_asset(f"{look.ROOT}/MI_BA_Vault"))   # world mapping, the curved UVs stretch
+        if max(abs(v) for v in item["pos"][:2]) > layout.FAR:
+            comp.set_cast_shadow(False)
         comp.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
         comp.set_collision_profile_name("NoCollision")
         comp.set_editor_property("can_ever_affect_navigation", False)
@@ -148,14 +155,17 @@ def _build_lights():
         comp.set_attenuation_radius(spec["radius"] * 100)
         comp.set_cast_shadows(False)   # GPU budget: the moon is the only shadow caster
     moon = _spawn(unreal.DirectionalLight, "BloodMoon", _vec(0, 0, 40),
-                  unreal.Rotator(roll=0, pitch=-42, yaw=-60), folder="Lights").light_component
+                  unreal.Rotator(roll=0, pitch=-30, yaw=-60), folder="Lights").light_component
     moon.set_mobility(unreal.ComponentMobility.MOVABLE)
     moon.set_intensity(MOON_INTENSITY)
-    moon.set_light_color(unreal.LinearColor(1.0, 0.42, 0.30))
+    moon.set_light_color(unreal.LinearColor(0.50, 0.66, 1.0))
     sky = _spawn(unreal.SkyLight, "SkyLight", _vec(0, 0, 30), folder="Lights").light_component
     sky.set_mobility(unreal.ComponentMobility.MOVABLE)
     sky.set_intensity(SKY_LIGHT)
-    sky.set_light_color(unreal.LinearColor(0.55, 0.22, 0.20))
+    sky.set_light_color(unreal.LinearColor(0.62, 0.66, 1.0))
+    sky.set_editor_property("source_type", unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
+    sky.set_editor_property("cubemap", unreal.load_asset("/Engine/MapTemplates/Sky/DaylightAmbientCubemap"))
+    sky.set_editor_property("lower_hemisphere_is_black", False)
 
 
 def _build_gameplay():
@@ -180,8 +190,44 @@ def _build_gameplay():
     nav.set_actor_scale3d(unreal.Vector(wanted[0] / extent.x, wanted[1] / extent.y, wanted[2] / extent.z))
 
 
+def build_navigation():
+    """Walkable area for the largest enemy (1.2 m radius)."""
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        if isinstance(a, unreal.RecastNavMesh):
+            for key, value in dict(agent_radius=120.0, agent_height=200.0, agent_max_slope=44.0).items():
+                a.set_editor_property(key, value)
+        elif isinstance(a, unreal.NavMeshBoundsVolume):
+            unreal.NavigationSystemV1.get_navigation_system(world).on_navigation_bounds_updated(a)
+    unreal.SystemLibrary.execute_console_command(world, "BUILDPATHS")
+
+
+def _finish_later():
+    """The editor needs a few ticks before it accepts a path build, and a few more before the result can be saved."""
+    steps = [(4.0, build_navigation), (14.0, build_navigation), (22.0, _save_with_paths)]
+    clock = [0.0]
+
+    def tick(dt):
+        clock[0] += dt
+        if steps and clock[0] >= steps[0][0]:
+            steps.pop(0)[1]()
+        if not steps:
+            unreal.unregister_slate_post_tick_callback(handle)
+
+    handle = unreal.register_slate_post_tick_callback(tick)
+
+
+def _save_with_paths():
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    path = unreal.NavigationSystemV1.find_path_to_location_synchronously(world, _vec(-14, 20, layout.WALK_Z + 0.2), _vec(-30, 14, 0.2))
+    ok = bool(path) and path.is_valid() and not path.is_partial()
+    saved = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
+    unreal.log(f"Bastion: enemy paths {'ok' if ok else 'MISSING'}, saved {saved}")
+
+
 def build():
     importlib.reload(layout)
+    importlib.reload(look)
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     if levels.is_in_play_in_editor():
@@ -197,6 +243,7 @@ def build():
         _build_collision()
         _build_kit()
         _build_lights()
+        look.dress(_spawn, _vec, layout)
         _build_gameplay()
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     world.get_world_settings().set_editor_property(
@@ -205,4 +252,5 @@ def build():
         raise RuntimeError("The level was built but not saved")
     built = [a for a in actors.get_all_level_actors() if a.actor_has_tag(TAG)]
     unreal.log(f"Bastion: replaced {len(old)} actors with {len(built)}, saved {MAP}")
+    _finish_later()
     return len(built)
