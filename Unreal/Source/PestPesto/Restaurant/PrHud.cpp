@@ -224,7 +224,22 @@ namespace pr
 			P.Text(960.f, Y + 9.f, View.promptTitle, 27.f, Face::Title, Ink, Align::Center, Width - 32.f);
 			Y += 45.f;
 			if (!View.promptNote.empty()) { P.Text(960.f, Y - 2.f, View.promptNote, 19.f, Face::Body, InkSoft, Align::Center, Width - 32.f); Y += 26.f; }
+			if (View.hold >= 0.f)
+			{
+				P.Box(X + 24.f, 1000.f - 12.f, Width - 48.f, 6.f, 3.f, Hex(0x3A2418, .16f), None, 0.f);
+				P.Box(X + 24.f, 1000.f - 12.f, std::max(6.f, (Width - 48.f) * Limit(View.hold, 0.f, 1.f)), 6.f, 3.f, Terracotta, None, 0.f);
+			}
 			if (!View.keys.empty()) { KeyRow(P, 960.f, Y + 3.f, View.keys, Ink); }
+		}
+
+		static void DrawTags(Painter& P, const HudView& View)
+		{
+			for (const HudTag& Tag : View.tags)
+			{
+				const float Width = 22.f + 9.2f * static_cast<float>(Tag.text.size());
+				P.Box(Tag.x - Width * .5f, Tag.y - 13.f, Width, 26.f, 13.f, Tag.bStrong ? Lemon : Paper, Ink, 2.f);
+				P.Text(Tag.x, Tag.y - 11.f, Tag.text, 17.f, Face::Bold, Ink, Align::Center, Width - 10.f);
+			}
 		}
 
 		static void DrawGauges(Painter& P, const HudView& View)
@@ -298,6 +313,7 @@ namespace pr
 				}
 				const float R = 27.f;
 				P.Line({ { Bubble.x - 8.f, Bubble.y + R }, { Bubble.x, Bubble.y + R + 14.f }, { Bubble.x + 8.f, Bubble.y + R } }, Fade(Ink, A), 3.f);
+				if (Bubble.bWanted) { P.Arc(Bubble.x, Bubble.y, R + 13.f, 0.f, Pi * 2.f, Fade(Lemon, A), 7.f); }
 				P.Disc(Bubble.x, Bubble.y, R + 6.f, Fade(Bubble.bGolden ? Hex(0xFFE9A8) : Paper, A), Fade(Ink, A), 2.5f);
 				const bool bTimed = Bubble.kind == BubbleKind::Queue || Bubble.kind == BubbleKind::Order || Bubble.kind == BubbleKind::Wait || Bubble.kind == BubbleKind::Bill;
 				if (bTimed)
@@ -313,6 +329,11 @@ namespace pr
 				}
 				else if (Bubble.kind == BubbleKind::Eat) { Tick(P, Bubble.x - 10.f, Bubble.y - 10.f, 20.f, Fade(Main, A)); }
 				else { P.Text(Bubble.x, Bubble.y - 23.f, Sign, 38.f, Face::Bold, Fade(Bubble.kind == BubbleKind::Bill ? Ink : Main, A), Align::Center, 0.f); }
+				if (Bubble.table > 0)
+				{
+					P.Disc(Bubble.x + R + 3.f, Bubble.y - R + 3.f, 13.f, Fade(Bottle, A), Fade(Ink, A), 2.f);
+					P.Text(Bubble.x + R + 3.f, Bubble.y - R - 8.f, Num(Bubble.table), 18.f, Face::Bold, Fade(Paper, A), Align::Center, 0.f);
+				}
 				if (!Bubble.text.empty())
 				{
 					const float Width = 30.f + 9.6f * static_cast<float>(Bubble.text.size());
@@ -443,7 +464,7 @@ namespace pr
 				Row += 12.f;
 				P.Line({ { SideX, Row }, { SideX + 316.f, Row } }, Fade(InkSoft, .35f), 2.f);
 				Row += 14.f;
-				const Color Salted = Game.taste == "Just right" ? Sage : Red;
+				const Color Salted = Game.taste == "Just right" || Game.taste == "Tastes good" ? Sage : Red;
 				const float KX = SideX;
 				Key(P, KX, Row, "1", "Salt", Ink);
 				for (int Index = 0; Index < 4; ++Index) { P.Disc(SideX + 112.f + 16.f * static_cast<float>(Index), Row + 13.f, 5.f, Index < Game.plate.salt ? Ink : None, Ink, 2.f); }
@@ -495,7 +516,7 @@ namespace pr
 				P.Text(X + 30.f, At + 5.f, Entry.name, 23.f, Face::Bold, Words, Align::Left, 330.f);
 				P.Text(X + 30.f, At + 32.f, Entry.needs, 17.f, Face::Body, Entry.bReady ? InkSoft : Red, Align::Left, 390.f);
 				if (Entry.bWanted) { P.Box(X + W - 128.f, At + 6.f, 98.f, 23.f, 11.5f, Lemon, Ink, 1.5f); P.Text(X + W - 79.f, At + 7.f, "On a ticket", 15.f, Face::Bold, Ink, Align::Center, 0.f); }
-				P.Text(X + W - 30.f, At + 32.f, (Entry.tub > 0 ? "have " + Num(Entry.tub) + ", " : "") + "makes " + Num(Entry.batch), 17.f, Face::Body, InkSoft, Align::Right, 0.f);
+				P.Text(X + W - 30.f, At + 32.f, !Entry.side.empty() ? Entry.side : (Entry.tub > 0 ? "have " + Num(Entry.tub) + ", " : "") + "makes " + Num(Entry.batch), 17.f, Face::Body, InkSoft, Align::Right, 0.f);
 				At += Row;
 			}
 			if (Total > Shown) { P.Text(X + W - 26.f, Y + 24.f, Num(View.selected + 1) + " of " + Num(Total), 18.f, Face::Body, InkSoft, Align::Right, 0.f); }
@@ -690,6 +711,7 @@ namespace pr
 		if (!bFull)
 		{
 			DrawBubbles(P, View);
+			DrawTags(P, View);
 			DrawGauges(P, View);
 		}
 		DrawTickets(P, View);

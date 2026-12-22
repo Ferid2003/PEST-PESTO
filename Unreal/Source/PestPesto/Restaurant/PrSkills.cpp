@@ -23,13 +23,14 @@ namespace pr
 		bEasy = bEasyHands;
 	}
 
-	void SkillGame::StartOp(const Data& D, int Op, float WindowScale, bool bEasyHands)
+	void SkillGame::StartOp(const Data& D, int Op, float WindowScale, bool bEasyHands, float Pace)
 	{
 		const OpDef& Step = D.ops[Op];
+		const int Repeats = std::max(2, static_cast<int>(std::lround(static_cast<float>(Step.repeats) / std::max(.5f, Pace))));
 		if (Step.skill == Skill::Chop)
 		{
 			Begin(SkillKind::Rhythm, Step.name, "Cut when the blade meets the line", WindowScale, bEasyHands);
-			total = std::max(1, Step.repeats);
+			total = Repeats;
 			beat = 60.f / std::max(30.f, Step.pace);
 			// One free beat to find the rhythm.
 			phase = -beat;
@@ -37,13 +38,13 @@ namespace pr
 		else if (Step.skill == Skill::Grind)
 		{
 			Begin(SkillKind::Circle, Step.name, "Circle with a steady hand", WindowScale, bEasyHands);
-			wantedTurns = static_cast<float>(std::max(1, Step.repeats));
+			wantedTurns = static_cast<float>(Repeats);
 			wantedSpeed = std::max(.4f, Step.pace);
 		}
 		else
 		{
 			Begin(SkillKind::Press, Step.name, "Press as the ring closes", WindowScale, bEasyHands);
-			total = std::max(1, Step.repeats);
+			total = Repeats;
 			beat = .85f;
 			phase = -beat * .5f;
 		}
@@ -75,7 +76,7 @@ namespace pr
 		}
 	}
 
-	void SkillGame::StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands)
+	void SkillGame::StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint)
 	{
 		const DishDef& Def = D.dishes[Dish];
 		Begin(SkillKind::Plating, Def.name, "Place each part in the middle of the plate", WindowScale, bEasyHands);
@@ -84,6 +85,7 @@ namespace pr
 		total = static_cast<int>(parts.size());
 		wantedSalt = Def.salt;
 		plate = PlatingInput();
+		bExact = bHint;
 		plate.garnish = 0;
 		plate.bWiped = false;
 		Taste();
@@ -219,6 +221,7 @@ namespace pr
 	void SkillGame::Taste()
 	{
 		const int Off = plate.salt - wantedSalt;
+		if (!bExact) { taste = Off < 0 ? "Needs salt" : (Off <= 1 ? "Tastes good" : "Too salty"); return; }
 		taste = Off == 0 ? "Just right" : (Off < -1 ? "Bland" : (Off == -1 ? "Needs a pinch" : (Off == 1 ? "A little salty" : "Far too salty")));
 	}
 

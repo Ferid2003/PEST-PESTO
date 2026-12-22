@@ -56,9 +56,12 @@ namespace pr
 
 	enum class BubbleKind { None, Queue, Order, Wait, Eat, Bill, Angry, Talk };
 
-	struct HudBubble { float x = 0.f, y = 0.f, alpha = 1.f, patience = 1.f; BubbleKind kind = BubbleKind::None; std::string text; bool bGolden = false; int hearts = -1; };
+	struct HudBubble { float x = 0.f, y = 0.f, alpha = 1.f, patience = 1.f; BubbleKind kind = BubbleKind::None; std::string text; bool bGolden = false; int hearts = -1; /** Table number for a small tag, 0 for none. */ int table = 0; /** You are carrying something for them. */ bool bWanted = false; };
 
-	struct HudRecipe { std::string name, needs; int batch = 1; bool bReady = false; int tub = 0; bool bWanted = false; };
+	/** A small label in the room: what a plate is and where it goes. */
+	struct HudTag { float x = 0.f, y = 0.f; std::string text; bool bStrong = false; };
+
+	struct HudRecipe { std::string name, needs; /** Replaces "makes N" on the right. */ std::string side; int batch = 1; bool bReady = false; int tub = 0; bool bWanted = false; };
 
 	struct HudMenuRow { std::string name, italian, where; int price = 0, portions = 0, mastery = 1, unlockAt = 0; bool bOn = false, bSpecial = false, bLocked = false; };
 
@@ -75,10 +78,13 @@ namespace pr
 		std::vector<HudTicket> tickets;
 		std::vector<HudGauge> gauges;
 		std::vector<HudBubble> bubbles;
+		std::vector<HudTag> tags;
 		std::vector<std::string> hands;
 
 		std::string promptTitle, promptNote;
 		std::vector<std::pair<std::string, std::string>> keys;
+		/** 0 to 1 while a key is held for a longer action, below 0 otherwise. */
+		float hold = -1.f;
 		std::string toast;
 		float toastAge = 99.f;
 

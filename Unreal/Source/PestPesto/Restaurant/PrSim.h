@@ -85,6 +85,10 @@ namespace pr
 		std::vector<Need> usedRaw;
 		/** Ready but there is no free tub yet. */
 		bool bNoRoom = false;
+		/** New for every start, so a client can tell one job from the next. */
+		int serial = 0;
+		/** How fast time runs here right now, for clients that count along. */
+		float rate = 0.f;
 	};
 
 	struct StationInst
@@ -136,6 +140,10 @@ namespace pr
 		float patienceSum = 0.f, patienceSamples = 0.f;
 		int wrongBills = 0;
 		int bill = 0;
+		/** What each plate cost on the receipt. Adds up to the bill. */
+		std::vector<Need> receipt;
+		/** Patience lost per second right now. */
+		float drain = 0.f;
 		std::vector<int> servers;
 		std::string thought;
 	};
@@ -179,6 +187,10 @@ namespace pr
 		int AddStation(StationKind Kind, int BaseSlots = 1);
 		int AddTable(int Seats, bool bUnlocked = true);
 		void SetPlayers(int Count) { players = Count < 1 ? 1 : Count; }
+		/** The first Count tables are in use. A table with guests stays until they left. */
+		void SetTables(int Count);
+		/** A player left the game: their work goes back and their plates return to the pass. */
+		void DropPlayer(int Player);
 
 		// ---- Day
 		void Tick(float Seconds);
@@ -189,6 +201,7 @@ namespace pr
 		bool IsOpen() const { return bOpen; }
 		bool IsServiceOver() const;
 		float Clock() const { return clock; }
+		bool IsLastOrders() const { return bOpen && clock >= data.cfg.lastOrders; }
 
 		// ---- Pantry and menu
 		void Deposit(int Item, int Grade, int Count);
@@ -225,8 +238,11 @@ namespace pr
 		// ---- Carrying and service
 		bool PickUp(int PassIndex, int Player, std::string& Why);
 		bool PutBack(int Player);
+		/** Gives the first plate that fits to a teammate. */
+		bool HandOver(int From, int To, std::string& Why);
 		int CarryLimit(int Player) const;
 		std::vector<Plate>& Hands(int Player);
+		const std::vector<Plate>& HandsOf(int Player) const;
 		/** The party walked to its table or to the queue. */
 		void NotifyArrived(int PartyId);
 		void NotifyGone(int PartyId);
@@ -242,10 +258,14 @@ namespace pr
 		bool Pay(int PartyId, int Typed, int Player, std::string& Why);
 		bool ClearTable(int TableIndex, int Player);
 		bool Mop(int TableIndex, int Player);
+		/** Dining.GoodTable: guests here wait and tip a little better. */
+		bool SetGoodTable(int TableIndex, int Player);
 
 		// ---- Actions asked for by upgrades. They never raise events for the upgrades to answer.
 		void AddPatience(int PartyId, float Amount);
 		void CleanTable(int TableIndex);
+		/** Makes the newest plate or batch of an item better, one step per grade. */
+		bool RaiseGrade(int Item, int Steps);
 		int SpawnParty(int Type, int Size, bool bGolden, int Regular = -1);
 
 		// ---- Reading
@@ -256,6 +276,11 @@ namespace pr
 		float RoomScore() const;
 		float Rating() const;
 		float PerfectSeconds(int Player, int OpIndex) const;
+		float BurnSeconds(int Player, int OpIndex) const { return data.ops[OpIndex].burn * host.Mult("Kitchen.BurnTime", Player); }
+		/** Degrees the oven loses each second. */
+		float OvenCooling() const { return data.cfg.ovenCool * host.Mult("Kitchen.HeatLoss", -1); }
+		int DishLimit() const;
+		int DrinkLimit() const;
 		int Price(int Item) const;
 
 		std::string Save() const;
@@ -272,6 +297,7 @@ namespace pr
 		int cleanPlates = 0, dirtyPlates = 0;
 		int day = 1, dayEvent = 0, nextEvent = 0;
 		int streak = 0;
+		int goodTable = -1;
 		Report today, lastReport;
 		std::vector<int> hearts, masteryXp;
 
@@ -287,7 +313,7 @@ namespace pr
 		bool bCriticDue = false;
 		bool bStreakSaved = false;
 		int players = 1;
-		int nextParty = 1, nextTicket = 1;
+		int nextParty = 1, nextTicket = 1, nextSerial = 1;
 		std::vector<float> recentStars;
 		/** Plates lying on each dirty table. They reach the sink when someone clears it. */
 		std::vector<int> pendingPlates;
@@ -304,10 +330,13 @@ namespace pr
 		/** Counts pans that are still cooking, so nobody starts one that could never leave the stove. */
 		bool ShelfHasRoom(int Item) const;
 		void PutShelf(int Item, int Count, float Quality);
+		void GiveBack(Slot& Work);
 		int MiseSlots() const;
 		int SlotCount(const StationInst& Station) const;
 		Slot* WorkSlot(int Station, int Player);
 		Slot* FreeSlot(int Station);
+		/** Rolls Kitchen.IngredientSaveChance for a job that just took its ingredients. */
+		void MaybeSave(Slot& Work, int Player);
 		bool Store(Slot& Work, int StationId);
 		void TickStations(float Seconds);
 		void TickHeat(StationInst& Station, Slot& Work, float Seconds);

@@ -43,10 +43,11 @@ namespace pr
 		int wantedSalt = 0;
 		std::string taste;
 
-		/** WindowScale above 1 makes timing more forgiving (Kitchen.PerfectWindow, Bar.PourWindow). */
-		void StartOp(const Data& D, int Op, float WindowScale, bool bEasyHands);
+		/** WindowScale above 1 makes timing more forgiving (Kitchen.PerfectWindow, Bar.PourWindow). Pace above 1 (Kitchen.PrepSpeed) needs fewer cuts, turns or presses. */
+		void StartOp(const Data& D, int Op, float WindowScale, bool bEasyHands, float Pace = 1.f);
 		void StartDrink(const Data& D, int Drink, float WindowScale, bool bEasyHands);
-		void StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands);
+		/** With bHint (Kitchen.SeasoningHint) the taste is exact: without it, one pinch too much goes unnoticed. */
+		void StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint = false);
 
 		void Tick(float Seconds);
 		/** Main button down and up. */
@@ -66,7 +67,7 @@ namespace pr
 
 	private:
 		float scale = 1.f;
-		bool bEasy = false;
+		bool bEasy = false, bExact = false;
 		float lastX = 0.f, lastY = 0.f, quiet = 0.f;
 		void Begin(SkillKind Kind, const std::string& Title, const std::string& Hint, float WindowScale, bool bEasyHands);
 		void Mark(float Value);

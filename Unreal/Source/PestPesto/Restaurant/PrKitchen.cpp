@@ -241,6 +241,9 @@ namespace pr
 
 	bool Sim::IsUnlocked(int Item) const { return Item >= 0 && Item < static_cast<int>(data.items.size()) && data.items[Item].tier <= Tier(); }
 
+	int Sim::DishLimit() const { return data.cfg.menuMax + static_cast<int>(host.Add("Menu.Slots", -1)); }
+	int Sim::DrinkLimit() const { return data.cfg.drinkMax + static_cast<int>(host.Add("Menu.DrinkSlots", -1)); }
+
 	bool Sim::SetOnMenu(int Item, bool bOn, std::string& Why)
 	{
 		if (Item < 0 || Item >= static_cast<int>(data.items.size())) { return false; }
@@ -259,8 +262,8 @@ namespace pr
 		if (Found != Board.end()) { return false; }
 		if (!IsUnlocked(Item)) { Why = "Earn more Reputation to unlock this."; return false; }
 		const int Limit = Kind == ItemKind::Dish
-			? data.cfg.menuMax + static_cast<int>(host.Add("Menu.Slots", -1))
-			: data.cfg.drinkMax + static_cast<int>(host.Add("Menu.DrinkSlots", -1));
+			? DishLimit()
+			: DrinkLimit();
 		if (static_cast<int>(Board.size()) >= Limit) { Why = "The board is full. Take something off first."; return false; }
 		Board.push_back(Item);
 		return true;
@@ -390,11 +393,13 @@ namespace pr
 		Slot* Work = FreeSlot(Station);
 		if (!Work) { Why = "This station is busy."; return false; }
 		*Work = Slot();
+		Work->serial = nextSerial++;
 		Work->op = Op;
 		Work->player = Player;
 		Work->heat = Step.heat > 0 ? Step.heat : 2;
 		// Remember where the food came from, so walking away gives it back at the same quality.
 		Work->input = Consume(Step.inputs, &Work->usedRaw);
+		MaybeSave(*Work, Player);
 		Work->cues.assign(Step.cues.size(), 0);
 		Work->state = (Step.skill == Skill::Heat || Step.skill == Skill::Bake) ? SlotState::Cooking : SlotState::Working;
 		if (Work->state == SlotState::Cooking) { Work->heat = 2; }
@@ -413,17 +418,31 @@ namespace pr
 		return true;
 	}
 
+	void Sim::GiveBack(Slot& Work)
+	{
+		for (const Need& Entry : Work.usedRaw)
+		{
+			const ItemKind Kind = data.items[Entry.item].kind;
+			if (Kind == ItemKind::Ingredient) { Deposit(Entry.item, Work.input >= 95.f ? 2 : (Work.input >= 80.f ? 1 : 0), Entry.count); }
+			else if (Kind == ItemKind::Part) { PutShelf(Entry.item, Entry.count, Work.input); }
+			else { PutMise(Entry.item, Entry.count, Work.input); }
+		}
+		Work.usedRaw.clear();
+	}
+
+	void Sim::MaybeSave(Slot& Work, int Player)
+	{
+		const float Chance = host.Add("Kitchen.IngredientSaveChance", Player);
+		if (Chance <= 0.f || rng.Unit() >= Chance) { return; }
+		GiveBack(Work);
+		Raise("Restaurant.IngredientsSaved", Player);
+	}
+
 	void Sim::CancelSkill(int Station, int Player)
 	{
 		Slot* Work = WorkSlot(Station, Player);
 		if (!Work) { return; }
-		for (const Need& Entry : Work->usedRaw)
-		{
-			const ItemKind Kind = data.items[Entry.item].kind;
-			if (Kind == ItemKind::Ingredient) { Deposit(Entry.item, Work->input >= 95.f ? 2 : (Work->input >= 80.f ? 1 : 0), Entry.count); }
-			else if (Kind == ItemKind::Part) { PutShelf(Entry.item, Entry.count, Work->input); }
-			else { PutMise(Entry.item, Entry.count, Work->input); }
-		}
+		GiveBack(*Work);
 		if (stations[Station].kind == StationKind::Plating) { ++cleanPlates; }
 		*Work = Slot();
 	}
@@ -513,6 +532,7 @@ namespace pr
 			else if (Station.temp > Step.tempHigh) { Rate *= 1.4f; Work.mistakes += .7f * Seconds; }
 		}
 		Work.time += Seconds * Rate;
+		Work.rate = Rate;
 
 		for (size_t Index = 0; Index < Step.cues.size(); ++Index)
 		{
@@ -523,7 +543,7 @@ namespace pr
 		}
 
 		const float Perfect = PerfectSeconds(Work.player, Work.op);
-		const float Burn = Step.burn * host.Mult("Kitchen.BurnTime", Work.player);
+		const float Burn = BurnSeconds(Work.player, Work.op);
 		if (Work.time < Step.time) { Work.state = SlotState::Cooking; }
 		else if (Work.time < Step.time + Perfect)
 		{
@@ -575,7 +595,7 @@ namespace pr
 			if (!Store(Work, Station)) { Why = "Free a tub first."; return false; }
 			return true;
 		}
-		if (Work.state == SlotState::Burnt) { Work = Slot(); Why = "Burnt. Into the compost."; return true; }
+		if (Work.state == SlotState::Burnt) { ++today.compost; Work = Slot(); Why = "Burnt. Into the compost."; return true; }
 		if (Work.state == SlotState::Fire) { Why = "Put the fire out first!"; return false; }
 		if (Work.state != SlotState::Cooking && Work.state != SlotState::Ready && Work.state != SlotState::Overcooking) { return false; }
 
@@ -587,7 +607,7 @@ namespace pr
 		if (Done < 1.f) { Score = 45.f + 50.f * (Done - .7f) / .3f; }
 		else if (Work.time > Step.time + Perfect)
 		{
-			const float Burn = Step.burn * host.Mult("Kitchen.BurnTime", Work.player);
+			const float Burn = BurnSeconds(Work.player, Work.op);
 			Score = 95.f - 65.f * Clamp((Work.time - Step.time - Perfect) / Burn, 0.f, 1.f);
 		}
 		// Cues that never came up because the pan left early count as missed.
@@ -621,13 +641,14 @@ namespace pr
 		{
 			if (Inst.kind == StationKind::Oven)
 			{
-				Inst.temp = std::max(data.cfg.ovenStart, Inst.temp - data.cfg.ovenCool * host.Mult("Kitchen.HeatLoss", -1) * Seconds);
+				Inst.temp = std::max(data.cfg.ovenStart, Inst.temp - OvenCooling() * Seconds);
 			}
 			for (Slot& Work : Inst.slots)
 			{
 				if (Work.state == SlotState::Resting)
 				{
-					Work.time += Seconds * host.Mult("Kitchen.PrepSpeed", Work.player);
+					Work.rate = host.Mult("Kitchen.PrepSpeed", Work.player);
+					Work.time += Seconds * Work.rate;
 					if (Work.time >= data.ops[Work.op].rest) { Store(Work, Inst.id); }
 				}
 				else { TickHeat(Inst, Work, Seconds); }
@@ -658,6 +679,7 @@ namespace pr
 		Slot* Work = FreeSlot(Station);
 		if (!Work) { Why = "Someone is plating here."; return false; }
 		*Work = Slot();
+		Work->serial = nextSerial++;
 		Work->state = SlotState::Working;
 		Work->making = DishItem;
 		Work->player = Player;
@@ -707,6 +729,7 @@ namespace pr
 		Slot* Work = FreeSlot(Station);
 		if (!Work) { Why = "Someone is using the bar."; return false; }
 		*Work = Slot();
+		Work->serial = nextSerial++;
 		Work->state = SlotState::Working;
 		Work->making = DrinkItem;
 		Work->player = Player;
@@ -747,6 +770,12 @@ namespace pr
 		return hands[Index];
 	}
 
+	const std::vector<Plate>& Sim::HandsOf(int Player) const
+	{
+		static const std::vector<Plate> None;
+		return Player >= 0 && Player < static_cast<int>(hands.size()) ? hands[Player] : None;
+	}
+
 	int Sim::CarryLimit(int Player) const { return std::max(1, data.cfg.plateCarry + static_cast<int>(host.Add("Player.PlateCarry", Player))); }
 
 	bool Sim::PickUp(int PassIndex, int Player, std::string& Why)
@@ -767,5 +796,43 @@ namespace pr
 		pass.insert(pass.end(), Carried.begin(), Carried.end());
 		Carried.clear();
 		return true;
+	}
+
+	bool Sim::HandOver(int From, int To, std::string& Why)
+	{
+		if (From == To || From < 0 || To < 0) { return false; }
+		// Grow the list first: a reference taken before would dangle.
+		Hands(std::max(From, To));
+		std::vector<Plate>& Mine = Hands(From);
+		std::vector<Plate>& Theirs = Hands(To);
+		if (Mine.empty()) { return false; }
+		if (static_cast<int>(Theirs.size()) >= CarryLimit(To)) { Why = "Their hands are full."; return false; }
+		Theirs.push_back(Mine.front());
+		Mine.erase(Mine.begin());
+		return true;
+	}
+
+	void Sim::DropPlayer(int Player)
+	{
+		for (StationInst& Inst : stations) { CancelSkill(Inst.id, Player); }
+		PutBack(Player);
+	}
+
+	bool Sim::RaiseGrade(int Item, int Steps)
+	{
+		const float Better = 12.f * static_cast<float>(std::max(1, Steps));
+		for (size_t Index = pass.size(); Index-- > 0;)
+		{
+			if (pass[Index].item == Item) { pass[Index].quality = std::min(100.f, pass[Index].quality + Better); return true; }
+		}
+		for (std::vector<Tub>* Store : { &shelf, &mise })
+		{
+			for (size_t Index = Store->size(); Index-- > 0;)
+			{
+				Tub& Entry = (*Store)[Index];
+				if (Entry.item == Item) { Entry.quality = std::min(100.f, Entry.quality + Better); return true; }
+			}
+		}
+		return false;
 	}
 }

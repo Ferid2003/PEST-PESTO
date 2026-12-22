@@ -620,10 +620,13 @@ namespace pr
 				float Value = static_cast<float>(Price(Had.item)) * Type.spend;
 				Value *= .8f + .1f * static_cast<float>(StarsFor(Had.quality) - 1);
 				if (!data.items[Had.item].bCold && Had.age > data.cfg.passCold) { Value *= .7f; }
-				Total += static_cast<int>(std::lround(Value));
+				Need Row;
+				Row.item = Had.item;
+				Row.count = static_cast<int>(std::lround(Value)) * (Who.bGolden ? 2 : 1);
+				Total += Row.count;
+				Who.receipt.push_back(Row);
 			}
 		}
-		if (Who.bGolden) { Total *= 2; }
 		Who.bill = std::max(1, Total);
 		Enter(Who, PartyState::WantsBill);
 		Raise("Restaurant.BillAsked", -1, static_cast<float>(Who.bill), Who.id);
@@ -701,7 +704,7 @@ namespace pr
 				const int Dish = data.items[Had.item].def;
 				const int Before = MasteryLevel(Dish);
 				const int Gain = StarsFor(Had.quality) >= 5 ? 2 : (StarsFor(Had.quality) >= 3 ? 1 : 0);
-				masteryXp[Dish] += static_cast<int>(std::lround(static_cast<float>(Gain) * host.Mult("Kitchen.MasteryGain", Had.cook)));
+				masteryXp[Dish] += static_cast<int>(std::lround(static_cast<float>(Gain) * host.Mult("Kitchen.MasteryGain", Had.cook) * (Dish == special && host.Flag("Kitchen.SignatureDish", -1) ? 2.f : 1.f)));
 				if (MasteryLevel(Dish) > Before) { Raise("Restaurant.MasteryUp", Had.cook, static_cast<float>(MasteryLevel(Dish)), PartyId, Had.item); }
 			}
 		}
@@ -724,7 +727,8 @@ namespace pr
 		for (size_t Index = 0; Index < data.cfg.streakSteps.size(); ++Index) { if (static_cast<float>(streak) >= data.cfg.streakSteps[Index]) { StreakTip = data.cfg.streakTips[Index]; } }
 
 		static const float TipShare[6] = { 0.f, 0.f, 0.f, .05f, .1f, .18f };
-		const float Tip = static_cast<float>(Who->bill) * TipShare[static_cast<int>(std::lround(Average))] * Type.tip * StreakTip * host.Mult("Dining.TipMult", Player);
+		const float Tip = static_cast<float>(Who->bill) * TipShare[static_cast<int>(std::lround(Average))] * Type.tip * StreakTip * host.Mult("Dining.TipMult", Player)
+			* (Player < 0 ? 0.f : (Who->table == goodTable && goodTable >= 0 ? 1.3f : 1.f));
 
 		today.guests += static_cast<int>(Who->guests.size());
 		today.starSum += Sum;
@@ -836,6 +840,21 @@ namespace pr
 		return true;
 	}
 
+	bool Sim::SetGoodTable(int TableIndex, int Player)
+	{
+		if (TableIndex < 0 || TableIndex >= static_cast<int>(tables.size()) || !tables[TableIndex].bUnlocked || !host.Flag("Dining.GoodTable", Player)) { return false; }
+		goodTable = TableIndex == goodTable ? -1 : TableIndex;
+		return true;
+	}
+
+	void Sim::SetTables(int Count)
+	{
+		for (size_t Index = 0; Index < tables.size(); ++Index)
+		{
+			tables[Index].bUnlocked = static_cast<int>(Index) < Count || tables[Index].party >= 0 || tables[Index].dirty > 0;
+		}
+	}
+
 	void Sim::CleanTable(int TableIndex)
 	{
 		if (TableIndex < 0 || TableIndex >= static_cast<int>(tables.size())) { return; }
@@ -865,7 +884,7 @@ namespace pr
 			{
 			case PartyState::Queueing:
 				Span = data.cfg.patienceQueue * host.Mult("Dining.QueuePatience", -1);
-				if (Who.time >= data.cfg.seatAfter && Seat(Who.id, -1, -1, Ignored)) { continue; }
+				if (Who.time >= (host.Flag("Dining.HostStand", -1) ? 3.f : data.cfg.seatAfter) && Seat(Who.id, -1, -1, Ignored)) { continue; }
 				break;
 			case PartyState::Reading:
 				if (Who.time >= data.cfg.readTime * Type.eat)
@@ -893,6 +912,7 @@ namespace pr
 			case PartyState::WantsBill: Span = data.cfg.patienceBill; break;
 			default: break;
 			}
+			Who.drain = 0.f;
 			if (Span <= 0.f) { continue; }
 
 			Span *= Type.patience * data.dayEvents[dayEvent].patience * host.Mult("Dining.Patience", -1);
@@ -904,6 +924,8 @@ namespace pr
 				// A table without its drinks gets restless faster.
 				for (const Line& Entry : Who.lines) { if (Entry.bDrink && !Entry.bServed) { Drain *= 1.3f; break; } }
 			}
+			if (Who.table >= 0 && Who.table == goodTable) { Drain *= .8f; }
+			Who.drain = Drain / Seconds;
 			const float Before = Who.patience;
 			Who.patience -= Drain;
 			if (Before >= .3f && Who.patience < .3f) { Raise("Dining.PatienceLow", -1, Who.patience, Who.id); }
