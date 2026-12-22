@@ -83,7 +83,7 @@ def torch(x, y, z, yaw):
     place("Brazier", x, y, z, yaw)
     a = math.radians(yaw)
     light(f"Torch{sum(l['name'].startswith('Torch') for l in lights) + 1}",
-          x + 0.75 * math.sin(a), y - 0.75 * math.cos(a), z + 0.95, "torch", 3200, 13)
+          x + 0.75 * math.sin(a), y - 0.75 * math.cos(a), z + 0.95, "torch", 1700, 14)
 
 
 GRID = [-20 + 4 * i for i in range(11)]        # centres of the 4 m wall modules
@@ -147,7 +147,6 @@ for side, s in (("West", -1), ("East", 1)):
     box(f"{side}Hall_North", s * 24, s * 36, 18, 20, 0, LOW_H)
     block(f"{side}Hall_Tomb", s * 30, 6, 2.4, 5, 0, 1.2)
     place("Tomb", s * 30, 6)
-    light(f"{side}Hall_Glow", s * 30, 6, 2.6, "blight", 2600, 14)
     for y in SIDE_GRID:
         place("WallLow", s * 36, y, yaw=-90 * s)
         place("DoorWall" if y in DOORS else "WallA", s * 24, y, yaw=90 * s)
@@ -158,8 +157,10 @@ for side, s in (("West", -1), ("East", 1)):
         place("Corner", s * 23.8, y)
         place("CornerLow", s * 36.2, y)
     place("BlightCluster", s * 35, -5, yaw=40)
+    light(f"{side}Hall_GrowthS", s * 34.3, -4.3, 0.9, "blight", 700, 5.5)
     place("RubblePile", s * 34.8, 16.8, yaw=70)
     place("BlightCluster", s * 25, 17.2, yaw=200)
+    light(f"{side}Hall_GrowthN", s * 25.7, 16.5, 0.9, "blight", 700, 5.5)
     torch(s * 36, 2, 2.7, -90 * s)
     torch(s * 36, 10, 2.7, -90 * s)
 
@@ -222,7 +223,7 @@ for s in (-1, 1):
     block(f"Pedestal_{'W' if s < 0 else 'E'}", s * 5, 17, 2, 2, 0, WALK_Z)
     place("Pedestal", s * 5, 17)
     place("BlightCluster", s * 5, 17, WALK_Z, 90 * s)
-    light(f"Pedestal_{'W' if s < 0 else 'E'}_Glow", s * 5, 16.4, WALK_Z + 1.6, "blight", 1500, 9)
+    light(f"Pedestal_{'W' if s < 0 else 'E'}_Glow", s * 5, 16.4, WALK_Z + 1.6, "blight", 800, 5.5)
 
 # Stepped side walls. The piece grows to its left, so x is the east face of each.
 for name, x, y0 in (("GrandW", -4, 8), ("GrandE", 4.5, 8), ("RampW", -INNER + 0.5, -16), ("RampE", INNER, -16)):
@@ -239,8 +240,8 @@ place("FloorSeal", *ALTAR)
 for s in (-1, 1):
     ramp(f"AltarRamp_{'W' if s < 0 else 'E'}", (s * 8, ALTAR[1], 0), (s * 4, ALTAR[1], 1.2), 4, fill=False)
     place("StairsAltar", s * 8, ALTAR[1], yaw=90 * s)
-light("Altar_Glow", ALTAR[0], ALTAR[1] - 2.6, 3.2, "blight", 5000, 18)
-light("Altar_GlowBack", ALTAR[0], ALTAR[1] + 2.6, 3.2, "blight", 4000, 16)
+light("Altar_Glow", ALTAR[0], ALTAR[1] - 2.6, 3.2, "blight", 1200, 6)
+light("Altar_GlowBack", ALTAR[0], ALTAR[1] + 2.6, 3.2, "blight", 1200, 6)
 
 # --- Cover: tall pillars break sightlines, low walls stop spit -----------------
 for s in (-1, 1):
@@ -248,6 +249,7 @@ for s in (-1, 1):
     for end, y in (("N", 9), ("S", -14)):
         block(f"Pillar_{tag}{end}", s * 11, y, 1.8, 1.8, 0, 6)
         place("Pillar", s * 11, y, yaw=90 * (s + 1) + y * 10)
+    torch(s * 10.1, 9, 2.5, -90 * s)           # a warm pair at the foot of the grand stair
     block(f"LowWall_{tag}Mid", s * 13, -3, 0.8, 4, 0, 1.1)
     place("LowWall4", s * 13, -3, yaw=90)
     block(f"LowWall_{tag}Gate", s * 6.5, -17, 4, 0.8, 0, 1.1)
@@ -261,7 +263,7 @@ for s in (-1, 1):
     place("BlightCluster", s * 21, -18.6, yaw=75 * s)
     place("BlightCluster", s * 16.8, -21.2, yaw=10)
     place("BlightCluster", s * 21.2, 21.2, yaw=130)
-    light(f"Growth_{tag}", s * 20, -19.5, 1.4, "blight", 900, 8)
+    light(f"Growth_{tag}", s * 20, -19.5, 1.4, "blight", 800, 6)
     torch(s * 5.4, -HALF, 2.9, 180)
     torch(s * 14, -HALF, 2.9, 180)
     torch(s * HALF, 2, 6.4, -90 * s)
