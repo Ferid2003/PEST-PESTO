@@ -245,7 +245,7 @@ namespace pr
 		SetF("burnFire", cfg.burnFire); SetF("cueWindow", cfg.cueWindow); SetF("perfectWindow", cfg.perfectWindow); SetF("dirtyRoom", cfg.dirtyRoom);
 		SetF("hourSeconds", cfg.hourSeconds); SetF("open", cfg.open); SetF("lastOrders", cfg.lastOrders); SetF("close", cfg.close);
 		SetF("specialPrice", cfg.specialPrice); SetF("specialDemand", cfg.specialDemand); SetF("masteryPrice", cfg.masteryPrice); SetF("masteryWindow", cfg.masteryWindow);
-		SetI("maxQueue", cfg.maxQueue); SetI("plates", cfg.plates); SetI("plateCarry", cfg.plateCarry); SetI("passSlots", cfg.passSlots); SetI("shelfSlots", cfg.shelfSlots);
+		SetI("maxQueue", cfg.maxQueue); SetI("busyBase", cfg.busyBase); SetI("busyPerPlayer", cfg.busyPerPlayer); SetI("plates", cfg.plates); SetI("plateCarry", cfg.plateCarry); SetI("passSlots", cfg.passSlots); SetI("shelfSlots", cfg.shelfSlots);
 		SetI("miseSlots", cfg.miseSlots); SetI("miseMax", cfg.miseMax); SetI("menuMin", cfg.menuMin); SetI("menuMax", cfg.menuMax); SetI("drinkMax", cfg.drinkMax); SetI("pantryKeep", cfg.pantryKeep);
 		cfg.reputationTiers = Floats(C["reputationTiers"]); cfg.lunch = Floats(C["lunch"]); cfg.dinner = Floats(C["dinner"]);
 		cfg.playerScale = Floats(C["playerScale"]); cfg.masteryXp = Floats(C["masteryXp"]);

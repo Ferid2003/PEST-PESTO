@@ -92,7 +92,7 @@ namespace pr
 
 	struct Config
 	{
-		float patienceQueue = 70, patienceOrder = 60, patienceFood = 150, patienceBill = 60;
+		float patienceQueue = 70, patienceOrder = 75, patienceFood = 200, patienceBill = 60;
 		float readTime = 6, eatTime = 22, drinkMoodGain = .25f, breadSlow = .7f;
 		float baseArrival = 48, arrivalMin = 12, seatAfter = 15;
 		float passFresh = 45, passCold = 120, warmerHold = 180;
@@ -100,8 +100,8 @@ namespace pr
 		float burnFire = 14, cueWindow = 4, perfectWindow = 6, dirtyRoom = .5f;
 		float hourSeconds = 75, open = 10, lastOrders = 19.5f, close = 20;
 		float specialPrice = 1.2f, specialDemand = 2.f, masteryPrice = .04f, masteryWindow = .08f;
-		int maxQueue = 4, plates = 12, plateCarry = 2, passSlots = 6, shelfSlots = 6;
-		int miseSlots = 8, miseMax = 12, menuMin = 3, menuMax = 6, drinkMax = 4, pantryKeep = 5;
+		int maxQueue = 4, busyBase = 1, busyPerPlayer = 2, plates = 12, plateCarry = 2, passSlots = 6, shelfSlots = 8;
+		int miseSlots = 12, miseMax = 12, menuMin = 3, menuMax = 6, drinkMax = 4, pantryKeep = 5;
 		std::vector<float> reputationTiers, lunch, dinner, playerScale, masteryXp, streakSteps, streakTips;
 	};
 

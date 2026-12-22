@@ -189,6 +189,47 @@ namespace pr
 		return true;
 	}
 
+	bool Sim::DiscardShelf(int ShelfIndex)
+	{
+		if (ShelfIndex < 0 || ShelfIndex >= static_cast<int>(shelf.size())) { return false; }
+		today.compost += shelf[ShelfIndex].count;
+		shelf.erase(shelf.begin() + ShelfIndex);
+		return true;
+	}
+
+	bool Sim::ShelfHasRoom(int Item) const
+	{
+		std::vector<int> Kinds;
+		const auto Note = [&Kinds](int Entry) { if (std::find(Kinds.begin(), Kinds.end(), Entry) == Kinds.end()) { Kinds.push_back(Entry); } };
+		for (const Tub& Entry : shelf) { Note(Entry.item); }
+		for (const StationInst& Inst : stations)
+		{
+			for (const Slot& Work : Inst.slots)
+			{
+				if (Work.op >= 0 && Work.state != SlotState::Empty && data.items[data.ops[Work.op].output].kind == ItemKind::Part) { Note(data.ops[Work.op].output); }
+			}
+		}
+		Note(Item);
+		return static_cast<int>(Kinds.size()) <= data.cfg.shelfSlots;
+	}
+
+	/** One place per kind of food. A fresh batch joins the old one. */
+	void Sim::PutShelf(int Item, int Count, float Quality)
+	{
+		for (Tub& Entry : shelf)
+		{
+			if (Entry.item != Item) { continue; }
+			const float Total = static_cast<float>(Entry.count + Count);
+			Entry.quality = (Entry.quality * static_cast<float>(Entry.count) + Quality * static_cast<float>(Count)) / Total;
+			Entry.held *= static_cast<float>(Entry.count) / Total;
+			Entry.count += Count;
+			return;
+		}
+		Tub Entry;
+		Entry.item = Item; Entry.count = Count; Entry.quality = Quality;
+		shelf.push_back(Entry);
+	}
+
 	// ---------------------------------------------------------------- Menu
 
 	int Sim::Tier() const
@@ -335,7 +376,10 @@ namespace pr
 		int Used = 0;
 		for (const Slot& Entry : Inst.slots) { if (Entry.state != SlotState::Empty) { ++Used; } }
 		if (Used >= Wanted) { Why = "This station is busy."; return false; }
-		return HasAll(Step.inputs, Why);
+		if (data.items[Step.output].kind == ItemKind::Part && !ShelfHasRoom(Step.output)) { Why = "The warm shelf is full. Plate or clear something first."; return false; }
+		if (!HasAll(Step.inputs, Why)) { return false; }
+		if (data.items[Step.output].kind == ItemKind::Component && !MiseHasRoom(Step.output)) { Why = "Every prep tub is full. Use or empty one first."; return false; }
+		return true;
 	}
 
 	bool Sim::StartOp(int Station, int Op, int Player, std::string& Why)
@@ -377,12 +421,7 @@ namespace pr
 		{
 			const ItemKind Kind = data.items[Entry.item].kind;
 			if (Kind == ItemKind::Ingredient) { Deposit(Entry.item, Work->input >= 95.f ? 2 : (Work->input >= 80.f ? 1 : 0), Entry.count); }
-			else if (Kind == ItemKind::Part)
-			{
-				Tub Back;
-				Back.item = Entry.item; Back.count = Entry.count; Back.quality = Work->input;
-				shelf.push_back(Back);
-			}
+			else if (Kind == ItemKind::Part) { PutShelf(Entry.item, Entry.count, Work->input); }
 			else { PutMise(Entry.item, Entry.count, Work->input); }
 		}
 		if (stations[Station].kind == StationKind::Plating) { ++cleanPlates; }
@@ -397,10 +436,8 @@ namespace pr
 		const int Portions = Step.portions + static_cast<int>(host.Add("Kitchen.BatchSize", Work.player));
 		if (data.items[Step.output].kind == ItemKind::Part)
 		{
-			if (static_cast<int>(shelf.size()) >= data.cfg.shelfSlots) { Work.bNoRoom = true; return false; }
-			Tub Entry;
-			Entry.item = Step.output; Entry.count = Portions; Entry.quality = Quality;
-			shelf.push_back(Entry);
+			// StartOp checked for room, so a finished pan always finds its place.
+			PutShelf(Step.output, Portions, Quality);
 		}
 		else
 		{
@@ -558,7 +595,13 @@ namespace pr
 		Work.skill = Clamp(Score - Work.mistakes, 5.f, 100.f);
 		const int Cook = Work.player;
 		Work.player = Player >= 0 ? Player : Cook;
-		if (!Store(Work, Station)) { Why = "No room on the shelf."; Work.bNoRoom = false; return false; }
+		if (!Store(Work, Station))
+		{
+			// A sauce with no free tub leaves the heat and waits on the counter instead of burning.
+			Work.state = SlotState::Resting;
+			Work.time = Step.rest;
+			Why = "Off the heat. Free a tub to put it away.";
+		}
 		return true;
 	}
 

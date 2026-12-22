@@ -220,6 +220,7 @@ namespace pr
 		bool FinishDrink(int Station, int Player, float Score);
 		bool WashPlate(int Player);
 		bool DiscardTub(int TubIndex);
+		bool DiscardShelf(int ShelfIndex);
 
 		// ---- Carrying and service
 		bool PickUp(int PassIndex, int Player, std::string& Why);
@@ -300,6 +301,9 @@ namespace pr
 		float TakeOne(int Item);
 		void PutMise(int Item, int Count, float Quality);
 		bool MiseHasRoom(int Item) const;
+		/** Counts pans that are still cooking, so nobody starts one that could never leave the stove. */
+		bool ShelfHasRoom(int Item) const;
+		void PutShelf(int Item, int Count, float Quality);
 		int MiseSlots() const;
 		int SlotCount(const StationInst& Station) const;
 		Slot* WorkSlot(int Station, int Player);

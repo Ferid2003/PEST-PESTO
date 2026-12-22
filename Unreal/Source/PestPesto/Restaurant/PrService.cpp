@@ -187,13 +187,18 @@ namespace pr
 		const size_t Crew = std::min(data.cfg.playerScale.size(), static_cast<size_t>(players)) - 1;
 		int Seats = 0;
 		for (const Table& Entry : tables) { if (Entry.bUnlocked) { ++Seats; } }
-		const float Size = std::max(.8f, std::sqrt(static_cast<float>(std::max(1, Seats)) / 2.f));
+		const float Size = std::pow(static_cast<float>(std::max(2, Seats)) / 2.f, .35f);
 		const float Pull = (.6f + .13f * Rating()) * Event.guests * (bRush ? 1.5f : .8f) * data.cfg.playerScale[Crew] * Size * host.Mult("Dining.GuestRate", -1);
 		nextArrival = std::max(data.cfg.arrivalMin, data.cfg.baseArrival / std::max(.1f, Pull)) * (.75f + .5f * rng.Unit());
 
 		int Outside = 0;
 		for (const Party& Who : parties) { if (Who.table < 0 && Who.state != PartyState::StormedOut && Who.state != PartyState::Leaving) { ++Outside; } }
-		if (Outside >= data.cfg.maxQueue) { return; }
+		// A small place only has a short queue, so nobody waits for a table that can't come.
+		if (Outside >= std::min(data.cfg.maxQueue, 1 + Seats / 3)) { return; }
+		// People look through the window first: a room full of waiting tables turns them away before they cost a bad review.
+		int Unserved = 0;
+		for (const Party& Who : parties) { if (Who.state == PartyState::Waiting || Who.state == PartyState::ReadyToOrder) { ++Unserved; } }
+		if (Unserved >= data.cfg.busyBase + data.cfg.busyPerPlayer * players) { return; }
 
 		if (bCriticDue && clock >= data.cfg.dinner[0])
 		{
@@ -630,7 +635,7 @@ namespace pr
 	{
 		const GuestDef& Type = data.guests[Who.type];
 		const float Calm = Who.patienceSamples > 0.f ? Clamp01(Who.patienceSum / Who.patienceSamples) : 1.f;
-		const float SpeedScore = 1.f + 4.f * Clamp01(Calm * 1.25f);
+		const float SpeedScore = 1.f + 4.f * Clamp01(Calm * 1.1f);
 		const float Room = RoomScore();
 		for (GuestSeat& Seated : Who.guests)
 		{
@@ -642,7 +647,7 @@ namespace pr
 				{
 					Quality -= 25.f * Clamp01((Had.age - data.cfg.passFresh) / (data.cfg.passCold - data.cfg.passFresh));
 				}
-				Food += 1.f + 4.f * Clamp01((Quality - 30.f) / 58.f);
+				Food += 1.f + 4.f * Clamp01((Quality - 40.f) / 52.f);
 				Look += 1.f + 4.f * Clamp01(Had.plating / 90.f);
 				if (data.items[Had.item].kind == ItemKind::Dish)
 				{
@@ -653,14 +658,16 @@ namespace pr
 			const float Count = static_cast<float>(std::max<size_t>(1, Seated.had.size()));
 			Food /= Count;
 			Look /= Count;
-			const float FoodWeight = Type.focus == "food" ? 6.f : 3.f;
+			const float FoodWeight = Type.focus == "food" ? 7.f : 4.f;
 			const float SpeedWeight = Type.focus == "speed" ? 4.f : 2.f;
 			const float RoomWeight = Type.focus == "room" ? 2.f : 1.f;
 			const float LookWeight = Type.focus == "plating" ? 2.f : 1.f;
 			float Stars = (Food * FoodWeight + SpeedScore * SpeedWeight + Room * RoomWeight + Look * LookWeight) / (FoodWeight + SpeedWeight + RoomWeight + LookWeight);
 			if (Seated.request >= 0) { Stars += Seated.bRequestMet ? .4f : -.7f; }
-			Stars += std::max(-.5f, std::min(.4f, Extra)) - .3f * static_cast<float>(Who.wrongBills);
-			Seated.stars = std::max(1, std::min(5, static_cast<int>(std::lround(Stars))));
+			Stars += std::max(-.5f, std::min(.25f, Extra)) - .3f * static_cast<float>(Who.wrongBills);
+			// Speed and charm can't carry bad food more than one star.
+			Stars = std::min(Stars, Food + 1.f);
+			Seated.stars = std::max(1, std::min(5, static_cast<int>(std::floor(Stars + .4f))));
 		}
 	}
 
