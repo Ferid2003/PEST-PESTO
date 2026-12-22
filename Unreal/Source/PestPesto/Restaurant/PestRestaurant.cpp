@@ -32,9 +32,9 @@ namespace PestRoom
 	static constexpr double LatestHour = 20.9;
 	static constexpr float Reach = 600.f;
 
-	static FString Text(const std::string& In) { return UTF8_TO_TCHAR(In.c_str()); }
-	static FName Name(const std::string& In) { return FName(UTF8_TO_TCHAR(In.c_str())); }
-	static std::string Plain(const FString& In) { return std::string(TCHAR_TO_UTF8(*In)); }
+	static FString ToText(const std::string& In) { return UTF8_TO_TCHAR(In.c_str()); }
+	static FName ToName(const std::string& In) { return FName(UTF8_TO_TCHAR(In.c_str())); }
+	static std::string ToPlain(const FString& In) { return std::string(TCHAR_TO_UTF8(*In)); }
 
 	// The day clock is a Blueprint, so its variables are read by name.
 	static double Read(const UObject* From, FName Variable, double Otherwise)
@@ -119,7 +119,7 @@ bool APestRestaurant::LoadData()
 	const FString File = FPaths::ProjectContentDir() / TEXT("Data/restaurant_data.json");
 	if (!FFileHelper::LoadFileToString(Json, *File)) { UE_LOG(LogPest, Error, TEXT("Restaurant: %s is missing."), *File); return false; }
 	std::string Error;
-	if (!Data.Load(Plain(Json), Error)) { UE_LOG(LogPest, Error, TEXT("Restaurant: %s"), *Text(Error)); return false; }
+	if (!Data.Load(ToPlain(Json), Error)) { UE_LOG(LogPest, Error, TEXT("Restaurant: %s"), *ToText(Error)); return false; }
 
 	for (int32 Item = 0; Item < static_cast<int32>(Data.items.size()); ++Item)
 	{
@@ -128,9 +128,9 @@ bool APestRestaurant::LoadData()
 		if (Def.kind == pr::ItemKind::Dish) { Path = Data.dishes[Def.def].mesh; Vessel = Data.dishes[Def.def].vessel; }
 		else if (Def.kind == pr::ItemKind::Drink) { Vessel = Data.drinks[Def.def].vessel; }
 		else { continue; }
-		UStaticMesh* Mesh = ModelNamed(Name(Def.id));
-		if (!Mesh && !Path.empty()) { Mesh = LoadObject<UStaticMesh>(nullptr, *Text(Path)); }
-		if (!Mesh) { Mesh = ModelNamed(Name(Vessel)); }
+		UStaticMesh* Mesh = ModelNamed(ToName(Def.id));
+		if (!Mesh && !Path.empty()) { Mesh = LoadObject<UStaticMesh>(nullptr, *ToText(Path)); }
+		if (!Mesh) { Mesh = ModelNamed(ToName(Vessel)); }
 		if (Mesh) { ItemModels.Add(Item, Mesh); }
 	}
 	return true;
@@ -187,7 +187,7 @@ void APestRestaurant::Save()
 	if (!bSaves || !Sim || Sim->IsOpen()) { return; }
 	UPestRestaurantSave* File = Cast<UPestRestaurantSave>(UGameplayStatics::CreateSaveGameObject(UPestRestaurantSave::StaticClass()));
 	if (!File) { return; }
-	File->Rules = Text(Sim->Save());
+	File->Rules = ToText(Sim->Save());
 	if (!UGameplayStatics::SaveGameToSlot(File, SaveSlot, 0)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: could not save.")); }
 }
 
@@ -196,7 +196,7 @@ void APestRestaurant::Load()
 	if (!bSaves || !UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) { return; }
 	const UPestRestaurantSave* File = Cast<UPestRestaurantSave>(UGameplayStatics::LoadGameFromSlot(SaveSlot, 0));
 	std::string Error;
-	if (File && !Sim->Load(Plain(File->Rules), Error)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: the save was not used. %s"), *Text(Error)); }
+	if (File && !Sim->Load(ToPlain(File->Rules), Error)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: the save was not used. %s"), *ToText(Error)); }
 }
 
 // ---------------------------------------------------------------- finding things
@@ -586,7 +586,7 @@ void APestRestaurant::FlushEvents()
 
 void APestRestaurant::Handle(const pr::GameEvent& Event)
 {
-	const FName Id = Name(Event.id);
+	const FName Id = ToName(Event.id);
 	APawn* const Pawn = PawnOf(Event.player);
 	const bool bDining = Event.id.compare(0, 7, "Dining.") == 0;
 	AActor* Subject = nullptr;
@@ -605,7 +605,7 @@ void APestRestaurant::Handle(const pr::GameEvent& Event)
 	if (!bLocalOnly && !bFromGift)
 	{
 		EventItem = Event.item;
-		const FName Kind = Event.item >= 0 ? Name(Data.items[Event.item].id) : Event.id == "Dining.Paid" ? Name(Event.text) : NAME_None;
+		const FName Kind = Event.item >= 0 ? ToName(Data.items[Event.item].id) : Event.id == "Dining.Paid" ? ToName(Event.text) : NAME_None;
 		UPestEffects::Notify(this, Id, Pawn, At, Subject, Kind);
 		EventItem = -1;
 	}
@@ -724,7 +724,7 @@ bool APestRestaurant::Do(APlayerController* Player, const pr::Command& Command, 
 
 	std::string Reason;
 	const bool bDone = pr::Perform(*Sim, Number, Command, Reason);
-	Why = Text(Reason);
+	Why = ToText(Reason);
 	if (bDone && Command.act == pr::Act::EndDay) { ++Reports; Save(); }
 	return bDone;
 }
@@ -739,11 +739,11 @@ int32 APestRestaurant::DepositFrom(APawn* Pawn, FString& Why)
 	for (int32 Slot = 0; Slot < Bag->SlotItem.Num(); ++Slot)
 	{
 		if (Bag->SlotItem[Slot] < 0 || !Bag->SlotCount.IsValidIndex(Slot) || Bag->SlotCount[Slot] <= 0) { continue; }
-		const int32 Item = Data.Item(Plain(Bag->NameOf(Bag->SlotItem[Slot]).ToString()));
+		const int32 Item = Data.Item(ToPlain(Bag->NameOf(Bag->SlotItem[Slot]).ToString()));
 		if (Item < 0) { continue; }
 		const pr::ItemDef& Def = Data.items[Item];
 		if (Def.kind != pr::ItemKind::Ingredient && Def.kind != pr::ItemKind::Component) { continue; }
-		if (Def.bFromHand && Slot != Bag->SelectedSlot) { Kept = Text(Def.name); continue; }
+		if (Def.bFromHand && Slot != Bag->SelectedSlot) { Kept = ToText(Def.name); continue; }
 		Sim->Deposit(Item, Bag->SlotGrade.IsValidIndex(Slot) ? Bag->SlotGrade[Slot] : 0, Bag->SlotCount[Slot]);
 		Stored += Bag->SlotCount[Slot];
 		Bag->SlotItem[Slot] = -1;
@@ -764,7 +764,7 @@ bool APestRestaurant::Deposit(const UObject* World, FName ItemId, int32 Grade, i
 {
 	APestRestaurant* Room = Get(World);
 	if (!Room || !Room->Sim || Count <= 0) { return false; }
-	const int32 Item = Room->Data.Item(Plain(ItemId.ToString()));
+	const int32 Item = Room->Data.Item(ToPlain(ItemId.ToString()));
 	if (Item < 0) { return false; }
 	Room->Sim->Deposit(Item, Grade, Count);
 	return true;
@@ -785,7 +785,7 @@ void APestRestaurant::ShowCarry()
 		SentCarry[Player] = Now;
 		if (Hands.empty()) { Body->ClearCarry(); continue; }
 		FPestCarry Carry;
-		Carry.ItemId = Name(Data.items[Hands.front().item].id);
+		Carry.ItemId = ToName(Data.items[Hands.front().item].id);
 		Carry.Mesh = ModelOf(Hands.front().item);
 		Carry.Count = static_cast<int32>(Hands.size());
 		Carry.Style = EPestCarryStyle::Plates;
@@ -836,7 +836,7 @@ void APestRestaurant::DressRoom()
 		{
 			const pr::SlotView& Work = Now.slots[Slot];
 			if (Work.state == pr::SlotState::Empty) { continue; }
-			UStaticMesh* Mesh = Work.op >= 0 ? ModelNamed(Name(Data.ops[Work.op].id)) : nullptr;
+			UStaticMesh* Mesh = Work.op >= 0 ? ModelNamed(ToName(Data.ops[Work.op].id)) : nullptr;
 			if (!Mesh) { Mesh = ModelNamed(Now.kind == pr::StationKind::Oven ? TEXT("Tray") : Work.op >= 0 && Data.ops[Work.op].name.find("oil") != std::string::npos ? TEXT("Pot") : TEXT("Pan")); }
 			Put(6, Station, Slot, Mesh, Spot->PlaceAt(Slot));
 			if (Work.state != pr::SlotState::Fire || !FireClass) { continue; }
@@ -898,7 +898,7 @@ void APestRestaurant::OpenNow()
 	std::string Why;
 	for (const pr::DishDef& Dish : Data.dishes) { if (static_cast<int32>(Sim->menu.size()) < Sim->DishLimit()) { Sim->SetOnMenu(Dish.item, true, Why); } }
 	for (const pr::DrinkDef& Drink : Data.drinks) { if (static_cast<int32>(Sim->drinkMenu.size()) < Sim->DrinkLimit()) { Sim->SetOnMenu(Drink.item, true, Why); } }
-	if (!Sim->Open(Why)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: %s"), *Text(Why)); }
+	if (!Sim->Open(Why)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: %s"), *ToText(Why)); }
 }
 
 static FAutoConsoleCommandWithWorldAndArgs PestStockCommand(TEXT("pest.Restaurant.Stock"), TEXT("Server: put N of every ingredient in the pantry."),
