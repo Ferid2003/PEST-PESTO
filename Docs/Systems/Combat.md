@@ -131,11 +131,12 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - For gunplay changes, test at 60 FPS and again at about 20 FPS (`t.MaxFPS 20`), and check the markers on the joining player's screen. Pictures: `Art/Renders/CombatGunplay/`.
 - Checked on 2026-12-22 with a scripted player, solo and with a host plus one joining player on the same PC: `L_Valley`, the portal, five waves in the Bastion, victory, and the return to `L_Valley`. The script refilled health, and removed enemies left after 40 s and the Tyrant after 75 s.
 - In the same session: from FarmValley to the Cellar and back, with the run ended by command during wave 1.
-- Frame time at 1920 x 1080 on the owner's PC: about 18 ms in Bastion fights on Medium, 22 ms on High.
+- Frame time at 1920 x 1080 on the owner's PC, average in Bastion fights: 14 to 16 ms on Medium, 19 ms on High. The graphics card is the limit: 13 to 15 ms on Medium, over the 12 ms budget.
+- When measuring frame time, don't take screenshots and keep the test script light: both add long stalls of their own. Watch the PC's heat too.
 - Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, a defeat after starting from `L_Valley`, and opening the Night Chest on the farm.
 
 ## Known limits
-- Waves can stutter: single freezes of up to 0.9 s, cause not known yet.
+- A few frames in a five-wave run take 50 to 90 ms. Not traced yet.
 - `L_Valley` has no Night Chest. The reward of a night started there is saved, but the victory text still points to the farm.
 - The portal and the Blight crystals glow green. [GDD 01](../GDD/01_World_and_Coop.md) describes a violet glow; the owner has not chosen yet.
 - The victory banner is cut off in small windows (960 x 540).
