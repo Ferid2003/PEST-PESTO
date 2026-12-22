@@ -1,87 +1,42 @@
-[
- {
-  "name": "SM_Enemy_Gnawling",
-  "tris": 21116,
+{
+ "SM_Enemy_BroodTyrant": {
   "dims_m": [
-   1.341,
-   0.852,
-   0.715
+   4.561,
+   2.807,
+   3.32
   ],
-  "materials": [
-   "M_Parasite_Flesh",
-   "M_Parasite_Chitin",
-   "M_Parasite_ChitinRidge",
-   "M_Parasite_Ichor",
-   "M_Parasite_Maw",
-   "M_Parasite_Sinew",
-   "M_Parasite_Teeth",
-   "M_Parasite_Bone",
-   "M_Parasite_Eye"
-  ],
-  "label": "Gnawling \u00b7 swarmer"
+  "sculpt_verts": 1507847,
+  "texture": 4096,
+  "tris": 69998
  },
- {
-  "name": "SM_Enemy_Husk",
-  "tris": 29122,
+ "SM_Enemy_Gnawling": {
   "dims_m": [
-   1.888,
-   1.27,
-   2.242
+   1.499,
+   0.674,
+   0.79
   ],
-  "materials": [
-   "M_Parasite_Flesh",
-   "M_Parasite_Sinew",
-   "M_Parasite_Chitin",
-   "M_Parasite_ChitinRidge",
-   "M_Parasite_Bone",
-   "M_Parasite_Maw",
-   "M_Parasite_Ichor",
-   "M_Parasite_Eye",
-   "M_Parasite_Teeth"
-  ],
-  "label": "Husk \u00b7 infested walker"
+  "sculpt_verts": 619301,
+  "texture": 2048,
+  "tris": 21997
  },
- {
-  "name": "SM_Enemy_Sporemaw",
-  "tris": 26796,
+ "SM_Enemy_Husk": {
   "dims_m": [
-   2.03,
-   1.941,
-   1.862
+   1.42,
+   2.086,
+   2.176
   ],
-  "materials": [
-   "M_Parasite_SporeSack",
-   "M_Parasite_Chitin",
-   "M_Parasite_Sinew",
-   "M_Parasite_Flesh",
-   "M_Parasite_Ichor",
-   "M_Parasite_ChitinRidge",
-   "M_Parasite_Maw",
-   "M_Parasite_Teeth",
-   "M_Parasite_Eye",
-   "M_Parasite_Bone"
-  ],
-  "label": "Sporemaw \u00b7 spore artillery"
+  "sculpt_verts": 1127099,
+  "texture": 2048,
+  "tris": 41995
  },
- {
-  "name": "SM_Enemy_BroodTyrant",
-  "tris": 40900,
+ "SM_Enemy_Sporemaw": {
   "dims_m": [
-   4.19,
-   2.388,
-   2.8
+   2.447,
+   1.884,
+   2.149
   ],
-  "materials": [
-   "M_Parasite_Flesh",
-   "M_Parasite_Sinew",
-   "M_Parasite_Chitin",
-   "M_Parasite_Bone",
-   "M_Parasite_ChitinRidge",
-   "M_Parasite_Ichor",
-   "M_Parasite_Maw",
-   "M_Parasite_Teeth",
-   "M_Parasite_Eye"
-  ],
-  "label": "Brood Tyrant \u00b7 heavy"
+  "sculpt_verts": 1231877,
+  "texture": 2048,
+  "tris": 35994
  }
-]
+}

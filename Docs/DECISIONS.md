@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-31 | 2026-12-22 | Combat art | Enemies are Doom-style monsters: torn hide, visible muscle, bone, horns, claws and worn metal, never smooth or inflated. Our own designs, not copies of Doom demons. | Active |
 | D-26 | 2026-12-20 | Workflow | Every change or decision updates all affected files per `Docs/CHANGE_MAP.md`, checked by `tools/check_docs.py`. A router (`Docs/Agents/ROUTING.md`, `/route` skill) picks which role handles a request. | Active |
 | D-25 | 2026-12-20 | Workflow | Docs are tool-agnostic: `AGENTS.md` is the single entry point for every AI tool (Claude, Codex, Cursor, ChatGPT and others). Design docs, system docs and role agents live in the repo under `Docs/`. | Active |
 | D-24 | 2026-12-20 | Workflow | The game design is not final. Features may be added, changed or removed; docs describe the current state and changes are logged here. | Active |

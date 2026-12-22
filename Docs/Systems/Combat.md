@@ -70,9 +70,11 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 
 ## Known limits
 - All four guns are carried at once. The GDD's two-slot loadout is not in yet.
+- The arena still uses the first, smooth enemy meshes. The Doom-style replacements in `Art/Blender/Combat/Enemies` (D-31) are not imported yet, and they are unrigged static meshes.
 - The Heron has no pierce or charge shot yet.
 - The arena geometry is blockout-level: engine shapes with the combat materials.
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-22: all four enemy models redesigned as Doom-style monsters in the source art. Unreal import still to do.
 - 2026-12-18: arena, guns, enemies, waves (PR 13). Hit registration, travel and empty-arena fixes (PRs 14, 15).
