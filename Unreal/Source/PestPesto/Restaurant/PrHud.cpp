@@ -1,0 +1,712 @@
+#include "PrHud.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+namespace pr
+{
+	namespace HudDetail
+	{
+		static constexpr float Pi = 3.14159265f;
+
+		static Color Hex(unsigned Value, float Alpha = 1.f)
+		{
+			return { static_cast<float>((Value >> 16) & 255u) / 255.f, static_cast<float>((Value >> 8) & 255u) / 255.f, static_cast<float>(Value & 255u) / 255.f, Alpha };
+		}
+
+		static Color Fade(Color In, float Alpha) { In.a *= Alpha; return In; }
+
+		// Soft Ink palette
+		static const Color Ink = Hex(0x3A2418);
+		static const Color InkSoft = Hex(0x75553F);
+		static const Color Paper = Hex(0xFFF6E2);
+		static const Color Cream = Hex(0xF5DCAD);
+		static const Color Terracotta = Hex(0xC0633D);
+		static const Color Red = Hex(0xAA3931);
+		static const Color Bottle = Hex(0x20504A);
+		static const Color Sage = Hex(0x518476);
+		static const Color Lemon = Hex(0xFBB320);
+		static const Color Sea = Hex(0x3B7FB8);
+		static const Color White = Hex(0xFFFFFF);
+		static const Color None = Hex(0x000000, 0.f);
+
+		static float Limit(float Value, float Low, float High) { return std::max(Low, std::min(High, Value)); }
+
+		static std::string Num(int Value) { return std::to_string(Value); }
+
+		static std::string Clock(float Hours)
+		{
+			char Text[16];
+			const int Minutes = static_cast<int>(Hours * 60.f) / 5 * 5;
+			std::snprintf(Text, sizeof(Text), "%02d:%02d", Minutes / 60, Minutes % 60);
+			return Text;
+		}
+
+		static std::string OneDecimal(float Value)
+		{
+			char Text[16];
+			std::snprintf(Text, sizeof(Text), "%.1f", static_cast<double>(Value));
+			return Text;
+		}
+
+		static Color Mood(float Patience) { return Patience > .55f ? Sage : (Patience > .3f ? Lemon : Red); }
+
+		/** Paper card with the ink line and a soft shadow. */
+		static void Card(Painter& P, float X, float Y, float W, float H, float Radius = 14.f, Color Fill = Paper)
+		{
+			P.Box(X + 3.f, Y + 6.f, W, H, Radius, Hex(0x3A2418, .22f), None, 0.f);
+			P.Box(X, Y, W, H, Radius, Fill, Ink, 2.5f);
+		}
+
+		static void Star(Painter& P, float X, float Y, float Radius, Color Stroke, bool bFull)
+		{
+			std::vector<Point> Points;
+			for (int Index = 0; Index <= 10; ++Index)
+			{
+				const float Angle = -Pi / 2.f + Pi / 5.f * static_cast<float>(Index);
+				const float Reach = Index % 2 == 0 ? Radius : Radius * .45f;
+				Points.push_back({ X + std::cos(Angle) * Reach, Y + std::sin(Angle) * Reach });
+			}
+			if (bFull)
+			{
+				// Thick strokes shrinking to the middle fill the star without a polygon call.
+				for (float Scale = .8f; Scale > .1f; Scale -= .22f)
+				{
+					std::vector<Point> Inner;
+					for (const Point& Entry : Points) { Inner.push_back({ X + (Entry.x - X) * Scale, Y + (Entry.y - Y) * Scale }); }
+					P.Line(Inner, Stroke, Radius * .34f);
+				}
+			}
+			P.Line(Points, bFull ? Ink : Fade(InkSoft, .6f), 1.8f);
+		}
+
+		static void Stars(Painter& P, float X, float Y, float Radius, float Value)
+		{
+			for (int Index = 0; Index < 5; ++Index) { Star(P, X + static_cast<float>(Index) * Radius * 2.3f, Y, Radius, Lemon, Value >= static_cast<float>(Index) + .5f); }
+		}
+
+		static void Heart(Painter& P, float X, float Y, float Size, bool bFull)
+		{
+			std::vector<Point> Points;
+			for (int Index = 0; Index <= 20; ++Index)
+			{
+				const float T = Pi * 2.f * static_cast<float>(Index) / 20.f;
+				const float S = std::sin(T);
+				Points.push_back({ X + Size * S * S * S, Y - Size * (13.f * std::cos(T) - 5.f * std::cos(2.f * T) - 2.f * std::cos(3.f * T) - std::cos(4.f * T)) / 16.f });
+			}
+			if (bFull)
+			{
+				for (const float Scale : { .7f, .35f })
+				{
+					std::vector<Point> Inner;
+					for (const Point& Entry : Points) { Inner.push_back({ X + (Entry.x - X) * Scale, Y + (Entry.y - Y) * Scale }); }
+					P.Line(Inner, Red, Size * .55f);
+				}
+			}
+			P.Line(Points, bFull ? Ink : Fade(InkSoft, .6f), 1.6f);
+		}
+
+		static void Tick(Painter& P, float X, float Y, float Size, Color Stroke)
+		{
+			P.Line({ { X, Y + Size * .55f }, { X + Size * .38f, Y + Size * .9f }, { X + Size, Y + Size * .1f } }, Stroke, 3.f);
+		}
+
+		static void Flame(Painter& P, float X, float Y, float Size, bool bLit)
+		{
+			const std::vector<Point> Shape = { { X, Y - Size * 1.5f }, { X + Size * .5f, Y - Size * .55f }, { X + Size * .42f, Y + Size * .1f }, { X, Y + Size * .35f }, { X - Size * .42f, Y + Size * .1f }, { X - Size * .45f, Y - Size * .5f }, { X - Size * .15f, Y - Size * .75f }, { X, Y - Size * 1.5f } };
+			if (bLit)
+			{
+				P.Line({ { X, Y - Size }, { X + Size * .05f, Y - Size * .1f } }, Terracotta, Size * .8f);
+				P.Line({ { X, Y - Size * .2f }, { X, Y } }, Lemon, Size * .4f);
+			}
+			P.Line(Shape, bLit ? Ink : Fade(InkSoft, .4f), 1.8f);
+		}
+
+		/** One key hint: a small key cap followed by what it does. Returns the width used. */
+		static float Key(Painter& P, float X, float Y, const std::string& Cap, const std::string& Action, Color TextColor)
+		{
+			const float CapWidth = std::max(30.f, 16.f + 11.f * static_cast<float>(Cap.size()));
+			P.Box(X, Y + 2.f, CapWidth, 28.f, 6.f, Ink, Ink, 0.f);
+			P.Box(X, Y - 1.f, CapWidth, 27.f, 6.f, White, Ink, 2.f);
+			P.Text(X + CapWidth * .5f, Y + 2.f, Cap, 18.f, Face::Bold, Ink, Align::Center, 0.f);
+			P.Text(X + CapWidth + 8.f, Y + 1.f, Action, 20.f, Face::Body, TextColor, Align::Left, 0.f);
+			return CapWidth + 8.f + 9.6f * static_cast<float>(Action.size()) + 24.f;
+		}
+
+		static float KeysWidth(const std::vector<std::pair<std::string, std::string>>& Keys)
+		{
+			float Width = 0.f;
+			for (const auto& Entry : Keys) { Width += std::max(30.f, 16.f + 11.f * static_cast<float>(Entry.first.size())) + 8.f + 9.6f * static_cast<float>(Entry.second.size()) + 24.f; }
+			return std::max(0.f, Width - 24.f);
+		}
+
+		static void KeyRow(Painter& P, float Middle, float Y, const std::vector<std::pair<std::string, std::string>>& Keys, Color TextColor)
+		{
+			float X = Middle - KeysWidth(Keys) * .5f;
+			for (const auto& Entry : Keys) { X += Key(P, X, Y, Entry.first, Entry.second, TextColor); }
+		}
+
+		// ------------------------------------------------------------ Always on screen
+
+		static void DrawTickets(Painter& P, const HudView& View)
+		{
+			float X = 36.f;
+			// The ticket rail
+			if (!View.tickets.empty()) { P.Box(24.f, 14.f, std::min(7.f, static_cast<float>(View.tickets.size())) * 206.f + 14.f, 12.f, 6.f, Hex(0xE0A556), Ink, 2.f); }
+			for (size_t Index = 0; Index < View.tickets.size() && Index < 7; ++Index)
+			{
+				const HudTicket& Ticket = View.tickets[Index];
+				float Height = 66.f;
+				for (const HudLine& Entry : Ticket.lines) { Height += Entry.request.empty() ? 25.f : 43.f; }
+				Card(P, X, 20.f, 192.f, Height, 6.f, Ticket.bGolden ? Hex(0xFFE9A8) : Paper);
+				P.Text(X + 12.f, 28.f, "Table " + Num(Ticket.table), 23.f, Face::Title, Ink, Align::Left, 110.f);
+				P.Text(X + 180.f, 31.f, "#" + Num(Ticket.number), 17.f, Face::Body, InkSoft, Align::Right, 0.f);
+				P.Box(X + 12.f, 58.f, 168.f, 7.f, 3.5f, Hex(0x3A2418, .16f), None, 0.f);
+				P.Box(X + 12.f, 58.f, std::max(7.f, 168.f * Limit(Ticket.patience, 0.f, 1.f)), 7.f, 3.5f, Mood(Ticket.patience), None, 0.f);
+				float Y = 73.f;
+				for (const HudLine& Entry : Ticket.lines)
+				{
+					const Color Words = Entry.bServed ? Fade(InkSoft, .55f) : Ink;
+					if (Entry.bServed) { Tick(P, X + 13.f, Y + 5.f, 11.f, Sage); }
+					else if (Entry.bDrink) { P.Line({ { X + 13.f, Y + 5.f }, { X + 15.f, Y + 17.f }, { X + 22.f, Y + 17.f }, { X + 24.f, Y + 5.f } }, Sea, 2.f); }
+					else { P.Disc(X + 18.5f, Y + 11.5f, 6.f, None, Terracotta, 2.f); }
+					P.Text(X + 32.f, Y, Entry.name, 19.f, Entry.bServed ? Face::Body : Face::Bold, Words, Align::Left, 150.f);
+					Y += 25.f;
+					if (!Entry.request.empty())
+					{
+						P.Text(X + 32.f, Y - 4.f, Entry.request, 16.f, Face::Body, Entry.bServed ? Words : Red, Align::Left, 150.f);
+						Y += 18.f;
+					}
+				}
+				X += 206.f;
+			}
+			if (View.tickets.size() > 7) { P.Text(X, 30.f, "+" + Num(static_cast<int>(View.tickets.size()) - 7), 26.f, Face::Title, Paper, Align::Left, 0.f); }
+		}
+
+		static void DrawDay(Painter& P, const HudView& View)
+		{
+			const float X = 1580.f;
+			Card(P, X, 20.f, 308.f, View.bOpen ? 128.f : 104.f);
+			P.Text(X + 16.f, 27.f, View.bOpen ? Clock(View.clock) : "Morning prep", 30.f, Face::Title, Ink, Align::Left, 0.f);
+			P.Text(X + 292.f, 34.f, "Day " + Num(View.day), 20.f, Face::Body, InkSoft, Align::Right, 0.f);
+			P.Text(X + 16.f, 66.f, View.bLastOrders ? "Last orders" : View.event, 20.f, Face::Bold, View.bLastOrders ? Red : Terracotta, Align::Left, 276.f);
+			if (View.bOpen)
+			{
+				Stars(P, X + 27.f, 110.f, 10.f, View.rating);
+				P.Text(X + 138.f, 97.f, OneDecimal(View.rating), 20.f, Face::Bold, Ink, Align::Left, 0.f);
+				if (View.streak >= 2) { P.Text(X + 292.f, 97.f, Num(View.streak) + " happy in a row", 18.f, Face::Bold, Sage, Align::Right, 140.f); }
+			}
+			else { P.Text(X + 16.f, 91.f, View.eventNote, 17.f, Face::Body, InkSoft, Align::Left, 276.f); }
+		}
+
+		static void DrawHands(Painter& P, const HudView& View)
+		{
+			float Y = 1030.f - 40.f * static_cast<float>(View.hands.size());
+			if (!View.hands.empty()) { P.Text(36.f, Y - 28.f, "Carrying", 18.f, Face::Bold, Paper, Align::Left, 0.f); }
+			for (const std::string& Entry : View.hands)
+			{
+				Card(P, 36.f, Y, 230.f, 34.f, 17.f);
+				P.Disc(54.f, Y + 17.f, 9.f, White, Terracotta, 2.5f);
+				P.Text(72.f, Y + 5.f, Entry, 19.f, Face::Bold, Ink, Align::Left, 184.f);
+				Y += 40.f;
+			}
+		}
+
+		static void DrawPrompt(Painter& P, const HudView& View)
+		{
+			if (View.promptTitle.empty()) { return; }
+			const float Width = std::max({ 260.f, KeysWidth(View.keys) + 48.f, 13.f * static_cast<float>(View.promptTitle.size()) + 48.f, 9.4f * static_cast<float>(View.promptNote.size()) + 48.f });
+			const float Height = 50.f + (View.promptNote.empty() ? 0.f : 26.f) + (View.keys.empty() ? 0.f : 42.f);
+			const float X = 960.f - Width * .5f;
+			float Y = 1000.f - Height;
+			Card(P, X, Y, Width, Height, 18.f);
+			P.Text(960.f, Y + 9.f, View.promptTitle, 27.f, Face::Title, Ink, Align::Center, Width - 32.f);
+			Y += 45.f;
+			if (!View.promptNote.empty()) { P.Text(960.f, Y - 2.f, View.promptNote, 19.f, Face::Body, InkSoft, Align::Center, Width - 32.f); Y += 26.f; }
+			if (!View.keys.empty()) { KeyRow(P, 960.f, Y + 3.f, View.keys, Ink); }
+		}
+
+		static void DrawGauges(Painter& P, const HudView& View)
+		{
+			for (const HudGauge& Gauge : View.gauges)
+			{
+				const float R = Gauge.bFocus ? 46.f : 34.f;
+				const float From = Pi * .75f, Sweep = Pi * 1.5f;
+				P.Disc(Gauge.x, Gauge.y, R + 9.f, Fade(Paper, .95f), Ink, 2.5f);
+				if (Gauge.bFire || Gauge.bBurnt)
+				{
+					P.Text(Gauge.x, Gauge.y - R * .62f, "!", R * 1.05f, Face::Title, Red, Align::Center, 0.f);
+					P.Arc(Gauge.x, Gauge.y, R, 0.f, Pi * 2.f, Red, 7.f);
+				}
+				else
+				{
+					P.Arc(Gauge.x, Gauge.y, R, From, From + Sweep * Gauge.ready, Hex(0xE9CF9C), 9.f);
+					P.Arc(Gauge.x, Gauge.y, R, From + Sweep * Gauge.ready, From + Sweep * Gauge.burn, Sage, 9.f);
+					P.Arc(Gauge.x, Gauge.y, R, From + Sweep * Gauge.burn, From + Sweep, Red, 9.f);
+					const float Angle = From + Sweep * Limit(Gauge.now, 0.f, 1.f);
+					P.Line({ { Gauge.x + std::cos(Angle) * (R - 17.f), Gauge.y + std::sin(Angle) * (R - 17.f) }, { Gauge.x + std::cos(Angle) * (R + 6.f), Gauge.y + std::sin(Angle) * (R + 6.f) } }, Ink, 5.f);
+					const bool bReady = Gauge.now >= Gauge.ready && Gauge.now < Gauge.burn;
+					if (bReady) { Tick(P, Gauge.x - R * .32f, Gauge.y - R * .35f, R * .64f, Sage); }
+					else if (Gauge.heat > 0)
+					{
+						// Flames for the heat setting. The dot marks the heat this pan wants.
+						for (int Index = 1; Index <= 3; ++Index)
+						{
+							const float X = Gauge.x + (static_cast<float>(Index) - 2.f) * R * .44f;
+							Flame(P, X, Gauge.y + R * .16f, R * .3f, Index <= Gauge.heat);
+							if (Index == Gauge.wantedHeat) { P.Disc(X, Gauge.y + R * .42f, 3.2f, Index == Gauge.heat ? Sage : Red, None, 0.f); }
+						}
+					}
+				}
+				if (Gauge.temp >= 0.f)
+				{
+					const float X = Gauge.x + R + 20.f, Y = Gauge.y - R, H = R * 2.f;
+					P.Box(X, Y, 14.f, H, 7.f, Paper, Ink, 2.f);
+					P.Box(X + 2.f, Y + H * (1.f - Gauge.tempHigh), 10.f, H * (Gauge.tempHigh - Gauge.tempLow), 3.f, Fade(Sage, .8f), None, 0.f);
+					const float Level = Y + H * (1.f - Limit(Gauge.temp, 0.f, 1.f));
+					P.Line({ { X - 5.f, Level }, { X + 19.f, Level } }, Red, 4.f);
+				}
+				const bool bCue = !Gauge.cue.empty();
+				const std::string& Label = bCue ? Gauge.cue : Gauge.name;
+				if (bCue || Gauge.bFocus)
+				{
+					const float Width = 26.f + 10.6f * static_cast<float>(Label.size());
+					P.Box(Gauge.x - Width * .5f, Gauge.y + R + 15.f, Width, 30.f, 15.f, bCue ? Lemon : Paper, Ink, 2.f);
+					P.Text(Gauge.x, Gauge.y + R + 18.f, Label, 19.f, Face::Bold, Ink, Align::Center, Width - 12.f);
+				}
+			}
+		}
+
+		static void DrawBubbles(Painter& P, const HudView& View)
+		{
+			for (const HudBubble& Bubble : View.bubbles)
+			{
+				if (Bubble.kind == BubbleKind::None || Bubble.alpha <= .02f) { continue; }
+				const float A = Bubble.alpha;
+				Color Main = Sea;
+				std::string Sign = "...";
+				switch (Bubble.kind)
+				{
+				case BubbleKind::Queue: Main = InkSoft; Sign = "..."; break;
+				case BubbleKind::Order: Main = Terracotta; Sign = "!"; break;
+				case BubbleKind::Wait: Main = Sea; Sign = ""; break;
+				case BubbleKind::Eat: Main = Sage; Sign = ""; break;
+				case BubbleKind::Bill: Main = Lemon; Sign = "$"; break;
+				case BubbleKind::Angry: Main = Red; Sign = "!!"; break;
+				default: Sign = ""; break;
+				}
+				const float R = 27.f;
+				P.Line({ { Bubble.x - 8.f, Bubble.y + R }, { Bubble.x, Bubble.y + R + 14.f }, { Bubble.x + 8.f, Bubble.y + R } }, Fade(Ink, A), 3.f);
+				P.Disc(Bubble.x, Bubble.y, R + 6.f, Fade(Bubble.bGolden ? Hex(0xFFE9A8) : Paper, A), Fade(Ink, A), 2.5f);
+				const bool bTimed = Bubble.kind == BubbleKind::Queue || Bubble.kind == BubbleKind::Order || Bubble.kind == BubbleKind::Wait || Bubble.kind == BubbleKind::Bill;
+				if (bTimed)
+				{
+					P.Arc(Bubble.x, Bubble.y, R - 1.f, 0.f, Pi * 2.f, Fade(Hex(0x3A2418, .15f), A), 6.f);
+					P.Arc(Bubble.x, Bubble.y, R - 1.f, -Pi / 2.f, -Pi / 2.f + Pi * 2.f * Limit(Bubble.patience, 0.f, 1.f), Fade(Mood(Bubble.patience), A), 6.f);
+				}
+				if (Bubble.kind == BubbleKind::Wait)
+				{
+					// A cloche: they are waiting for food.
+					P.Arc(Bubble.x, Bubble.y + 5.f, 12.f, Pi, Pi * 2.f, Fade(Main, A), 4.f);
+					P.Line({ { Bubble.x - 15.f, Bubble.y + 7.f }, { Bubble.x + 15.f, Bubble.y + 7.f } }, Fade(Main, A), 4.f);
+				}
+				else if (Bubble.kind == BubbleKind::Eat) { Tick(P, Bubble.x - 10.f, Bubble.y - 10.f, 20.f, Fade(Main, A)); }
+				else { P.Text(Bubble.x, Bubble.y - 23.f, Sign, 38.f, Face::Bold, Fade(Bubble.kind == BubbleKind::Bill ? Ink : Main, A), Align::Center, 0.f); }
+				if (!Bubble.text.empty())
+				{
+					const float Width = 30.f + 9.6f * static_cast<float>(Bubble.text.size());
+					P.Box(Bubble.x - Width * .5f, Bubble.y - R - 50.f, Width, 34.f, 17.f, Fade(Paper, A), Fade(Ink, A), 2.f);
+					P.Text(Bubble.x, Bubble.y - R - 45.f, Bubble.text, 19.f, Face::Body, Fade(Ink, A), Align::Center, Width - 16.f);
+				}
+				for (int Index = 0; Index < 5 && Bubble.hearts >= 0; ++Index) { Heart(P, Bubble.x + (static_cast<float>(Index) - 2.f) * 17.f, Bubble.y + R + 24.f, 7.f, Index < Bubble.hearts); }
+			}
+		}
+
+		// ------------------------------------------------------------ Hands-on actions
+
+		static void DrawGame(Painter& P, const HudView& View)
+		{
+			if (!View.game || !View.game->IsActive()) { return; }
+			const SkillGame& Game = *View.game;
+			const float X = 960.f;
+			const bool bPlating = Game.kind == SkillKind::Plating;
+			const float Y = bPlating ? 500.f : 640.f;
+			const float Width = bPlating ? 720.f : 560.f;
+			const float Height = bPlating ? 480.f : 250.f;
+			Card(P, X - Width * .5f, Y, Width, Height, 22.f);
+			P.Text(X, Y + 12.f, Game.title, 30.f, Face::Title, Ink, Align::Center, Width - 40.f);
+			P.Text(X, Y + 50.f, Game.hint, 19.f, Face::Body, InkSoft, Align::Center, Width - 40.f);
+			const float Glow = Game.lastHitAge < .35f ? 1.f - Game.lastHitAge / .35f : 0.f;
+			const Color HitColor = Game.lastHit == 2 ? Sage : (Game.lastHit == 1 ? Lemon : Red);
+
+			if (Game.kind == SkillKind::Rhythm)
+			{
+				// Cuts slide to the blade line.
+				const float Blade = X - 130.f, Mid = Y + 142.f;
+				P.Box(X - 240.f, Mid - 34.f, 480.f, 68.f, 12.f, Hex(0xE7B981), Ink, 2.f);
+				for (int Index = Game.done; Index < Game.total; ++Index)
+				{
+					const float At = Blade + (static_cast<float>(Index) * Game.beat - Game.phase) * 210.f;
+					if (At > X + 226.f || At < X - 226.f) { continue; }
+					P.Line({ { At, Mid - 24.f }, { At, Mid + 24.f } }, Terracotta, 7.f);
+				}
+				P.Box(Blade - 11.f, Mid - 44.f, 22.f, 88.f, 8.f, Fade(HitColor, Glow * .75f), Ink, 3.f);
+			}
+			else if (Game.kind == SkillKind::Press)
+			{
+				const float Mid = Y + 146.f;
+				const float Left = static_cast<float>(Game.done) * Game.beat - Game.phase;
+				P.Disc(X, Mid, 34.f, Glow > 0.f ? Fade(HitColor, .35f + Glow * .6f) : Cream, Ink, 3.f);
+				if (Left > -.2f) { P.Arc(X, Mid, 34.f + std::max(0.f, Left) * 80.f, 0.f, Pi * 2.f, Terracotta, 6.f); }
+			}
+			else if (Game.kind == SkillKind::Circle)
+			{
+				const float Mid = Y + 148.f;
+				P.Disc(X - 130.f, Mid, 60.f, Cream, Ink, 3.f);
+				P.Arc(X - 130.f, Mid, 42.f, 0.f, Pi * 2.f, Fade(InkSoft, .3f), 4.f);
+				P.Disc(X - 130.f + std::cos(Game.angle) * 42.f, Mid + std::sin(Game.angle) * 42.f, 13.f, Terracotta, Ink, 2.5f);
+				// Speed gauge with the steady band
+				const float Bar = 270.f, Base = X - 30.f;
+				P.Box(Base, Mid - 30.f, Bar, 22.f, 11.f, White, Ink, 2.f);
+				P.Box(Base + Bar * .325f, Mid - 28.f, Bar * .35f, 18.f, 5.f, Fade(Sage, .75f), None, 0.f);
+				const float Needle = Base + Bar * Limit(Game.speed / (Game.wantedSpeed * 2.f), 0.f, 1.f);
+				P.Line({ { Needle, Mid - 38.f }, { Needle, Mid } }, Red, 5.f);
+				P.Box(Base, Mid + 18.f, Bar, 14.f, 7.f, White, Ink, 2.f);
+				P.Box(Base + 2.f, Mid + 20.f, std::max(8.f, (Bar - 4.f) * Limit(Game.turned / std::max(.1f, Game.wantedTurns), 0.f, 1.f)), 10.f, 5.f, Lemon, None, 0.f);
+			}
+			else if (Game.kind == SkillKind::Pour)
+			{
+				const float Top = Y + 84.f, Tall = 150.f, Wide = 92.f, L = X - Wide * .5f;
+				const float Fill = Limit(Game.level, 0.f, 1.f) * Tall;
+				P.Box(L + 5.f, Top + Tall - Fill, Wide - 10.f, Fill, 6.f, Hex(0xF2C64B), None, 0.f);
+				P.Line({ { L, Top }, { L + 4.f, Top + Tall }, { L + Wide - 4.f, Top + Tall }, { L + Wide, Top } }, Ink, 4.f);
+				const float Mark = Top + Tall * (1.f - Game.target);
+				P.Line({ { L - 26.f, Mark }, { L + Wide + 26.f, Mark } }, Red, 3.5f);
+			}
+			else if (Game.kind == SkillKind::Stop)
+			{
+				const float Span = std::max(.1f, Game.target + Game.window * 5.f);
+				const float Bar = 440.f, L = X - Bar * .5f, Mid = Y + 142.f;
+				P.Box(L, Mid - 20.f, Bar, 40.f, 20.f, White, Ink, 2.5f);
+				P.Box(L + 3.f, Mid - 17.f, std::max(34.f, (Bar - 6.f) * Limit(Game.level / Span, 0.f, 1.f)), 34.f, 17.f, Hex(0xC88A3A), None, 0.f);
+				const float From = L + Bar * (Game.target - Game.window) / Span, To = L + Bar * (Game.target + Game.window) / Span;
+				P.Box(From, Mid - 27.f, To - From, 54.f, 8.f, Fade(Sage, .3f), Sage, 4.f);
+			}
+			else
+			{
+				const float PX = X - 170.f, PY = Y + 246.f, R = 132.f;
+				P.Disc(PX, PY, R, White, Ink, 3.f);
+				P.Arc(PX, PY, R - 24.f, 0.f, Pi * 2.f, Hex(0x3A2418, .16f), 2.5f);
+				P.Disc(PX, PY, 22.f, Fade(Sage, .16f), Sage, 3.f);
+				static const Color Food[3] = { Terracotta, Hex(0xF7E3B0), Hex(0x8FB86A) };
+				for (int Index = 0; Index < Game.done; ++Index)
+				{
+					const float Off = (100.f - Game.marks[static_cast<size_t>(Index)]) * .5f;
+					const float Turn = 2.1f * static_cast<float>(Index) + .6f;
+					// Each part is a fan of slices, so a crooked plate really looks crooked.
+					const float CX = PX + std::cos(Turn) * Off, CY = PY + std::sin(Turn) * Off;
+					const float Reach = 38.f - 11.f * static_cast<float>(Index), Size = 25.f - 4.f * static_cast<float>(Index);
+					for (int Slice = 0; Slice < 7; ++Slice)
+					{
+						const float A = Pi * 2.f * static_cast<float>(Slice) / 7.f + .4f * static_cast<float>(Index);
+						P.Disc(CX + std::cos(A) * Reach, CY + std::sin(A) * Reach, Size, Food[Index % 3], Ink, 2.f);
+						P.Arc(CX + std::cos(A) * Reach, CY + std::sin(A) * Reach, Size * .62f, A - .7f, A + 1.2f, Fade(White, .55f), 3.f);
+					}
+				}
+				for (int Index = 0; Index < Game.plate.garnish; ++Index)
+				{
+					const float Turn = -Pi / 2.f + 2.f * static_cast<float>(Index);
+					const float LX = PX + std::cos(Turn) * 9.f, LY = PY + std::sin(Turn) * 9.f, TX = PX + std::cos(Turn) * 32.f, TY = PY + std::sin(Turn) * 32.f;
+					P.Line({ { LX, LY }, { TX, TY } }, Ink, 19.f);
+					P.Line({ { LX, LY }, { TX, TY } }, Hex(0x4E8A3C), 15.f);
+					P.Line({ { LX, LY }, { TX, TY } }, Hex(0x9CC77A), 2.f);
+				}
+				if (!Game.plate.bWiped && Game.done >= Game.total) { P.Disc(PX + 101.f, PY + 52.f, 6.f, Terracotta, None, 0.f); P.Disc(PX - 88.f, PY + 72.f, 5.f, Terracotta, None, 0.f); }
+				if (Game.done < Game.total)
+				{
+					const float SX = PX + Game.swayX * 108.f, SY = PY + Game.swayY * 108.f;
+					P.Arc(SX, SY, 25.f, 0.f, Pi * 2.f, Red, 4.f);
+					P.Line({ { SX - 9.f, SY }, { SX + 9.f, SY } }, Red, 3.f);
+					P.Line({ { SX, SY - 9.f }, { SX, SY + 9.f } }, Red, 3.f);
+				}
+				const float SideX = X + 14.f;
+				float Row = Y + 100.f;
+				for (int Index = 0; Index < Game.total; ++Index)
+				{
+					const bool bPlaced = Index < Game.done;
+					if (bPlaced) { Tick(P, SideX, Row + 4.f, 15.f, Sage); }
+					else { P.Disc(SideX + 8.f, Row + 12.f, 7.f, Index == Game.done ? Lemon : None, Ink, 2.f); }
+					P.Text(SideX + 28.f, Row, Game.parts[static_cast<size_t>(Index)], 21.f, Index == Game.done ? Face::Bold : Face::Body, bPlaced ? InkSoft : Ink, Align::Left, 290.f);
+					Row += 30.f;
+				}
+				Row += 12.f;
+				P.Line({ { SideX, Row }, { SideX + 316.f, Row } }, Fade(InkSoft, .35f), 2.f);
+				Row += 14.f;
+				const Color Salted = Game.taste == "Just right" ? Sage : Red;
+				const float KX = SideX;
+				Key(P, KX, Row, "1", "Salt", Ink);
+				for (int Index = 0; Index < 4; ++Index) { P.Disc(SideX + 112.f + 16.f * static_cast<float>(Index), Row + 13.f, 5.f, Index < Game.plate.salt ? Ink : None, Ink, 2.f); }
+				P.Text(SideX + 316.f, Row + 2.f, Game.taste, 18.f, Face::Bold, Salted, Align::Right, 130.f);
+				Row += 38.f;
+				Key(P, KX, Row, "2", "Garnish", Ink);
+				for (int Index = 0; Index < 3; ++Index) { P.Disc(SideX + 142.f + 18.f * static_cast<float>(Index), Row + 13.f, 6.f, Index < Game.plate.garnish ? Hex(0x4E8A3C) : None, Ink, 2.f); }
+				Row += 38.f;
+				Key(P, KX, Row, "3", Game.plate.bOil ? "Oil: yes" : "Oil: no", Ink);
+				Key(P, KX + 160.f, Row, "4", Game.plate.bCheese ? "Cheese: yes" : "Cheese: no", Ink);
+				Row += 38.f;
+				Key(P, KX, Row, "5", Game.plate.bWiped ? "Rim is clean" : "Wipe the rim", Ink);
+				KeyRow(P, X, Y + Height - 50.f, View.keys, Ink);
+				return;
+			}
+			if (Game.total > 0)
+			{
+				const float Gap = std::min(26.f, 420.f / static_cast<float>(Game.total));
+				for (int Index = 0; Index < Game.total; ++Index)
+				{
+					const bool bDone = Index < static_cast<int>(Game.marks.size());
+					const float Mark = bDone ? Game.marks[static_cast<size_t>(Index)] : 0.f;
+					P.Disc(X + (static_cast<float>(Index) - static_cast<float>(Game.total - 1) * .5f) * Gap, Y + 225.f, 7.f, !bDone ? None : (Mark >= 92.f ? Sage : (Mark >= 45.f ? Lemon : Red)), Ink, 2.f);
+				}
+			}
+		}
+
+		// ------------------------------------------------------------ Panels
+
+		static void DrawRecipes(Painter& P, const HudView& View)
+		{
+			const int Shown = 7;
+			const int Total = static_cast<int>(View.recipes.size());
+			const int First = std::max(0, std::min(View.selected - Shown / 2, Total - Shown));
+			const int Rows = std::min(Shown, Total);
+			const float X = 1180.f, W = 560.f, Row = 66.f;
+			const float H = 118.f + Row * static_cast<float>(Rows) + 46.f;
+			const float Y = 560.f - H * .5f;
+			Card(P, X, Y, W, H, 20.f);
+			P.Text(X + 26.f, Y + 14.f, View.panelTitle, 34.f, Face::Title, Ink, Align::Left, 380.f);
+			P.Text(X + 26.f, Y + 56.f, View.panelNote, 19.f, Face::Body, InkSoft, Align::Left, W - 52.f);
+			float At = Y + 92.f;
+			for (int Index = First; Index < First + Rows; ++Index)
+			{
+				const HudRecipe& Entry = View.recipes[static_cast<size_t>(Index)];
+				const bool bPicked = Index == View.selected;
+				P.Box(X + 14.f, At, W - 28.f, Row - 6.f, 12.f, bPicked ? Cream : None, bPicked ? Ink : None, bPicked ? 2.f : 0.f);
+				const Color Words = Entry.bReady ? Ink : Fade(InkSoft, .75f);
+				P.Text(X + 30.f, At + 5.f, Entry.name, 23.f, Face::Bold, Words, Align::Left, 330.f);
+				P.Text(X + 30.f, At + 32.f, Entry.needs, 17.f, Face::Body, Entry.bReady ? InkSoft : Red, Align::Left, 390.f);
+				if (Entry.bWanted) { P.Box(X + W - 128.f, At + 6.f, 98.f, 23.f, 11.5f, Lemon, Ink, 1.5f); P.Text(X + W - 79.f, At + 7.f, "On a ticket", 15.f, Face::Bold, Ink, Align::Center, 0.f); }
+				P.Text(X + W - 30.f, At + 32.f, (Entry.tub > 0 ? "have " + Num(Entry.tub) + ", " : "") + "makes " + Num(Entry.batch), 17.f, Face::Body, InkSoft, Align::Right, 0.f);
+				At += Row;
+			}
+			if (Total > Shown) { P.Text(X + W - 26.f, Y + 24.f, Num(View.selected + 1) + " of " + Num(Total), 18.f, Face::Body, InkSoft, Align::Right, 0.f); }
+			KeyRow(P, X + W * .5f, Y + H - 44.f, View.keys, Ink);
+		}
+
+		static void DrawOrder(Painter& P, const HudView& View)
+		{
+			const float X = 1210.f, W = 470.f;
+			const float H = 164.f + 54.f * static_cast<float>(std::max<size_t>(1, View.orderLines.size())) + (View.options.empty() ? 0.f : 72.f + 46.f * static_cast<float>(View.options.size()));
+			const float Y = 540.f - H * .5f;
+			Card(P, X, Y, W, H, 10.f);
+			// Spiral binding
+			for (int Index = 0; Index < 11; ++Index) { P.Arc(X + 35.f + 40.f * static_cast<float>(Index), Y, 9.f, Pi * .8f, Pi * 2.2f, Ink, 3.f); }
+			P.Text(X + 28.f, Y + 24.f, "Table " + Num(View.orderTable), 36.f, Face::Title, Ink, Align::Left, 0.f);
+			P.Text(X + W - 28.f, Y + 36.f, View.orderGuest, 20.f, Face::Body, InkSoft, Align::Right, 240.f);
+			float At = Y + 84.f;
+			for (const HudLine& Entry : View.orderLines)
+			{
+				P.Text(X + 28.f, At, Entry.name, 24.f, Face::Bold, Ink, Align::Left, W - 56.f);
+				if (!Entry.request.empty()) { P.Text(X + 28.f, At + 27.f, Entry.request, 18.f, Face::Body, Red, Align::Left, W - 56.f); }
+				P.Line({ { X + 24.f, At + 49.f }, { X + W - 24.f, At + 49.f } }, Hex(0x3B7FB8, .28f), 2.f);
+				At += 54.f;
+			}
+			if (View.orderLines.empty()) { P.Text(X + 28.f, At, "Ask the first guest", 22.f, Face::Body, InkSoft, Align::Left, 0.f); At += 54.f; }
+			if (!View.options.empty())
+			{
+				P.Text(X + 28.f, At + 10.f, "What would you suggest?", 24.f, Face::Title, Terracotta, Align::Left, W - 56.f);
+				At += 50.f;
+				for (size_t Index = 0; Index < View.options.size(); ++Index)
+				{
+					Key(P, X + 28.f, At, Num(static_cast<int>(Index) + 1), View.options[Index], Ink);
+					At += 46.f;
+				}
+			}
+			KeyRow(P, X + W * .5f, Y + H - 48.f, View.keys, Ink);
+		}
+
+		static void DrawTerminal(Painter& P, const HudView& View)
+		{
+			const float LineH = 30.f;
+			const float ReceiptH = 128.f + LineH * static_cast<float>(View.receipt.size());
+			const float X = 1040.f, Y = 520.f - ReceiptH * .5f;
+			Card(P, X, Y, 340.f, ReceiptH, 4.f, White);
+			P.Text(X + 170.f, Y + 14.f, "Pest & Pesto", 26.f, Face::Title, Ink, Align::Center, 0.f);
+			float At = Y + 56.f;
+			for (const auto& Entry : View.receipt)
+			{
+				P.Text(X + 22.f, At, Entry.first, 19.f, Face::Body, Ink, Align::Left, 230.f);
+				P.Text(X + 318.f, At, Num(Entry.second), 19.f, Face::Body, Ink, Align::Right, 0.f);
+				At += LineH;
+			}
+			P.Line({ { X + 20.f, At + 4.f }, { X + 320.f, At + 4.f } }, Ink, 2.f);
+			P.Text(X + 22.f, At + 14.f, "Total", 26.f, Face::Bold, Ink, Align::Left, 0.f);
+			P.Text(X + 318.f, At + 14.f, Num(View.bill), 26.f, Face::Bold, Ink, Align::Right, 0.f);
+
+			const float TX = 1420.f, TY = 330.f;
+			Card(P, TX, TY, 270.f, 400.f, 26.f, Bottle);
+			P.Box(TX + 24.f, TY + 26.f, 222.f, 84.f, 10.f, Hex(0xDDE8C8), Ink, 2.5f);
+			P.Text(TX + 232.f, TY + 40.f, View.typed.empty() ? "0" : View.typed, 46.f, Face::Bold, View.typed.empty() ? Fade(Ink, .35f) : Ink, Align::Right, 200.f);
+			for (int Index = 0; Index < 12; ++Index)
+			{
+				static const char* const Caps[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK" };
+				const float BX = TX + 24.f + 76.f * static_cast<float>(Index % 3), BY = TY + 130.f + 62.f * static_cast<float>(Index / 3);
+				P.Box(BX, BY, 70.f, 54.f, 12.f, Index == 11 ? Lemon : (Index == 9 ? Hex(0xE59A84) : Paper), Ink, 2.5f);
+				P.Text(BX + 35.f, BY + 11.f, Caps[Index], 27.f, Face::Bold, Ink, Align::Center, 0.f);
+			}
+			const float KW = KeysWidth(View.keys) + 48.f;
+			Card(P, 1365.f - KW * .5f, 772.f, KW, 50.f, 18.f);
+			KeyRow(P, 1365.f, 784.f, View.keys, Ink);
+		}
+
+		static void MenuColumn(Painter& P, const std::vector<HudMenuRow>& Rows, float X, float Y, float W, int Offset, int Selected, int Shown)
+		{
+			const int Total = static_cast<int>(Rows.size());
+			const int Mine = Selected - Offset;
+			const int First = std::max(0, std::min((Mine >= 0 && Mine < Total ? Mine : 0) - Shown / 2, Total - Shown));
+			const Color Chalk = Hex(0xF6EFDC);
+			for (int Index = First; Index < std::min(Total, First + Shown); ++Index)
+			{
+				const HudMenuRow& Entry = Rows[static_cast<size_t>(Index)];
+				if (Index == Mine) { P.Box(X - 10.f, Y - 4.f, W + 20.f, 58.f, 10.f, Hex(0xFFFFFF, .12f), Chalk, 2.f); }
+				const float A = Entry.bLocked ? .4f : (Entry.portions > 0 ? 1.f : .62f);
+				P.Box(X, Y + 13.f, 24.f, 24.f, 5.f, Entry.bOn ? Sage : None, Fade(Chalk, A), 2.5f);
+				if (Entry.bOn) { Tick(P, X + 4.f, Y + 16.f, 16.f, White); }
+				P.Text(X + 38.f, Y, Entry.name, 24.f, Face::Bold, Fade(Entry.bSpecial ? Lemon : Chalk, A), Align::Left, W - 210.f);
+				P.Text(X + 38.f, Y + 28.f, Entry.bLocked ? "Opens at " + Num(Entry.unlockAt) + " Reputation" : Entry.italian, 17.f, Face::Body, Fade(Chalk, A * .8f), Align::Left, W - 210.f);
+				if (!Entry.bLocked)
+				{
+					P.Text(X + W, Y, Num(Entry.price), 24.f, Face::Bold, Fade(Chalk, A), Align::Right, 0.f);
+					P.Text(X + W, Y + 28.f, Entry.portions > 0 ? (Entry.portions >= 30 ? "30+ portions" : Num(Entry.portions) + (Entry.portions == 1 ? " portion" : " portions")) : "nothing to cook it with", 17.f, Face::Body, Entry.portions > 0 ? Fade(Hex(0xBFE0B0), A) : Hex(0xF0A08A), Align::Right, 170.f);
+					for (int Level = 1; Level < Entry.mastery; ++Level) { Star(P, X + W - 44.f - 20.f * static_cast<float>(Level), Y + 15.f, 8.5f, Lemon, true); }
+				}
+				Y += 62.f;
+			}
+		}
+
+		static void DrawMenu(Painter& P, const HudView& View)
+		{
+			const float X = 330.f, Y = 170.f, W = 1260.f, H = 770.f;
+			P.Box(X + 6.f, Y + 12.f, W, H, 16.f, Hex(0x3A2418, .35f), None, 0.f);
+			P.Box(X, Y, W, H, 16.f, Hex(0xB57140), Ink, 3.f);
+			P.Box(X + 18.f, Y + 18.f, W - 36.f, H - 36.f, 8.f, Hex(0x2C3A36), Ink, 2.5f);
+			const Color Chalk = Hex(0xF6EFDC);
+			P.Text(X + W * .5f, Y + 34.f, "Today's menu", 46.f, Face::Title, Chalk, Align::Center, 0.f);
+			P.Text(X + W * .5f, Y + 90.f, View.event + ". " + View.eventNote, 21.f, Face::Body, Hex(0xF5DCAD), Align::Center, W - 120.f);
+			int OnDishes = 0, OnDrinks = 0;
+			for (const HudMenuRow& Entry : View.dishes) { OnDishes += Entry.bOn ? 1 : 0; }
+			for (const HudMenuRow& Entry : View.drinks) { OnDrinks += Entry.bOn ? 1 : 0; }
+			P.Text(X + 60.f, Y + 132.f, "Dishes " + Num(OnDishes) + " of " + Num(View.dishLimit), 26.f, Face::Title, Lemon, Align::Left, 0.f);
+			P.Text(X + 720.f, Y + 132.f, "Drinks " + Num(OnDrinks) + " of " + Num(View.drinkLimit), 26.f, Face::Title, Lemon, Align::Left, 0.f);
+			MenuColumn(P, View.dishes, X + 60.f, Y + 180.f, 580.f, 0, View.selected, 8);
+			MenuColumn(P, View.drinks, X + 720.f, Y + 180.f, 470.f, static_cast<int>(View.dishes.size()), View.selected, 8);
+			KeyRow(P, X + W * .5f, Y + H - 66.f, View.keys, Chalk);
+		}
+
+		static void DrawReport(Painter& P, const HudView& View)
+		{
+			const Report& R = View.report;
+			const float X = 460.f, Y = 130.f, W = 1000.f, H = 800.f;
+			Card(P, X, Y, W, H, 12.f);
+			P.Text(X + W * .5f, Y + 26.f, "Day " + Num(R.day) + " is done", 48.f, Face::Title, Ink, Align::Center, 0.f);
+			Stars(P, X + W * .5f - 128.f, Y + 118.f, 26.f, R.Stars());
+			P.Text(X + W * .5f + 160.f, Y + 96.f, OneDecimal(R.Stars()), 34.f, Face::Bold, Ink, Align::Left, 0.f);
+			const auto Fact = [&P](float FX, float FY, const std::string& Label, const std::string& Value, Color Fill)
+			{
+				P.Text(FX, FY, Value, 38.f, Face::Bold, Fill, Align::Left, 190.f);
+				P.Text(FX, FY + 44.f, Label, 19.f, Face::Body, InkSoft, Align::Left, 200.f);
+			};
+			const float Row = Y + 172.f;
+			Fact(X + 60.f, Row, "coins earned", Num(R.earned), Ink);
+			Fact(X + 285.f, Row, "guests served", Num(R.guests), Ink);
+			Fact(X + 510.f, Row, R.lost > 0 ? "guests lost" : "nobody left hungry", Num(R.lost), R.lost > 0 ? Red : Sage);
+			Fact(X + 735.f, Row, "Reputation", (R.reputation >= 0 ? "+" : "") + Num(R.reputation), R.reputation >= 0 ? Sage : Red);
+			Fact(X + 60.f, Row + 92.f, "coins in tips", Num(static_cast<int>(R.tips)), Ink);
+			Fact(X + 285.f, Row + 92.f, "five-star tables", Num(R.perfect), Ink);
+			Fact(X + 510.f, Row + 92.f, "best streak", Num(R.bestStreak), Ink);
+			Fact(X + 735.f, Row + 92.f, "portions composted", Num(R.compost), Ink);
+			P.Line({ { X + 50.f, Row + 186.f }, { X + W - 50.f, Row + 186.f } }, Fade(InkSoft, .4f), 2.f);
+			P.Text(X + 60.f, Row + 200.f, "What they said", 28.f, Face::Title, Terracotta, Align::Left, 0.f);
+			// The best and the worst reviews say more than the last five.
+			std::vector<std::string> Sorted = R.reviews;
+			std::sort(Sorted.begin(), Sorted.end());
+			std::vector<std::string> Picked;
+			for (size_t Index = 0; Index < Sorted.size() && Index < 2; ++Index) { Picked.push_back(Sorted[Index]); }
+			for (size_t Index = Sorted.size(); Index-- > 2 && Picked.size() < 5;) { Picked.push_back(Sorted[Index]); }
+			std::reverse(Picked.begin(), Picked.end());
+			float At = Row + 246.f;
+			for (const std::string& Entry : Picked)
+			{
+				const size_t A = Entry.find('|'), B = Entry.find('|', A + 1);
+				if (A == std::string::npos || B == std::string::npos) { continue; }
+				Stars(P, X + 72.f, At + 13.f, 9.f, static_cast<float>(std::atoi(Entry.c_str())));
+				P.Text(X + 190.f, At, Entry.substr(A + 1, B - A - 1), 21.f, Face::Bold, Ink, Align::Left, 230.f);
+				P.Text(X + 440.f, At, Entry.substr(B + 1), 21.f, Face::Body, InkSoft, Align::Left, 500.f);
+				At += 36.f;
+			}
+			if (!View.bestDish.empty()) { P.Text(X + 60.f, Y + H - 146.f, "Best seller: " + View.bestDish, 22.f, Face::Bold, Ink, Align::Left, 0.f); }
+			P.Box(X + 50.f, Y + H - 108.f, W - 100.f, 44.f, 12.f, Cream, Ink, 2.f);
+			P.Text(X + W * .5f, Y + H - 99.f, "Tomorrow: " + R.tomorrow, 21.f, Face::Body, Ink, Align::Center, W - 130.f);
+			KeyRow(P, X + W * .5f, Y + H - 48.f, View.keys, Ink);
+		}
+
+		static void DrawToast(Painter& P, const HudView& View)
+		{
+			if (View.toast.empty() || View.toastAge > 3.2f) { return; }
+			const float A = Limit(std::min(View.toastAge * 6.f, (3.2f - View.toastAge) * 2.f), 0.f, 1.f);
+			const float Width = 60.f + 11.f * static_cast<float>(View.toast.size());
+			P.Box(960.f - Width * .5f, 250.f, Width, 46.f, 23.f, Fade(Ink, A * .92f), Fade(Cream, A), 2.f);
+			P.Text(960.f, 259.f, View.toast, 23.f, Face::Bold, Fade(Paper, A), Align::Center, Width - 30.f);
+		}
+	}
+
+	using namespace HudDetail;
+
+	void Painter::Arc(float X, float Y, float Radius, float From, float To, Color Stroke, float Width)
+	{
+		const int Steps = std::max(3, static_cast<int>(std::fabs(To - From) * std::max(8.f, std::sqrt(Radius) * 2.2f)));
+		std::vector<Point> Points;
+		Points.reserve(static_cast<size_t>(Steps) + 1);
+		for (int Index = 0; Index <= Steps; ++Index)
+		{
+			const float Angle = From + (To - From) * static_cast<float>(Index) / static_cast<float>(Steps);
+			Points.push_back({ X + std::cos(Angle) * Radius, Y + std::sin(Angle) * Radius });
+		}
+		Line(Points, Stroke, Width);
+	}
+
+	void DrawHud(Painter& P, const HudView& View)
+	{
+		const bool bFull = View.panel == HudPanel::Menu || View.panel == HudPanel::Report;
+		if (!bFull)
+		{
+			DrawBubbles(P, View);
+			DrawGauges(P, View);
+		}
+		DrawTickets(P, View);
+		DrawDay(P, View);
+		DrawHands(P, View);
+		const bool bGame = View.game && View.game->IsActive();
+		if (bGame) { DrawGame(P, View); }
+		else if (View.panel == HudPanel::None) { DrawPrompt(P, View); }
+		switch (View.panel)
+		{
+		case HudPanel::Recipes: DrawRecipes(P, View); break;
+		case HudPanel::Order: DrawOrder(P, View); break;
+		case HudPanel::Terminal: DrawTerminal(P, View); break;
+		case HudPanel::Menu: DrawMenu(P, View); break;
+		case HudPanel::Report: DrawReport(P, View); break;
+		default: break;
+		}
+		DrawToast(P, View);
+	}
+}
