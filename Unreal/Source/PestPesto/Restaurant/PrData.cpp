@@ -145,12 +145,12 @@ namespace pr
 
 		const auto ReadNeeds = [&](const Json& Node, std::vector<Need>& Out, const std::string& Owner) -> bool
 		{
-			for (const auto& Field : Node.fields)
+			for (size_t Index = 0; Index < Node.keys.size(); ++Index)
 			{
 				Need Entry;
-				Entry.item = Item(Field.first);
-				Entry.count = Field.second.I(1);
-				if (Entry.item < 0) { Error = Owner + " needs unknown item " + Field.first; return false; }
+				Entry.item = Item(Node.keys[Index]);
+				Entry.count = Node.items[Index].I(1);
+				if (Entry.item < 0) { Error = Owner + " needs unknown item " + Node.keys[Index]; return false; }
 				Out.push_back(Entry);
 			}
 			return true;
@@ -254,6 +254,7 @@ namespace pr
 		SetF("specialPrice", cfg.specialPrice); SetF("specialDemand", cfg.specialDemand); SetF("masteryPrice", cfg.masteryPrice); SetF("masteryWindow", cfg.masteryWindow);
 		SetI("maxQueue", cfg.maxQueue); SetI("busyBase", cfg.busyBase); SetI("busyPerPlayer", cfg.busyPerPlayer); SetI("plates", cfg.plates); SetI("plateCarry", cfg.plateCarry); SetI("passSlots", cfg.passSlots); SetI("shelfSlots", cfg.shelfSlots);
 		SetI("miseSlots", cfg.miseSlots); SetI("miseMax", cfg.miseMax); SetI("menuMin", cfg.menuMin); SetI("menuMax", cfg.menuMax); SetI("drinkMax", cfg.drinkMax); SetI("pantryKeep", cfg.pantryKeep);
+		if (!ReadNeeds(C["starter"], cfg.starter, "The starter pantry")) { return false; }
 		cfg.reputationTiers = Floats(C["reputationTiers"]); cfg.lunch = Floats(C["lunch"]); cfg.dinner = Floats(C["dinner"]);
 		cfg.playerScale = Floats(C["playerScale"]); cfg.masteryXp = Floats(C["masteryXp"]);
 		cfg.streakSteps = Floats(C["streakSteps"]); cfg.streakTips = Floats(C["streakTips"]);

@@ -1,6 +1,7 @@
 #include "PrChef.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 namespace pr
@@ -88,6 +89,9 @@ namespace pr
 		case Act::Clear: return On.ClearTable(Do.a, Player);
 		case Act::Mop: return On.Mop(Do.a, Player);
 		case Act::GoodTable: return On.SetGoodTable(Do.a, Player);
+		case Act::LastCall: if (!On.IsOpen() || On.IsLastOrders()) { return false; } On.LastCall(); return true;
+		case Act::DiscardPlate: return On.DiscardPlate(Do.a);
+		case Act::OfferElse: return On.OfferElse(Do.a, Player, Why);
 		default: return false;
 		}
 	}
@@ -229,10 +233,17 @@ namespace pr
 			break;
 		case PartyState::Waiting:
 		{
-			std::string Missing;
-			for (const Line& Entry : Who.lines) { if (!Entry.bServed) { Missing += (Missing.empty() ? "" : ", ") + data.items[Entry.item].name; } }
-			To.note = "Waiting for " + Missing;
+			std::string Missing, Gone;
+			for (const Line& Entry : Who.lines)
+			{
+				if (Entry.bServed) { continue; }
+				std::string& List = Entry.bGone ? Gone : Missing;
+				List += (List.empty() ? "" : ", ") + data.items[Entry.item].name;
+			}
+			To.note = Gone.empty() ? "Waiting for " + Missing : "The kitchen has run out for: " + Gone;
+			if (!Gone.empty()) { To.second = Do(Act::OfferElse, Who.id); }
 			if (CarriesFor(Seen, Who)) { To.use = Do(Act::Serve, Who.id); To.keys.push_back({ "E", "Serve" }); }
+			if (!Gone.empty()) { To.keys.push_back({ "R", "Offer something else" }); }
 			if (CanTreat(Seen)) { To.third = Do(Act::Treat, Who.id); To.keys.push_back({ "F", "On the house" }); }
 			break;
 		}
@@ -244,7 +255,7 @@ namespace pr
 			break;
 		default: To.title.clear(); break;
 		}
-		if (bBread && (Who.state == PartyState::Reading || Who.state == PartyState::ReadyToOrder || Who.state == PartyState::Waiting)) { To.second = Do(Act::Bread, Who.id); To.keys.push_back({ "R", "Bring bread" }); }
+		if (bBread && To.second.act == Act::None && (Who.state == PartyState::Reading || Who.state == PartyState::ReadyToOrder || Who.state == PartyState::Waiting)) { To.second = Do(Act::Bread, Who.id); To.keys.push_back({ "R", "Bring bread" }); }
 	}
 
 	void Chef::OfferTable(const View& Seen, int TableIndex, Offer& To) const
@@ -294,11 +305,15 @@ namespace pr
 			if (At.slot >= 0 && At.slot < static_cast<int>(Seen.pass.size()))
 			{
 				const PlateView& Plate = Seen.pass[At.slot];
-				const int Table = Seen.TableFor(Plate.item);
-				To.note = data.items[Plate.item].name + (Table >= 0 ? " for table " + std::to_string(Table + 1) : ". Nobody asked for it yet");
+				const int Table = Seen.Destinations(data).pass[static_cast<size_t>(At.slot)];
+				const std::string Marks = PlateMarks(Plate);
+				const bool bCold = !data.items[Plate.item].bCold && Plate.age > data.cfg.passCold;
+				To.note = data.items[Plate.item].name + (Marks.empty() ? "" : " (" + Marks + ")") + (Table >= 0 ? " for table " + std::to_string(Table + 1) : ". Nobody asked for it yet");
 				if (!data.items[Plate.item].bCold && Plate.age > data.cfg.passFresh) { To.note += Plate.age > data.cfg.passCold ? ". Gone cold" : ". Cooling down"; }
 				if (Carried < Limit) { To.use = Do(Act::PickUp, At.slot); To.keys.push_back({ "E", "Pick up" }); }
 				else { To.note = "Your hands are full."; }
+				// Only food nobody waits for, or that has gone cold, so a good plate is never binned by accident.
+				if (Table < 0 || bCold) { To.third = Do(Act::DiscardPlate, At.slot); To.keys.push_back({ "F", "Into the compost" }); }
 			}
 			else { To.note = Seen.pass.empty() ? "Finished plates and drinks wait here." : Count(static_cast<int>(Seen.pass.size()), "plate waiting", "plates waiting"); }
 			if (Carried > 0) { To.second = Do(Act::PutBack); To.keys.push_back({ "R", "Put everything back" }); }
@@ -322,14 +337,29 @@ namespace pr
 			To.title = Seen.bOpen ? "Open" : "Closed";
 			if (!Seen.bOpen)
 			{
-				int Dishes = 0;
-				for (const MenuView& Entry : Seen.menu) { if (Entry.bOn && data.items[Entry.item].kind == ItemKind::Dish) { ++Dishes; } }
+				int Dishes = 0, Empty = 0;
+				std::string First;
+				for (const MenuView& Entry : Seen.menu)
+				{
+					if (!Entry.bOn || data.items[Entry.item].kind != ItemKind::Dish) { continue; }
+					++Dishes;
+					if (Entry.portions <= 0) { if (++Empty == 1) { First = data.items[Entry.item].name; } }
+				}
 				To.note = Dishes < data.cfg.menuMin ? "Put at least " + Count(data.cfg.menuMin, "dish", "dishes") + " on the menu board first." : Count(Dishes, "dish", "dishes") + " on the board. Guests come as soon as you turn the sign.";
+				if (Dishes >= data.cfg.menuMin && Empty > 0) { To.note = std::to_string(Empty) + " of " + Count(Dishes, "dish", "dishes") + " can't be cooked with today's pantry: " + First + (Empty > 1 ? " and more." : "."); }
 				if (Dishes >= data.cfg.menuMin) { To.use = Do(Act::Open); To.keys.push_back({ "E", "Open the trattoria" }); }
 				if (Seen.report.day > 0) { To.secondOpens = HudPanel::Report; To.keys.push_back({ "R", "Yesterday's report" }); }
 			}
 			else if (Seen.bServiceOver) { To.note = "The last guest has gone home."; To.use = Do(Act::EndDay); To.keys.push_back({ "E", "Close for today" }); }
-			else { To.note = Seen.bLastOrders ? "Last orders. No new guests come in." : "New guests come until the evening."; }
+			else if (Seen.bLastOrders) { To.note = "Last orders. No new guests come in."; }
+			else
+			{
+				const bool bSoldOut = std::none_of(Seen.menu.begin(), Seen.menu.end(), [&](const MenuView& Entry) { return Entry.bOn && Entry.portions > 0 && data.items[Entry.item].kind == ItemKind::Dish; });
+				To.note = bSoldOut ? "Every dish is sold out. Time for last orders?" : "New guests come until the evening.";
+				To.use = Do(Act::LastCall);
+				To.holdSeconds = 1.f;
+				To.keys.push_back({ "Hold E", "Call last orders" });
+			}
 			break;
 		case FocusKind::Mate:
 			if (!Seen.Hands(player).empty())
@@ -377,6 +407,7 @@ namespace pr
 		choices.clear();
 		typed.clear();
 		selected = 0;
+		readTime = 0.f;
 	}
 
 	void Chef::Leave()
@@ -447,7 +478,7 @@ namespace pr
 		}
 	}
 
-	void Chef::UpdatePanel(const View& Seen, const ChefInput& Input)
+	void Chef::UpdatePanel(const View& Seen, const ChefInput& Input, float Seconds)
 	{
 		if (Pressed(Input, Key::Back)) { ClosePanel(); return; }
 		const int Step = (Pressed(Input, Key::Down) || Pressed(Input, Key::WheelDown) ? 1 : 0) - (Pressed(Input, Key::Up) || Pressed(Input, Key::WheelUp) ? 1 : 0);
@@ -480,6 +511,13 @@ namespace pr
 		if (panel == HudPanel::Order)
 		{
 			const PartyView* Who = Seen.FindParty(panelParty);
+			if (Who && Who->state == PartyState::Waiting)
+			{
+				// The last order was just written down: time to read it.
+				readTime += Seconds;
+				if (bUse || readTime > 4.f) { ClosePanel(); }
+				return;
+			}
 			if (!Who || Who->state != PartyState::ReadyToOrder) { ClosePanel(); return; }
 			if (Who->options.empty()) { if (bUse) { Send(Act::TakeOrder, panelParty); } return; }
 			for (int Index = 0; Index < static_cast<int>(Who->options.size()); ++Index)
@@ -552,8 +590,9 @@ namespace pr
 			bSent = false;
 			ClosePanel();
 			const float Window = host.Mult("Kitchen.PerfectWindow", player);
+			const PartyView* Diner = Seen.FindParty(Work->party);
 			if (Work->op >= 0) { game.StartOp(data, Work->op, Window, bEasyHands, host.Mult("Kitchen.PrepSpeed", player)); }
-			else if (Work->making >= 0 && data.items[Work->making].kind == ItemKind::Dish) { game.StartPlating(data, data.items[Work->making].def, Window, bEasyHands, host.Flag("Kitchen.SeasoningHint", player)); }
+			else if (Work->making >= 0 && data.items[Work->making].kind == ItemKind::Dish) { game.StartPlating(data, data.items[Work->making].def, Window, bEasyHands, host.Flag("Kitchen.SeasoningHint", player), Work->request, Diner ? Diner->table : -1); }
 			else if (Work->making >= 0) { game.StartDrink(data, data.items[Work->making].def, host.Mult("Bar.PourWindow", player), bEasyHands); }
 			return;
 		}
@@ -609,7 +648,7 @@ namespace pr
 		const bool bPlaying = game.IsActive();
 		UpdateGame(Seen, Input, Seconds);
 		if (bPlaying || game.IsActive()) { held = 0.f; holdAction.clear(); return; }
-		if (panel != HudPanel::None) { held = 0.f; holdAction.clear(); UpdatePanel(Seen, Input); return; }
+		if (panel != HudPanel::None) { held = 0.f; holdAction.clear(); UpdatePanel(Seen, Input, Seconds); return; }
 
 		const Offer Here = MakeOffer(Seen, At);
 		holdAction.clear();
@@ -682,6 +721,77 @@ namespace pr
 
 	// ---------------------------------------------------------------- What is on the screen
 
+	/** What sets this plate apart, so two bowls of the same soup can be told from each other. */
+	std::string Chef::PlateMarks(const PlateView& Plate) const
+	{
+		const ItemDef& Def = data.items[Plate.item];
+		if (Def.kind != ItemKind::Dish) { return std::string(); }
+		std::string Out;
+		const auto Note = [&Out](const std::string& Text) { Out += (Out.empty() ? "" : ", ") + Text; };
+		const DishDef& Dish = data.dishes[Def.def];
+		if (Plate.salt < Dish.salt) { Note("light salt"); }
+		if (!Plate.bOil) { Note("no oil"); }
+		if (Plate.bCheese) { Note("cheese"); }
+		if (Plate.garnish >= 2)
+		{
+			std::string Leaf = data.items[Dish.garnish].name;
+			Leaf[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(Leaf[0])));
+			Note("extra " + Leaf);
+		}
+		return Out;
+	}
+
+	/** The stations a dish goes through, in order: Cutting board > Stove > Plating counter. */
+	std::string Chef::StepsText(int Item) const
+	{
+		const ItemDef& Def = data.items[Item];
+		std::vector<StationKind> Path(1, Def.kind == ItemKind::Dish ? StationKind::Plating : StationKind::Bar);
+		std::vector<int> Queue;
+		for (const Need& Entry : Def.kind == ItemKind::Dish ? data.dishes[Def.def].inputs : data.drinks[Def.def].inputs) { Queue.push_back(Entry.item); }
+		for (size_t Index = 0; Index < Queue.size() && Index < 60; ++Index)
+		{
+			const int Step = data.OpFor(Queue[Index]);
+			if (Step < 0) { continue; }
+			Path.push_back(data.ops[Step].station);
+			for (const Need& Entry : data.ops[Step].inputs) { Queue.push_back(Entry.item); }
+		}
+		// The walk went backwards from the plate. Each station is named once, where it is needed first.
+		std::string Out;
+		std::vector<StationKind> Named;
+		for (size_t Index = Path.size(); Index-- > 0;)
+		{
+			if (std::find(Named.begin(), Named.end(), Path[Index]) != Named.end()) { continue; }
+			Named.push_back(Path[Index]);
+			Out += (Out.empty() ? "" : ", then ") + std::string(StationNames[static_cast<int>(Path[Index])]);
+		}
+		return Out;
+	}
+
+	/** Which dishes and drinks on today's board a part goes into. */
+	std::string Chef::UseText(const View& Seen, int Part) const
+	{
+		std::string Out;
+		int More = 0;
+		for (const MenuView& Entry : Seen.menu)
+		{
+			if (!Entry.bOn) { continue; }
+			std::vector<int> Queue(1, Entry.item);
+			bool bUses = false;
+			for (size_t Index = 0; Index < Queue.size() && Index < 60 && !bUses; ++Index)
+			{
+				const ItemDef& Def = data.items[Queue[Index]];
+				const int Step = data.OpFor(Queue[Index]);
+				const std::vector<Need>* Needs = Def.kind == ItemKind::Dish ? &data.dishes[Def.def].inputs : (Def.kind == ItemKind::Drink ? &data.drinks[Def.def].inputs : (Step >= 0 ? &data.ops[Step].inputs : nullptr));
+				if (!Needs) { continue; }
+				for (const Need& Other : *Needs) { bUses = bUses || Other.item == Part; Queue.push_back(Other.item); }
+			}
+			if (!bUses) { continue; }
+			if (Out.empty()) { Out = "For " + data.items[Entry.item].name; }
+			else { ++More; }
+		}
+		return More > 0 ? Out + " and " + std::to_string(More) + " more" : Out;
+	}
+
 	std::string Chef::NeedsText(const View& Seen, const std::vector<Need>& Needs, bool bReady) const
 	{
 		std::string Text;
@@ -724,6 +834,7 @@ namespace pr
 			if (Entry.request >= 0) { Row.request = data.requests[Entry.request].say; }
 			Row.bServed = Entry.bServed;
 			Row.bDrink = Entry.bDrink;
+			Row.bGone = Entry.bGone;
 			return Row;
 		};
 
@@ -749,12 +860,16 @@ namespace pr
 			Out.tickets.push_back(Ticket);
 		}
 
-		const auto PlateText = [&](const PlateView& Plate)
+		const View::Plan Where = Seen.Destinations(data);
+		const std::vector<PlateView>& Mine = Seen.Hands(player);
+		for (size_t Index = 0; Index < Mine.size(); ++Index)
 		{
-			const int Table = Seen.TableFor(Plate.item);
-			return data.items[Plate.item].name + (Table >= 0 ? " > " + std::to_string(Table + 1) : "");
-		};
-		for (const PlateView& Plate : Seen.Hands(player)) { Out.hands.push_back(PlateText(Plate)); }
+			HudTag Tag;
+			const int Table = Where.hands[static_cast<size_t>(player)][Index];
+			Tag.text = data.items[Mine[Index].item].name + (Table >= 0 ? " > " + std::to_string(Table + 1) : "");
+			Tag.marks = PlateMarks(Mine[Index]);
+			Out.hands.push_back(Tag);
+		}
 
 		// Pans and trays
 		for (size_t Station = 0; Station < Seen.stations.size(); ++Station)
@@ -782,8 +897,19 @@ namespace pr
 					Gauge.burn = (Step->time + Work.perfect) / Whole;
 					const int Cue = DueCue(Work);
 					if (Cue >= 0) { Gauge.cue = Step->cues[Cue].act; }
-					if (Inst.kind == StationKind::Stove) { Gauge.heat = Work.heat; Gauge.wantedHeat = Step->heat; }
-					else { Gauge.temp = Inst.temp / data.cfg.ovenMax; Gauge.tempLow = Step->tempLow / data.cfg.ovenMax; Gauge.tempHigh = Step->tempHigh / data.cfg.ovenMax; }
+					if (Inst.kind == StationKind::Stove)
+					{
+						Gauge.heat = Work.heat;
+						Gauge.wantedHeat = Step->heat;
+						Gauge.bWrong = Work.heat != Step->heat;
+						Gauge.advice = std::string(Gauge.bWrong ? "Wants " : "On ") + HeatNames[Step->heat] + " heat";
+					}
+					else
+					{
+						Gauge.bWrong = Inst.temp < Step->tempLow || Inst.temp > Step->tempHigh;
+						Gauge.advice = std::to_string(static_cast<int>(Inst.temp / 10.f) * 10) + " C" + (Inst.temp < Step->tempLow ? ", add a log" : (Inst.temp > Step->tempHigh ? ", too hot" : ""));
+						Gauge.temp = Inst.temp / data.cfg.ovenMax; Gauge.tempLow = Step->tempLow / data.cfg.ovenMax; Gauge.tempHigh = Step->tempHigh / data.cfg.ovenMax;
+					}
 				}
 				Out.gauges.push_back(Gauge);
 			}
@@ -821,7 +947,8 @@ namespace pr
 		{
 			HudTag Tag;
 			if (!See.PassPlate(static_cast<int>(Index), Tag.x, Tag.y)) { continue; }
-			Tag.text = PlateText(Seen.pass[Index]);
+			Tag.text = data.items[Seen.pass[Index].item].name + (Where.pass[Index] >= 0 ? " > " + std::to_string(Where.pass[Index] + 1) : "");
+			Tag.marks = PlateMarks(Seen.pass[Index]);
 			Tag.bStrong = At.kind == FocusKind::Pass && At.slot == static_cast<int>(Index);
 			Out.tags.push_back(Tag);
 		}
@@ -830,9 +957,8 @@ namespace pr
 			if (static_cast<int>(Mate) == player || Seen.hands[Mate].empty()) { continue; }
 			HudTag Tag;
 			if (!See.Mate(static_cast<int>(Mate), Tag.x, Tag.y)) { continue; }
-			for (const PlateView& Plate : Seen.hands[Mate])
+			for (const int Table : Where.hands[Mate])
 			{
-				const int Table = Seen.TableFor(Plate.item);
 				if (Table >= 0) { Tag.text += (Tag.text.empty() ? "Table " : ", ") + std::to_string(Table + 1); }
 			}
 			if (!Tag.text.empty()) { Out.tags.push_back(Tag); }
@@ -895,6 +1021,19 @@ namespace pr
 				Row.bLocked = Entry.bLocked;
 				(bDish ? Out.dishes : Out.drinks).push_back(Row);
 			}
+			if (selected >= 0 && selected < static_cast<int>(Seen.menu.size()))
+			{
+				const MenuView& Entry = Seen.menu[static_cast<size_t>(selected)];
+				const ItemDef& Def = data.items[Entry.item];
+				Out.detailTitle = Def.name;
+				Out.detailSteps = StepsText(Entry.item);
+				if (Entry.bLocked) { Out.detailMissing = "Opens at " + std::to_string(static_cast<int>(data.cfg.reputationTiers[static_cast<size_t>(Def.tier - 1)])) + " Reputation."; }
+				else
+				{
+					for (const int Item : Seen.Missing(data, Entry.item)) { Out.detailMissing += (Out.detailMissing.empty() ? "Missing: " : ", ") + data.items[Item].name; }
+					if (Out.detailMissing.empty()) { Out.detailMissing = Entry.portions > 0 ? "Enough in the pantry for " + Count(Entry.portions, "more.", "more.") : "Everything for it is promised to other orders."; }
+				}
+			}
 			Out.keys = { { "W S", "Choose" }, { "A D", "Column" }, { "E", "On or off" }, { "F", "Today's special" }, { "Right click", "Close" } };
 			return;
 		}
@@ -908,6 +1047,7 @@ namespace pr
 				Out.orderGuest = GuestName(data, *Who);
 				for (const Line& Entry : Who->lines) { Out.orderLines.push_back(LineOf(Entry)); }
 				for (const int Item : Who->options) { Out.options.push_back(data.items[Item].name + (Seen.special >= 0 && data.items[Item].def == Seen.special ? " (today's special)" : "")); }
+				if (Who->state == PartyState::Waiting) { Out.bOrderDone = true; Out.keys.push_back({ "E", "To the kitchen" }); return; }
 				if (Who->options.empty()) { Out.keys.push_back({ "E", "Next guest" }); }
 				else { Out.keys.push_back({ "1-" + std::to_string(Who->options.size()), "Suggest" }); }
 				Out.keys.push_back({ "Right click", "Step away" });
@@ -926,11 +1066,11 @@ namespace pr
 			Out.panelTitle = "Pantry";
 			Out.panelNote = Count(static_cast<int>(Seen.mise.size()), "tub", "tubs") + " in use, " + std::to_string(Seen.shelf.size()) + " on the warm shelf.";
 			static const char* const Grades[] = { "Plain", "Fine", "Superb" };
-			const auto Row = [&](const StockView& Entry, const std::string& Where, const std::string& Side)
+			const auto Row = [&](const StockView& Entry, const std::string& About, const std::string& Side)
 			{
 				HudRecipe Line;
 				Line.name = data.items[Entry.item].name;
-				Line.needs = Where;
+				Line.needs = About;
 				Line.side = Side;
 				Line.bReady = true;
 				Out.recipes.push_back(Line);
@@ -963,6 +1103,7 @@ namespace pr
 			Row.batch = bItems ? 1 : data.ops[Choice].portions;
 			Row.tub = bItems ? 0 : Seen.CountOf(data, Item);
 			Row.bWanted = Wanted[Item];
+			if (!bItems) { Row.use = UseText(Seen, Item); }
 			if (Kind == StationKind::Oven) { Row.side = std::to_string(static_cast<int>(data.ops[Choice].tempLow)) + " to " + std::to_string(static_cast<int>(data.ops[Choice].tempHigh)) + " C"; }
 			Out.recipes.push_back(Row);
 		}

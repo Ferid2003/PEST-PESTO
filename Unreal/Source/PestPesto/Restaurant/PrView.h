@@ -13,6 +13,8 @@ namespace pr
 	{
 		SlotState state = SlotState::Empty;
 		int op = -1, making = -1, player = -1, heat = 2, serial = 0;
+		/** Plating: the group and the wish this plate is for, or -1. */
+		int party = -1, request = -1;
 		/** Seconds, counted on by the client at Rate. */
 		float time = 0.f, rate = 0.f, perfect = 6.f, burn = 12.f;
 		std::vector<int> cues;
@@ -86,8 +88,11 @@ namespace pr
 		const SlotView* WorkOf(int Player, int& OutStation) const;
 		/** Items the open tickets still need, one entry per item, including the parts that must be made first. */
 		std::vector<bool> Wanted(const Data& D) const;
-		/** The table that has waited longest for this item, or -1. */
-		int TableFor(int Item) const;
+		/** The table number each finished plate goes to, or -1. No guest is counted twice. */
+		struct Plan { std::vector<int> pass; std::vector<std::vector<int>> hands; };
+		Plan Destinations(const Data& D) const;
+		/** Farm goods that are missing before one portion of this can be made. */
+		std::vector<int> Missing(const Data& D, int Item) const;
 	};
 
 	enum class Section { Kitchen, Stock, Dining, Day, Count };

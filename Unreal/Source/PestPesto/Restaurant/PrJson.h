@@ -19,16 +19,17 @@ namespace pr
 		double number = 0.0;
 		std::string text;
 		std::vector<Json> items;
-		std::vector<std::pair<std::string, Json>> fields;
+		/** Names of an object's fields. The value of keys[N] is items[N]. */
+		std::vector<std::string> keys;
 
 		bool IsNull() const { return type == Type::Null; }
 
 		/** Field by name. Returns a shared null value when it is missing. */
 		const Json& operator[](const char* Key) const
 		{
-			for (const auto& Field : fields)
+			for (size_t Index = 0; Index < keys.size(); ++Index)
 			{
-				if (Field.first == Key) { return Field.second; }
+				if (keys[Index] == Key) { return items[Index]; }
 			}
 			static const Json Missing;
 			return Missing;
@@ -142,8 +143,8 @@ namespace pr
 					}
 					Json Child;
 					if (!Value(P, End, Child, Depth + 1)) { return false; }
-					if (bObject) { Out.fields.emplace_back(std::move(Key), std::move(Child)); }
-					else { Out.items.push_back(std::move(Child)); }
+					if (bObject) { Out.keys.push_back(std::move(Key)); }
+					Out.items.push_back(std::move(Child));
 					Skip(P, End);
 					if (P >= End) { return false; }
 					if (*P == Close) { ++P; return true; }

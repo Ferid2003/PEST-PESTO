@@ -31,7 +31,7 @@ namespace pr
 		void Disc(float X, float Y, float Radius, Color Fill, Color Edge, float EdgeWidth) { Box(X - Radius, Y - Radius, Radius * 2.f, Radius * 2.f, Radius, Fill, Edge, EdgeWidth); }
 	};
 
-	struct HudLine { std::string name, request; bool bServed = false, bDrink = false; };
+	struct HudLine { std::string name, request; bool bServed = false, bDrink = false; /** The kitchen has run out. */ bool bGone = false; };
 
 	struct HudTicket
 	{
@@ -47,6 +47,9 @@ namespace pr
 	{
 		float x = 0.f, y = 0.f;
 		std::string name, cue;
+		/** What the pan needs: "Low heat", "240 C". Red when bWrong. */
+		std::string advice;
+		bool bWrong = false;
 		float now = 0.f, ready = 0.f, burn = 0.f;
 		int heat = 0, wantedHeat = 0;
 		/** Oven only: 0 to 1 on a scale that ends at the oven's maximum. */
@@ -59,9 +62,9 @@ namespace pr
 	struct HudBubble { float x = 0.f, y = 0.f, alpha = 1.f, patience = 1.f; BubbleKind kind = BubbleKind::None; std::string text; bool bGolden = false; int hearts = -1; /** Table number for a small tag, 0 for none. */ int table = 0; /** You are carrying something for them. */ bool bWanted = false; };
 
 	/** A small label in the room: what a plate is and where it goes. */
-	struct HudTag { float x = 0.f, y = 0.f; std::string text; bool bStrong = false; };
+	struct HudTag { float x = 0.f, y = 0.f; std::string text; bool bStrong = false; /** How this plate differs from the usual one: no oil, light salt. */ std::string marks; };
 
-	struct HudRecipe { std::string name, needs; /** Replaces "makes N" on the right. */ std::string side; int batch = 1; bool bReady = false; int tub = 0; bool bWanted = false; };
+	struct HudRecipe { std::string name, needs, use; /** Replaces "makes N" on the right. */ std::string side; int batch = 1; bool bReady = false; int tub = 0; bool bWanted = false; };
 
 	struct HudMenuRow { std::string name, italian, where; int price = 0, portions = 0, mastery = 1, unlockAt = 0; bool bOn = false, bSpecial = false, bLocked = false; };
 
@@ -79,7 +82,7 @@ namespace pr
 		std::vector<HudGauge> gauges;
 		std::vector<HudBubble> bubbles;
 		std::vector<HudTag> tags;
-		std::vector<std::string> hands;
+		std::vector<HudTag> hands;
 
 		std::string promptTitle, promptNote;
 		std::vector<std::pair<std::string, std::string>> keys;
@@ -94,11 +97,15 @@ namespace pr
 		std::vector<HudRecipe> recipes;
 		std::vector<HudMenuRow> dishes, drinks;
 		int dishLimit = 6, drinkLimit = 4;
+		/** Menu board: what the chosen row needs and how it is made. */
+		std::string detailTitle, detailMissing, detailSteps;
 
 		// Notepad
 		int orderTable = 0;
 		std::string orderGuest;
 		std::vector<HudLine> orderLines;
+		/** Everyone has ordered: the pad stays up a moment so it can be read. */
+		bool bOrderDone = false;
 		std::vector<std::string> options;
 
 		// Card terminal

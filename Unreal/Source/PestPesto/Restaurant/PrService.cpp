@@ -98,9 +98,8 @@ namespace pr
 	{
 		if (bOpen) { return false; }
 		if (static_cast<int>(menu.size()) < data.cfg.menuMin) { Why = "Put at least " + std::to_string(data.cfg.menuMin) + " dishes on the board first."; return false; }
-		bool bCanCook = false;
-		for (const int Item : menu) { bCanCook = bCanCook || Available(Item, 1) > 0; }
-		if (!bCanCook) { Why = "The pantry can't make anything on the board yet."; return false; }
+		const std::vector<int> Ready = Portions(menu, 1);
+		if (std::find(Ready.begin(), Ready.end(), 1) == Ready.end()) { Why = "The pantry can't make anything on the board yet."; return false; }
 
 		int InUse = dirtyPlates;
 		for (const Plate& Entry : pass) { if (data.items[Entry.item].kind == ItemKind::Dish) { ++InUse; } }
@@ -149,10 +148,16 @@ namespace pr
 		Overnight();
 	}
 
+	void Sim::Welcome()
+	{
+		for (const Need& Entry : data.cfg.starter) { Deposit(Entry.item, 1, Entry.count); }
+	}
+
 	bool Sim::EndDay()
 	{
 		if (!bOpen || !parties.empty()) { return false; }
 		bOpen = false;
+		bServed = true;
 
 		if (RoomScore() >= 4.9f && today.guests > 0) { AddReputation(5); }
 		int Best = 0;
@@ -334,20 +339,23 @@ namespace pr
 
 	// ---------------------------------------------------------------- Choosing and ordering
 
-	int Sim::OrdersFor(int Item) const
+	int SaltFor(const DishDef& Dish, const RequestDef* Wish)
 	{
-		int Count = 0;
-		for (const Party& Who : parties)
-		{
-			for (const Line& Entry : Who.lines) { if (Entry.item == Item && !Entry.bServed) { ++Count; } }
-			if (Who.state != PartyState::ReadyToOrder) { continue; }
-			for (const GuestSeat& Seated : Who.guests) { if (!Seated.bOrdered && (Seated.dish == Item || Seated.drink == Item)) { ++Count; } }
-		}
-		for (const Plate& Entry : pass) { if (Entry.item == Item) { --Count; } }
-		return std::max(0, Count);
+		return Wish && Wish->check == "salt" ? std::max(0, Dish.salt + Wish->value) : Dish.salt;
 	}
 
-	int Sim::PickDish(const Party& Who, const std::vector<int>& Left, bool bDessert)
+	bool MeetsWish(const Data& D, const Line& Entry, const PlateLook& Seen)
+	{
+		if (Entry.request < 0) { return true; }
+		const RequestDef& Ask = D.requests[Entry.request];
+		if (Ask.check == "garnish") { return Seen.garnish >= Ask.value; }
+		if (Ask.check == "salt") { return D.items[Entry.item].kind != ItemKind::Dish || Seen.salt <= SaltFor(D.dishes[D.items[Entry.item].def], &Ask); }
+		if (Ask.check == "oil") { return !Seen.bOil; }
+		if (Ask.check == "cheese") { return Seen.bCheese; }
+		return true;
+	}
+
+	int Sim::PickDish(const Party& Who, const Stock& Left, bool bDessert)
 	{
 		const GuestDef& Type = data.guests[Who.type];
 		const DayEventDef& Event = data.dayEvents[dayEvent];
@@ -357,7 +365,8 @@ namespace pr
 		{
 			const DishDef& Dish = data.dishes[data.items[menu[Index]].def];
 			float Weight = 0.f;
-			if (Dish.IsDessert() == bDessert && Left[Index] > 0)
+			Stock Try = Left;
+			if (Dish.IsDessert() == bDessert && MakeOne(Try, menu[Index], 0))
 			{
 				Weight = Dish.course == "starter" ? .8f : 1.2f;
 				Weight *= 1.f + .7f * static_cast<float>(CountShared(Dish.tags, Type.likes)) + .9f * static_cast<float>(CountShared(Dish.tags, Event.want));
@@ -380,7 +389,7 @@ namespace pr
 		return -1;
 	}
 
-	int Sim::PickDrink(const Party& Who, const std::vector<int>& Left)
+	int Sim::PickDrink(const Party& Who, const Stock& Left)
 	{
 		const GuestDef& Type = data.guests[Who.type];
 		const DayEventDef& Event = data.dayEvents[dayEvent];
@@ -390,7 +399,8 @@ namespace pr
 		for (size_t Index = 0; Index < drinkMenu.size(); ++Index)
 		{
 			const DrinkDef& Drink = data.drinks[data.items[drinkMenu[Index]].def];
-			float Weight = Left[Index] > 0 ? 1.f : 0.f;
+			Stock Try = Left;
+			float Weight = MakeOne(Try, drinkMenu[Index], 0) ? 1.f : 0.f;
 			Weight *= 1.f + .7f * static_cast<float>(CountShared(Drink.tags, Type.likes)) + .9f * static_cast<float>(CountShared(Drink.tags, Event.want));
 			if (CountShared(Drink.tags, Type.dislikes) > 0) { Weight *= .1f; }
 			if (Who.regular >= 0 && data.regulars[Who.regular].drink == data.items[drinkMenu[Index]].def) { Weight *= 10.f; }
@@ -407,22 +417,17 @@ namespace pr
 		return -1;
 	}
 
-	/** Guests read the board, so they only ask for what the kitchen can still make. */
+	/** Guests read the board, so they only ask for what the kitchen can still make. One stock serves the whole room: the last
+	 *  tomato can't be promised as soup to one guest and as salad to the next. */
 	void Sim::ChooseOrders(Party& Who)
 	{
-		std::vector<int> Dishes, Drinks;
-		for (const int Item : menu) { Dishes.push_back(Available(Item, 12) - OrdersFor(Item)); }
-		for (const int Item : drinkMenu) { Drinks.push_back(Available(Item, 12) - OrdersFor(Item)); }
-		const auto Use = [](const std::vector<int>& Board, std::vector<int>& Left, int Item)
-		{
-			for (size_t Index = 0; Index < Board.size(); ++Index) { if (Board[Index] == Item) { --Left[Index]; } }
-		};
+		Stock Left = OpenStock();
 		for (GuestSeat& Seated : Who.guests)
 		{
-			Seated.dish = PickDish(Who, Dishes, false);
-			Seated.drink = PickDrink(Who, Drinks);
-			Use(menu, Dishes, Seated.dish);
-			Use(drinkMenu, Drinks, Seated.drink);
+			Seated.dish = PickDish(Who, Left, false);
+			if (Seated.dish >= 0) { Reserve(Left, Seated.dish); }
+			Seated.drink = PickDrink(Who, Left);
+			if (Seated.drink >= 0) { Reserve(Left, Seated.drink); }
 			if (Seated.dish < 0) { continue; }
 			const DishDef& Dish = data.dishes[data.items[Seated.dish].def];
 			if (!Dish.requests.empty() && rng.Unit() < (Tier() >= 2 ? .3f : .18f))
@@ -436,7 +441,7 @@ namespace pr
 				for (size_t Index = 0; Index < menu.size() && Seated.options.size() < 3; ++Index)
 				{
 					const DishDef& Other = data.dishes[data.items[menu[Index]].def];
-					if (menu[Index] != Seated.dish && !Other.IsDessert() && Dishes[Index] > 0) { Seated.options.push_back(menu[Index]); }
+					if (menu[Index] != Seated.dish && !Other.IsDessert() && Reserve(Left, menu[Index])) { Seated.options.push_back(menu[Index]); }
 				}
 				Seated.bUndecided = Seated.options.size() >= 2;
 				if (Seated.bUndecided) { Seated.request = -1; std::sort(Seated.options.begin(), Seated.options.end()); }
@@ -509,17 +514,7 @@ namespace pr
 		for (size_t Index = 0; Index < Carried.size();)
 		{
 			const Plate Given = Carried[Index];
-			const auto Meets = [&](const Line& Entry)
-			{
-				if (Entry.request < 0) { return true; }
-				const RequestDef& Ask = data.requests[Entry.request];
-				const DishDef& Dish = data.dishes[data.items[Entry.item].def];
-				if (Ask.check == "garnish") { return Given.garnish >= Ask.value; }
-				if (Ask.check == "salt") { return Given.salt <= std::max(0, Dish.salt + Ask.value); }
-				if (Ask.check == "oil") { return !Given.bOil; }
-				if (Ask.check == "cheese") { return Given.bCheese; }
-				return true;
-			};
+			const auto Meets = [&](const Line& Entry) { return MeetsWish(data, Entry, LookOf(Given)); };
 			// Give a plate to the guest it was made for: one whose request it meets, or one without a request.
 			Line* Match = nullptr;
 			int BestFit = -1;
@@ -553,6 +548,69 @@ namespace pr
 		Who.patienceSum += Who.patience * 2.f;
 		Who.patienceSamples += 2.f;
 		Enter(Who, PartyState::Eating);
+	}
+
+	void Sim::CheckLines()
+	{
+		// Whoever has waited longest gets the last portion.
+		std::vector<Party*> Order;
+		for (Party& Who : parties) { if (Who.state == PartyState::Waiting) { Order.push_back(&Who); } }
+		std::stable_sort(Order.begin(), Order.end(), [](const Party* A, const Party* B) { return A->patience < B->patience; });
+		Stock Left = OpenStock(false);
+		for (Party* Who : Order) { for (Line& Entry : Who->lines) { Entry.bGone = !Entry.bServed && !Reserve(Left, Entry.item); } }
+	}
+
+	bool Sim::OfferElse(int PartyId, int Player, std::string& Why)
+	{
+		Party* Who = Find(PartyId);
+		if (!Who || Who->state != PartyState::Waiting) { return false; }
+		CheckLines();
+		bool bAny = false;
+		std::string Said;
+		for (size_t Index = Who->lines.size(); Index-- > 0;)
+		{
+			Line& Entry = Who->lines[Index];
+			if (!Entry.bGone) { continue; }
+			GuestSeat& Seated = Who->guests[Entry.guest];
+			const bool bDessert = data.items[Entry.item].kind == ItemKind::Dish && data.dishes[data.items[Entry.item].def].IsDessert();
+			const Stock Left = OpenStock();
+			const int Other = Entry.bDrink ? PickDrink(*Who, Left) : PickDish(*Who, Left, bDessert);
+			bAny = true;
+			if (Other >= 0)
+			{
+				(Entry.bDrink ? Seated.drink : (bDessert ? Seated.dessert : Seated.dish)) = Other;
+				Entry.item = Other;
+				// The new dish comes the way the house makes it.
+				Entry.request = -1;
+				Entry.bGone = false;
+				if (!Entry.bDrink) { Seated.request = -1; }
+				Said = "The " + data.items[Other].name + ", then.";
+			}
+			else
+			{
+				// Doing without is a disappointment, most of all when it was the meal itself.
+				Seated.upset += Entry.bDrink || bDessert ? .3f : 1.f;
+				if (!Entry.bDrink && !bDessert) { Seated.request = -1; }
+				Who->lines.erase(Who->lines.begin() + static_cast<long>(Index));
+				if (Said.empty()) { Said = "Never mind, then."; }
+			}
+		}
+		if (!bAny) { Why = "The kitchen can still make everything they ordered."; return false; }
+		Who->patience = Clamp01(Who->patience - .08f);
+		Who->thought = Said;
+		Raise("Restaurant.OrderChanged", Player, 0.f, PartyId);
+		bool bAte = false;
+		for (const GuestSeat& Seated : Who->guests) { bAte = bAte || !Seated.had.empty(); }
+		if (Who->lines.empty() && !bAte)
+		{
+			FreeTable(*Who, false);
+			Enter(*Who, PartyState::Leaving);
+			Who->thought = "Nothing left? Another day, then.";
+			Raise("Restaurant.SoldOut", -1, 0.f, PartyId);
+			return true;
+		}
+		AfterServe(*Who);
+		return true;
 	}
 
 	bool Sim::GiveBread(int PartyId, int Player, std::string& Why)
@@ -597,8 +655,7 @@ namespace pr
 		if (!Who.bDessertRound)
 		{
 			Who.bDessertRound = true;
-			std::vector<int> Left;
-			for (const int Item : menu) { Left.push_back(Available(Item, 8) - OrdersFor(Item)); }
+			Stock Left = OpenStock();
 			const float Wish = Type.id == "Couple" ? 1.f : (Type.id == "Worker" ? 0.f : .35f + .1f * static_cast<float>(CountShared({ "sweet" }, data.dayEvents[dayEvent].want)) * 3.f);
 			bool bAny = false;
 			for (size_t Index = 0; Index < Who.guests.size(); ++Index)
@@ -609,7 +666,7 @@ namespace pr
 				if (!bHappy || rng.Unit() >= Wish) { continue; }
 				const int Sweet = PickDish(Who, Left, true);
 				if (Sweet < 0) { break; }
-				for (size_t Slot = 0; Slot < menu.size(); ++Slot) { if (menu[Slot] == Sweet) { --Left[Slot]; } }
+				Reserve(Left, Sweet);
 				Seated.dessert = Sweet;
 				Line Entry;
 				Entry.guest = static_cast<int>(Index);
@@ -625,6 +682,12 @@ namespace pr
 				return;
 			}
 		}
+		AskBill(Who);
+	}
+
+	void Sim::AskBill(Party& Who)
+	{
+		const GuestDef& Type = data.guests[Who.type];
 		int Total = 0;
 		for (GuestSeat& Seated : Who.guests)
 		{
@@ -680,7 +743,7 @@ namespace pr
 			const float LookWeight = Type.focus == "plating" ? 2.f : 1.f;
 			float Stars = (Food * FoodWeight + SpeedScore * SpeedWeight + Room * RoomWeight + Look * LookWeight) / (FoodWeight + SpeedWeight + RoomWeight + LookWeight);
 			if (Seated.request >= 0) { Stars += Seated.bRequestMet ? .4f : -.7f; }
-			Stars += std::max(-.5f, std::min(.25f, Extra)) - .3f * static_cast<float>(Who.wrongBills);
+			Stars += std::max(-.5f, std::min(.25f, Extra)) - .3f * static_cast<float>(Who.wrongBills) - Seated.upset;
 			// Speed and charm can't carry bad food more than one star.
 			Stars = std::min(Stars, Food + 1.f);
 			Seated.stars = std::max(1, std::min(5, static_cast<int>(std::floor(Stars + .4f))));
@@ -740,13 +803,13 @@ namespace pr
 		for (size_t Index = 0; Index < data.cfg.streakSteps.size(); ++Index) { if (static_cast<float>(streak) >= data.cfg.streakSteps[Index]) { StreakTip = data.cfg.streakTips[Index]; } }
 
 		static const float TipShare[6] = { 0.f, 0.f, 0.f, .05f, .1f, .18f };
-		const float Tip = static_cast<float>(Who->bill) * TipShare[static_cast<int>(std::lround(Average))] * Type.tip * StreakTip * host.Mult("Dining.TipMult", Player)
-			* (Player < 0 ? 0.f : (Who->table == goodTable && goodTable >= 0 ? 1.3f : 1.f));
+		const int Tip = static_cast<int>(std::lround(static_cast<float>(Who->bill) * TipShare[static_cast<int>(std::lround(Average))] * Type.tip * StreakTip * host.Mult("Dining.TipMult", Player)
+			* (Player < 0 ? 0.f : (Who->table == goodTable && goodTable >= 0 ? 1.3f : 1.f))));
 
 		today.guests += static_cast<int>(Who->guests.size());
 		today.starSum += Sum;
 		today.earned += Who->bill;
-		today.tips += Tip;
+		today.tips += static_cast<float>(Tip);
 
 		static const int RepShare[6] = { 0, -2, 0, 1, 2, 4 };
 		int Rep = 0;
@@ -754,10 +817,22 @@ namespace pr
 		AddReputation(Rep * Type.rep);
 		Raise("Dining.Paid", Player, static_cast<float>(Who->bill), PartyId, -1, -1, Type.id);
 
-		// Everyone who carried something to this table shares the tip.
-		std::vector<int> Crew = Who->servers;
-		if (Crew.empty() && Player >= 0) { Crew.push_back(Player); }
-		for (const int Server : Crew) { Raise("Restaurant.Tip", Server, Tip / static_cast<float>(Crew.size()), PartyId); }
+		// Everyone who carried something to this table shares the tip in whole coins. The odd ones go to whoever carried most.
+		std::vector<std::pair<int, int>> Crew;
+		if (Who->servers.empty() && Player >= 0) { Crew.push_back({ 1, Player }); }
+		for (const int Server : Who->servers)
+		{
+			const auto Known = std::find_if(Crew.begin(), Crew.end(), [Server](const std::pair<int, int>& Entry) { return Entry.second == Server; });
+			if (Known == Crew.end()) { Crew.push_back({ 1, Server }); }
+			else { ++Known->first; }
+		}
+		std::stable_sort(Crew.begin(), Crew.end(), [](const std::pair<int, int>& A, const std::pair<int, int>& B) { return A.first > B.first; });
+		for (size_t Index = 0; Index < Crew.size(); ++Index)
+		{
+			const int Size = static_cast<int>(Crew.size());
+			const int Share = Tip / Size + (static_cast<int>(Index) < Tip % Size ? 1 : 0);
+			if (Share > 0) { Raise("Restaurant.Tip", Crew[Index].second, static_cast<float>(Share), PartyId); }
+		}
 
 		if (Average >= 4.75f)
 		{
@@ -887,6 +962,9 @@ namespace pr
 		float Calm = 1.f;
 		for (const Party& Who : parties) { if (Who.table >= 0 && data.guests[Who.type].aura > 0.f) { Calm = std::min(Calm, 1.f - data.guests[Who.type].aura); } }
 
+		checkWait -= Seconds;
+		if (checkWait <= 0.f) { checkWait = 1.f; CheckLines(); }
+
 		std::string Ignored;
 		for (Party& Who : parties)
 		{
@@ -951,15 +1029,55 @@ namespace pr
 				Pay(Who.id, Who.bill, -1, Ignored);
 				continue;
 			}
+			if (Who.state == PartyState::Waiting && Who.bDessertRound)
+			{
+				// They enjoyed the meal and still pay for it. Only the dessert is off.
+				for (size_t Index = Who.lines.size(); Index-- > 0;)
+				{
+					if (Who.lines[Index].bServed) { continue; }
+					Who.guests[Who.lines[Index].guest].upset += .7f;
+					Who.lines.erase(Who.lines.begin() + static_cast<long>(Index));
+				}
+				Who.patienceSamples += 1.f;
+				AskBill(Who);
+				Who.thought = "No dessert for us. The bill, please.";
+				continue;
+			}
 			WalkOut(Who);
 		}
 	}
 
-	// ---------------------------------------------------------------- Saving. Only between services, so guests are never saved.
+	// ---------------------------------------------------------------- Saving. Guests are never saved.
 
 	std::string Sim::Save() const
 	{
-		std::string Out = "{\"version\":1,\"day\":" + std::to_string(day);
+		if (bOpen)
+		{
+			// The save as if everyone had gone home now. Hands-on work goes back to the shelves and what is on the heat is lost.
+			Host Quiet;
+			Sim Later(data, Quiet, 1u);
+			Later.rng = rng;
+			Later.bOpen = true;
+			Later.day = day; Later.dayEvent = dayEvent; Later.nextEvent = nextEvent;
+			Later.pantry = pantry; Later.mise = mise; Later.shelf = shelf; Later.pass = pass; Later.hands = hands;
+			Later.menu = menu; Later.drinkMenu = drinkMenu; Later.special = special;
+			Later.dirtyPlates = dirtyPlates;
+			for (const int Plates : pendingPlates) { Later.dirtyPlates += Plates; }
+			Later.hearts = hearts; Later.masteryXp = masteryXp; Later.recentStars = recentStars;
+			for (const StationInst& Inst : stations)
+			{
+				for (const Slot& Work : Inst.slots)
+				{
+					if (Work.state != SlotState::Working) { continue; }
+					for (const TakenFood& Entry : Work.used) { Later.Restore(Entry); }
+				}
+			}
+			// Nobody has paid yet, so nothing is lost by opening again.
+			if (today.guests == 0) { Later.bOpen = false; }
+			else { Later.EndDay(); }
+			return Later.Save();
+		}
+		std::string Out = "{\"version\":1,\"day\":" + std::to_string(day) + ",\"served\":" + (bServed ? "true" : "false");
 		const auto IdOf = [this](int Item) { return Json::Quote(data.items[Item].id); };
 		if (!data.dayEvents.empty())
 		{
@@ -999,6 +1117,7 @@ namespace pr
 		if (!Json::Parse(Text, Root, Error)) { return false; }
 		if (Root["version"].I() != 1) { Error = "Unknown save version"; return false; }
 		day = std::max(1, Root["day"].I(1));
+		bServed = Root["served"].B();
 		for (size_t Index = 0; Index < data.dayEvents.size(); ++Index)
 		{
 			if (data.dayEvents[Index].id == Root["event"].Str()) { dayEvent = static_cast<int>(Index); }
@@ -1039,7 +1158,7 @@ namespace pr
 			else if (data.items[Item].kind == ItemKind::Drink) { drinkMenu.push_back(Item); }
 		}
 		special = data.Dish(Root["special"].Str());
-		for (const auto& Field : Root["mastery"].fields) { const int Dish = data.Dish(Field.first); if (Dish >= 0) { masteryXp[Dish] = Field.second.I(); } }
+		for (size_t Index = 0; Index < data.dishes.size(); ++Index) { masteryXp[Index] = Root["mastery"][data.dishes[Index].id.c_str()].I(); }
 		for (size_t Index = 0; Index < data.regulars.size(); ++Index) { hearts[Index] = Root["hearts"][data.regulars[Index].id.c_str()].I(); }
 		recentStars.clear();
 		for (const Json& Node : Root["stars"].items) { recentStars.push_back(Node.F()); }

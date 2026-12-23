@@ -40,7 +40,7 @@ Nine kinds of station. A station does one job at a time, the stove has two pans,
 
 **Quality, 0 to 100.** What goes in and how well you did it are mixed at every step. Crop grade, age in the pantry, skill, heat, missed stirs, salt, garnish and neat plating all count. Five steps are shown to the player as stars.
 
-**Heat.** Food on the stove goes raw, cooking, perfect, overcooked, burnt, and after a while on fire. The ring around the pan shows each stage, the perfect moment is a gold band. A fire is put out by hand and costs the food, nothing else.
+**Heat.** Food on the stove goes raw, cooking, perfect, overcooked, burnt, and after a while on fire. The ring around the pan shows each stage, the perfect moment is the green part. A fire is put out by hand and costs the food, nothing else.
 
 **Mastery.** Every dish has five levels, earned by serving it well. Each level raises its price a little and makes the perfect moment longer.
 

@@ -78,16 +78,19 @@ namespace pr
 		foods.push_back(Def.id);
 	}
 
-	void SkillGame::StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint)
+	void SkillGame::StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint, int Wish, int Table)
 	{
 		const DishDef& Def = D.dishes[Dish];
 		Begin(SkillKind::Plating, Def.name, "Place each part in the middle of the plate", WindowScale, bEasyHands);
 		// Oil is drizzled with its own key, so a guest can ask for none.
 		for (const Need& Entry : Def.inputs) { if (parts.size() < 3 && D.items[Entry.item].id != "OliveOil") { parts.push_back(D.items[Entry.item].name); foods.push_back(D.items[Entry.item].id); } }
 		total = static_cast<int>(parts.size());
-		wantedSalt = Def.salt;
+		const RequestDef* Asked = Wish >= 0 ? &D.requests[Wish] : nullptr;
+		wantedSalt = SaltFor(Def, Asked);
+		if (Asked) { wish = (Table >= 0 ? "Table " + std::to_string(Table + 1) + ": " : std::string()) + Asked->say; }
 		plate = PlatingInput();
-		bExact = bHint;
+		// Someone who asked for less salt notices a pinch too much, so the cook does too.
+		bExact = bHint || (Asked && Asked->check == "salt");
 		plate.garnish = 0;
 		plate.bWiped = false;
 		Taste();

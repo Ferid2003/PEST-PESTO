@@ -16,7 +16,7 @@ namespace pr
 	{
 		None, Open, EndDay, ToggleMenu, SetSpecial, StartOp, FinishSkill, CancelSkill, SetHeat, Cue, Take, AddLog, PutOut,
 		StartPlate, FinishPlate, StartDrink, FinishDrink, Wash, DiscardTub, DiscardShelf, PickUp, PutBack, HandOver, Seat, TakeOrder,
-		Suggest, Serve, Bread, Treat, Pay, Clear, Mop, GoodTable,
+		Suggest, Serve, Bread, Treat, Pay, Clear, Mop, GoodTable, LastCall, DiscardPlate, OfferElse,
 		/** Put the harvest from the bag into the pantry. The game around this code carries it out. */
 		Deposit
 	};
@@ -105,6 +105,7 @@ namespace pr
 
 		// Panel
 		int panelStation = -1, panelParty = -1, selected = 0;
+		float readTime = 0.f;
 		std::vector<int> choices;
 		std::string typed;
 		int seenReports = -1;
@@ -120,9 +121,12 @@ namespace pr
 		void Send(Act What, int A = -1, int B = -1, float Value = 0.f);
 		void OpenPanel(const View& Seen, HudPanel What, const Focus& At);
 		void ClosePanel();
-		void UpdatePanel(const View& Seen, const ChefInput& Input);
+		void UpdatePanel(const View& Seen, const ChefInput& Input, float Seconds);
 		void UpdateGame(const View& Seen, const ChefInput& Input, float Seconds);
 		void ListChoices(const View& Seen, StationKind Kind);
+		std::string PlateMarks(const PlateView& Plate) const;
+		std::string StepsText(int Item) const;
+		std::string UseText(const View& Seen, int Part) const;
 		std::string NeedsText(const View& Seen, const std::vector<Need>& Needs, bool bReady) const;
 		bool CarriesFor(const View& Seen, const PartyView& Who) const;
 		bool CanTreat(const View& Seen) const;

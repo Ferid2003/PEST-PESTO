@@ -7,7 +7,7 @@ namespace pr
 {
 	namespace ViewDetail
 	{
-		static constexpr int Version = 1;
+		static constexpr int Version = 2;
 
 		/** Small numbers take one byte, so a full service stays around a kilobyte. */
 		struct Writer
@@ -115,6 +115,8 @@ namespace pr
 					W.I(Work.op);
 					W.I(Work.making);
 					W.I(Work.player);
+					W.I(Work.party);
+					W.I(Work.request);
 					W.I(Work.heat);
 					W.I(Work.serial);
 					W.F(bTimers ? Work.time : 0.f, 20.f);
@@ -147,6 +149,8 @@ namespace pr
 					Work.op = R.Index(D.ops.size());
 					Work.making = R.Index(D.items.size());
 					Work.player = R.I();
+					Work.party = R.I();
+					Work.request = R.Index(D.requests.size());
 					Work.heat = R.I();
 					Work.serial = R.I();
 					Work.time = R.F(20.f);
@@ -225,7 +229,7 @@ namespace pr
 				W.B(Who.bBread);
 				W.B(Who.bDessertRound);
 				W.U(static_cast<unsigned>(Who.lines.size()));
-				for (const Line& Entry : Who.lines) { W.I(Entry.guest); W.I(Entry.item); W.I(Entry.request); W.B(Entry.bDrink); W.B(Entry.bServed); }
+				for (const Line& Entry : Who.lines) { W.I(Entry.guest); W.I(Entry.item); W.I(Entry.request); W.B(Entry.bDrink); W.B(Entry.bServed); W.B(Entry.bGone); }
 				const std::vector<int>* Options = nullptr;
 				if (Who.state == PartyState::ReadyToOrder)
 				{
@@ -271,7 +275,7 @@ namespace pr
 				Who.bBread = R.B();
 				Who.bDessert = R.B();
 				Who.lines.assign(R.N(), Line());
-				for (Line& Entry : Who.lines) { Entry.guest = R.I(); Entry.item = R.Id(D.items.size()); Entry.request = R.Index(D.requests.size()); Entry.bDrink = R.B(); Entry.bServed = R.B(); }
+				for (Line& Entry : Who.lines) { Entry.guest = R.I(); Entry.item = R.Id(D.items.size()); Entry.request = R.Index(D.requests.size()); Entry.bDrink = R.B(); Entry.bServed = R.B(); Entry.bGone = R.B(); }
 				Who.options.assign(R.N(), 0);
 				for (int& Item : Who.options) { Item = R.Id(D.items.size()); }
 				Who.receipt.assign(R.N(), Need());
@@ -282,6 +286,7 @@ namespace pr
 
 		static void PackDay(Writer& W, const Sim& From, int Reports, bool bTimers)
 		{
+			const Data& D = From.Defs();
 			W.B(From.IsOpen());
 			W.B(From.IsLastOrders());
 			W.B(From.IsServiceOver());
@@ -294,18 +299,23 @@ namespace pr
 			W.I(From.special);
 			W.I(From.DishLimit());
 			W.I(From.DrinkLimit());
+			std::vector<int> Items;
+			for (const DishDef& Dish : D.dishes) { Items.push_back(Dish.item); }
+			for (const DrinkDef& Drink : D.drinks) { Items.push_back(Drink.item); }
+			for (int& Item : Items) { if (!From.IsUnlocked(Item)) { Item = -1; } }
+			const std::vector<int> Left = From.Portions(Items, 30);
+			size_t At = 0;
 			const auto Row = [&](int Item, int Mastery)
 			{
 				const std::vector<int>& Board = Mastery > 0 ? From.menu : From.drinkMenu;
 				const bool bLocked = !From.IsUnlocked(Item);
 				W.I(Item);
 				W.I(From.Price(Item));
-				W.I(bLocked ? 0 : From.Available(Item, 30));
+				W.I(Left[At++]);
 				W.I(std::max(1, Mastery));
 				W.B(std::find(Board.begin(), Board.end(), Item) != Board.end());
 				W.B(bLocked);
 			};
-			const Data& D = From.Defs();
 			W.U(static_cast<unsigned>(D.dishes.size() + D.drinks.size()));
 			for (size_t Index = 0; Index < D.dishes.size(); ++Index) { Row(D.dishes[Index].item, From.MasteryLevel(static_cast<int>(Index))); }
 			for (const DrinkDef& Drink : D.drinks) { Row(Drink.item, 0); }
@@ -505,17 +515,44 @@ namespace pr
 		return Out;
 	}
 
-	int View::TableFor(int Item) const
+	View::Plan View::Destinations(const Data& D) const
 	{
-		const PartyView* Best = nullptr;
-		for (const PartyView& Who : parties)
+		std::vector<PlateLook> Plates;
+		for (const std::vector<PlateView>& Carried : hands) { for (const PlateView& Entry : Carried) { Plates.push_back(LookOf(Entry)); } }
+		for (const PlateView& Entry : pass) { Plates.push_back(LookOf(Entry)); }
+		const std::vector<PlateClaim> Found = MatchPlates(D, parties, Plates);
+		size_t At = 0;
+		const auto Next = [&]() { const PlateClaim& Entry = Found[At++]; return Entry.party >= 0 ? parties[static_cast<size_t>(Entry.party)].table : -1; };
+		Plan Out;
+		for (const std::vector<PlateView>& Carried : hands)
 		{
-			if (Who.state != PartyState::Waiting) { continue; }
-			for (const Line& Entry : Who.lines)
-			{
-				if (!Entry.bServed && Entry.item == Item && (!Best || Who.patience < Best->patience)) { Best = &Who; }
-			}
+			Out.hands.emplace_back();
+			for (size_t Index = 0; Index < Carried.size(); ++Index) { Out.hands.back().push_back(Next()); }
 		}
-		return Best ? Best->table : -1;
+		for (size_t Index = 0; Index < pass.size(); ++Index) { Out.pass.push_back(Next()); }
+		return Out;
+	}
+
+	std::vector<int> View::Missing(const Data& D, int Item) const
+	{
+		std::vector<int> Out, Left(D.items.size(), 0), Queue(1, Item);
+		for (size_t Entry = 0; Entry < D.items.size(); ++Entry) { Left[Entry] = CountOf(D, static_cast<int>(Entry)); }
+		for (size_t At = 0; At < Queue.size() && At < 500; ++At)
+		{
+			const ItemDef& Def = D.items[Queue[At]];
+			if (Def.kind == ItemKind::Basic || Left[Queue[At]]-- > 0) { continue; }
+			const std::vector<Need>* Needs = nullptr;
+			if (Def.kind == ItemKind::Dish) { Needs = &D.dishes[Def.def].inputs; }
+			else if (Def.kind == ItemKind::Drink) { Needs = &D.drinks[Def.def].inputs; }
+			else if (D.OpFor(Queue[At]) >= 0)
+			{
+				const OpDef& Step = D.ops[D.OpFor(Queue[At])];
+				Needs = &Step.inputs;
+				Left[Queue[At]] += Step.portions;
+			}
+			else if (std::find(Out.begin(), Out.end(), Queue[At]) == Out.end()) { Out.push_back(Queue[At]); }
+			if (Needs) { for (const Need& Entry : *Needs) { for (int Unit = 0; Unit < Entry.count; ++Unit) { Queue.push_back(Entry.item); } } }
+		}
+		return Out;
 	}
 }

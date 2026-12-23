@@ -53,6 +53,9 @@ namespace pr
 	/** A prep tub or a finished pan on the shelf. */
 	struct Tub { int item = -1; int count = 0; float quality = 0.f; int age = 0; float held = 0.f; };
 
+	/** One thing a job took, and exactly what it was, so walking away puts the same thing back. */
+	struct TakenFood { int item = -1, grade = 0, age = 0; float quality = 80.f, held = 0.f; };
+
 	/** A finished plate or glass. */
 	struct Plate
 	{
@@ -82,7 +85,9 @@ namespace pr
 		float input = 0.f, skill = 0.f, mistakes = 0.f;
 		/** 0 waiting, 1 done, 2 missed. */
 		std::vector<int> cues;
-		std::vector<Need> usedRaw;
+		std::vector<TakenFood> used;
+		/** Plating: the group and the special wish this plate is for, or -1. */
+		int party = -1, request = -1;
 		/** Ready but there is no free tub yet. */
 		bool bNoRoom = false;
 		/** New for every start, so a client can tell one job from the next. */
@@ -109,6 +114,8 @@ namespace pr
 		int request = -1;
 		bool bDrink = false;
 		bool bServed = false;
+		/** The kitchen has run out of what this needs. */
+		bool bGone = false;
 	};
 
 	struct GuestSeat
@@ -119,6 +126,8 @@ namespace pr
 		std::vector<int> options;
 		std::vector<Plate> had;
 		bool bRequestMet = true;
+		/** Stars lost to things that went wrong at the table, such as a dessert that never came. */
+		float upset = 0.f;
 		int stars = 0;
 	};
 
@@ -178,6 +187,52 @@ namespace pr
 		bool bOil = true, bCheese = false, bWiped = true;
 	};
 
+	/** What can be seen on a finished plate. Plate and PlateView both turn into this. */
+	struct PlateLook { int item = -1, salt = 0, garnish = 1; bool bOil = true, bCheese = false; };
+
+	template <class PlateType> PlateLook LookOf(const PlateType& From) { return { From.item, From.salt, From.garnish, From.bOil, From.bCheese }; }
+
+	/** Pinches of salt a dish wants, with a guest's wish taken into account. */
+	int SaltFor(const DishDef& Dish, const RequestDef* Wish);
+	/** Whether a plate is what this order line asked for. A line without a wish is always met. */
+	bool MeetsWish(const Data& D, const Line& Entry, const PlateLook& Seen);
+
+	/** An open order line: indexes into the list of parties and their lines, or -1. */
+	struct PlateClaim { int party = -1, line = -1; };
+
+	/** Decides which guest every plate is for: a met wish first, then a guest without one, then whoever is most impatient.
+	 *  No line is given away twice, so two soups on the pass never point at the same guest. Works for Party and PartyView. */
+	template <class PartyType> std::vector<PlateClaim> MatchPlates(const Data& D, const std::vector<PartyType>& Parties, const std::vector<PlateLook>& Plates, std::vector<PlateClaim> Used = {})
+	{
+		std::vector<PlateClaim> Out;
+		for (const PlateLook& Seen : Plates)
+		{
+			PlateClaim Best;
+			int BestFit = -1;
+			for (size_t Who = 0; Who < Parties.size(); ++Who)
+			{
+				if (Parties[Who].state != PartyState::Waiting) { continue; }
+				for (size_t Row = 0; Row < Parties[Who].lines.size(); ++Row)
+				{
+					const Line& Entry = Parties[Who].lines[Row];
+					if (Entry.bServed || Entry.item != Seen.item) { continue; }
+					bool bTaken = false;
+					for (const PlateClaim& Other : Used) { bTaken = bTaken || (Other.party == static_cast<int>(Who) && Other.line == static_cast<int>(Row)); }
+					if (bTaken) { continue; }
+					const int Fit = Entry.request < 0 ? 1 : (MeetsWish(D, Entry, Seen) ? 2 : 0);
+					if (Fit > BestFit || (Fit == BestFit && Parties[Who].patience < Parties[static_cast<size_t>(Best.party)].patience))
+					{
+						BestFit = Fit;
+						Best = { static_cast<int>(Who), static_cast<int>(Row) };
+					}
+				}
+			}
+			Out.push_back(Best);
+			if (Best.party >= 0) { Used.push_back(Best); }
+		}
+		return Out;
+	}
+
 	class Sim
 	{
 	public:
@@ -200,6 +255,8 @@ namespace pr
 		bool EndDay();
 		/** A day without service: the night passes, food ages, and there is no report. */
 		void SkipDay();
+		/** Fills the pantry of a new trattoria. */
+		void Welcome();
 		/** Someone closed early: no new guests, the seated ones stay. */
 		void LastCall() { if (bOpen) { clock = clock < data.cfg.lastOrders ? data.cfg.lastOrders : clock; } }
 		bool IsOpen() const { return bOpen; }
@@ -210,8 +267,10 @@ namespace pr
 		// ---- Pantry and menu
 		void Deposit(int Item, int Grade, int Count);
 		int PantryCount(int Item) const;
-		/** Portions the kitchen could still make of a dish or drink with today's stock. Stops counting at Limit. */
+		/** Portions of a dish or drink that could still be sold: finished ones and those the stock allows, after everything already ordered. Stops counting at Limit. */
 		int Available(int Item, int Limit = 30) const;
+		/** Available for a list of items. Each is counted on its own, so two dishes can count the same tomatoes. */
+		std::vector<int> Portions(const std::vector<int>& Items, int Limit = 30) const;
 		bool SetOnMenu(int Item, bool bOn, std::string& Why);
 		bool SetSpecial(int Dish);
 		bool IsUnlocked(int Item) const;
@@ -238,6 +297,8 @@ namespace pr
 		bool WashPlate(int Player);
 		bool DiscardTub(int TubIndex);
 		bool DiscardShelf(int ShelfIndex);
+		/** Scrapes a plate on the pass into the compost, so leftovers never block it. */
+		bool DiscardPlate(int PassIndex);
 
 		// ---- Carrying and service
 		bool PickUp(int PassIndex, int Player, std::string& Why);
@@ -256,6 +317,8 @@ namespace pr
 		bool Suggest(int PartyId, int Option, int Player);
 		/** Hands over everything this table is waiting for. Returns how many plates and glasses were taken. */
 		int Serve(int PartyId, int Player, std::string& Why);
+		/** The kitchen can't make something this table waits for: they pick again, or do without. */
+		bool OfferElse(int PartyId, int Player, std::string& Why);
 		bool GiveBread(int PartyId, int Player, std::string& Why);
 		bool GiveTreat(int PartyId, int Player, std::string& Why);
 		/** The amount typed on the card terminal. */
@@ -287,6 +350,7 @@ namespace pr
 		int DrinkLimit() const;
 		int Price(int Item) const;
 
+		/** Can be called at any time. Saved during service, the guests go home and the next morning follows, so sold food stays sold. */
 		std::string Save() const;
 		bool Load(const std::string& Text, std::string& Error);
 
@@ -302,6 +366,8 @@ namespace pr
 		int day = 1, dayEvent = 0, nextEvent = 0;
 		int streak = 0;
 		int goodTable = -1;
+		/** Service is done and the night has not passed yet. Saved, so nobody serves the same day twice. The game around this code clears it in the morning. */
+		bool bServed = false;
 		Report today, lastReport;
 		std::vector<int> hearts, masteryXp;
 
@@ -322,13 +388,23 @@ namespace pr
 		/** Plates lying on each dirty table. They reach the sink when someone clears it. */
 		std::vector<int> pendingPlates;
 		std::vector<std::vector<Plate>> hands;
+		float checkWait = 0.f;
 
 		void Raise(const char* Id, int Player = -1, float Value = 0.f, int PartyId = -1, int Item = -1, int Station = -1, const std::string& Text = std::string());
 		int CountOf(int Item) const;
 		bool HasAll(const std::vector<Need>& Needs, std::string& Why) const;
 		/** Removes inputs and returns their average quality. */
-		float Consume(const std::vector<Need>& Needs, std::vector<Need>* Raw);
-		float TakeOne(int Item);
+		float Consume(const std::vector<Need>& Needs, std::vector<TakenFood>* Used);
+		TakenFood TakeOne(int Item);
+		void Restore(const TakenFood& Entry);
+		/** Everything in the kitchen, finished or cooking, minus what the open orders will use. */
+		Stock OpenStock(bool bReserve = true) const;
+		/** Takes one portion out of the stock, or leaves it alone when there isn't enough. */
+		bool Reserve(Stock& Left, int Item) const;
+		/** Marks the order lines the kitchen can't make any more. */
+		void CheckLines();
+		/** The open order line the next plate of a dish should be made for. */
+		PlateClaim NextLine(int Item) const;
 		void PutMise(int Item, int Count, float Quality);
 		bool MiseHasRoom(int Item) const;
 		/** Counts pans that are still cooking, so nobody starts one that could never leave the stove. */
@@ -348,16 +424,16 @@ namespace pr
 		void TickArrivals(float Seconds);
 		void Enter(Party& Who, PartyState State);
 		void ChooseOrders(Party& Who);
-		int PickDish(const Party& Who, const std::vector<int>& Left, bool bDessert);
-		int PickDrink(const Party& Who, const std::vector<int>& Left);
+		int PickDish(const Party& Who, const Stock& Left, bool bDessert);
+		int PickDrink(const Party& Who, const Stock& Left);
 		void WriteLine(Party& Who, int GuestIndex, int Player);
 		void AfterServe(Party& Who);
+		void AskBill(Party& Who);
 		void FinishMeal(Party& Who);
 		void RateParty(Party& Who);
 		void WalkOut(Party& Who);
 		void FreeTable(Party& Who, bool bAte);
 		void CleanDishes(int TableIndex);
-		int OrdersFor(int Item) const;
 		bool MakeOne(Stock& Left, int Item, int Depth) const;
 		Party* Find(int Id);
 		int RollEvent();

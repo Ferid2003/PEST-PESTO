@@ -271,7 +271,7 @@ private:
 		// Serve what is in the hands
 		if (!V.Hands(Me.chef.player).empty())
 		{
-			const int Table = V.TableFor(V.Hands(Me.chef.player).front().item);
+			const int Table = V.Destinations(D).hands[static_cast<size_t>(Me.chef.player)].front();
 			if (Table >= 0) { Go(Me, FocusKind::Table, Table); if (Me.walk <= .3f) { Tap(Input, Key::Use); } }
 			else { Go(Me, FocusKind::Pass, 0, -1); if (Me.walk <= .3f) { Tap(Input, Key::Second); } }
 			return;
@@ -293,9 +293,10 @@ private:
 				return;
 			}
 		}
+		const std::vector<int> Where = V.Destinations(D).pass;
 		for (size_t Index = 0; Index < V.pass.size(); ++Index)
 		{
-			if (V.TableFor(V.pass[Index].item) < 0) { continue; }
+			if (Where[Index] < 0) { continue; }
 			Go(Me, FocusKind::Pass, 0, static_cast<int>(Index));
 			if (Me.walk <= .3f) { Tap(Input, Key::Use); }
 			return;

@@ -158,7 +158,7 @@ namespace pr
 			{
 				const HudTicket& Ticket = View.tickets[Index];
 				float Height = 66.f;
-				for (const HudLine& Entry : Ticket.lines) { Height += Entry.request.empty() ? 25.f : 43.f; }
+				for (const HudLine& Entry : Ticket.lines) { Height += 25.f + (Entry.request.empty() ? 0.f : 18.f) + (Entry.bGone ? 18.f : 0.f); }
 				Card(P, X, 20.f, 192.f, Height, 6.f, Ticket.bGolden ? Hex(0xFFE9A8) : Paper);
 				P.Text(X + 12.f, 28.f, "Table " + Num(Ticket.table), 23.f, Face::Title, Ink, Align::Left, 110.f);
 				P.Text(X + 180.f, 31.f, "#" + Num(Ticket.number), 17.f, Face::Body, InkSoft, Align::Right, 0.f);
@@ -173,6 +173,11 @@ namespace pr
 					else { P.Disc(X + 18.5f, Y + 11.5f, 6.f, None, Terracotta, 2.f); }
 					P.Text(X + 32.f, Y, Entry.name, 19.f, Entry.bServed ? Face::Body : Face::Bold, Words, Align::Left, 150.f);
 					Y += 25.f;
+					if (Entry.bGone)
+					{
+						P.Text(X + 32.f, Y - 4.f, "Ran out! Ask them again", 16.f, Face::Bold, Red, Align::Left, 150.f);
+						Y += 18.f;
+					}
 					if (!Entry.request.empty())
 					{
 						P.Text(X + 32.f, Y - 4.f, Entry.request, 16.f, Face::Body, Entry.bServed ? Words : Red, Align::Left, 150.f);
@@ -202,14 +207,17 @@ namespace pr
 
 		static void DrawHands(Painter& P, const HudView& View)
 		{
-			float Y = 1030.f - 40.f * static_cast<float>(View.hands.size());
+			float Y = 1030.f;
+			for (const HudTag& Entry : View.hands) { Y -= Entry.marks.empty() ? 40.f : 58.f; }
 			if (!View.hands.empty()) { P.Text(36.f, Y - 28.f, "Carrying", 18.f, Face::Bold, Paper, Align::Left, 0.f); }
-			for (const std::string& Entry : View.hands)
+			for (const HudTag& Entry : View.hands)
 			{
-				Card(P, 36.f, Y, 230.f, 34.f, 17.f);
+				const float H = Entry.marks.empty() ? 34.f : 52.f;
+				Card(P, 36.f, Y, 250.f, H, 17.f);
 				P.Disc(54.f, Y + 17.f, 9.f, White, Terracotta, 2.5f);
-				P.Text(72.f, Y + 5.f, Entry, 19.f, Face::Bold, Ink, Align::Left, 184.f);
-				Y += 40.f;
+				P.Text(72.f, Y + 5.f, Entry.text, 19.f, Face::Bold, Ink, Align::Left, 204.f);
+				if (!Entry.marks.empty()) { P.Text(72.f, Y + 27.f, Entry.marks, 16.f, Face::Body, Red, Align::Left, 204.f); }
+				Y += H + 6.f;
 			}
 		}
 
@@ -239,9 +247,11 @@ namespace pr
 		{
 			for (const HudTag& Tag : View.tags)
 			{
-				const float Width = 22.f + 9.2f * static_cast<float>(Tag.text.size());
-				P.Box(Tag.x - Width * .5f, Tag.y - 13.f, Width, 26.f, 13.f, Tag.bStrong ? Lemon : Paper, Ink, 2.f);
-				P.Text(Tag.x, Tag.y - 11.f, Tag.text, 17.f, Face::Bold, Ink, Align::Center, Width - 10.f);
+				const float Width = 22.f + std::max(9.2f * static_cast<float>(Tag.text.size()), 8.2f * static_cast<float>(Tag.marks.size()));
+				const float Tall = Tag.marks.empty() ? 26.f : 44.f, Top = Tag.y + 13.f - Tall;
+				P.Box(Tag.x - Width * .5f, Top, Width, Tall, 13.f, Tag.bStrong ? Lemon : Paper, Ink, 2.f);
+				P.Text(Tag.x, Top + 2.f, Tag.text, 17.f, Face::Bold, Ink, Align::Center, Width - 10.f);
+				if (!Tag.marks.empty()) { P.Text(Tag.x, Top + 22.f, Tag.marks, 15.f, Face::Bold, Red, Align::Center, Width - 10.f); }
 			}
 		}
 
@@ -287,11 +297,20 @@ namespace pr
 				}
 				const bool bCue = !Gauge.cue.empty();
 				const std::string& Label = bCue ? Gauge.cue : Gauge.name;
-				if (bCue || Gauge.bFocus)
+				// Three pans side by side need their names even when nobody looks at them. The advice only shows when it matters.
+				const bool bAdvice = !Gauge.advice.empty() && !Gauge.bBurnt && !Gauge.bFire && (Gauge.bFocus || Gauge.bWrong);
+				const float Big = bCue || Gauge.bFocus ? 19.f : 16.f;
+				const float Width = 24.f + Big * .53f * static_cast<float>(Label.size());
+				if (!Label.empty())
 				{
-					const float Width = 26.f + 10.6f * static_cast<float>(Label.size());
-					P.Box(Gauge.x - Width * .5f, Gauge.y + R + 15.f, Width, 30.f, 15.f, bCue ? Lemon : Paper, Ink, 2.f);
-					P.Text(Gauge.x, Gauge.y + R + 18.f, Label, 19.f, Face::Bold, Ink, Align::Center, Width - 12.f);
+					P.Box(Gauge.x - Width * .5f, Gauge.y + R + 15.f, Width, Big + 11.f, (Big + 11.f) * .5f, bCue ? Lemon : Paper, Ink, 2.f);
+					P.Text(Gauge.x, Gauge.y + R + 18.f, Label, Big, Face::Bold, Ink, Align::Center, Width - 12.f);
+				}
+				if (bAdvice)
+				{
+					const float Wide = 22.f + 8.6f * static_cast<float>(Gauge.advice.size()), Top = Gauge.y + R + 20.f + Big + 11.f;
+					P.Box(Gauge.x - Wide * .5f, Top, Wide, 26.f, 13.f, Gauge.bWrong ? Red : Paper, Ink, 2.f);
+					P.Text(Gauge.x, Top + 3.f, Gauge.advice, 16.f, Face::Bold, Gauge.bWrong ? White : Ink, Align::Center, Wide - 10.f);
 				}
 			}
 		}
@@ -394,7 +413,13 @@ namespace pr
 			const float Height = bPlating ? 480.f : 300.f;
 			Card(P, X - Width * .5f, Y, Width, Height, 22.f);
 			P.Text(X, Y + 12.f, Game.title, 30.f, Face::Title, Ink, Align::Center, Width - 40.f);
-			P.Text(X, Y + 50.f, Game.hint, 19.f, Face::Body, InkSoft, Align::Center, Width - 40.f);
+			if (Game.wish.empty()) { P.Text(X, Y + 50.f, Game.hint, 19.f, Face::Body, InkSoft, Align::Center, Width - 40.f); }
+			else
+			{
+				const float Wide = 40.f + 9.8f * static_cast<float>(Game.wish.size());
+				P.Box(X - Wide * .5f, Y + 48.f, Wide, 30.f, 15.f, Lemon, Ink, 2.f);
+				P.Text(X, Y + 51.f, Game.wish, 19.f, Face::Bold, Ink, Align::Center, Wide - 16.f);
+			}
 			const float Glow = Game.lastHitAge < .35f ? 1.f - Game.lastHitAge / .35f : 0.f;
 			const Color HitColor = Game.lastHit == 2 ? Sage : (Game.lastHit == 1 ? Lemon : Red);
 
@@ -616,7 +641,8 @@ namespace pr
 			const int Total = static_cast<int>(View.recipes.size());
 			const int First = std::max(0, std::min(View.selected - Shown / 2, Total - Shown));
 			const int Rows = std::min(Shown, Total);
-			const float X = 1180.f, W = 560.f, Row = 66.f;
+			const bool bUses = std::any_of(View.recipes.begin(), View.recipes.end(), [](const HudRecipe& Entry) { return !Entry.use.empty(); });
+			const float X = 1180.f, W = 560.f, Row = bUses ? 82.f : 66.f;
 			const float H = 118.f + Row * static_cast<float>(Rows) + 46.f;
 			const float Y = 560.f - H * .5f;
 			Card(P, X, Y, W, H, 20.f);
@@ -630,7 +656,8 @@ namespace pr
 				P.Box(X + 14.f, At, W - 28.f, Row - 6.f, 12.f, bPicked ? Cream : None, bPicked ? Ink : None, bPicked ? 2.f : 0.f);
 				const Color Words = Entry.bReady ? Ink : Fade(InkSoft, .75f);
 				P.Text(X + 30.f, At + 5.f, Entry.name, 23.f, Face::Bold, Words, Align::Left, 330.f);
-				P.Text(X + 30.f, At + 32.f, Entry.needs, 17.f, Face::Body, Entry.bReady ? InkSoft : Red, Align::Left, 390.f);
+				P.Text(X + 30.f, At + 31.f, Entry.needs, 17.f, Face::Body, Entry.bReady ? InkSoft : Red, Align::Left, 390.f);
+				if (!Entry.use.empty()) { P.Text(X + 30.f, At + 51.f, Entry.use, 16.f, Face::Body, Sage, Align::Left, 390.f); }
 				if (Entry.bWanted) { P.Box(X + W - 128.f, At + 6.f, 98.f, 23.f, 11.5f, Lemon, Ink, 1.5f); P.Text(X + W - 79.f, At + 7.f, "On a ticket", 15.f, Face::Bold, Ink, Align::Center, 0.f); }
 				P.Text(X + W - 30.f, At + 32.f, !Entry.side.empty() ? Entry.side : (Entry.tub > 0 ? "have " + Num(Entry.tub) + ", " : "") + "makes " + Num(Entry.batch), 17.f, Face::Body, InkSoft, Align::Right, 0.f);
 				At += Row;
@@ -642,7 +669,7 @@ namespace pr
 		static void DrawOrder(Painter& P, const HudView& View)
 		{
 			const float X = 1210.f, W = 470.f;
-			const float H = 164.f + 54.f * static_cast<float>(std::max<size_t>(1, View.orderLines.size())) + (View.options.empty() ? 0.f : 72.f + 46.f * static_cast<float>(View.options.size()));
+			const float H = 164.f + (View.bOrderDone ? 30.f : 0.f) + 54.f * static_cast<float>(std::max<size_t>(1, View.orderLines.size())) + (View.options.empty() ? 0.f : 72.f + 46.f * static_cast<float>(View.options.size()));
 			const float Y = 540.f - H * .5f;
 			Card(P, X, Y, W, H, 10.f);
 			// Spiral binding
@@ -668,6 +695,7 @@ namespace pr
 					At += 46.f;
 				}
 			}
+			if (View.bOrderDone) { P.Text(X + W * .5f, Y + H - 82.f, "That's everyone. The ticket is on the rail.", 19.f, Face::Bold, Sage, Align::Center, W - 40.f); }
 			KeyRow(P, X + W * .5f, Y + H - 48.f, View.keys, Ink);
 		}
 
@@ -711,28 +739,41 @@ namespace pr
 			const int Mine = Selected - Offset;
 			const int First = std::max(0, std::min((Mine >= 0 && Mine < Total ? Mine : 0) - Shown / 2, Total - Shown));
 			const Color Chalk = Hex(0xF6EFDC);
+			const float Top = Y;
 			for (int Index = First; Index < std::min(Total, First + Shown); ++Index)
 			{
 				const HudMenuRow& Entry = Rows[static_cast<size_t>(Index)];
-				if (Index == Mine) { P.Box(X - 10.f, Y - 4.f, W + 20.f, 58.f, 10.f, Hex(0xFFFFFF, .12f), Chalk, 2.f); }
+				if (Index == Mine) { P.Box(X - 10.f, Y - 4.f, W + 20.f, 58.f, 10.f, Hex(0xFFFFFF, .14f), Lemon, 3.f); }
 				const float A = Entry.bLocked ? .4f : (Entry.portions > 0 ? 1.f : .62f);
 				P.Box(X, Y + 13.f, 24.f, 24.f, 5.f, Entry.bOn ? Sage : None, Fade(Chalk, A), 2.5f);
 				if (Entry.bOn) { Tick(P, X + 4.f, Y + 16.f, 16.f, White); }
-				P.Text(X + 38.f, Y, Entry.name, 24.f, Face::Bold, Fade(Entry.bSpecial ? Lemon : Chalk, A), Align::Left, W - 210.f);
+				P.Text(X + 38.f, Y, Entry.name, 24.f, Face::Bold, Fade(Entry.bSpecial ? Lemon : Chalk, A), Align::Left, W - (Entry.bSpecial ? 300.f : 210.f));
+				if (Entry.bSpecial)
+				{
+					const float SX = X + 48.f + std::min(W - 300.f, 11.6f * static_cast<float>(Entry.name.size()));
+					P.Box(SX, Y + 3.f, 76.f, 24.f, 12.f, Lemon, Ink, 1.5f);
+					P.Text(SX + 38.f, Y + 5.f, "Special", 16.f, Face::Bold, Ink, Align::Center, 66.f);
+				}
 				P.Text(X + 38.f, Y + 28.f, Entry.bLocked ? "Opens at " + Num(Entry.unlockAt) + " Reputation" : Entry.italian, 17.f, Face::Body, Fade(Chalk, A * .8f), Align::Left, W - 210.f);
 				if (!Entry.bLocked)
 				{
 					P.Text(X + W, Y, Num(Entry.price), 24.f, Face::Bold, Fade(Chalk, A), Align::Right, 0.f);
-					P.Text(X + W, Y + 28.f, Entry.portions > 0 ? (Entry.portions >= 30 ? "30+ portions" : Num(Entry.portions) + (Entry.portions == 1 ? " portion" : " portions")) : "nothing to cook it with", 17.f, Face::Body, Entry.portions > 0 ? Fade(Hex(0xBFE0B0), A) : Hex(0xF0A08A), Align::Right, 170.f);
+					P.Text(X + W, Y + 28.f, Entry.portions > 0 ? (Entry.portions >= 30 ? "30+ portions" : Num(Entry.portions) + (Entry.portions == 1 ? " portion" : " portions")) : (Entry.bOn ? "can't be cooked" : "goods missing"), 17.f, Face::Body, Entry.portions > 0 ? Fade(Hex(0xBFE0B0), A) : Hex(0xF0A08A), Align::Right, 170.f);
 					for (int Level = 1; Level < Entry.mastery; ++Level) { Star(P, X + W - 44.f - 20.f * static_cast<float>(Level), Y + 15.f, 8.5f, Lemon, true); }
 				}
 				Y += 62.f;
+			}
+			const int Below = Total - First - Shown;
+			if (First > 0 || Below > 0)
+			{
+				const std::string More = (First > 0 ? Num(First) + " above" : std::string()) + (First > 0 && Below > 0 ? ", " : "") + (Below > 0 ? Num(Below) + " below" : "");
+				P.Text(X + W, Top - 40.f, More, 18.f, Face::Body, Fade(Chalk, .8f), Align::Right, 0.f);
 			}
 		}
 
 		static void DrawMenu(Painter& P, const HudView& View)
 		{
-			const float X = 330.f, Y = 170.f, W = 1260.f, H = 770.f;
+			const float X = 330.f, Y = 150.f, W = 1260.f, H = 780.f;
 			P.Box(X + 6.f, Y + 12.f, W, H, 16.f, Hex(0x3A2418, .35f), None, 0.f);
 			P.Box(X, Y, W, H, 16.f, Hex(0xB57140), Ink, 3.f);
 			P.Box(X + 18.f, Y + 18.f, W - 36.f, H - 36.f, 8.f, Hex(0x2C3A36), Ink, 2.5f);
@@ -744,9 +785,15 @@ namespace pr
 			for (const HudMenuRow& Entry : View.drinks) { OnDrinks += Entry.bOn ? 1 : 0; }
 			P.Text(X + 60.f, Y + 132.f, "Dishes " + Num(OnDishes) + " of " + Num(View.dishLimit), 26.f, Face::Title, Lemon, Align::Left, 0.f);
 			P.Text(X + 720.f, Y + 132.f, "Drinks " + Num(OnDrinks) + " of " + Num(View.drinkLimit), 26.f, Face::Title, Lemon, Align::Left, 0.f);
-			MenuColumn(P, View.dishes, X + 60.f, Y + 180.f, 580.f, 0, View.selected, 8);
-			MenuColumn(P, View.drinks, X + 720.f, Y + 180.f, 470.f, static_cast<int>(View.dishes.size()), View.selected, 8);
-			KeyRow(P, X + W * .5f, Y + H - 66.f, View.keys, Chalk);
+			MenuColumn(P, View.dishes, X + 60.f, Y + 178.f, 580.f, 0, View.selected, 7);
+			MenuColumn(P, View.drinks, X + 720.f, Y + 178.f, 470.f, static_cast<int>(View.dishes.size()), View.selected, 7);
+			// What the chosen row needs, so nobody has to walk to the pantry to find out.
+			P.Line({ { X + 50.f, Y + 614.f }, { X + W - 50.f, Y + 614.f } }, Fade(Chalk, .35f), 2.f);
+			P.Text(X + 60.f, Y + 624.f, View.detailTitle, 24.f, Face::Title, Lemon, Align::Left, 330.f);
+			P.Text(X + 60.f, Y + 656.f, View.detailSteps, 19.f, Face::Body, Chalk, Align::Left, 700.f);
+			P.Text(X + W - 60.f, Y + 626.f, View.detailMissing, 20.f, Face::Bold, View.detailMissing.compare(0, 7, "Missing") == 0 ? Hex(0xF0A08A) : Hex(0xBFE0B0), Align::Right, 700.f);
+			P.Text(X + W - 60.f, Y + 656.f, "Dishes share the same pantry", 18.f, Face::Body, Fade(Chalk, .7f), Align::Right, 400.f);
+			KeyRow(P, X + W * .5f, Y + H - 64.f, View.keys, Chalk);
 		}
 
 		static void DrawReport(Painter& P, const HudView& View)

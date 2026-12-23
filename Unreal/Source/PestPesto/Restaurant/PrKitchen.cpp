@@ -111,9 +111,11 @@ namespace pr
 	}
 
 	/** Takes the oldest first, so nothing goes stale at the back of the shelf. */
-	float Sim::TakeOne(int Item)
+	TakenFood Sim::TakeOne(int Item)
 	{
-		if (data.items[Item].kind == ItemKind::Basic) { return 80.f; }
+		TakenFood Out;
+		Out.item = Item;
+		if (data.items[Item].kind == ItemKind::Basic) { return Out; }
 		int Best = -1;
 		for (size_t Index = 0; Index < pantry.size(); ++Index)
 		{
@@ -124,9 +126,11 @@ namespace pr
 		{
 			Batch& Entry = pantry[Best];
 			const float Late = static_cast<float>(std::max(0, Entry.age - data.cfg.pantryKeep - static_cast<int>(host.Add("Pantry.KeepDays", -1))));
-			const float Quality = std::max(40.f, GradeQuality[Entry.grade] - 10.f * Late);
+			Out.grade = Entry.grade;
+			Out.age = Entry.age;
+			Out.quality = std::max(40.f, GradeQuality[Entry.grade] - 10.f * Late);
 			if (--Entry.count <= 0) { pantry.erase(pantry.begin() + Best); }
-			return Quality;
+			return Out;
 		}
 		for (std::vector<Tub>* Store : { &mise, &shelf })
 		{
@@ -134,15 +138,45 @@ namespace pr
 			{
 				Tub& Entry = (*Store)[Index];
 				if (Entry.item != Item) { continue; }
-				const float Quality = Entry.quality;
+				Out.quality = Entry.quality;
+				Out.age = Entry.age;
+				Out.held = Entry.held;
 				if (--Entry.count <= 0) { Store->erase(Store->begin() + static_cast<long>(Index)); }
-				return Quality;
+				return Out;
 			}
 		}
-		return 60.f;
+		Out.quality = 60.f;
+		return Out;
 	}
 
-	float Sim::Consume(const std::vector<Need>& Needs, std::vector<Need>* Raw)
+	/** The opposite of TakeOne: the same grade, age and quality as before. */
+	void Sim::Restore(const TakenFood& Entry)
+	{
+		const ItemKind Kind = data.items[Entry.item].kind;
+		if (Kind == ItemKind::Ingredient)
+		{
+			for (Batch& Other : pantry) { if (Other.item == Entry.item && Other.grade == Entry.grade && Other.age == Entry.age) { ++Other.count; return; } }
+			Batch New;
+			New.item = Entry.item; New.grade = Entry.grade; New.count = 1; New.age = Entry.age;
+			pantry.push_back(New);
+			return;
+		}
+		std::vector<Tub>& Store = Kind == ItemKind::Part ? shelf : mise;
+		for (Tub& Other : Store)
+		{
+			if (Other.item != Entry.item || (Kind != ItemKind::Part && Other.age != Entry.age)) { continue; }
+			const float Count = static_cast<float>(Other.count);
+			Other.quality = (Other.quality * Count + Entry.quality) / (Count + 1.f);
+			Other.held = (Other.held * Count + Entry.held) / (Count + 1.f);
+			++Other.count;
+			return;
+		}
+		Tub New;
+		New.item = Entry.item; New.count = 1; New.quality = Entry.quality; New.age = Entry.age; New.held = Entry.held;
+		Store.push_back(New);
+	}
+
+	float Sim::Consume(const std::vector<Need>& Needs, std::vector<TakenFood>* Used)
 	{
 		float Sum = 0.f, Weight = 0.f;
 		for (const Need& Entry : Needs)
@@ -150,10 +184,12 @@ namespace pr
 			const bool bBasic = data.items[Entry.item].kind == ItemKind::Basic;
 			for (int Unit = 0; Unit < Entry.count; ++Unit)
 			{
-				const float Quality = TakeOne(Entry.item);
-				if (!bBasic) { Sum += Quality; Weight += 1.f; }
+				if (bBasic) { continue; }
+				const TakenFood One = TakeOne(Entry.item);
+				Sum += One.quality;
+				Weight += 1.f;
+				if (Used) { Used->push_back(One); }
 			}
-			if (Raw && !bBasic) { Raw->push_back(Entry); }
 		}
 		return Weight > 0.f ? Sum / Weight : 80.f;
 	}
@@ -194,6 +230,15 @@ namespace pr
 		if (ShelfIndex < 0 || ShelfIndex >= static_cast<int>(shelf.size())) { return false; }
 		today.compost += shelf[ShelfIndex].count;
 		shelf.erase(shelf.begin() + ShelfIndex);
+		return true;
+	}
+
+	bool Sim::DiscardPlate(int PassIndex)
+	{
+		if (PassIndex < 0 || PassIndex >= static_cast<int>(pass.size())) { return false; }
+		++today.compost;
+		if (data.items[pass[PassIndex].item].kind == ItemKind::Dish) { ++dirtyPlates; }
+		pass.erase(pass.begin() + PassIndex);
 		return true;
 	}
 
@@ -306,18 +351,64 @@ namespace pr
 		return true;
 	}
 
-	int Sim::Available(int Item, int Limit) const
+	bool Sim::Reserve(Stock& Left, int Item) const
 	{
-		if (Item < 0) { return 0; }
+		Stock After = Left;
+		if (!MakeOne(After, Item, 0)) { return false; }
+		Left = std::move(After);
+		return true;
+	}
+
+	Sim::Stock Sim::OpenStock(bool bReserve) const
+	{
 		Stock Left;
 		Left.counts.assign(data.items.size(), 0);
 		for (const Batch& Entry : pantry) { Left.counts[Entry.item] += Entry.count; }
 		for (const Tub& Entry : mise) { Left.counts[Entry.item] += Entry.count; }
 		for (const Tub& Entry : shelf) { Left.counts[Entry.item] += Entry.count; }
-		int Made = 0;
-		while (Made < Limit && MakeOne(Left, Item, 0)) { ++Made; }
-		return Made;
+		for (const Plate& Entry : pass) { ++Left.counts[Entry.item]; }
+		for (const std::vector<Plate>& Carried : hands) { for (const Plate& Entry : Carried) { ++Left.counts[Entry.item]; } }
+		for (const StationInst& Inst : stations)
+		{
+			for (const Slot& Work : Inst.slots)
+			{
+				if (Work.state == SlotState::Empty || Work.state == SlotState::Burnt || Work.state == SlotState::Fire) { continue; }
+				if (Work.making >= 0) { ++Left.counts[Work.making]; }
+				else if (Work.op >= 0) { Left.counts[data.ops[Work.op].output] += data.ops[Work.op].portions; }
+			}
+		}
+		if (!bReserve) { return Left; }
+		for (const Party& Who : parties)
+		{
+			for (const Line& Entry : Who.lines) { if (!Entry.bServed) { Reserve(Left, Entry.item); } }
+			if (Who.state != PartyState::ReadyToOrder) { continue; }
+			for (const GuestSeat& Seated : Who.guests)
+			{
+				if (Seated.bOrdered) { continue; }
+				if (Seated.drink >= 0) { Reserve(Left, Seated.drink); }
+				// All three suggestions are kept, so none of them is a trap.
+				if (Seated.bUndecided) { for (const int Item : Seated.options) { Reserve(Left, Item); } }
+				else if (Seated.dish >= 0) { Reserve(Left, Seated.dish); }
+			}
+		}
+		return Left;
 	}
+
+	std::vector<int> Sim::Portions(const std::vector<int>& Items, int Limit) const
+	{
+		const Stock Now = OpenStock();
+		std::vector<int> Out;
+		for (const int Item : Items)
+		{
+			Stock Left = Now;
+			int Made = 0;
+			while (Item >= 0 && Made < Limit && MakeOne(Left, Item, 0)) { ++Made; }
+			Out.push_back(Made);
+		}
+		return Out;
+	}
+
+	int Sim::Available(int Item, int Limit) const { return Portions({ Item }, Limit).front(); }
 
 	int Sim::Price(int Item) const
 	{
@@ -398,7 +489,7 @@ namespace pr
 		Work->player = Player;
 		Work->heat = Step.heat > 0 ? Step.heat : 2;
 		// Remember where the food came from, so walking away gives it back at the same quality.
-		Work->input = Consume(Step.inputs, &Work->usedRaw);
+		Work->input = Consume(Step.inputs, &Work->used);
 		MaybeSave(*Work, Player);
 		Work->cues.assign(Step.cues.size(), 0);
 		Work->state = (Step.skill == Skill::Heat || Step.skill == Skill::Bake) ? SlotState::Cooking : SlotState::Working;
@@ -420,14 +511,8 @@ namespace pr
 
 	void Sim::GiveBack(Slot& Work)
 	{
-		for (const Need& Entry : Work.usedRaw)
-		{
-			const ItemKind Kind = data.items[Entry.item].kind;
-			if (Kind == ItemKind::Ingredient) { Deposit(Entry.item, Work.input >= 95.f ? 2 : (Work.input >= 80.f ? 1 : 0), Entry.count); }
-			else if (Kind == ItemKind::Part) { PutShelf(Entry.item, Entry.count, Work.input); }
-			else { PutMise(Entry.item, Entry.count, Work.input); }
-		}
-		Work.usedRaw.clear();
+		for (const TakenFood& Entry : Work.used) { Restore(Entry); }
+		Work.used.clear();
 	}
 
 	void Sim::MaybeSave(Slot& Work, int Player)
@@ -683,9 +768,54 @@ namespace pr
 		Work->state = SlotState::Working;
 		Work->making = DishItem;
 		Work->player = Player;
-		Work->input = Consume(Dish.inputs, &Work->usedRaw);
+		const PlateClaim For = NextLine(DishItem);
+		if (For.party >= 0)
+		{
+			Work->party = parties[For.party].id;
+			Work->request = parties[For.party].lines[For.line].request;
+		}
+		Work->input = Consume(Dish.inputs, &Work->used);
 		--cleanPlates;
 		return true;
+	}
+
+	PlateClaim Sim::NextLine(int Item) const
+	{
+		// Plates that are done or being made by someone else already have their guest.
+		std::vector<PlateLook> Plates;
+		for (const std::vector<Plate>& Carried : hands) { for (const Plate& Entry : Carried) { if (Entry.item == Item) { Plates.push_back(LookOf(Entry)); } } }
+		for (const Plate& Entry : pass) { if (Entry.item == Item) { Plates.push_back(LookOf(Entry)); } }
+		std::vector<PlateClaim> Used;
+		for (const StationInst& Inst : stations)
+		{
+			for (const Slot& Work : Inst.slots)
+			{
+				if (Work.state != SlotState::Working || Work.making != Item || Work.party < 0) { continue; }
+				for (size_t Who = 0; Who < parties.size(); ++Who)
+				{
+					if (parties[Who].id != Work.party) { continue; }
+					for (size_t Row = 0; Row < parties[Who].lines.size(); ++Row)
+					{
+						const Line& Entry = parties[Who].lines[Row];
+						const bool bTaken = std::any_of(Used.begin(), Used.end(), [&](const PlateClaim& Other) { return Other.party == static_cast<int>(Who) && Other.line == static_cast<int>(Row); });
+						if (!Entry.bServed && Entry.item == Item && Entry.request == Work.request && !bTaken) { Used.push_back({ static_cast<int>(Who), static_cast<int>(Row) }); break; }
+					}
+				}
+			}
+		}
+		for (const PlateClaim& Entry : MatchPlates(data, parties, Plates, Used)) { if (Entry.party >= 0) { Used.push_back(Entry); } }
+		PlateClaim Best;
+		for (size_t Who = 0; Who < parties.size(); ++Who)
+		{
+			if (parties[Who].state != PartyState::Waiting || (Best.party >= 0 && parties[Best.party].patience <= parties[Who].patience)) { continue; }
+			for (size_t Row = 0; Row < parties[Who].lines.size(); ++Row)
+			{
+				const Line& Entry = parties[Who].lines[Row];
+				const bool bTaken = std::any_of(Used.begin(), Used.end(), [&](const PlateClaim& Other) { return Other.party == static_cast<int>(Who) && Other.line == static_cast<int>(Row); });
+				if (!Entry.bServed && Entry.item == Item && !bTaken) { Best = { static_cast<int>(Who), static_cast<int>(Row) }; break; }
+			}
+		}
+		return Best;
 	}
 
 	bool Sim::FinishPlate(int Station, int Player, const PlatingInput& Input)
@@ -693,7 +823,8 @@ namespace pr
 		Slot* Work = WorkSlot(Station, Player);
 		if (!Work || Work->making < 0 || stations[Station].kind != StationKind::Plating) { return false; }
 		const DishDef& Dish = data.dishes[data.items[Work->making].def];
-		const int SaltOff = std::abs(Input.salt - Dish.salt);
+		// Somebody who asked for less salt is right to want it, so that is what the plate is judged by.
+		const int SaltOff = std::abs(Input.salt - SaltFor(Dish, Work->request >= 0 ? &data.requests[Work->request] : nullptr));
 		const float SaltScore = SaltOff == 0 ? 100.f : (SaltOff == 1 ? 70.f : (SaltOff == 2 ? 30.f : 0.f));
 		const float Look = Clamp(Input.placement, 0.f, 100.f) * .7f + (Input.garnish > 0 ? 20.f : 0.f) + (Input.bWiped ? 10.f : 0.f);
 
@@ -733,7 +864,7 @@ namespace pr
 		Work->state = SlotState::Working;
 		Work->making = DrinkItem;
 		Work->player = Player;
-		Work->input = Consume(Drink.inputs, &Work->usedRaw);
+		Work->input = Consume(Drink.inputs, &Work->used);
 		return true;
 	}
 

@@ -44,12 +44,14 @@ namespace pr
 		PlatingInput plate;
 		int wantedSalt = 0;
 		std::string taste;
+		/** What the guest of this plate asked for, in their words. */
+		std::string wish;
 
 		/** WindowScale above 1 makes timing more forgiving (Kitchen.PerfectWindow, Bar.PourWindow). Pace above 1 (Kitchen.PrepSpeed) needs fewer cuts, turns or presses. */
 		void StartOp(const Data& D, int Op, float WindowScale, bool bEasyHands, float Pace = 1.f);
 		void StartDrink(const Data& D, int Drink, float WindowScale, bool bEasyHands);
-		/** With bHint (Kitchen.SeasoningHint) the taste is exact: without it, one pinch too much goes unnoticed. */
-		void StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint = false);
+		/** With bHint (Kitchen.SeasoningHint) the taste is exact: without it, one pinch too much goes unnoticed. Wish is an index into Data::requests. */
+		void StartPlating(const Data& D, int Dish, float WindowScale, bool bEasyHands, bool bHint = false, int Wish = -1, int Table = -1);
 
 		void Tick(float Seconds);
 		/** Main button down and up. */
