@@ -8,9 +8,10 @@
 ## How it works
 - `BP_Farmer`: first-person Character with Enhanced Input (`Content/Farm/Input/IMC_Farm`). It line-traces 3.5 m from the camera to find interactables.
 - `BP_Interactable`: parent class with `Interact(User, Inv, Slot)` and `GetPrompt(Inv)`. Anything derived from it works with E and the HUD prompt automatically.
+- `BPC_Inventory` is a child of the C++ `UPestInventoryComponent` (`Source/PestPesto/Player`), which holds the slots, quality and quick slots. The moving body is described in [Player_Body](Player_Body.md).
 - `BPC_Inventory`: component on the farmer. 36 slots (0 to 8 are the hotbar), stacks up to 64. Functions: `AddItem`, `GetSelectedItem`, `IsSeed`, `ConsumeSelected`, `ClickSlot`, `CycleSelected`. Item ids come from `DA_GameData.Items` (see [Economy_Progression](Economy_Progression.md)).
-- `BP_FarmHUD`: draws text, hotbar, inventory grid, station menu (`DrawStation`), recipe book (`DrawRecipeBook`), shop (`ShopLayout`, `DrawShop`), power-up list (`DrawBoosts`) and the journal. It is a Canvas HUD, not UMG.
-- Draft character: `Content/Farm/Character/SM_Char_Farmer_Draft`, a static 1.92 m stand-in built with Geometry Script (no skeleton). `BPC_PuppetAnim` animates the segmented body in `Content/Farm/Character/Rig` procedurally (walk, head look, work, sit, eat). Customers reuse the same rig.
+- `BP_FarmHUD`: draws text, station menu (`DrawStation`), recipe book (`DrawRecipeBook`), shop (`ShopLayout`, `DrawShop`), power-up list (`DrawBoosts`) and the journal. It is a Canvas HUD, not UMG.
+- Customers use the older segmented body in `Content/Farm/Character/Rig`, animated by `BPC_PuppetAnim`.
 - Multiplayer: the server owns all game state. Players act through RunOnServer events on `BP_Farmer`: `Server_Interact`, `Server_ClickSlot`, `Server_StationClick`, `Server_StationFill`, `Server_ShopBuy`, `Server_Upgrade`, `Server_UseItem`.
 
 ## Controls (day side)
@@ -26,7 +27,12 @@
 | F | Use the selected power-up for the whole team |
 | J | Journal (collection, achievements, stats) |
 | V | First / third person |
-| K | Upgrade board (planned, see [Upgrades](Upgrades.md)) |
+| Shift | Run |
+| Z, X, C, G | Use the consumable in that quick slot |
+| Right click in the backpack | Take half a stack, or put down one |
+| N | Drop one of the held item, or the stack on the mouse |
+| H | Wave |
+| K | Upgrade board, see [Upgrades](Upgrades.md) |
 
 ## Data
 Start inventory: 8 seeds of each crop. Inventory categories come from `DA_GameData.Categories`.
@@ -36,8 +42,10 @@ Open `Content/Farm/Maps/FarmValley`, Play with 2 players (listen server). Check 
 
 ## Known limits
 - The player starts with a double jump in the arena; the design says 1 jump, extra jumps as upgrades (not built yet).
-- No rigged character or real animations yet.
+- In an editor test, a player who left and came back in the same session got the starting items again, not what they carried. Not checked in a real build.
 - Recompiling a Blueprint while Play is running crashed the editor once: stop Play before editing.
 
 ## Changes
+- 2026-12-23: the C++ inventory, moving body, consumable slots, splitting and dropping are in the game.
+- 2026-12-22: C++ replacement for the body, inventory and hotbar written, not connected yet ([Player_Body](Player_Body.md)).
 - 2026-12-18: WASD bug fixed (PR 16). `BP_Interactable` replaced cast chains in `BP_Farmer`.
