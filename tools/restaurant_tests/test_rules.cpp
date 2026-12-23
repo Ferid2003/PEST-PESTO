@@ -279,6 +279,197 @@ int main(int, char** Args)
 		EXPECT(S.Available(D.Item("Omelette")) == 2);
 	}
 
+	const auto Room = [&](Sim& S, std::initializer_list<const char*> Menu)
+	{
+		S.AddTable(4);
+		for (const char* Id : Menu) { S.menu.push_back(D.Item(Id)); }
+	};
+	const auto Ordered = [&](Sim& S, int Id) -> Party*
+	{
+		Party* Who = Wait(S, Id, PartyState::ReadyToOrder);
+		for (int Guard = 0; Who && Guard < 8 && Who->state == PartyState::ReadyToOrder; ++Guard) { if (S.TakeOrder(Id, 0) >= 0) { S.Suggest(Id, 0, 0); } }
+		return Who;
+	};
+	const auto Made = [&](int Item, float Quality = 92.f)
+	{
+		Plate Out;
+		Out.item = Item; Out.quality = Quality; Out.plating = 90.f;
+		return Out;
+	};
+
+	{ // Leftovers never block the pass: they can be thrown away, and the dish needs washing.
+		TestHost H;
+		Sim S(D, H, 5);
+		const Kitchen K(S);
+		Stock(S, D, 1, 60);
+		for (int I = 0; I < D.cfg.passSlots; ++I) { S.pass.push_back(Made(D.Item("TomatoSoup"))); }
+		EXPECT(!S.StartDrink(K.bar, D.Item("WellWater"), 0, Why));
+		EXPECT(S.DiscardPlate(2) && S.dirtyPlates == 1 && S.today.compost == 1 && !S.DiscardPlate(9));
+		EXPECT(S.StartDrink(K.bar, D.Item("WellWater"), 0, Why));
+	}
+
+	{ // The same tomatoes are never promised twice, whichever dishes they are for.
+		for (uint32_t Seed = 1; Seed < 40; ++Seed)
+		{
+			TestHost H;
+			Sim S(D, H, Seed);
+			Room(S, { "TomatoSoup", "Caprese", "Minestrone" });
+			S.AddTable(4);
+			for (const char* Id : { "Tomato", "Onion", "Carrot", "Cabbage", "CowMilk", "OliveOil" }) { S.Deposit(D.Item(Id), 0, 2); }
+			EXPECT(S.Open(Why));
+			const int A = S.SpawnParty(D.Guest("Tourists"), 3, false), B = S.SpawnParty(D.Guest("Tourists"), 3, false);
+			Ordered(S, A);
+			Ordered(S, B);
+			std::vector<Line> All;
+			for (const Party& Who : S.parties) { All.insert(All.end(), Who.lines.begin(), Who.lines.end()); }
+			for (const Line& Entry : All) { EXPECT(!Entry.bGone); }
+			S.Tick(1.1f);
+			for (const Party& Who : S.parties) { for (const Line& Entry : Who.lines) { EXPECT(!Entry.bGone); } }
+		}
+	}
+
+	{ // When the kitchen does run out, the table can choose again, and leaves only when nothing at all is left.
+		TestHost H;
+		Sim S(D, H, 8);
+		Room(S, { "TomatoSoup", "Caprese", "Omelette" });
+		S.pass.push_back(Made(D.Item("TomatoSoup")));
+		S.Open(Why);
+		const int Id = S.SpawnParty(D.Guest("Worker"), 1, false);
+		Party* Who = Ordered(S, Id);
+		EXPECT(Who && Who->state == PartyState::Waiting && Who->lines.size() == 1);
+		EXPECT(!S.OfferElse(Id, 0, Why));
+		S.DiscardPlate(0);
+		S.pass.push_back(Made(D.Item("Omelette")));
+		S.Tick(1.1f);
+		EXPECT(Who->lines[0].bGone && S.OfferElse(Id, 0, Why) && Who->lines[0].item == D.Item("Omelette") && !Who->lines[0].bGone);
+		S.DiscardPlate(0);
+		EXPECT(S.OfferElse(Id, 0, Why) && Who->state == PartyState::Leaving && S.tables[0].party < 0);
+	}
+
+	{ // A dessert that never comes costs stars, not the bill for the meal.
+		TestHost H;
+		Sim S(D, H, 8);
+		Room(S, { "TomatoSoup", "Tiramisu", "LemonTart" });
+		S.pass.push_back(Made(D.Item("TomatoSoup")));
+		S.Open(Why);
+		const int Id = S.SpawnParty(D.Guest("Couple"), 1, false);
+		Party* Who = Ordered(S, Id);
+		EXPECT(Who && Who->state == PartyState::Waiting);
+		S.PickUp(0, 0, Why);
+		EXPECT(S.Serve(Id, 0, Why) == 1);
+		Who->bDessertRound = true;
+		Line Sweet;
+		Sweet.item = D.Item("Tiramisu");
+		Who->lines.push_back(Sweet);
+		Who->state = PartyState::Waiting;
+		Who->patience = .01f;
+		Who = Wait(S, Id, PartyState::WantsBill);
+		EXPECT(Who && Who->bill >= 10 && S.today.lost == 0 && Who->guests[0].upset > 0.f);
+	}
+
+	{ // Whoever asks for less salt gets it, and the cook is not marked down for listening.
+		TestHost H;
+		Sim S(D, H, 8);
+		const Kitchen K(S);
+		Room(S, { "TomatoSoup", "Tiramisu", "LemonTart" });
+		Stock(S, D, 1, 60);
+		Make(S, K, D.Item("SoupPot"), 100.f);
+		S.Open(Why);
+		const int Id = S.SpawnParty(D.Guest("Worker"), 1, false);
+		Party* Who = Ordered(S, Id);
+		Who->lines[0].request = 1;
+		EXPECT(D.requests[1].check == "salt");
+		const DishDef& Soup = D.dishes[D.Dish("TomatoSoup")];
+		float Quality[2] = {};
+		for (int Less = 0; Less < 2; ++Less)
+		{
+			EXPECT(S.StartPlate(K.plating, Soup.item, 0, Why));
+			EXPECT(S.stations[K.plating].slots[0].request == 1 && S.stations[K.plating].slots[0].party == Id);
+			PlatingInput Input;
+			Input.salt = Soup.salt - Less;
+			Input.placement = 100.f;
+			S.FinishPlate(K.plating, 0, Input);
+			Quality[Less] = S.pass.back().quality;
+			if (!Less) { S.DiscardPlate(0); }
+		}
+		EXPECT(Quality[1] > Quality[0] && MeetsWish(D, Who->lines[0], LookOf(S.pass[0])));
+		// A second plate has no guest left to be for.
+		EXPECT(S.StartPlate(K.plating, Soup.item, 0, Why) && S.stations[K.plating].slots[0].request == -1);
+	}
+
+	{ // Two bowls of one soup find the right tables by what is on them.
+		TestHost H;
+		Sim S(D, H, 8);
+		const int Soup = D.Item("TomatoSoup");
+		std::vector<Party> Rooms(2);
+		for (Party& Who : Rooms) { Who.state = PartyState::Waiting; Line Entry; Entry.item = Soup; Who.lines.push_back(Entry); }
+		Rooms[1].lines[0].request = 1;
+		Rooms[1].patience = .2f;
+		PlateLook Plain, Light;
+		Plain.item = Light.item = Soup;
+		Plain.salt = 2; Light.salt = 1;
+		const std::vector<PlateClaim> Found = MatchPlates(D, Rooms, { Plain, Light, Plain });
+		EXPECT(Found[0].party == 0 && Found[1].party == 1 && Found[2].party == -1);
+	}
+
+	{ // Starting a job and walking away never makes old food fresh.
+		TestHost H;
+		Sim S(D, H, 3);
+		const Kitchen K(S);
+		S.Deposit(D.Item("Tomato"), 2, 2);
+		for (int I = 0; I < 7; ++I) { S.SkipDay(); }
+		S.Deposit(D.Item("Tomato"), 0, 1);
+		S.StartOp(K.board, D.Op("ChopTomato"), 0, Why);
+		S.CancelSkill(K.board, 0);
+		EXPECT(S.PantryCount(D.Item("Tomato")) == 3 && S.pantry.size() == 2);
+		for (const Batch& Entry : S.pantry) { EXPECT(Entry.grade == 2 ? Entry.age == 7 && Entry.count == 2 : Entry.age == 0); }
+	}
+
+	{ // Tips are whole coins, and the shares add up to the tip.
+		TestHost H;
+		Sim S(D, H, 8);
+		Room(S, { "TomatoSoup", "Tiramisu", "LemonTart" });
+		for (int I = 0; I < 3; ++I) { S.pass.push_back(Made(D.Item("TomatoSoup"), 98.f)); }
+		S.Open(Why);
+		const int Id = S.SpawnParty(D.Guest("Tourists"), 3, false);
+		Party* Who = Ordered(S, Id);
+		EXPECT(Who && Who->lines.size() == 3);
+		for (int I = 0; I < 3; ++I) { S.Hands(I % 2).push_back(S.pass.back()); S.pass.pop_back(); }
+		for (int I = 0; I < 2; ++I) { EXPECT(S.Serve(Id, I, Why) == 2 - I); }
+		Who = Wait(S, Id, PartyState::WantsBill);
+		EXPECT(Who && S.Pay(Id, Who->bill, 0, Why));
+		EXPECT(H.total["Restaurant.Tip"] == S.today.tips && S.today.tips == std::floor(S.today.tips) && S.today.tips > 0.f && H.seen["Restaurant.Tip"] <= 2);
+	}
+
+	{ // Leaving in the middle of service: before the first bill the day starts again, after it the day is over. Nothing sold comes back.
+		TestHost H;
+		Sim S(D, H, 8);
+		const Kitchen K(S);
+		Room(S, { "TomatoSoup", "Caprese", "Omelette" });
+		Stock(S, D, 1, 20);
+		S.pass.push_back(Made(D.Item("TomatoSoup")));
+		S.Open(Why);
+		S.StartOp(K.board, D.Op("ChopTomato"), 0, Why);
+		std::string Error;
+		Sim Early(D, H, 1);
+		EXPECT(Early.Load(S.Save(), Error) && Early.day == 1 && !Early.bServed && Early.PantryCount(D.Item("Tomato")) == 20);
+		S.today.guests = 2;
+		Sim Late(D, H, 1);
+		EXPECT(Late.Load(S.Save(), Error) && Late.day == 2 && Late.bServed && Late.PantryCount(D.Item("Tomato")) == 20 && Late.pantry[0].age == 1);
+		EXPECT(S.IsOpen() && S.day == 1 && Late.dirtyPlates == 1);
+	}
+
+	{ // The first crops alone fill a menu. A new trattoria never opens with an empty board.
+		TestHost H;
+		Sim S(D, H, 8);
+		for (const char* Id : { "Tomato", "Carrot", "Cabbage", "Onion", "Garlic", "Basil" }) { S.Deposit(D.Item(Id), 0, 6); }
+		int Dishes = 0;
+		for (const DishDef& Dish : D.dishes) { if (Dish.tier == 1 && S.Available(Dish.item, 1) > 0) { ++Dishes; } }
+		EXPECT(Dishes >= D.cfg.menuMin);
+		S.Welcome();
+		EXPECT(S.PantryCount(D.Item("OliveOil")) > 0);
+	}
+
 	std::printf(Failures ? "%d checks failed\n" : "All restaurant rules pass\n", Failures);
 	return Failures ? 1 : 0;
 }

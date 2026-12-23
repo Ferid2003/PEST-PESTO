@@ -15,7 +15,7 @@ DATA = ROOT / "Unreal/Content/Data/restaurant_data.json"
 def build(compiler, main_file, program, simulate):
     sources = [HERE / main_file, *sorted(CORE.glob("Pr*.cpp"))]
     # Unreal builds without exceptions and RTTI and treats shadowed names as errors, so the tests do too.
-    flags = ["-std=c++17", "-Wall", "-Wextra", "-Wshadow", "-Werror", "-fno-exceptions", "-fno-rtti"]
+    flags = ["-std=c++20", "-Wall", "-Wextra", "-Wshadow", "-Werror", "-fno-exceptions", "-fno-rtti"]
     flags += ["-O2"] if simulate else ["-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
     return subprocess.Popen([compiler, *flags, f"-I{CORE}", *map(str, sources), "-o", str(program)])
 
@@ -29,6 +29,9 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         programs = [pathlib.Path(folder) / pathlib.Path(name).stem for name in names]
         jobs = [build(compiler, name, program, simulate) for name, program in zip(names, programs)]
+        if shutil.which("clang++") and not compiler.endswith("clang++"):
+            # A second opinion on the shared code. It is stricter about templates, like the compiler on the PC.
+            jobs.append(subprocess.Popen(["clang++", "-std=c++20", "-Wall", "-Wextra", "-Wshadow", "-Werror", "-fsyntax-only", *map(str, sorted(CORE.glob("Pr*.cpp")))]))
         if any([job.wait() for job in jobs]):
             sys.exit("The build failed.")
         tiers = [a for a in sys.argv[1:] if a.isdigit()]
