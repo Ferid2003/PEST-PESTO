@@ -656,7 +656,7 @@ def goal(id, name, desc, on, steps, item):
     GOALS.append(dict(id=id, name=name, desc=desc, on=on, steps=steps, item=item))
 
 
-goal("FiveStars", "Five Stars", "Make {n} guests leave five stars.", "Dining.FiveStar", [10, 50, 200], "LuckyCoin")
+goal("FiveStars", "Five Stars", "Get five stars from {n} tables.", "Dining.FiveStar", [10, 50, 200], "LuckyCoin")
 goal("HarvestHome", "Harvest Home", "Harvest {n} crops.", "Farm.Harvested", [200, 1000, 4000], "HarvestFestival")
 goal("SaintsCalendar", "The Saints' Calendar", "Start {n} new days.", "Day.Started", [7, 30, 100], "SaintsDay")
 goal("NonnasPride", "Nonna's Pride", "Serve {n} dishes.", "Dining.Served", [100, 500, 2000], "PostcardNonna")

@@ -47,7 +47,7 @@ Rarity colours: Common (white), Rare (blue), Epic (purple), **Legendary (gold, l
 |---|---|---|
 | First Service | Serve the first guest | — |
 | Full House | All tables occupied at once | Decor: chalkboard menu |
-| Five Stars | 10, 50 and 200 guests leave five stars | A Lucky Coin each time |
+| Five Stars | Get five stars from 10, 50 and 200 tables | A Lucky Coin each time |
 | Harvest Home | Harvest 200, 1,000 and 4,000 crops | A Harvest Festival each time |
 | The Saints' Calendar | Start 7, 30 and 100 days | A Saint's Day Feast each time |
 | Nonna's Pride | Serve 100, 500 and 2,000 dishes | A Postcard to Nonna each time |

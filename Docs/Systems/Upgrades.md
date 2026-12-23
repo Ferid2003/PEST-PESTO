@@ -63,7 +63,7 @@ In Unreal, 2 players on a listen server:
 - The board's font constructor is deprecated in 5.9 (warning only).
 - The bank is saved by the farm save and upgrades by this one. A crash between the two can lose or refund a purchase.
 - The arena drops and the 4 achievements are written and their rules are tested, but not compiled in Unreal, and `BP_WaveDirector` doesn't send the two events yet. The counters need the farm's and restaurant's C++ events.
-- Postcard to Nonna does nothing when used until the restaurant has a temporary cook.
+- Postcard to Nonna does nothing when used until the restaurant code (PR 31) is merged: it brings the temporary cook.
 - No screen shows how far an achievement is. No Legendary or Mythic consumable drops, so there is no bad-luck protection yet.
 - The looks described for each upgrade have no art yet.
 - Relics, zones, buy-pads and gun mastery from the Tycoon design are not part of this.

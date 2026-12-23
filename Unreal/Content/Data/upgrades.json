@@ -5415,7 +5415,7 @@
   {
    "id": "FiveStars",
    "name": "Five Stars",
-   "desc": "Make {n} guests leave five stars.",
+   "desc": "Get five stars from {n} tables.",
    "on": "Dining.FiveStar",
    "steps": [
     10,

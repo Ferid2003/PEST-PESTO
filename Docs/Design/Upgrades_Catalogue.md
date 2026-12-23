@@ -278,7 +278,7 @@ The whole team counts together. At each step every player gets the reward, and a
 
 | Achievement | What to do | Reward |
 | --- | --- | --- |
-| **Five Stars** | Make 10, 50 or 200 guests leave five stars. | Lucky Coin |
+| **Five Stars** | Get five stars from 10, 50 or 200 tables. | Lucky Coin |
 | **Harvest Home** | Harvest 200, 1000 or 4000 crops. | Harvest Festival |
 | **The Saints' Calendar** | Start 7, 30 or 100 new days. | Saint's Day Feast |
 | **Nonna's Pride** | Serve 100, 500 or 2000 dishes. | Postcard to Nonna |
