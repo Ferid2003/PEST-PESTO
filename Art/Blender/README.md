@@ -11,6 +11,7 @@ Assets made in Blender for Pest & Pesto, following the master art direction.
 | `Animals/` | [Farm animals tracking list](Animals/README.md): growth stages, timer products and model status. `Sheep/` has lamb, juvenile, adult and shorn adult, plus wool, milk, pecorino and leg of lamb |
 | `Combat/` | Arena combat art. Six weapons built on the shared [Kit](Combat/Kit/README.md): Vesper, Warden pistol, Hornet SMG, Maw shotgun, Heron railgun and Lantern arc-caster. Also the [Maw "Basilisk" legendary skin](Combat/Maw/Legendary/README.md), and four [parasite enemies](Combat/Enemies/README.md): Gnawling, Husk, Sporemaw and Brood Tyrant |
 | `Combat/Bastion/` | [Gothic fortress kit](Combat/Bastion/README.md) for the night arena: walls, arcades, vaults, stairs, altar, towers and the valley portal |
+| `SoftInk/` | [Soft Ink set](SoftInk/README.md): the whole day side in the current art style (buildings, farm, crops, animals, restaurant, kitchen). Replaces the older flat-coloured models in the game |
 | `Previews/` | `design_sheet.png` (all assets side by side) and `report.json` (triangle counts, sizes, materials) |
 | `Scripts/` | Python scripts that build, export and render the assets |
 | `ASSET_LIST.md` | The plan: what's done and what's next |

@@ -35,6 +35,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Task | Read |
 | --- | --- |
 | Build a Blender asset (props, crops, animals, guns) | [`Art/Blender/README.md`](../Art/Blender/README.md), `Art/Blender/Scripts/`, the asset folder README |
+| Soft Ink models and materials: rebuild, import, swap the valley | [`Art/Blender/SoftInk/README.md`](../Art/Blender/SoftInk/README.md) |
 | What assets exist or are planned | [`Art/Blender/ASSET_LIST.md`](../Art/Blender/ASSET_LIST.md), [`Art/Blender/Animals/README.md`](../Art/Blender/Animals/README.md) |
 | Textures, sounds, rigs from outside | [Tools](Tools.md), then log in [CREDITS](CREDITS.md) |
 

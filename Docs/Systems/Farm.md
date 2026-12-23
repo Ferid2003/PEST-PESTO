@@ -27,6 +27,7 @@ FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its si
 
 ## Known limits
 - `SM_Farm_SoilPlot` imports with flipped top faces; `M_Soil_Tilled` is two-sided as a workaround. Real fix: recalculate normals in the Blender source.
+- Soft Ink versions of the crops, plots, weeds and tools are ready but not in Unreal yet ([how to import](../../Art/Blender/SoftInk/README.md)). The new `SM_Farm_SoilPlot` also fixes the flipped faces.
 - Crops cannot be sold (design rule). No watering, hose or production chains yet.
 - The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
 

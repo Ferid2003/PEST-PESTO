@@ -72,7 +72,9 @@ The line is what makes Soft Ink feel authored and grown-up. It sits on top of th
 - **Colour:** warm dark brown #3A2418, never black. In shadow it can shift slightly toward the shadow colour.
 - **Width:** about 1 px at 1080p for most objects, 1.5 px on hero props and characters. It thins with distance and fades out beyond about 40 m, so hills and the skyline stay soft.
 - **Where:** silhouettes, object borders and strong creases (above about 55 degrees). There are no lines on soft forms inside one surface, and no line on the sky.
-- **Foliage:** silhouette only, with clumps outlined, not every leaf. This keeps plants calm when the camera moves.
+- **Foliage, fur and feathers:** silhouette only, with clumps outlined, not every leaf. This keeps plants calm when the camera moves.
+- **Floors and cords:** paving, floor tiles and cables get almost no line. A line on every tile joint makes the ground busier than the furniture on it.
+- **Crowded spots:** where many lines meet (distant shutters, railings), they fade by up to 80% so they never turn into a dark patch.
 - **Interactables:** the same line, a touch thicker on highlight. It doubles as the “you can use this” cue, instead of a glowing outline.
 
 ## Lighting and grade
@@ -90,7 +92,8 @@ The grade is slightly punchy and warm, with gentle bloom on lamps and windows an
 
 ## UE5 setup
 
-- **Outline:** a post-process material that finds edges from scene depth and world normals (Sobel), tinted #3A2418 and faded by distance. Custom depth stencil values switch the line off for sky and particles, and thicken it for highlighted interactables.
+- **Outline:** a post-process material that finds edges from scene depth and world normals (Sobel), tinted #3A2418 and faded by distance. Each material tags its own line through the Specular value: 0.50 full line, 0.30 outline only (foliage, fur, feathers), 0.20 almost none (floors, cords). No custom depth is needed. The thicker line on highlighted interactables is still to be built.
+- **Scripts:** `Unreal/Content/Python/softink_materials.py` builds all of this from `Art/Blender/Scripts/softink/materials.json`, the same file the Blender previews use. Change a colour there, not in the editor. How to run it: [`Art/Blender/SoftInk/README.md`](../../Art/Blender/SoftInk/README.md).
 - **Master material:** M\_SoftInk\_Master with switches for macro colour drift, edge wear, grain, pattern mask (checks, stripes, tiles), clear coat, sheen and subsurface. Every asset uses an instance of it.
 - **Plants and food:** the subsurface or two-sided foliage shading model, with one shared subsurface profile for leaves and one for fruit and dough.
 - **Light:** Lumen GI and reflections, virtual shadow maps, Sky Atmosphere with a directional sun, a real-time sky light and light height fog. Time of day is driven by the game clock, with the presets in the table above.
@@ -112,6 +115,8 @@ The grade is slightly punchy and warm, with gentle bloom on lamps and windows an
 | Lived-in wear (chips, flour, dirt at bed edges) | Grime and heavy realism |
 
 ## Rollout
+
+State on 2026-12-23: the models for steps 3 to 5 are remade in Blender (309 meshes, no player or customers). The materials, ink line, import and valley swap are scripted but have not run in Unreal yet, so steps 1, 2 and 6 still need the editor and the owner's review.
 
 1. **Look-dev in UE5:** the outline post-process, the master material and three time-of-day presets, tested on the existing terrace.
 2. **Vertical slice:** the terrace, one kitchen station (stove and prep counter) and one farm plot with tomatoes, rebuilt fully to this guide and the quality bar. You sign it off before wider work.
