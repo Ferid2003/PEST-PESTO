@@ -131,10 +131,10 @@ void UPestPlayerAnimInstance::Walk(const ACharacter& Character, const UPestPlaye
 		*Air = Look.Clip("Jump_Loop"), *Turn = Look.Clip("Turn_Step");
 	if (WalkF && RunF)
 	{
-		// both clips share one step cycle; its length and the stride follow the mix
+		// both clips share one step cycle; its length and the stride follow the mix. There is no backward run, so walking backwards may step faster
 		const double Cycle = FMath::Lerp(WalkF->GetPlayLength(), RunF->GetPlayLength(), Running);
 		const double Pace = FMath::Lerp(WalkPace, RunPace, static_cast<double>(Running));
-		Phase = PestWrap(Phase + Dt / Cycle * FMath::Clamp(Speed / Pace, 0.5, 1.75), 1.0);
+		Phase = PestWrap(Phase + Dt / Cycle * FMath::Clamp(Speed / Pace, 0.5, FMath::Lerp(1.75, 2.9, static_cast<double>(Backward))), 1.0);
 	}
 	if (Moving < 0.02f) Phase = 0.0;
 	IdleTime += Dt;

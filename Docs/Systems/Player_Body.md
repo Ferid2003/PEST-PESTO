@@ -1,6 +1,6 @@
 # Player body, inventory and consumables (C++)
 
-**Status:** Planned: compiles, not installed or played yet · **Design target:** [GDD 01](../GDD/01_World_and_Coop.md), [Soft Ink](../Design/ArtDirection_SoftInk.md). What runs today is in [Player_Inventory](Player_Inventory.md).
+**Status:** Prototype: installed in `BP_Farmer`, played alone and with two players in FarmValley. `BP_Farmer` also needs the farm code (`Source/PestPesto/Farm`) · **Design target:** [GDD 01](../GDD/01_World_and_Coop.md), [Soft Ink](../Design/ArtDirection_SoftInk.md). What runs today is in [Player_Inventory](Player_Inventory.md).
 
 ## Where it lives
 `Unreal/Source/PestPesto/Player/`, numbers in `Unreal/Content/Data/player.json`, install script `Unreal/Content/Python/import_player.py`, characters in [`Art/Blender/Characters/Player`](../../Art/Blender/Characters/Player/README.md).

@@ -198,9 +198,9 @@ def _mesh_options(skeleton):
     o.create_physics_asset = False
     o.skeleton = skeleton
     d = o.skeletal_mesh_import_data
-    d.import_morph_targets = True
-    d.use_t0_as_ref_pose = False
-    d.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
+    d.set_editor_property("import_morph_targets", True)
+    d.set_editor_property("use_t0_as_ref_pose", False)
+    d.set_editor_property("normal_import_method", unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
     return o
 
 
@@ -212,11 +212,26 @@ def _animation_options(skeleton):
     o.import_as_skeletal = o.import_animations = True
     o.skeleton = skeleton
     d = o.anim_sequence_import_data
-    d.animation_length = unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME
-    d.import_bone_tracks = True
-    d.use_default_sample_rate = False
-    d.custom_sample_rate = 30
+    d.set_editor_property("animation_length", unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME)
+    d.set_editor_property("import_bone_tracks", True)
+    d.set_editor_property("use_default_sample_rate", False)
+    d.set_editor_property("custom_sample_rate", 30)
     return o
+
+
+def _fill_slots(mesh):
+    """Gives every material slot the instance with its name. Reading the slots returns copies, so the whole list is written back."""
+    slots = []
+    for slot in mesh.get_editor_property("materials"):
+        name = str(slot.get_editor_property("material_slot_name"))
+        mi = unreal.load_asset(f"{MAT}/MI_{name[2:]}")
+        if not mi:
+            raise RuntimeError(f"{mesh.get_name()}: no instance for slot {name}")
+        slot.set_editor_property("material_interface", mi)
+        slots.append(slot)
+    mesh.set_editor_property("materials", slots)
+    if not all(s.get_editor_property("material_interface") for s in mesh.get_editor_property("materials")):
+        raise RuntimeError(f"{mesh.get_name()}: material slots stayed empty")
 
 
 def meshes(who):
@@ -232,14 +247,7 @@ def meshes(who):
     head = _import({head_name: file(head_name)}, folder, _mesh_options(skeleton), unreal.FbxFactory)[head_name]
     bones = set()
     for mesh in (body, head):
-        slots = mesh.get_editor_property("materials")
-        for slot in slots:
-            name = str(slot.get_editor_property("material_slot_name"))
-            mi = unreal.load_asset(f"{MAT}/MI_{name[2:]}")
-            if not mi:
-                raise RuntimeError(f"{mesh.get_name()}: no instance for slot {name}")
-            slot.set_editor_property("material_interface", mi)
-        mesh.set_editor_property("materials", slots)
+        _fill_slots(mesh)
         unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem).regenerate_lod(mesh, 3)
         EAL.save_loaded_asset(mesh, only_if_is_dirty=False)
         bones.add(mesh.get_editor_property("skeleton"))
@@ -300,17 +308,17 @@ def _compile(bp):
 
 
 def farmer():
-    """BP_Farmer gets the body and movement, plus the farm and restaurant work components once those classes are compiled in."""
+    """BP_Farmer gets the body and movement, plus the farm work component once that class is compiled in."""
     bp = unreal.load_asset(FARMER)
     body = _component(bp, "PlayerBody", unreal.PestPlayerBodyComponent)
     body.set_editor_property("looks", [unreal.load_asset(f"{ROOT}/DA_Player_{who}") for who in CHARACTERS])
     body.set_editor_property("old_body", ["Rig", "BodyMesh"])  # empty until now, so the old farmer stayed visible without a look
     _component(bp, "PlayerMove", unreal.PestPlayerMoveComponent)
     added = ["PlayerBody", "PlayerMove"]
-    for name, cls in (("FarmWork", "PestFarmWorkComponent"), ("Chef", "PestChefComponent")):
-        if hasattr(unreal, cls):
-            _component(bp, name, getattr(unreal, cls))
-            added.append(name)
+    # the restaurant adds its own PestChefComponent to every player controller, so that one doesn't belong here
+    if hasattr(unreal, "PestFarmWorkComponent"):
+        _component(bp, "FarmWork", unreal.PestFarmWorkComponent)
+        added.append("FarmWork")
     _compile(bp)
     EAL.save_loaded_asset(bp, only_if_is_dirty=False)
     return added

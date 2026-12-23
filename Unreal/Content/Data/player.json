@@ -1,7 +1,7 @@
 {
   "About": "Player movement, body and quick slots. Placeholder numbers until the balancing pass. Code: Source/PestPesto/Player.",
   "Move": {
-    "SprintFactor": 1.55,
+    "SprintFactor": 1.45,
     "CarryFactor": 0.85,
     "WorkFactor": 0.45,
     "UseFactor": 0.6,
