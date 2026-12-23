@@ -1082,7 +1082,7 @@ namespace pr
 			}
 			for (const StockView& Entry : Seen.shelf) { Row(Entry, "Warm shelf, " + Count(Entry.level, "star", "stars"), Count(Entry.count, "portion", "portions")); }
 			for (const StockView& Entry : Seen.pantry) { Row(Entry, std::string(Grades[std::max(0, std::min(2, Entry.level))]) + (Entry.days == 0 ? ", fresh today" : ", " + Count(Entry.days, "day old", "days old")), std::to_string(Entry.count)); }
-			Out.keys = { { "Wheel", "Look" }, { "F", "Empty into the compost" }, { "Right click", "Close" } };
+			Out.keys = { { "Wheel", "Look" }, { "F", "Compost it" }, { "Right click", "Close" } };
 			return;
 		}
 		const StationKind Kind = Seen.stations[panelStation].kind;

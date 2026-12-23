@@ -758,7 +758,7 @@ namespace pr
 				if (!Entry.bLocked)
 				{
 					P.Text(X + W, Y, Num(Entry.price), 24.f, Face::Bold, Fade(Chalk, A), Align::Right, 0.f);
-					P.Text(X + W, Y + 28.f, Entry.portions > 0 ? (Entry.portions >= 30 ? "30+ portions" : Num(Entry.portions) + (Entry.portions == 1 ? " portion" : " portions")) : (Entry.bOn ? "can't be cooked" : "goods missing"), 17.f, Face::Body, Entry.portions > 0 ? Fade(Hex(0xBFE0B0), A) : Hex(0xF0A08A), Align::Right, 170.f);
+					P.Text(X + W, Y + 28.f, Entry.portions > 0 ? (Entry.portions >= 30 ? "30+ portions" : Num(Entry.portions) + (Entry.portions == 1 ? " portion" : " portions")) : (Entry.bOn ? "can't be made" : "goods missing"), 17.f, Face::Body, Entry.portions > 0 ? Fade(Hex(0xBFE0B0), A) : Hex(0xF0A08A), Align::Right, 170.f);
 					for (int Level = 1; Level < Entry.mastery; ++Level) { Star(P, X + W - 44.f - 20.f * static_cast<float>(Level), Y + 15.f, 8.5f, Lemon, true); }
 				}
 				Y += 62.f;

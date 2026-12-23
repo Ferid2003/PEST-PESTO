@@ -211,6 +211,7 @@ private:
 		for (const int Id : Order)
 		{
 			const Party* Who = S.FindParty(Id);
+			if (Who->state == PartyState::Waiting && std::any_of(Who->lines.begin(), Who->lines.end(), [](const Line& L) { return L.bGone; }) && S.OfferElse(Id, Index, Why)) { Work(Me, 3.f); return; }
 			if (Who->state == PartyState::WantsBill && S.Pay(Id, Who->bill, Index, Why)) { Work(Me, 5.f); return; }
 			if (Who->state == PartyState::ReadyToOrder && S.TakeOrder(Id, Index) >= 0) { S.Suggest(Id, 0, Index); Work(Me, Who->ticket ? 3.f : 2.2f); return; }
 		}

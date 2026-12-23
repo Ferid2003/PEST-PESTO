@@ -24,6 +24,12 @@ namespace pr
 
 	using namespace ServiceDetail;
 
+	int Sim::PlateStock() const
+	{
+		const int Tables = static_cast<int>(std::count_if(tables.begin(), tables.end(), [](const Table& Entry) { return Entry.bUnlocked; }));
+		return std::max(data.cfg.plates, data.cfg.platesPerTable * Tables) + static_cast<int>(host.Add("Dining.PlateStock", -1));
+	}
+
 	int Sim::AddTable(int Seats, bool bUnlocked)
 	{
 		Table Entry;
@@ -104,7 +110,7 @@ namespace pr
 		int InUse = dirtyPlates;
 		for (const Plate& Entry : pass) { if (data.items[Entry.item].kind == ItemKind::Dish) { ++InUse; } }
 		for (const std::vector<Plate>& Carried : hands) { for (const Plate& Entry : Carried) { if (data.items[Entry.item].kind == ItemKind::Dish) { ++InUse; } } }
-		cleanPlates = std::max(0, data.cfg.plates + static_cast<int>(host.Add("Dining.PlateStock", -1)) - InUse);
+		cleanPlates = std::max(0, PlateStock() - InUse);
 
 		bOpen = true;
 		clock = data.cfg.open;
@@ -1124,7 +1130,7 @@ namespace pr
 			if (data.dayEvents[Index].id == Root["nextEvent"].Str()) { nextEvent = static_cast<int>(Index); }
 		}
 		dirtyPlates = std::max(0, Root["dirtyPlates"].I());
-		cleanPlates = std::max(0, data.cfg.plates - dirtyPlates);
+		cleanPlates = std::max(0, PlateStock() - dirtyPlates);
 		// Content that no longer exists is skipped, so old saves survive menu changes.
 		pantry.clear();
 		for (const Json& Node : Root["pantry"].items)

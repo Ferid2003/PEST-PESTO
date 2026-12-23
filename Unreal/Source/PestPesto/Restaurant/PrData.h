@@ -102,7 +102,7 @@ namespace pr
 		float burnFire = 14, cueWindow = 4, perfectWindow = 6, dirtyRoom = .5f;
 		float hourSeconds = 75, open = 10, lastOrders = 19.5f, close = 20;
 		float specialPrice = 1.2f, specialDemand = 2.f, masteryPrice = .04f, masteryWindow = .08f;
-		int maxQueue = 4, busyBase = 1, busyPerPlayer = 2, plates = 12, plateCarry = 2, passSlots = 6, shelfSlots = 8;
+		int maxQueue = 4, busyBase = 1, busyPerPlayer = 2, plates = 12, platesPerTable = 3, plateCarry = 2, passSlots = 6, shelfSlots = 8;
 		int miseSlots = 12, miseMax = 12, menuMin = 3, menuMax = 6, drinkMax = 4, pantryKeep = 5;
 		/** What a new trattoria finds in its pantry. */
 		std::vector<Need> starter;

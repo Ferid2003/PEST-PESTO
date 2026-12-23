@@ -223,6 +223,7 @@
   "passCold": 120,
   "warmerHold": 180,
   "plates": 12,
+  "platesPerTable": 3,
   "dirtyRoom": 0.5,
   "cueWindow": 4,
   "perfectWindow": 6,

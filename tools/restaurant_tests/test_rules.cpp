@@ -470,6 +470,15 @@ int main(int, char** Args)
 		EXPECT(S.PantryCount(D.Item("OliveOil")) > 0);
 	}
 
+	{ // A bigger room comes with more plates, so the fourth cook isn't stuck at the sink.
+		TestHost H;
+		Sim S(D, H, 8);
+		for (int T = 0; T < 12; ++T) { S.AddTable(4, T < 2); }
+		EXPECT(S.PlateStock() == D.cfg.plates);
+		for (Table& Entry : S.tables) { Entry.bUnlocked = true; }
+		EXPECT(S.PlateStock() == 12 * D.cfg.platesPerTable && S.PlateStock() > D.cfg.plates);
+	}
+
 	std::printf(Failures ? "%d checks failed\n" : "All restaurant rules pass\n", Failures);
 	return Failures ? 1 : 0;
 }

@@ -38,7 +38,7 @@ MODELS = {
     "Tool_Mop": ("SM_Prop_Mop",), "Tool_Write": ("SM_Prop_OrderPad",),
 }
 # Dishes whose plated model came after the data file. The others name their mesh in restaurant_data.json.
-PLATED = ("Minestrone", "GardenSalad", "GrilledCorn", "PumpkinSoup", "GnocchiPomodoro", "Parmigiana", "StuffedPeppers",
+PLATED = ("Minestrone", "RoastGarden", "GardenSalad", "GrilledCorn", "PumpkinSoup", "GnocchiPomodoro", "Parmigiana", "StuffedPeppers",
           "TruffleTagliatelle", "GardenLasagna", "LemonRavioli")
 BOILS = ("CookSoup", "CookMinestrone", "CookSauce", "BoilSpaghetti", "BoilGnocchi", "BoilTagliatelle", "BoilRavioli", "CookPumpkin",
          "CookCurd", "CookSyrup")                      # these steps use the pot, the rest the pan
@@ -340,9 +340,12 @@ def l_valley(b):
     b.spot(Kind.SINK, (-27.0, 8.70, F + 0.95), (72, 40, 45), NORTH, places=[(-27.0, 8.66, F + 0.9)])
     b.prop("SM_Station_Bench", (-28.95, 8.72, F), NORTH, label="K08_Bench")
     b.spot(Kind.BENCH, (-28.95, 8.75, F + 1.0), (80, 42, 42), NORTH, places=[(-28.95, 8.72, F + 0.88)])
-    b.prop("SM_Kitchen_Oven", (-31.25, 12.5, F), EAST, label="K06_Oven")
+    # The domed wood oven once it is imported, with its mouth at 92 cm. Until then the old range stands there.
+    dome = bool(b.prop("SM_Station_WoodOven", (-31.4, 12.5, F), EAST, label="K06_Oven"))
+    if not dome: b.prop("SM_Kitchen_Oven", (-31.25, 12.5, F), EAST, label="K06_Oven")
     b.prop("SM_Prop_FirewoodRack", (-31.4, 13.75, F), EAST)
-    b.spot(Kind.OVEN, (-31.25, 12.5, F + 0.75), (58, 42, 70), EAST, places=[(-31.2, 12.5, F + 0.35 + 0.15 * i) for i in range(3)])
+    b.spot(Kind.OVEN, (-31.25, 12.5, F + 0.75), (58, 42, 70), EAST,
+           places=[(-31.25 - 0.18 * (i == 1), 12.28 + 0.22 * i, F + 0.93) if dome else (-31.2, 12.5, F + 0.35 + 0.15 * i) for i in range(3)])
     b.prop("SM_Station_Plating", (-22.68, 11.5, F), WEST, label="K04_Plating")
     b.spot(Kind.PLATING, (-22.75, 11.5, counter + 0.06), (80, 34, 14), WEST, places=[(-22.68, 11.5, counter)])
     # The shelf of the pass window is part of the building. Cooks and waiters reach it from both rooms.

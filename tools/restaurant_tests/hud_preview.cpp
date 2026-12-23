@@ -116,7 +116,7 @@ struct Scene
 	{
 		S.Open(why);
 		Table(2, "Tourists", PartyState::Waiting, .82f, { Wants("Lemonade", true), Wants("Lemonade", true), Wants("Caprese", false, "NoOil"), Wants("TomatoSoup") });
-		Table(1, "Regular", PartyState::Waiting, .46f, { Wants("Canarino"), Wants("TomatoSoup", false, "LightSalt") });
+		Table(1, "Nonna", PartyState::Waiting, .46f, { Wants("Canarino"), Wants("TomatoSoup", false, "LightSalt") });
 		Table(3, "Family", PartyState::Waiting, .21f, { Wants("PizzaMargherita", true), Wants("PizzaMargherita", false, "ExtraBasil"), Wants("Omelette") }).bGolden = true;
 	}
 
@@ -177,7 +177,7 @@ int main(int, char** Args)
 		On.Cook(StationKind::Stove, 1, "CookOmelette", .5f, 3);
 		On.Cook(StationKind::Oven, 0, "BakePizza", .55f, 2);
 		On.S.stations[static_cast<size_t>(StationKind::Oven)].temp = 300.f;
-		On.see.pans = { { { 4, 0 }, { 690.f, 510.f } }, { { 4, 1 }, { 880.f, 510.f } }, { { 5, 0 }, { 1240.f, 470.f } } };
+		On.see.pans = { { { 4, 0 }, { 230.f, 400.f } }, { { 4, 1 }, { 430.f, 400.f } }, { { 5, 0 }, { 870.f, 480.f } } };
 		On.LookAt(StationKind::Stove);
 		Plate Held;
 		Held.item = D.Item("TomatoSoup"); Held.salt = 1; Held.quality = 90.f;

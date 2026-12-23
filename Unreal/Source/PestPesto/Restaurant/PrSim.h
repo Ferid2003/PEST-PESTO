@@ -241,6 +241,8 @@ namespace pr
 		// ---- Setup
 		int AddStation(StationKind Kind, int BaseSlots = 1);
 		int AddTable(int Seats, bool bUnlocked = true);
+		/** Plates the house owns. A bigger room comes with more of them. */
+		int PlateStock() const;
 		void SetPlayers(int Count) { players = Count < 1 ? 1 : Count; }
 		/** The first Count tables are in use. A table with guests stays until they left. */
 		void SetTables(int Count);
