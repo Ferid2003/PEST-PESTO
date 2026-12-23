@@ -2,6 +2,7 @@
 
 Re-runnable. Needs the compiled PestPesto module, the Soft Ink farm models and import_player.farmer(). Stop Play first, one step at a time:
     import farm_setup as f
+    f.icons()       # inventory pictures from SourceArt/Farm/Icons
     f.items()       # crops, seeds, compost, flour and oil in DA_GameData
     f.plot()        # BP_FarmPlot. First empty its events: the old growth logic fights the new one (see Docs/Systems/Farm.md)
     f.tools()       # what the farmer holds for each job
@@ -9,7 +10,9 @@ Re-runnable. Needs the compiled PestPesto module, the Soft Ink farm models and i
     f.check()       # prints what is missing
 build() replaces only what it added itself (tag PestFarmSetup). To move something, change its line here.
 """
+import glob
 import json
+import os
 
 import unreal
 
@@ -19,6 +22,7 @@ TAG = "PestFarmSetup"
 PLOT = "/Game/Farm/Blueprints/BP_FarmPlot"
 DATA = "/Game/Farm/Data/DA_GameData"
 ITEMS = "/Game/Farm/Data/Items"
+ICONS = "/Game/Farm/UI/Icons"
 CROPS = json.load(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()) + "Data/farm_crops.json"))["Crops"]
 
 # item: (asset, category, text, models that can stand for it)
@@ -82,6 +86,26 @@ def _dress(look):
 
 # ------------------------------------------------------------------ items
 
+def icons():
+    """The pictures made by Art/Blender/Scripts/softink/farm_goods.py. Old ones with the same name are replaced in place."""
+    _guard()
+    folder = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "SourceArt/Farm/Icons/SoftInk"
+    tasks = []
+    for file in sorted(glob.glob(f"{folder}/T_Icon_*.png")):
+        task = unreal.AssetImportTask()
+        task.filename, task.destination_path, task.destination_name = file, ICONS, os.path.splitext(os.path.basename(file))[0]
+        task.automated = task.replace_existing = True
+        task.factory = unreal.TextureFactory()
+        tasks.append(task)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    for task in tasks:
+        icon = unreal.load_asset(f"{ICONS}/{task.destination_name}")
+        icon.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+        icon.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+        EAL.save_loaded_asset(icon, only_if_is_dirty=False)
+    return len(tasks)
+
+
 def items():
     """Adds what is missing. Existing items keep their place in the list, because saves store the number."""
     _guard()
@@ -98,7 +122,7 @@ def items():
         item = unreal.load_asset(path) if EAL.does_asset_exist(path) else None
         if not item:
             item = EAL.duplicate_asset(f"{ITEMS}/DA_Item_{'Seed' if category == 'Seeds' else 'Crop'}_Tomato", path)
-            icon = f"/Game/Farm/UI/Icons/T_Icon_{name.replace(' ', '')}"
+            icon = f"{ICONS}/T_Icon_{name.replace(' ', '')}"
             for key, value in (("DisplayName", "Olive Oil" if name == "OliveOil" else name), ("Description", text),
                                ("Category", category), ("Mesh", mesh(*models) if models else None),
                                ("Icon", unreal.load_asset(icon) if EAL.does_asset_exist(icon) else None)):

@@ -13,7 +13,7 @@
 - `BP_FarmGameState` holds the replicated bank (`Coins`), `OwnedFields` and active boosts.
 
 ## The new farming system (written, not connected yet)
-The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPlot`. It hasn't been compiled in Unreal or played yet.
+The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPlot`. It compiles in Unreal 5.9. Nobody has played it yet.
 
 | File | Job |
 | --- | --- |
@@ -21,16 +21,18 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 | `PestPlotComponent` | One plot: state on the server, a small replicated `View` for everyone, the prompt text |
 | `PestFarmWorkComponent` | The player's side: hold the use key to work, watering can, wider tools, faster together |
 | `PestFarmSubsystem` | Reads the crop table, ticks all plots once a second, saves the farm, carries out upgrade actions |
-| `PestFarmMachineComponent` | Mill, olive press and compost bin |
+| `PestPlotLookComponent` | Draws a plot from its `View` |
+| `PestFarmObjects` | Actors for `farm_setup.py`: water source, sprinkler, machine, raised-bed plot and fruit tree |
+| `PestFarmMachineComponent` | Mill (2 Wheat, 20 s, Flour), olive press (3 Olive, 30 s, OliveOil), compost bin (Greens 1, any crop 2, batch 4, 45 s, Compost) |
 | `PestSprinklerComponent`, `PestWaterSourceComponent` | Sprinkler; well and taps |
 
-**To connect it in the editor:**
-1. Items in `DA_GameData`: `Greens`, `Compost`, `Flour`, `OliveOil`, and a crop and a `<Crop>Seed` item for each new crop. Import the new crop models.
-2. `BP_FarmPlot`: add `PestPlotComponent`, delete the old growth logic, and on `OnChanged` swap the stage mesh, set the soil material's Wetness and Richness, and show weeds, pests and withering. `GetPrompt` calls the component's prompt.
-3. `BP_Farmer`: add `PestFarmWorkComponent` and fill in its `Tools`. It uses the C++ inventory and player body directly. The use key calls `StartWork` and `StopWork`.
-4. `BP_FieldSection`: set `bUnlocked` and `FieldId` on its plots.
-5. `SG_PestPesto`: add one `PestFarmSave` variable. Call `SaveFarm` before saving and `LoadFarm` after loading, with the seconds spent in the arena.
-6. New Blueprints for the mill (2 Wheat, 20 s, Flour), press (3 Olive, 30 s, OliveOil), compost bin (Greens 1, any crop 2, batch 4, 45 s, Compost), sprinkler, well and taps.
+**To connect it in the editor:** `Unreal/Content/Python/farm_setup.py` does most of it. Run `softink_import` (farm sets) and `import_player.farmer()` first.
+1. `icons()`, then `items()`: adds `Greens`, `Compost`, `Flour`, `OliveOil` and a crop and `<Crop>Seed` item for each new crop to `DA_GameData`.
+2. By hand in `BP_FarmPlot`: empty the events and `Interact`, so the old growth logic stops. Then `plot()` adds `PestPlotComponent` and `PestPlotLookComponent`, which draws the soil, plant, weeds, pests and stake. Plots in a field that isn't bought are hidden, and a hidden plot counts as closed, so `BP_FieldSection` stays as it is.
+3. `tools()`: fills in the hand tools on `BP_Farmer`'s `FarmWork`. By hand in `BP_Farmer`: on use key press, when `FarmWork.IsLookingAtFarm`, call `StartWork` instead of `Interact`; on release, `StopWork`.
+4. By hand in `BP_FarmHUD`: show `FarmWork.GetPrompt` when it isn't empty. It covers plots, water, mill, press and compost bin.
+5. By hand in `SG_PestPesto`: add one `PestFarmSave` variable. Call `SaveFarm` before saving and `LoadFarm` after loading, with the seconds spent in the arena.
+6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, a sprinkler on field 4 and four fruit trees. In L_Valley also the six beds of the Orto. It backs the map up first. `check()` lists what is missing.
 
 **To test it:** the console command `Pest.FarmSpeed 20` ripens a tomato in 12 seconds. With 2 players: plant tomato beside basil, let one plot dry out and weed the other, compare the grades, then go to the arena and back and check the crops are still there.
 
