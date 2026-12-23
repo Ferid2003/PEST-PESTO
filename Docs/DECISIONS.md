@@ -11,6 +11,7 @@ How to use it:
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
 | D-34 | 2026-12-22 | Restaurant | The restaurant becomes a detailed simulator: guests come in, order from the menu, are served and pay, and players cook food and drinks by hand from the farm's crops. The builder decides the details and asks for feedback at the end. Design: [Kitchen_Service](Design/Kitchen_Service.md). | Active |
+| D-33 | 2026-12-22 | Player | Every player gets a body with an inventory, a consumables section and a hotbar. It is animated (walking, running, hand and leg movement) and other players see those animations. It fits the look of the restaurant and farm. | Active |
 | D-32 | 2026-12-22 | Economy | Lots of upgrades, levels and consumables with descriptions for the farm and restaurant, bold ideas included: "maybe 20s", not 50 (read as about 20 per area). Players pick and experiment. Prices and balance come in a later pass. Full list: [Upgrades_Catalogue](Design/Upgrades_Catalogue.md). | Active |
 | D-31 | 2026-12-22 | Tech | New gameplay systems may be written in C++, in one shared module (`PestPesto`). Existing Blueprints stay and call it. | Active |
 | D-30 | 2026-12-22 | Tech | The project targets DirectX 12 with Shader Model 6, so Nanite draws dense models at full detail. PCs without DirectX 12 can't run the game. | Active |

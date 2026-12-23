@@ -1,0 +1,63 @@
+// Knows every plot in the level: ticks them once a second, saves them, and carries out what upgrades ask for.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
+#include "Farm/PestFarmTypes.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "PestFarmSubsystem.generated.h"
+
+class UPestPlotComponent;
+class UPestFarmWorkComponent;
+class UPestFarmMachineComponent;
+struct FPestEffectAction;
+
+UCLASS()
+class PESTPESTO_API UPestFarmSubsystem : public UWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void OnWorldBeginPlay(UWorld& World) override;
+	virtual void Deinitialize() override;
+	virtual bool DoesSupportWorldType(const EWorldType::Type Type) const override { return Type == EWorldType::Game || Type == EWorldType::PIE; }
+
+	static UPestFarmSubsystem* Get(const UObject* World);
+
+	const FPestCrop* FindCrop(FName Name);
+	/** Crop row for menus and tooltips. False when the name is unknown. */
+	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") bool GetCrop(FName Name, FPestCrop& Crop);
+
+	void AddPlot(UPestPlotComponent* Plot);
+	void RemovePlot(UPestPlotComponent* Plot);
+	/** The unlocked plots around a place, nearest first. */
+	TArray<UPestPlotComponent*> PlotsNear(const FVector& Location, float Radius) const;
+
+	TArray<TWeakObjectPtr<UPestFarmWorkComponent>> Workers;
+
+	void AddMachine(UPestFarmMachineComponent* Machine);
+	void RemoveMachine(UPestFarmMachineComponent* Machine);
+
+	/** Server: the whole farm, also the parts that are not streamed in right now. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Farm") FPestFarmSave SaveFarm() const;
+	/** Server: call after loading. SecondsAway lets crops grow for the time spent in the arena; nothing withers meanwhile. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Farm") void LoadFarm(const FPestFarmSave& Saved, float SecondsAway);
+
+private:
+	void LoadCrops();
+	void TickPlots();
+	void DoAction(const FPestEffectAction& Action);
+
+	double Now() const;
+	void Restore(UPestPlotComponent* Plot);
+	void Restore(UPestFarmMachineComponent* Machine);
+
+	UPROPERTY() TArray<TObjectPtr<UPestPlotComponent>> Plots;
+	UPROPERTY() TArray<TObjectPtr<UPestFarmMachineComponent>> Machines;
+	/** Parts of the farm that are not streamed in, with the world time they were last seen. */
+	TMap<FName, TPair<FPestPlotSave, double>> StoredPlots;
+	TMap<FName, FPestMachineSave> StoredMachines;
+	TMap<FName, FPestCrop> Crops;
+	FTimerHandle Timer;
+	FDelegateHandle ActionHandle;
+};

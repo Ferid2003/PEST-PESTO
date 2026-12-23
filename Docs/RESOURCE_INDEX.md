@@ -6,6 +6,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Task | Read | Unreal content |
 | --- | --- | --- |
 | Movement, input, interaction, inventory, HUD | [Systems/Player_Inventory](Systems/Player_Inventory.md) | `Content/Farm/Blueprints` (`BP_Farmer`, `BPC_Inventory`, `BP_FarmHUD`), `Content/Farm/Input` |
+| Player characters, animations, consumable slots, sprint and dash (C++) | [Systems/Player_Body](Systems/Player_Body.md) | `Unreal/Source/PestPesto/Player`, `Content/Python/import_player.py` |
 | Crops, plots, buying fields | [Systems/Farm](Systems/Farm.md) | `BP_FarmPlot`, `BP_FieldSection`, `Content/Farm/Crops` |
 | Animal pens and products | [Systems/Animals](Systems/Animals.md) | `BP_AnimalPen`, `Content/Animals` |
 | Cooking, drinks, guests, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | C++ in `Unreal/Source/PestPesto/Restaurant`, data in `Content/Data/restaurant_data.json`, map setup in `Content/Python/setup_restaurant.py` |

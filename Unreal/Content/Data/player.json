@@ -1,0 +1,27 @@
+{
+  "About": "Player movement, body and quick slots. Placeholder numbers until the balancing pass. Code: Source/PestPesto/Player.",
+  "Move": {
+    "SprintFactor": 1.45,
+    "CarryFactor": 0.85,
+    "WorkFactor": 0.45,
+    "UseFactor": 0.6,
+    "DashSpeed": 1500,
+    "DashLift": 160,
+    "DashCooldown": 4.0,
+    "HangSeconds": 0.7,
+    "HangGravity": 0.18,
+    "WallJumpReach": 65,
+    "WallJumpPush": 520,
+    "WallJumpUp": 480
+  },
+  "Slots": { "Quick": 4, "QuickMax": 6, "UseSeconds": 1.2, "ThrowReach": 1200, "PlaceReach": 350 },
+  "HighFive": { "Reach": 150, "ClapAt": 0.45, "Cooldown": 1.5 },
+  "Colours": [
+    { "Name": "Basil", "Apron": "1F5E58", "Scarf": "AA3931" },
+    { "Name": "Sage", "Apron": "518476", "Scarf": "E0A030" },
+    { "Name": "Fig", "Apron": "6A3A55", "Scarf": "E7D3A8" },
+    { "Name": "Ochre", "Apron": "B07A2B", "Scarf": "2F6F73" },
+    { "Name": "Sea", "Apron": "35617F", "Scarf": "D9683C" },
+    { "Name": "Brick", "Apron": "9A4632", "Scarf": "5E7F4E" }
+  ]
+}
