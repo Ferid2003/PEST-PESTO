@@ -97,9 +97,9 @@ APestRestaurant::APestRestaurant()
 
 APestRestaurant::~APestRestaurant() = default;
 
-void APestRestaurant::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APestRestaurant::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APestRestaurant, KitchenBytes);
 	DOREPLIFETIME(APestRestaurant, StockBytes);
 	DOREPLIFETIME(APestRestaurant, DiningBytes);

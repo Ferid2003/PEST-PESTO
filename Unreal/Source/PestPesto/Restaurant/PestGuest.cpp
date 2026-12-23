@@ -45,9 +45,9 @@ APestGuest::APestGuest()
 	HeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
-void APestGuest::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APestGuest::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION(APestGuest, Party, COND_InitialOnly);
 	DOREPLIFETIME_CONDITION(APestGuest, Seat, COND_InitialOnly);
 	DOREPLIFETIME_CONDITION(APestGuest, Look, COND_InitialOnly);

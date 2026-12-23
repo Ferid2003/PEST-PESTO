@@ -110,7 +110,7 @@ public:
 	bool Do(APlayerController* Player, const pr::Command& Command, FString& Why);
 
 	virtual void Tick(float Seconds) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Test helpers behind the console commands. */
 	void StockUp(int32 Count);
