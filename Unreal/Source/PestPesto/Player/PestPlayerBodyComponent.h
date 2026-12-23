@@ -157,6 +157,7 @@ private:
 	void PressUse(int32 Slot);
 	void PressHighFive();
 	void PressWave();
+	void PressDrop();
 
 	UPROPERTY(ReplicatedUsing = OnRep_Look) uint8 LookCharacter = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Look) uint8 LookColour = 0;

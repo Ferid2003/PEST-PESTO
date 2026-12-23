@@ -537,6 +537,7 @@ void UPestPlayerBodyComponent::BindKeys(APlayerController* PC)
 	}
 	Input->BindKey(EKeys::E, IE_Pressed, this, &UPestPlayerBodyComponent::PressHighFive).bConsumeInput = false;
 	Input->BindKey(EKeys::H, IE_Pressed, this, &UPestPlayerBodyComponent::PressWave).bConsumeInput = false;
+	Input->BindKey(EKeys::N, IE_Pressed, this, &UPestPlayerBodyComponent::PressDrop).bConsumeInput = false;
 	if (UPestPlayerMoveComponent* Move = UPestPlayerMoveComponent::Of(GetOwner())) Move->BindKeys(*Input);
 }
 
@@ -549,3 +550,10 @@ static bool PestInMenu(const ACharacter* Character)
 void UPestPlayerBodyComponent::PressUse(int32 Slot) { if (!PestInMenu(Character)) UseQuickSlot(Slot); }
 void UPestPlayerBodyComponent::PressHighFive() { if (!PestInMenu(Character)) HighFive(); }
 void UPestPlayerBodyComponent::PressWave() { if (!PestInMenu(Character)) PlayGesture("Wave"); }
+
+void UPestPlayerBodyComponent::PressDrop()
+{
+	// also with the backpack open, for the stack on the mouse
+	UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
+	if (Bag && (!PestInMenu(Character) || Bag->CursorCount > 0)) Bag->RequestDrop();
+}

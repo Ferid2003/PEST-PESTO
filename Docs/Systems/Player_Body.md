@@ -15,7 +15,7 @@
 | `UPestPlayerMoveComponent` | Sprint, and the upgrades for jumps, dash, float and wall jump |
 | `UPestInventoryComponent` | Parent of `BPC_Inventory`, with the same functions and pins. Adds quality grades and consumable slots |
 | `SPestPlayerHud` | Hotbar, consumable slots, backpack, dash and the high-five prompt |
-| `APestDroppedItem` | Items that didn't fit. Walk over them to pick them up |
+| `APestDroppedItem` | Dropped items and items that didn't fit. The same item dropped close by joins the pile. Walk over them to pick them up |
 | `UPestPlayerLook` | Data asset with one character's meshes and clips |
 
 - **Other players see everything.** The server shares the character, colour, carried things, work and gestures. Each machine then plays the animations itself, using the movement that Unreal already shares.
@@ -31,6 +31,8 @@
 | Left Shift | Sprint |
 | Left Ctrl | Dash (upgrade) |
 | Z X C G, then T and Y | Use a consumable slot |
+| N | Drop one of the item in hand. With the backpack open, drop the stack on the mouse |
+| Right click in the backpack | Take half a stack, or put down one |
 | E near a player | High five |
 | H | Wave |
 

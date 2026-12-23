@@ -332,10 +332,13 @@ void UPestInventoryComponent::ConsumeSlot(int32 Slot)
 	Changed();
 }
 
-void UPestInventoryComponent::ClickSlot(int32 Slot)
+void UPestInventoryComponent::ClickSlot(int32 Slot) { DoClick(Slot, false); }
+
+void UPestInventoryComponent::DoClick(int32 Slot, bool bPart)
 {
 	if (!HasAuthority()) return;
 	Fit();
+	const auto Press = bPart ? &ClickPart : &Click;
 	FStack Cursor{CursorItem, CursorCount, CursorGrade};
 	if (Slot >= QuickBase)
 	{
@@ -343,14 +346,14 @@ void UPestInventoryComponent::ClickSlot(int32 Slot)
 		const int32 I = Slot - QuickBase;
 		if (!QuickItem.IsValidIndex(I) || (!Cursor.Empty() && !IsConsumable(Cursor.Item))) return;
 		Cursor.Grade = 0;
-		Click(Quick[I], Cursor, MaxOf(Quick[I].Empty() ? Cursor.Item : Quick[I].Item));
+		Press(Quick[I], Cursor, MaxOf(Quick[I].Empty() ? Cursor.Item : Quick[I].Item));
 		StoreQuick(Quick);
 	}
 	else
 	{
 		FStacks Slots = Load();
 		if (!SlotItem.IsValidIndex(Slot)) return;
-		Click(Slots[Slot], Cursor, MaxOf(Slots[Slot].Empty() ? Cursor.Item : Slots[Slot].Item));
+		Press(Slots[Slot], Cursor, MaxOf(Slots[Slot].Empty() ? Cursor.Item : Slots[Slot].Item));
 		Store(Slots);
 	}
 	CursorItem = Cursor.Item;
@@ -392,10 +395,25 @@ void UPestInventoryComponent::ServerSelectSlot_Implementation(int32 Slot)
 	SelectSlot(Slot);
 }
 
-void UPestInventoryComponent::RequestClick(int32 Slot) { ServerClick(Slot); }
+void UPestInventoryComponent::RequestClick(int32 Slot, bool bPart) { ServerClick(Slot, bPart); }
+void UPestInventoryComponent::RequestDrop() { ServerDrop(); }
 void UPestInventoryComponent::RequestReturnCursor() { ServerReturnCursor(); }
-void UPestInventoryComponent::ServerClick_Implementation(int32 Slot) { ClickSlot(Slot); }
+void UPestInventoryComponent::ServerClick_Implementation(int32 Slot, bool bPart) { DoClick(Slot, bPart); }
 void UPestInventoryComponent::ServerReturnCursor_Implementation() { ReturnCursor(); }
+
+void UPestInventoryComponent::ServerDrop_Implementation()
+{
+	if (CursorCount > 0 && CursorItem >= 0)
+	{
+		DropStack(CursorItem, CursorCount, CursorGrade);
+		CursorItem = -1;
+		CursorCount = CursorGrade = 0;
+		Changed();
+		return;
+	}
+	const int32 Item = HeldItem(), Grade = HeldGrade();
+	if (Item >= 0 && ConsumeHeld()) DropStack(Item, 1, Grade);
+}
 
 void UPestInventoryComponent::IsSeed(int32 Item, bool& Seed)
 {

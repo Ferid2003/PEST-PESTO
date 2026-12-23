@@ -7,6 +7,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
 #include "Misc/Paths.h"
 #include "Player/PestInventoryComponent.h"
 #include "Player/PestPlayerBodyComponent.h"
@@ -177,26 +178,39 @@ TSharedRef<SWidget> SPestPlayerHud::MakeSlot(int32 Slot, float Size, const FStri
 	const auto Pips = [this, Slot, Has](int32 From) { return TAttribute<EVisibility>::CreateLambda([this, Slot, Has, From] { return Has(GradeIn(Slot) >= From); }); };
 	const auto Pip = [&Look] { return SNew(SBox).WidthOverride(11).HeightOverride(11)[SNew(SImage).Image(&Look.Pip)]; };
 
+	// buttons only take the left button, so right clicks end up at the border around them
+	const auto RightClick = [this, Slot](const FGeometry&, const FPointerEvent& Event)
+	{
+		UPestInventoryComponent* B = Bag();
+		if (!B || Event.GetEffectingButton() != EKeys::RightMouseButton) return FReply::Unhandled();
+		B->RequestClick(Slot, true);
+		return FReply::Handled();
+	};
+
 	return SNew(SBox).WidthOverride(Size).HeightOverride(Size)
 	[
 		SNew(SOverlay)
 		+ SOverlay::Slot()
 		[
-			SNew(SButton).ButtonStyle(bQuick ? &Look.QuickStyle : &Look.SlotStyle).IsFocusable(false)
+			SNew(SBorder).BorderImage(FStyleDefaults::GetNoBrush()).Padding(0).OnMouseButtonDown_Lambda(RightClick).OnMouseDoubleClick_Lambda(RightClick)
 			.Visibility_Lambda([this] { return CanClick() ? EVisibility::Visible : EVisibility::HitTestInvisible; })
-			.ToolTipText_Lambda([this, Slot]
-			{
-				const UPestInventoryComponent* B = Bag();
-				const int32 Item = ItemIn(Slot);
-				if (!B || !B->ItemNames.IsValidIndex(Item)) return FText::GetEmpty();
-				static const TCHAR* const Grades[] = {TEXT(""), TEXT("Fine "), TEXT("Superb ")};
-				return FText::FromString(Grades[FMath::Clamp(GradeIn(Slot), 0, 2)] + B->ItemNames[Item]);
-			})
-			.OnClicked_Lambda([this, Slot]
-			{
-				if (UPestInventoryComponent* B = Bag()) B->RequestClick(Slot);
-				return FReply::Handled();
-			})
+			[
+				SNew(SButton).ButtonStyle(bQuick ? &Look.QuickStyle : &Look.SlotStyle).IsFocusable(false)
+				.Visibility_Lambda([this] { return CanClick() ? EVisibility::Visible : EVisibility::HitTestInvisible; })
+				.ToolTipText_Lambda([this, Slot]
+				{
+					const UPestInventoryComponent* B = Bag();
+					const int32 Item = ItemIn(Slot);
+					if (!B || !B->ItemNames.IsValidIndex(Item)) return FText::GetEmpty();
+					static const TCHAR* const Grades[] = {TEXT(""), TEXT("Fine "), TEXT("Superb ")};
+					return FText::FromString(Grades[FMath::Clamp(GradeIn(Slot), 0, 2)] + B->ItemNames[Item]);
+				})
+				.OnClicked_Lambda([this, Slot]
+				{
+					if (UPestInventoryComponent* B = Bag()) B->RequestClick(Slot);
+					return FReply::Handled();
+				})
+			]
 		]
 		// the hotbar slot in hand
 		+ SOverlay::Slot()[SNew(SImage).Image(&Look.Picked).Visibility_Lambda([this, Slot, bQuick, Has] { return Has(!bQuick && Bag() && Bag()->SelectedSlot == Slot); })]
@@ -310,6 +324,10 @@ TSharedRef<SWidget> SPestPlayerHud::MakeBackpack()
 				+ SVerticalBox::Slot().AutoHeight().Padding(4, 0, 0, 10)[Text(NSLOCTEXT("Pest", "Backpack", "Backpack"), Title(34), Ink)]
 				+ SVerticalBox::Slot().AutoHeight().Padding(4, 0, 0, 12)[Tabs]
 				+ SVerticalBox::Slot().AutoHeight()[Grid]
+				+ SVerticalBox::Slot().AutoHeight().Padding(4, 12, 0, 0)
+				[
+					Text(NSLOCTEXT("Pest", "BackpackHelp", "Right-click takes half a stack, or puts down one. N drops what you hold."), Plain(19), Faded)
+				]
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(18, 0, 0, 0)
