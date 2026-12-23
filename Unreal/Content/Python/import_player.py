@@ -302,8 +302,9 @@ def _compile(bp):
 def farmer():
     """BP_Farmer gets the body and movement, plus the farm and restaurant work components once those classes are compiled in."""
     bp = unreal.load_asset(FARMER)
-    _component(bp, "PlayerBody", unreal.PestPlayerBodyComponent).set_editor_property(
-        "looks", [unreal.load_asset(f"{ROOT}/DA_Player_{who}") for who in CHARACTERS])
+    body = _component(bp, "PlayerBody", unreal.PestPlayerBodyComponent)
+    body.set_editor_property("looks", [unreal.load_asset(f"{ROOT}/DA_Player_{who}") for who in CHARACTERS])
+    body.set_editor_property("old_body", ["Rig", "BodyMesh"])  # empty until now, so the old farmer stayed visible without a look
     _component(bp, "PlayerMove", unreal.PestPlayerMoveComponent)
     added = ["PlayerBody", "PlayerMove"]
     for name, cls in (("FarmWork", "PestFarmWorkComponent"), ("Chef", "PestChefComponent")):
@@ -320,13 +321,19 @@ OLD_FUNCTIONS = ("AddItem", "GetSelectedItem", "ConsumeSelected", "ConsumeSlot",
                  "RemoveItem", "RemoveAllOf", "HasIngredients", "RemoveIngredients", "StackOf", "CategoryOf", "TabName", "SlotMatchesTab", "InitFromData")
 
 
-def inventory():
-    """BPC_Inventory keeps its name, GameData and the start items in BeginPlay. Everything else comes from UPestInventoryComponent."""
+def _start_items(inventory_defaults):
+    return {name: list(inventory_defaults.get_editor_property(name)) for name in ("SlotItem", "SlotCount")}
+
+
+def inventory(start=None):
+    """start: the slot defaults, only for a second run after old variables were removed by hand (the first run prints them).
+    BPC_Inventory keeps its name, GameData and the start items, which are the default values of its slots. Everything else comes from UPestInventoryComponent."""
     bp = unreal.load_asset(INVENTORY)
     default = lambda: unreal.get_default_object(BEL.generated_class(bp))
     data = default().get_editor_property("GameData")
     if not data:
         raise RuntimeError("BPC_Inventory has no GameData to keep. Nothing was changed.")
+    start = start or _start_items(default())
     for name in OLD_FUNCTIONS:
         BEL.remove_function_graph(bp, name)
     BEL.remove_unused_variables(bp)
@@ -335,14 +342,16 @@ def inventory():
         BEL.add_member_variable(bp, "GameData", BEL.get_object_reference_type(data.get_class()))
     left = [str(n) for n in BEL.list_member_variable_names(bp, False) if str(n) != "GameData"]
     if left:
-        raise RuntimeError(f"Remove these variables by hand, the C++ parent has them: {left}. Then run inventory() again.")
+        raise RuntimeError(f"Remove these variables by hand, the C++ parent has them: {left}. Then run inventory(start={start}).")
     BEL.reparent_blueprint(bp, unreal.PestInventoryComponent)
     _compile(bp)
     default().set_editor_property("GameData", data)
+    for name, values in start.items():
+        default().set_editor_property(name, values)
     bp.modify()
     _compile(bp)
-    if default().get_editor_property("GameData") != data:
-        raise RuntimeError("BPC_Inventory lost its GameData. Reload the asset without saving.")
+    if default().get_editor_property("GameData") != data or _start_items(default()) != start:
+        raise RuntimeError("BPC_Inventory lost its GameData or start items. Reload the asset without saving.")
     EAL.save_loaded_asset(bp, only_if_is_dirty=False)
     return str(BEL.get_blueprint_parent_class(bp))
 
