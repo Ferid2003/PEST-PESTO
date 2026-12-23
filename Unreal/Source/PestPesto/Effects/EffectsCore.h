@@ -124,8 +124,8 @@ struct Variant { Str Id, Needs; int Level = 1; };
 Str Lower(Str In);
 /** Free, bought (Needs is an upgrade at this level) or earned (Needs is in Unlocks). */
 bool IsUnlocked(const Variant& What, const Owner& Team, const Owner* Player);
-/** Which version to use: the chosen one if it can be used, else the last one in the list that can, else the first. -1 = empty list. */
-int PickVariant(const std::vector<Variant>& All, const Str& Chosen, const Owner& Team, const Owner* Player);
+/** Which version to use: the chosen one if it's open, else the last one that was bought or earned, else the one it has now, else the first. -1 = empty list. */
+int PickVariant(const std::vector<Variant>& All, const Str& Chosen, const Str& Now, const Owner& Team, const Owner* Player);
 
 /** Something another system has to do. */
 struct Action { Str Do, Item, Scope; double Percent = 0, Radius = 0; int Count = 0; };

@@ -653,14 +653,17 @@ bool IsUnlocked(const Variant& What, const Owner& Team, const Owner* Player)
 	return false;
 }
 
-int PickVariant(const std::vector<Variant>& All, const Str& Chosen, const Owner& Team, const Owner* Player)
+int PickVariant(const std::vector<Variant>& All, const Str& Chosen, const Str& Now, const Owner& Team, const Owner* Player)
 {
 	int Best = All.empty() ? -1 : 0;
+	bool bEarned = false;
 	for (int I = 0; I < static_cast<int>(All.size()); ++I)
 	{
 		if (!IsUnlocked(All[I], Team, Player)) continue;
 		if (!Chosen.empty() && Lower(All[I].Id) == Lower(Chosen)) return I;
-		Best = I;
+		// Free versions are a matter of taste, so none of them is better than the one it has.
+		if (!All[I].Needs.empty()) { Best = I; bEarned = true; }
+		else if (!bEarned && Lower(All[I].Id) == Lower(Now)) Best = I;
 	}
 	return Best;
 }

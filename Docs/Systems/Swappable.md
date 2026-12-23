@@ -27,7 +27,7 @@ The interface has four functions, for C++ and Blueprint:
 - **Don't register** when the game chooses, such as an elite enemy or a guest. The spawner calls `SetVariant`.
 - **Choosing:** `UPestSwap::Choose(Thing, Id, Player)` on the owning client or the server. The server refuses locked versions and another player's things.
 - **Opening versions:** `Needs` is an upgrade from the catalogue with its level, or a reward key given with `UPestSwap::Unlock`. A version that has just opened is put on at once if the thing is in the map.
-- **No choice made yet:** the last open version in the list is used, so upgrades show by themselves.
+- **No choice made yet:** the last version that was bought or earned is used, so upgrades show by themselves. When only free versions are open, the thing keeps the one it has, such as a random outfit.
 - **Holder:** a thing on a player (its pawn, or an actor owned by it) belongs to that player. Everything else belongs to the team.
 - **Stats:** `UPestSwap::GetStat(Thing, "Damage")` is the multiplier of the version in use, 1 when it isn't listed. Multiply it with `UPestEffects::StatMult`; the two are separate.
 - **Saving:** in the upgrade save (`PestPestoEffects`), per player or for the team.

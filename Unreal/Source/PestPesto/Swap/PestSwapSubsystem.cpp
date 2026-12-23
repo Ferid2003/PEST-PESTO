@@ -170,8 +170,9 @@ void UPestSwapSubsystem::Apply()
 		std::vector<PestFx::Variant> Rules;
 		for (const FPestVariant& V : All) Rules.push_back(PestRulesOf(V, *Fx));
 		const auto Chosen = Holder->Core.Variants.find(PestSwapKey(IPestSwappable::Execute_GetSwapName(Thing)));
-		const int32 Pick = PestFx::PickVariant(Rules, Chosen == Holder->Core.Variants.end() ? PestFx::Str() : Chosen->second, Fx->GetTeam()->Core, &Holder->Core);
-		if (All.IsValidIndex(Pick) && IPestSwappable::Execute_GetVariant(Thing) != All[Pick].Id) IPestSwappable::Execute_SetVariant(Thing, All[Pick].Id);
+		const FName Has = IPestSwappable::Execute_GetVariant(Thing);
+		const int32 Pick = PestFx::PickVariant(Rules, Chosen == Holder->Core.Variants.end() ? PestFx::Str() : Chosen->second, PestSwapKey(Has), Fx->GetTeam()->Core, &Holder->Core);
+		if (All.IsValidIndex(Pick) && Has != All[Pick].Id) IPestSwappable::Execute_SetVariant(Thing, All[Pick].Id);
 	}
 }
 
