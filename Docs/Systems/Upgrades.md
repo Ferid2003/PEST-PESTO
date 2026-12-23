@@ -11,6 +11,8 @@
 | `.../EffectsCore.h/.cpp` | The rules in plain C++17, without Unreal |
 | `.../PestEffectsState.h/.cpp` | Loading, saving, replication and buying |
 | `.../PestUpgradeBoard.h/.cpp` | The upgrade board (K), in Slate |
+| `.../PestGiftNote.h/.cpp` | The note on screen when a player gets something |
+| `Unreal/Scripts/arena_rewards_blueprint.dsl` | The nodes to add to `BP_WaveDirector` |
 
 ## How it works
 - **Nothing to place in a map.** `UPestEffectsSubsystem` starts in every game world. The server spawns one replicated `APestEffectsOwner` for the team and one per player.
@@ -26,6 +28,9 @@
 
 - **Stacking:** multiplier = (1 + all upgrades, levels, perks and triggered effects), at least 0.2, times each consumable (that product is at most 3, except guest patience and burn time). Flat bonuses add up.
 - **Consumables:** the same one again lasts longer, never stronger. A new meal replaces the oldest one unless Second Stomach makes room. An item that can't do anything here is not used up.
+- **Arena drops:** `Notify("Combat.ArenaCleared")` and `Notify("Combat.BossKilled")`, both without a player, make every player roll once. A roll gives an item with source `Drop`, or Essence. Ordinary kills drop nothing.
+- **Achievements:** `goal(...)` in the catalogue counts any event for the whole team. Each player is paid at each step, also when they were loading or away at that moment. A new player isn't paid for earlier steps.
+- **Items without a backpack:** an item for a player whose pawn has no backpack, as in the arena, waits in that player's saved counters. It is handed over once their backpack has been there for 5 seconds, because the farm save fills the backpack first.
 - **Team stats:** stats in `TEAM_ONLY` are read without a player, so personal upgrades can't use them. The checker enforces this.
 - **Places:** give an actor the tag `PestFarmZone` or `PestKitchenZone`, and its bounds count as the farm or kitchen.
 - **Money:** `GetCoins`, `AddCoins` and `SpendCoins` use the `Coins` variable of `BP_FarmGameState`. Reputation, Tips and Essence are stored here.
@@ -36,6 +41,8 @@
 
 ## Data
 Everything is in `upgrade_catalog.py`. **All prices, timers and counts are placeholders.**
+
+**Adding a drop or an achievement reward:** give a consumable the source `Drop`, or the source `Achievement` plus a `goal(...)`. The checker finds items that nothing gives.
 
 **Adding an upgrade:** add an `up(...)` call that uses known stats, events and actions, then run `python tools/check_upgrades.py --write`. A new stat also needs a line in `STATS` and a system that reads it.
 
@@ -55,10 +62,14 @@ In Unreal, 2 players on a listen server:
 - The board is one per process, and the clock runs while it is open.
 - The board's font constructor is deprecated in 5.9 (warning only).
 - The bank is saved by the farm save and upgrades by this one. A crash between the two can lose or refund a purchase.
+- The arena drops and the 4 achievements are written and their rules are tested, but not compiled in Unreal, and `BP_WaveDirector` doesn't send the two events yet. The counters need the farm's and restaurant's C++ events.
+- Postcard to Nonna does nothing when used until the restaurant has a temporary cook.
+- No screen shows how far an achievement is. No Legendary or Mythic consumable drops, so there is no bad-luck protection yet.
 - The looks described for each upgrade have no art yet.
 - Relics, zones, buy-pads and gun mastery from the Tycoon design are not part of this.
 - Progress is kept in the host's save. It doesn't follow a player to another host yet.
 
 ## Changes
+- 2026-12-23: arena drops and achievements written for the 15 consumables that nothing gave.
 - 2026-12-23: first compile (game and editor), items made, day start added, two-player test passed. Fixed: keys stayed dead after travelling with the board open.
 - 2026-12-22: written, waiting for the first compile.

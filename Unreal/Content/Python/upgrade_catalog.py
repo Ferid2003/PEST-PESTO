@@ -145,7 +145,7 @@ Animal.Fed Animal.Petted Animal.Collected
 Kitchen.PrepDone Kitchen.Cooked Kitchen.PerfectCook Kitchen.Burnt Kitchen.Plated Kitchen.DishWashed Kitchen.PanFireOut
 Bar.DrinkMade Dining.Seated Dining.OrderTaken Dining.Served Dining.DrinkServed Dining.PerfectServe Dining.Paid
 Dining.FiveStar Dining.PatienceLow Dining.WalkedOut Dining.TableCleaned Dining.SpillMopped Dining.StreakUp
-Dining.RegularHappy Dining.CriticReview Player.HighFived Combat.WaveCleared
+Dining.RegularHappy Dining.CriticReview Player.HighFived Combat.WaveCleared Combat.ArenaCleared Combat.BossKilled
 """.split()
 
 CONDITIONS = {
@@ -638,6 +638,29 @@ con("PostcardNonna", "Postcard to Nonna", "Legendary", "team", "Ring", 2, "Nonna
 
 SPECIAL_ITEMS = {"GoldenEgg": "An ingredient. A dish cooked with it goes up one grade."}
 
+# ---------------------------------------------------------------- where the rare ones come from
+# D-16: arena drops and achievements only. All odds, amounts and steps are placeholders.
+# Rarity: (weight, Essence). A roll gives a random consumable of that rarity with source "Drop", or the Essence if there is none.
+# Without either, it goes down to the next rarity that has something. Luck multiplies the weights of LUCKY_FROM and above.
+DROP_TIERS = {"Common": (60, 20), "Uncommon": (25, 50), "Rare": (10, 0), "Epic": (4, 0), "Legendary": (0.9, 0), "Mythic": (0.1, 0)}
+DROP_LUCKY_FROM = "Rare"
+DROP_COMMON_FLOOR = 0.2     # luck never pushes Common below this share
+# Event: what the player reads, and the lowest rarity. Every player rolls once for each.
+DROP_ROLLS = {"Combat.ArenaCleared": ("Arena cleared", "Common"), "Combat.BossKilled": ("Boss defeated", "Rare")}
+
+GOALS = []
+
+
+def goal(id, name, desc, on, steps, item):
+    """The team counts an event together. At each step every player gets the item, and after the last step again each time that number is added."""
+    GOALS.append(dict(id=id, name=name, desc=desc, on=on, steps=steps, item=item))
+
+
+goal("FiveStars", "Five Stars", "Make {n} guests leave five stars.", "Dining.FiveStar", [10, 50, 200], "LuckyCoin")
+goal("HarvestHome", "Harvest Home", "Harvest {n} crops.", "Farm.Harvested", [200, 1000, 4000], "HarvestFestival")
+goal("SaintsCalendar", "The Saints' Calendar", "Start {n} new days.", "Day.Started", [7, 30, 100], "SaintsDay")
+goal("NonnasPride", "Nonna's Pride", "Serve {n} dishes.", "Dining.Served", [100, 500, 2000], "PostcardNonna")
+
 # ---------------------------------------------------------------- shared rules
 UNCAPPED = ["Dining.Patience", "Kitchen.BurnTime"]     # not income or growth, so The Held Breath can stop them
 CONSUMABLE_CAP = 3.0        # consumables on one stat multiply, up to this
@@ -655,7 +678,7 @@ TASK_TIPS = {
 
 def runtime():
     """The plain data the game reads: Unreal/Content/Data/upgrades.json."""
-    names = "STATS EVENTS CONDITIONS STATUSES UPGRADES REPUTATION_GATES AREA_LEVELS JOBS CONSUMABLES UNCAPPED CONSUMABLE_CAP UPGRADE_FLOOR UPGRADES_PER_LEVEL TASK_TIPS AREAS SPECIAL_ITEMS"
+    names = "STATS EVENTS CONDITIONS STATUSES UPGRADES REPUTATION_GATES AREA_LEVELS JOBS CONSUMABLES UNCAPPED CONSUMABLE_CAP UPGRADE_FLOOR UPGRADES_PER_LEVEL TASK_TIPS AREAS SPECIAL_ITEMS DROP_TIERS DROP_LUCKY_FROM DROP_COMMON_FLOOR DROP_ROLLS GOALS"
     data = {n.lower(): globals()[n] for n in names.split()}
     data["job_xp"] = [job_xp(level) for level in range(1, JOB_MAX_LEVEL)]
     return data

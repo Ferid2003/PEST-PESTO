@@ -1,7 +1,9 @@
 #include "Effects/PestEffectsState.h"
 
+#include "Effects/PestGiftNote.h"
 #include "Effects/PestUpgradeBoard.h"
 #include "PestPesto.h"
+#include "Components/ActorComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -21,6 +23,10 @@ static const FName PestFarmZone(TEXT("PestFarmZone"));
 static const FName PestKitchenZone(TEXT("PestKitchenZone"));
 // Growth earned in the arena waits here until the farm is loaded again. In thousandths.
 static const char* const PestPendingGrowth = "Pending.GrowAll";
+// Items for a player without a backpack wait in that player's counters under this name plus the item.
+static const PestFx::Str PestPendingItem = "Pending.Item.";
+// The farm save fills the backpack just after a player arrives, so a gift handed over earlier would be overwritten.
+static constexpr float PestHandOverDelay = 5.f;
 
 static PestFx::Str PestToStd(const FString& In) { return PestFx::Str(TCHAR_TO_UTF8(*In)); }
 
@@ -89,6 +95,12 @@ void APestEffectsOwner::ServerChoosePerk_Implementation(FName Job, uint8 AtLevel
 	if (Fx && Fx->IsReady() && !bTeam && Fx->Rules().ChoosePerk(Fx->Spell(Job), AtLevel, Index, Core)) Fx->Changed(*this);
 }
 
+void APestEffectsOwner::ClientGift_Implementation(const FString& From, FName Item, int32 Essence, bool bWaits)
+{
+	const UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(this);
+	if (Fx) SPestGiftNote::Show(Cast<APlayerController>(GetOwner()), Fx->Catalog(), From, Fx->Spell(Item), Essence, bWaits);
+}
+
 // ------------------------------------------------------------------ subsystem
 UPestEffectsSubsystem* UPestEffectsSubsystem::Get(const UObject* World)
 {
@@ -124,6 +136,7 @@ PestFx::Str UPestEffectsSubsystem::Spell(FName In) const
 void UPestEffectsSubsystem::Deinitialize()
 {
 	SPestUpgradeBoard::CloseAny();
+	SPestGiftNote::CloseAll();
 	Super::Deinitialize();
 }
 
@@ -204,7 +217,11 @@ void UPestEffectsSubsystem::SpawnMissingPlayers()
 		New->PlayerState = PC->PlayerState;
 		New->SaveKey = Key;
 		if (const FString* Saved = SaveGame->Players.Find(Key)) New->Core.Read(PestToStd(*Saved), Now());
-		else New->Core.Day = Team->Core.Day;
+		else
+		{
+			New->Core.Day = Team->Core.Day;
+			Rules().CollectGoals(Team->Core, New->Core);   // a new player isn't paid for what the team did before
+		}
 		New->FinishSpawning(FTransform::Identity);
 		if (New->Core.Day < Team->Core.Day) StartDay(*New);   // mornings missed while away
 		else New->Publish();
@@ -261,6 +278,13 @@ void UPestEffectsSubsystem::Tick(float DeltaTime)
 	}
 	if (Rules().Tick(Team->Core, Now())) Changed(*Team);
 	for (const TObjectPtr<APestEffectsOwner>& P : Players) if (P && Rules().Tick(P->Core, Now())) Changed(*P);
+
+	for (const TObjectPtr<APestEffectsOwner>& P : Players)
+	{
+		if (!P) continue;
+		for (const PestFx::Goal* G : Rules().CollectGoals(Team->Core, P->Core)) Give(*P, G->Name, G->Item, 0);
+		HandOver(*P);
+	}
 
 	int& Pending = Team->Core.Counters[PestPendingGrowth];
 	if (Pending > 0 && (OnAction.IsBound() || OnActionEvent.IsBound()) && CoinsProperty())
@@ -329,6 +353,15 @@ void UPestEffectsSubsystem::Notify(FName Event, AActor* Player, const FVector& L
 	Run(Rules().Notify(What, Team->Core), Player, Location, Subject);
 	if (What.Name == "Day.Started" && !Who)
 		for (const TObjectPtr<APestEffectsOwner>& P : Players) if (P) StartDay(*P);
+	Rules().CountGoals(What.Name, Team->Core);
+	const auto Drop = Data.DropRolls.find(What.Name);
+	if (Drop != Data.DropRolls.end())
+		for (const TObjectPtr<APestEffectsOwner>& P : Players)
+		{
+			if (!P) continue;
+			const PestFx::Gift Won = Rules().Roll(What.Name, Team->Core, &P->Core, What.Random);
+			Give(*P, Drop->second.Name, Won.Item, Won.Essence);
+		}
 	Changed(*Team);
 	if (Who) Changed(*Who);
 	if (Other) Changed(*Other);
@@ -345,6 +378,45 @@ void UPestEffectsSubsystem::StartDay(APestEffectsOwner& Player)
 	Changed(Player);
 }
 
+void UPestEffectsSubsystem::Give(APestEffectsOwner& Player, const PestFx::Str& From, const PestFx::Str& Item, int32 Essence)
+{
+	if (!Item.empty()) ++Player.Core.Counters[PestPendingItem + Item];
+	Player.Core.Essence += Essence;
+	Player.ClientGift(UTF8_TO_TCHAR(From.c_str()), FName(UTF8_TO_TCHAR(Item.c_str())), Essence, Receiver(Player) == nullptr);
+	UE_LOG(LogPest, Log, TEXT("%hs: player %d gets %hs, %d Essence"), From.c_str(), Players.IndexOfByKey(&Player), Item.empty() ? "no item" : Item.c_str(), Essence);
+	Changed(Player);
+}
+
+APawn* UPestEffectsSubsystem::Receiver(const APestEffectsOwner& Player) const
+{
+	APawn* Pawn = Player.PlayerState ? Player.PlayerState->GetPawn() : nullptr;
+	if (!Pawn) return nullptr;
+	for (const UActorComponent* Part : Pawn->GetComponents()) if (OnAction.IsBoundToObject(Part)) return Pawn;
+	return nullptr;
+}
+
+void UPestEffectsSubsystem::HandOver(APestEffectsOwner& Player)
+{
+	std::map<PestFx::Str, int>& Counters = Player.Core.Counters;
+	auto It = Counters.lower_bound(PestPendingItem);
+	const auto IsItem = [&Counters](const auto& At) { return At != Counters.end() && At->first.compare(0, PestPendingItem.size(), PestPendingItem) == 0; };
+	if (!IsItem(It)) return;
+	APawn* Pawn = Receiver(Player);
+	if (!Pawn || Pawn->GetGameTimeSinceCreation() < PestHandOverDelay) return;
+	std::vector<PestFx::Action> Gifts;
+	while (IsItem(It))
+	{
+		PestFx::Action Gift;
+		Gift.Do = "GiveItem";
+		Gift.Item = It->first.substr(PestPendingItem.size());
+		Gift.Count = It->second;
+		if (Gift.Count > 0) Gifts.push_back(Gift);
+		It = Counters.erase(It);
+	}
+	bDirty = true;
+	Run(Gifts, Pawn, Pawn->GetActorLocation(), nullptr);
+}
+
 void UPestEffectsSubsystem::Run(const std::vector<PestFx::Action>& Actions, AActor* Player, const FVector& Location, AActor* Subject)
 {
 	for (const PestFx::Action& A : Actions)
@@ -353,6 +425,14 @@ void UPestEffectsSubsystem::Run(const std::vector<PestFx::Action>& Actions, AAct
 		if (A.Do == "GrowAll" && !CoinsProperty())
 		{
 			Team->Core.Counters[PestPendingGrowth] += FMath::RoundToInt32(A.Percent * 1000);
+			continue;
+		}
+		// Nor is a player's backpack.
+		APestEffectsOwner* Who = A.Do == "GiveItem" ? FindPlayer(Player) : nullptr;
+		if (Who && !Receiver(*Who))
+		{
+			Who->Core.Counters[PestPendingItem + A.Item] += FMath::Max(A.Count, 1);
+			bDirty = true;
 			continue;
 		}
 		FPestEffectAction Out;

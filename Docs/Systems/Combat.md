@@ -111,6 +111,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - **Essence** comes from every kill (Gnawling 1, Sporemaw 3, Husk 10, Tyrant 100) plus a wave bonus.
 - Killing the Tyrant also unlocks the Maw "Basilisk" skin.
 - After a cleared night, a **Night Chest** appears next to the Arena Gate on the farm. Press E to open it. It adds the Essence and rolls a Legendary-or-better reward from the shared progression (`BFL_Progression.GrantRandomReward(3)`).
+- Planned, not connected yet: clearing the arena and killing the Tyrant each give every player one roll on the [arena drop table](../Design/Upgrades_Catalogue.md#arena-drops), and Essence goes to each player's own purse on the upgrade board. Steps: `Unreal/Scripts/arena_rewards_blueprint.dsl`.
 - Combat never pays coins: money comes only from the restaurant.
 - The arena reports `Kills` and `WavesCleared` to the shared progression stats, which drive the Pest Control and Night Survivor achievements.
 - Unlocked bonuses for `WeaponDamage`, `MaxHealth` and `MoveSpeed` apply in the arena. The Pest-Slayer Regalia also gilds the Warden and Hornet.

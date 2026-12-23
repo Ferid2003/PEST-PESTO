@@ -169,6 +169,8 @@ The Market stock grows with Farm and Animals tiers. New basic species appear on 
 | Higher difficulty (Boil, Scorched) | Same rolls | +0.5x and +1.0x Luck |
 | Failed run | No roll | Keeps 50% of the Essence earned |
 
+For now the table holds only consumables: a Common or Uncommon roll pays Essence, a Rare or Epic roll gives an item. Seeds, animals, relics, gun mods and skins join it when they exist. The list is in the [catalogue](Upgrades_Catalogue.md#arena-drops).
+
 Drops are personal: each player rolls separately, with no loot stealing. Seeds and animals go to the team pantry or Vault (the farm is shared). Relics, gun mods and skins go to the player who rolled them.
 
 ### Achievements
@@ -179,7 +181,10 @@ The achievement board in the office lists team and personal achievements with th
 | --- | --- | --- |
 | Green Thumb | Harvest 500 crops | Rare seed set (San Marzano, Genovese basil) |
 | Old MacNonna | Own one of every basic animal | Epic animal: Silkie hen |
-| Five Stars | Reach a 5-star rating | A Lucky Coin |
+| Five Stars | 10, 50 and 200 guests leave five stars | A Lucky Coin each time |
+| Harvest Home | Harvest 200, 1,000 and 4,000 crops | A Harvest Festival each time |
+| The Saints' Calendar | Start 7, 30 and 100 days | A Saint's Day Feast each time |
+| Nonna's Pride | Serve 100, 500 and 2,000 dishes | A Postcard to Nonna each time |
 | Night Shift | Clear the Cellar arena | Lantern 09 unlock |
 | Mother’s Day Off | Defeat the Broodmother | Legendary roll guaranteed |
 | Full Book | Complete any Ricettario page | That page’s Secret item |

@@ -59,6 +59,9 @@ public:
 	UFUNCTION(Server, Reliable) void ServerChoosePath(FName Upgrade, uint8 Index);
 	UFUNCTION(Server, Reliable) void ServerChoosePerk(FName Job, uint8 AtLevel, uint8 Index);
 
+	/** Shows the player what they got. Item is none for Essence. bWaits: it is handed over at home. */
+	UFUNCTION(Client, Reliable) void ClientGift(const FString& From, FName Item, int32 Essence, bool bWaits);
+
 protected:
 	UPROPERTY(ReplicatedUsing = OnRep_State) FPestOwnerText State;
 	UFUNCTION() void OnRep_State();
@@ -126,6 +129,12 @@ private:
 
 	struct FWaiting { FName Event, Kind; TWeakObjectPtr<AActor> Player, Subject; FVector Location; };
 	void StartDay(APestEffectsOwner& Player);
+	/** Puts an item aside for the player, or adds Essence, and shows a note. */
+	void Give(APestEffectsOwner& Player, const PestFx::Str& From, const PestFx::Str& Item, int32 Essence);
+	/** The player's pawn when it has a backpack that takes items, else null, as in the arena. */
+	APawn* Receiver(const APestEffectsOwner& Player) const;
+	/** Gives a player the items that waited for a backpack. */
+	void HandOver(APestEffectsOwner& Player);
 	void SpawnMissingPlayers();
 	void UpdateConditions();
 	void Run(const std::vector<PestFx::Action>& Actions, AActor* Player, const FVector& Location, AActor* Subject);
