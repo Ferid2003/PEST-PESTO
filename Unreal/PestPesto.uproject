@@ -3,6 +3,13 @@
 	"EngineAssociation": "5.9",
 	"Category": "Film & Video",
 	"Description": "Pest & Pesto | Two editable look development sets",
+	"Modules": [
+		{
+			"Name": "PestPesto",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
 	"Plugins": [
 		{
 			"Name": "PythonScriptPlugin",
