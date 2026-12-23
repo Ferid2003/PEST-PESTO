@@ -1,6 +1,6 @@
 # Swappable things (versions, skins, upgraded models)
 
-**Status:** Planned: the C++ is written but not compiled or played yet · **Decision:** D-36
+**Status:** Prototype: works for the Maw shotgun, solo and with 2 players · **Decision:** D-36
 
 Every piece of gameplay can have several versions of itself. A version can change the look, the stats and the behaviour. There is one interface, `IPestSwappable`, and each class implements it in its own way.
 
@@ -54,11 +54,21 @@ In an arena, 2 players on a listen server, with the console (there is no menu ye
 3. `Pest.Swap Gun.Maw Standard` and back. Reload in both versions: all parts move.
 4. Choose Standard, stop and play again. It is still Standard.
 
+Checked on 2026-12-24 in Play-in-Editor, solo and with a host plus one joining player on the same PC:
+- steps 1 to 4, also choosing from the joining player's machine;
+- the server refuses a locked version, and a joining player who tries to change the host's gun;
+- choices stay with the right player through three seamless trips between the Bastion and the Cellar;
+- the Maw does the same damage in both versions, near and far. A test value of `Damage` 2 doubled it.
+
+To test map travel in the editor, run `net.AllowPIESeamlessTravel 1` first. The packaged game travels that way, and the editor's normal hard travel hides mistakes.
+
 ## Known limits
-- To do in the editor: compile, run `setup_variants.build()`, then in `BP_CombatCharacter` remove the nodes that set the `SM_MawBasilisk_*` meshes, call `Unlock("MawBasilisk")` where they were, and multiply the Maw's damage by `GetStat`.
+- Not checked: a separate `-game` process, a packaged build, a real internet connection, more than 2 players, and versions that open by buying an upgrade.
+- Players who are not signed in are matched to their save by join order. Someone who joins in another order next time gets another player's choices.
 - No menu to choose versions yet.
 - Only the Maw uses it. The gilded Warden and Hornet are still set in `BP_CombatCharacter`.
 - `UPestModelVariants` swaps static meshes and materials, not skeletal meshes.
 
 ## Changes
+- 2026-12-24: compiled, connected to the Maw in `BP_CombatCharacter` and tested. Fixed in `PestEffectsState.cpp`: seamless travel mixed up the saves of players who are not signed in, including their upgrades.
 - 2026-12-23: interface, saving, unlocking and the Maw example written.
