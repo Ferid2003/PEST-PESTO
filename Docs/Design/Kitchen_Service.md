@@ -14,9 +14,9 @@ What a day in the trattoria plays like: guests come in, order from a menu the te
 ## A day
 | Time | What happens |
 | --- | --- |
-| Prep (clock frozen) | Bring in the harvest, write the menu (3 to 6 dishes, up to 4 drinks, one special), cook ahead, heat the oven. The board tells what kind of day it will be. |
+| Prep (clock frozen) | A new trattoria starts with a small gift: olive oil, flour and lemons. Bring in the harvest, write the menu (3 to 6 dishes, up to 4 drinks, one special), cook ahead, heat the oven. The board tells what kind of day it will be. |
 | Open sign flipped | The first guests come from 10:00. Lunch rush 12:00 to 14:00, dinner rush 18:00 to 20:00. |
-| 19:30 | Last orders. Nobody new comes in. |
+| 19:30 | Last orders. Nobody new comes in. Hold the use key at the sign to call them earlier, for example when the pantry is empty. |
 | Last guest gone | Close at the sign. The daily report shows guests, stars, reviews, money, tips, Reputation and what tomorrow brings. |
 
 **Kinds of day** (known a day ahead): quiet day, market day, rain, heatwave, village festa, school trip, the critic is coming, harvest supper. Each one changes how many guests come and what they want.
@@ -31,7 +31,7 @@ Nine kinds of station. A station does one job at a time, the stove has two pans,
 | Pastry bench | Press as the ring closes | Doughs, fresh pasta, gnocchi, ravioli, tiramisu layers |
 | Dairy corner | Press or circle | Mozzarella, butter, pecorino, ricotta, mascarpone |
 | Stove (2 pans) | Set low, medium or high heat, stir or flip when asked, take it off in time | Soups, sauces, pasta, risotto, omelettes, grilled corn |
-| Wood oven | Keep the temperature in the right band with logs, take it out in time | Pizza, tart, lasagna, parmigiana, roast peppers |
+| Wood oven | Keep the temperature in the right band with logs, take it out in time | Pizza, tart, lasagna, parmigiana, roast vegetables, roast peppers |
 | Plating counter | Place each part in the middle of a swaying plate, salt to taste, garnish, oil, cheese, wipe the rim | The finished plate |
 | Bar | Pour to the line, press fruit, steep, or stop the espresso shot while it runs golden | 12 drinks |
 | Sink | Hold to wash | Clean plates |
@@ -40,16 +40,18 @@ Nine kinds of station. A station does one job at a time, the stove has two pans,
 
 **Quality, 0 to 100.** What goes in and how well you did it are mixed at every step. Crop grade, age in the pantry, skill, heat, missed stirs, salt, garnish and neat plating all count. Five steps are shown to the player as stars.
 
-**Heat.** Food on the stove goes raw, cooking, perfect, overcooked, burnt, and after a while on fire. The ring around the pan shows each stage, the perfect moment is the green part. A fire is put out by hand and costs the food, nothing else.
+**Heat.** Food on the stove goes raw, cooking, perfect, overcooked, burnt, and after a while on fire. The ring around the pan shows each stage, the perfect moment is the green part, and a label under it says what is wrong ("Wants low heat", "300 C, add a log"). A fire is put out by hand and costs the food, nothing else.
 
 **Mastery.** Every dish has five levels, earned by serving it well. Each level raises its price a little and makes the perfect moment longer.
 
 **Nothing is sold, nothing is bought.** Old ingredients lose grade and go to the compost. Salt, pepper, water, sugar, yeast and ice are free.
 
 ### Menu
+The board counts how many portions the pantry can make, marks what can't be cooked, and names the missing goods and the stations a dish needs. Dishes share one pantry, so tomatoes used for soup are gone for the pizza. Guests are only offered what can still be made.
+
 | Reputation tier | Dishes | Drinks |
 | --- | --- | --- |
-| 1 | Tomato soup, Herb omelette, Caprese, Bruschetta, Minestrone | Well water, Lemonade, Hot lemon canarino, Carrot and lemon juice |
+| 1 | Tomato soup, Herb omelette, Caprese, Bruschetta, Minestrone, Roast garden vegetables | Well water, Lemonade, Hot lemon canarino, Carrot and lemon juice |
 | 2 | Garden salad, Pesto spaghetti, Pizza margherita, Butter corn, Pumpkin soup, Gnocchi with tomato | Grain coffee, Warm honey milk, Basil spritz |
 | 3 | Mushroom risotto, Eggplant parmigiana, Stuffed peppers, Honey lemon tart, Tiramisu | Cappuccino, Watermelon granita, Hot chocolate |
 | 4 | Truffle tagliatelle, Garden lasagna, Lemon ricotta ravioli | House red, Valley white |
@@ -58,13 +60,13 @@ Everything is meat-free. Tier 5 is kept free for legendary dishes.
 
 ## The dining room
 1. **Arrive.** Guests walk up the lane and queue at the door, at most four groups. A player shows them to a table, or they sit down by themselves after 15 seconds.
-2. **Read and order.** A bubble shows when they are ready. Every guest orders for themselves: a dish, usually a drink, sometimes a dessert. Some can't decide and ask for a tip, some have a wish such as extra basil or no oil.
+2. **Read and order.** A bubble shows when they are ready. Every guest orders for themselves: a dish, usually a drink, sometimes a dessert. Some can't decide and ask for a tip, some have a wish: extra basil, light on the salt, no oil, or more cheese. The wish shows on the ticket and again on the plate you are finishing.
 3. **The ticket.** Orders hang at the top of the screen for the whole team, with the table number, every line, and the guests' patience.
-4. **The pass.** Finished plates and glasses stand on the pass, six at most, and hot food cools down there. A player carries two at a time at the start and can hand one to a teammate.
-5. **Serve.** Only what the table ordered is taken. A wrong plate stays in your hands.
+4. **The pass.** Finished plates and glasses stand on the pass, six at most, and hot food cools down there. Every plate is labelled with the table it is for. A plate nobody wants, or one that went cold, can go to the compost. A player carries two at a time at the start and can hand one to a teammate.
+5. **Serve.** Only what the table ordered is taken. A wrong plate stays in your hands. When the goods run out after an order, the ticket says so and you can offer the guest something else at the table.
 6. **Eat, then maybe dessert.** Bread slows impatience. A treat on the house cheers up a table that waited too long.
 7. **Pay.** The card terminal shows the receipt and you type the total. A wrong amount annoys them and has to be typed again.
-8. **Clean up.** Clear the plates, mop a spill, wash up. A dirty table seats nobody and a dirty room costs stars.
+8. **Clean up.** Clear the plates, mop a spill, wash up. A dirty table seats nobody and a dirty room costs stars. The house owns 12 plates at first and more as tables are added.
 
 **Patience** runs down in the queue, before ordering, while waiting and at the bill. When it is gone the group storms out, and that costs Reputation.
 
@@ -72,7 +74,7 @@ Everything is meat-free. Tier 5 is kept free for legendary dishes.
 Every guest gives 1 to 5 stars for food (half of it), speed, room and plating, plus or minus their wishes and tastes. Speed and charm can't lift bad food by more than one star.
 
 - **The bill** goes to the shared bank. Price depends on the dish, its mastery, and whether it is the special.
-- **Tips** belong to the players who carried something to that table, shared equally. No tip below 3 stars.
+- **Tips** belong to the players who carried something to that table, shared equally in whole coins. No tip below 3 stars.
 - **Reputation** goes up from 3 stars and down for 1 star and walkouts. It is never spent and unlocks menu tiers.
 - **Streak:** 5, 10 and 20 happy tables in a row raise tips.
 
@@ -97,6 +99,7 @@ Every guest gives 1 to 5 stars for food (half of it), speed, room and plating, p
 - More players bring more guests: about half as many when alone, half again as many with four.
 - Teammates see each other's pans, can put out each other's fires, and can hand plates over.
 - If somebody leaves, their work goes back to where it came from.
+- The game saves during service. Bills that were paid count, and a day that was cut short goes on in the evening.
 
 ## Comfort
 **Easy hands** gives more time for every hands-on action and never scores below "good". Prompts show the key for everything, and no information is given by colour alone.
@@ -109,7 +112,9 @@ Made while building, so the owner can change them:
 4. Hot drinks use grain coffee from our own wheat, because there is no coffee plant.
 5. Wine is in the last tier and needs the vineyard.
 6. Milk is worked in the kitchen or pantry until the dairy building in the cortile exists. That differs from [LevelArchitecture](LevelArchitecture.md#the-kitchen).
-7. All stations are there on day one. The tycoon tiers for the kitchen can still lock them later.
+7. Guests who can't get their dish any more are asked again at the table instead of leaving at once.
+8. The gift at the start (olive oil, flour, lemons), because the farm can't make those on day one.
+9. All stations are there on day one. The tycoon tiers for the kitchen can still lock them later.
 
 ## Later
 NPC waiters and cooks (optional, never in the way), a host stand, terrace and Sala Due, a dessert trolley, decoration, legendary dishes for tier 5.

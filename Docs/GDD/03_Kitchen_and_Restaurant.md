@@ -12,7 +12,7 @@ Harvest → pantry → write the menu → cook ahead (clock frozen) → flip the
 ## Rules that hold it together
 - Every dish and drink is made from the farm's own crops, milk, eggs, honey and finds. Salt, pepper, water, sugar, yeast and ice are free. Everything is meat-free.
 - Money comes only from bills and goes to the shared bank. Tips belong to the players who served the table.
-- Reputation is never spent. It unlocks the menu in tiers: 5 dishes and 4 drinks at the start, 19 dishes and 12 drinks in tier 4. Tier 5 is for legendary dishes.
+- Reputation is never spent. It unlocks the menu in tiers: 6 dishes and 4 drinks at the start, 20 dishes and 12 drinks in tier 4. Tier 5 is for legendary dishes.
 - Cooking is done by hand at nine kinds of station. Quality runs from the crop's grade through every step to the guest's stars.
 - Players can always cook. Hired staff come later and never lock a player out.
 - Two tables at the start. More come with upgrades.

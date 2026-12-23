@@ -5,7 +5,7 @@
 ## Where it lives
 | Path | What |
 | --- | --- |
-| `Unreal/Source/PestPesto/Restaurant/Pr*.h/.cpp` | The rules, the screens and the controls. Plain C++17 without Unreal types |
+| `Unreal/Source/PestPesto/Restaurant/Pr*.h/.cpp` | The rules, the screens and the controls. Plain C++20 without Unreal types |
 | `Unreal/Source/PestPesto/Restaurant/Pest*.h/.cpp` | The Unreal side |
 | `Unreal/Content/Data/restaurant_data.json` | Items, steps, dishes, drinks, guests, regulars, kinds of day and every number |
 | `Unreal/Content/Python/setup_restaurant.py` | Puts it all into a map |
@@ -21,7 +21,7 @@
 
 | Class | Job |
 | --- | --- |
-| `APestRestaurant` | One per map. Runs the rules, pays the bank, tells the upgrades, drives `BP_DayNight` (frozen during prep), sends guests, shows plates, pans, dirt and fire, saves |
+| `APestRestaurant` | One per map. Runs the rules, pays the bank, tells the upgrades, drives `BP_DayNight` (frozen during prep), sends guests, shows plates, pans, dirt and fire, saves (a few seconds after every paid bill or delivery, at closing and when the map changes) |
 | `APestSpot` | An unseen place: a station, table, pass, menu board, pantry, sign, the way in or the queue. Holds seats, plates and routes |
 | `APestGuest` | A guest. Walks its route, sits, eats, shows a mood. Uses the player characters with other colours |
 | `UPestChefComponent` | Added to every player controller at runtime. Finds what you look at, reads keys, sends commands |
@@ -30,8 +30,8 @@
 **Controls**
 | Key | Action |
 | --- | --- |
-| E | Use what you look at: start, stir, take off, pick up, seat, order, serve, pay. Hold it to wash, clear, mop or put out a fire |
-| R, F | Second and third action shown in the prompt (heat, log, bread, treat, compost, special) |
+| E | Use what you look at: start, stir, take off, pick up, seat, order, serve, pay. Hold it to wash, clear, mop, put out a fire or call last orders at the sign |
+| R, F | Second and third action shown in the prompt (heat, log, bread, treat, offer something else, compost, special) |
 | Mouse wheel, W A S D | Choose in a panel |
 | Left mouse button or E | The hands-on action: cut, press, pour, place |
 | Mouse | Circle at the mortar |
@@ -40,7 +40,7 @@
 
 **With other systems**
 - **Farm:** `APestRestaurant::Deposit(World, ItemId, Grade, Count)` puts products in the pantry. Players can also empty their bag at the pantry. Wheat only goes in by hand, because the mill needs it too.
-- **Upgrades:** reads `Kitchen.*`, `Dining.*`, `Menu.*`, `Pantry.*` and `Player.PlateCarry` through `UPestEffects`, and sends `Kitchen.*`, `Dining.*` and `Day.Started` events. Nothing else may send `Day.Started`.
+- **Upgrades:** reads `Kitchen.*`, `Dining.*`, `Menu.*`, `Pantry.*` and `Player.PlateCarry` through `UPestEffects`, and sends `Kitchen.*`, `Dining.*` and `Day.Started` events. Nothing else may send `Day.Started`; it is sent once per day, also after a map change.
 - **Player body:** carried plates, tools in the hand and work animations go through `UPestPlayerBodyComponent`.
 
 ## Put it in a map
@@ -51,11 +51,13 @@ import setup_restaurant; setup_restaurant.build()
 It knows `FarmValley` and `L_Valley`, can be run again after changing a position, and ends with a check. In `FarmValley` it first copies the map to `Farm/Maps/Backup/FarmValley_OldKitchen`, then replaces `BP_Restaurant`, `BP_CookStation` and `BP_ServingPass` with plain meshes in the same place. In `L_Valley` it furnishes the kitchen in slots K01 to K08 and uses the dining tables that stand in the sala.
 
 ## Data
-19 dishes, 12 drinks, 45 cooking steps, 10 kinds of guests, 10 regulars, 8 kinds of day. All numbers are placeholders.
+20 dishes, 12 drinks, 46 cooking steps, 10 kinds of guests, 10 regulars, 8 kinds of day. All numbers are placeholders.
 
 **Adding a dish:** in `restaurant_data.json` add its item, the steps (`ops`) that make its parts, and an entry in `dishes`. Put its model in `MODELS` or `PLATED` in `setup_restaurant.py`, so the model is part of the packaged game. Then run the tests.
 
 **Console:** `pest.Restaurant.Stock 20` fills the pantry, `pest.Restaurant.Open` writes a menu and opens, `pest.EasyHands 1` gives more time for hands-on actions.
+
+**Saving:** its own slot `PestPesto_Restaurant` holds the pantry, prepared food, menu, mastery, regulars and the day. Before the first paid bill of a day it saves as a day that hasn't opened, afterwards as a day that is done, so nobody can earn the same lunch twice. Guests and pans in progress are not saved.
 
 ## How to test
 1. `python tools/restaurant_tests/run.py`: rules, data and two whole days played by a script. `run.py sim` plays many days with 1 to 4 cooks.
@@ -68,6 +70,8 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 - The stations that are new have Soft Ink models, but those are not imported yet. Until then the closest existing prop stands there, or nothing.
 - Guests walk set routes. They use the navmesh only for the first stretch, when there is one.
 - Olive oil needs the press, and mushrooms, truffles and grapes need sources the farm doesn't have yet. The menu board shows those dishes as not possible.
+- Starting a new game in the other systems doesn't clear the restaurant's own save yet.
+- On the biggest menus, scripted cooks lose up to one guest in five or six. Balancing decides whether that is right.
 - No NPC staff, host stand, music or decoration.
 - No sound files are assigned. The slots are in `Sounds` on `APestRestaurant`.
 
