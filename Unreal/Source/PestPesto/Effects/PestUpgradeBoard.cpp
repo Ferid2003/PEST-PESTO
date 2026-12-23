@@ -102,7 +102,14 @@ void SPestUpgradeBoard::Close()
 {
 	const TSharedRef<SWidget> Keep = AsShared();
 	PestOpenBoard.Reset();
-	if (UGameViewportClient* View = Viewport.Get()) View->RemoveViewportWidgetContent(Keep);
+	if (UGameViewportClient* View = Viewport.Get())
+	{
+		View->RemoveViewportWidgetContent(Keep);
+		// The window outlives the level. When travelling the player is already gone, so give the input back here.
+		View->SetIgnoreInput(false);
+		View->SetMouseLockMode(EMouseLockMode::LockOnCapture);
+		View->SetMouseCaptureMode(EMouseCaptureMode::CapturePermanently);
+	}
 	if (APlayerController* PC = Player.Get())
 	{
 		PC->SetInputMode(FInputModeGameOnly());
@@ -372,7 +379,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeDetail()
 		return Page;
 	}
 
-	if (U->Levels > 1) Line(FString::Printf(U->SameEachLevel() ? TEXT("Level %d of %d. Each level adds the same again.") : TEXT("Level %d of %d."), Level, U->Levels), Body(26), Ink);
+	if (U->Levels > 1) Line(FString::Printf(TEXT("Level %d of %d."), Level, U->Levels) + (U->SameEachLevel() ? TEXT(" Each level adds the same again.") : TEXT("")), Body(26), Ink);
 	if (!U->Paths.empty() && U->Levels > 1) Line(TEXT("The last level lets you choose a path."), Body(26), Ink);
 	if (State == PestFx::Buy::AreaLocked)
 	{
