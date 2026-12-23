@@ -249,6 +249,13 @@ static double FxAt(const std::vector<double>& V, int Level)
 }
 
 double Mod::At(int Level) const { return Value.size() > 1 ? FxAt(Value, Level) : (Value.empty() ? 0 : Value[0] * Level); }
+bool Upgrade::SameEachLevel() const
+{
+	if (Mods.empty() || !Triggers.empty()) return false;
+	for (const Mod& M : Mods) if (M.Value.size() > 1) return false;
+	return true;
+}
+
 int Upgrade::Price(int NextLevel) const { return static_cast<int>(std::lround(Base * std::pow(Growth, NextLevel - 1))); }
 int Owner::Level(const Str& Id) const { const auto It = Levels.find(Id); return It == Levels.end() ? 0 : It->second; }
 

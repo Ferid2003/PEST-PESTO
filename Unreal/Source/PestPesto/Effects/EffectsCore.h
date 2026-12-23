@@ -41,6 +41,8 @@ struct Upgrade
 	std::vector<Path> Paths;
 	std::vector<Str> Requires;
 	bool Personal() const { return Area == "player"; }
+	/** True when every level repeats the first: only plain "per level" stats. */
+	bool SameEachLevel() const;
 	int Price(int NextLevel) const;
 };
 

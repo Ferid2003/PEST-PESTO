@@ -6,8 +6,10 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "Brushes/SlateColorBrush.h"
+#include "Brushes/SlateNoResource.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Misc/Paths.h"
+#include "Styling/SlateTypes.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -62,6 +64,10 @@ struct FLook
 	}
 	FButtonStyle Row = Button(Clear, Hover), RowOn = Button(Picked, Picked), TabStyle = Button(Clear, TabHover), TabOnStyle = Button(TabOn, TabOn),
 		BuyStyle = Button(Buy, BuyHover), BuyOffStyle = Button(BuyOff, BuyOff), CardStyle = Button(Card, CardOn), CardOnStyle = Button(CardOn, CardOn);
+
+	// The dotted leader sits in a scroll box, whose default shadow would leave a dark mark at the cut.
+	FScrollBoxStyle Leader = FScrollBoxStyle().SetTopShadowBrush(FSlateNoResource()).SetBottomShadowBrush(FSlateNoResource())
+		.SetLeftShadowBrush(FSlateNoResource()).SetRightShadowBrush(FSlateNoResource());
 
 	static const FLook& Get() { static const FLook Look; return Look; }
 };
@@ -259,7 +265,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeRow(FName Id, const FString& Label, i
 			+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
 			[
 				// The dotted leader of a printed menu, cut off at the price.
-				SNew(SBox).Clipping(EWidgetClipping::ClipToBounds).HeightOverride(26)[SNew(SScrollBox).Orientation(Orient_Horizontal).ScrollBarVisibility(EVisibility::Collapsed).ConsumeMouseWheel(EConsumeMouseWheel::Never)
+				SNew(SBox).Clipping(EWidgetClipping::ClipToBounds).HeightOverride(26)[SNew(SScrollBox).Style(&FLook::Get().Leader).Orientation(Orient_Horizontal).ScrollBarVisibility(EVisibility::Collapsed).ConsumeMouseWheel(EConsumeMouseWheel::Never)
 					+ SScrollBox::Slot()[Text(FString::ChrN(160, TEXT('.')), Body(22), Dots)]]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[Text(Right, Strong(26), RightColour)]
@@ -313,20 +319,21 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeList()
 	return List;
 }
 
-TSharedRef<SWidget> SPestUpgradeBoard::MakeChoice(const FString& Label, const FString& Desc, bool bChosen, FSimpleDelegate OnChoose)
+TSharedRef<SWidget> SPestUpgradeBoard::MakeChoice(const FString& Label, const FString& Desc, bool bChosen, FSimpleDelegate OnChoose, bool bLocked)
 {
 	const FLook& Look = FLook::Get();
-	return SNew(SButton).ButtonStyle(bChosen ? &Look.CardOnStyle : &Look.CardStyle).ContentPadding(FMargin(20, 14)).IsFocusable(false)
+	return SNew(SButton).ButtonStyle(bChosen ? &Look.CardOnStyle : &Look.CardStyle).ContentPadding(FMargin(20, 14)).IsFocusable(false).IsEnabled(!bLocked)
 	.OnClicked_Lambda([OnChoose] { OnChoose.ExecuteIfBound(); return FReply::Handled(); })
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1)[Text(Label, Title(30), Ink, true)]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(12, 4, 0, 0)[Text(bChosen ? TEXT("Chosen") : TEXT("Choose"), Strong(26), bChosen ? Green : Terracotta)]
+			+ SHorizontalBox::Slot().FillWidth(1)[Text(Label, Title(30), bLocked ? Faded : Ink, true)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12, 4, 0, 0)
+			[Text(bLocked ? TEXT("Locked") : bChosen ? TEXT("Chosen") : TEXT("Choose"), Strong(26), bLocked ? Faded : bChosen ? Green : Terracotta)]
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(Desc, Body(26), Ink, true)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)[Text(Desc, Body(26), bLocked ? Faded : Ink, true)]
 	];
 }
 
@@ -365,7 +372,7 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeDetail()
 		return Page;
 	}
 
-	if (U->Levels > 1) Line(FString::Printf(TEXT("Level %d of %d. Each level adds the same again unless it says otherwise."), Level, U->Levels), Body(26), Ink);
+	if (U->Levels > 1) Line(FString::Printf(U->SameEachLevel() ? TEXT("Level %d of %d. Each level adds the same again.") : TEXT("Level %d of %d."), Level, U->Levels), Body(26), Ink);
 	if (!U->Paths.empty() && U->Levels > 1) Line(TEXT("The last level lets you choose a path."), Body(26), Ink);
 	if (State == PestFx::Buy::AreaLocked)
 	{
@@ -449,6 +456,6 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeJobDetail()
 			FSimpleDelegate::CreateSPLambda(this, [this, JobName, AtLevel, I]
 			{
 				if (APestEffectsOwner* Owner = Me()) Owner->ServerChoosePerk(JobName, static_cast<uint8>(AtLevel), static_cast<uint8>(I));
-			}))];
+			}), !bOpen)];
 	return Page;
 }

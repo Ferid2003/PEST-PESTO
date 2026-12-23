@@ -45,7 +45,7 @@ private:
 	TSharedRef<SWidget> MakeUpgradeDetail();
 	TSharedRef<SWidget> MakeJobDetail();
 	TSharedRef<SWidget> MakeRow(FName Id, const FString& Name, int32 Level, int32 Levels, const FString& Right, const FLinearColor& RightColour, bool bLocked);
-	TSharedRef<SWidget> MakeChoice(const FString& Name, const FString& Desc, bool bChosen, FSimpleDelegate OnChoose);
+	TSharedRef<SWidget> MakeChoice(const FString& Name, const FString& Desc, bool bChosen, FSimpleDelegate OnChoose, bool bLocked = false);
 
 	UPestEffectsSubsystem* Effects() const;
 	APestEffectsOwner* Me() const;
