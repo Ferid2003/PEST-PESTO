@@ -14,6 +14,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Net/UnrealNetwork.h"
+#include "Swap/PestSwapSubsystem.h"
 
 static const TCHAR* const PestEffectsSlot = TEXT("PestPestoEffects");
 // Actors with these tags mark an area by their bounds. Any actor works, such as a trigger box.
@@ -87,6 +88,12 @@ void APestEffectsOwner::ServerChoosePerk_Implementation(FName Job, uint8 AtLevel
 {
 	UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(this);
 	if (Fx && Fx->IsReady() && !bTeam && Fx->Rules().ChoosePerk(Fx->Spell(Job), AtLevel, Index, Core)) Fx->Changed(*this);
+}
+
+void APestEffectsOwner::ServerChooseVariant_Implementation(UObject* Thing, FName Variant)
+{
+	UPestSwapSubsystem* Swap = UPestSwapSubsystem::Get(this);
+	if (Swap && !bTeam) Swap->Choose(Thing, Variant, *this);
 }
 
 // ------------------------------------------------------------------ subsystem
@@ -396,6 +403,7 @@ void UPestEffectsSubsystem::Buy(FName Upgrade, APestEffectsOwner& Player)
 	Rules().UpdateAreas(Team->Core);
 	Changed(*Team);
 	Changed(Player);
+	if (UPestSwapSubsystem* Swap = UPestSwapSubsystem::Get(this)) Swap->UseNew(Upgrade);
 	Save();
 }
 

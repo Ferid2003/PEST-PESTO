@@ -109,7 +109,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 
 ## Rewards
 - **Essence** comes from every kill (Gnawling 1, Sporemaw 3, Husk 10, Tyrant 100) plus a wave bonus.
-- Killing the Tyrant also unlocks the Maw "Basilisk" skin.
+- Killing the Tyrant also unlocks the Maw "Basilisk" skin. It is the first thing to move to the [swappable interface](Swappable.md).
 - After a cleared night, a **Night Chest** appears next to the Arena Gate on the farm. Press E to open it. It adds the Essence and rolls a Legendary-or-better reward from the shared progression (`BFL_Progression.GrantRandomReward(3)`).
 - Combat never pays coins: money comes only from the restaurant.
 - The arena reports `Kills` and `WavesCleared` to the shared progression stats, which drive the Pest Control and Night Survivor achievements.

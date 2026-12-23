@@ -58,6 +58,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerBuy(FName Upgrade);
 	UFUNCTION(Server, Reliable) void ServerChoosePath(FName Upgrade, uint8 Index);
 	UFUNCTION(Server, Reliable) void ServerChoosePerk(FName Job, uint8 AtLevel, uint8 Index);
+	/** Called through UPestSwap::Choose. */
+	UFUNCTION(Server, Reliable) void ServerChooseVariant(UObject* Thing, FName Variant);
 
 protected:
 	UPROPERTY(ReplicatedUsing = OnRep_State) FPestOwnerText State;
