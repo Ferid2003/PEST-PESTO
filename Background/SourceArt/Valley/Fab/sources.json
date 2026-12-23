@@ -1,0 +1,70 @@
+[
+  {
+    "archive": "layered_rock_cliff_tjtmcg3g_2k_ue_mid.zip",
+    "source": "https://www.fab.com/listings/79b84e82-541b-49db-869b-ce3e83d292f5",
+    "license": "https://www.fab.com/eula",
+    "sha256": "ad02a69770609282ca0de4c2b3c1d5b4378ca9cc1f0481302aa7f372119d3901",
+    "files": [
+      {
+        "file": "layered_rock_cliff_tjtmcg3g_2k_ue_mid/tjtmcg3g_tier_2.gltf",
+        "sha256": "c4f845a654a75b3257df9e4c6cc899a97aa407b6bed88ccbf82cf6c875a2b581"
+      },
+      {
+        "file": "layered_rock_cliff_tjtmcg3g_2k_ue_mid/tjtmcg3g_tier_2.bin",
+        "sha256": "4b960c1ff5b64d776bdf833e35b4cb1f275f843a09ee3d5f0908d86fb65ec4bc"
+      },
+      {
+        "file": "layered_rock_cliff_tjtmcg3g_2k_ue_mid/Textures/T_tjtmcg3g_2K_N.png",
+        "sha256": "c59055bf5973097dba2b43e3c3d46065a8ac28059640d3bbbdb19f1df460248a"
+      },
+      {
+        "file": "layered_rock_cliff_tjtmcg3g_2k_ue_mid/Textures/T_tjtmcg3g_2K_B.png",
+        "sha256": "3a2acc436c9066ff1a65bfba9f38a59e74bc6d279b588f93f7431aaea43b2674"
+      },
+      {
+        "file": "layered_rock_cliff_tjtmcg3g_2k_ue_mid/Textures/T_tjtmcg3g_2K_ORM.png",
+        "sha256": "2eb46ee3ee5a65cbee87604ec664eb20d4eb311282cc3097ac0b0e2c5e0086d4"
+      },
+      {
+        "file": "layered_rock_cliff_tjtmcg3g_2k_ue_mid/tjtmcg3g.json",
+        "sha256": "caf102572fb23bd881c2d2e61f8f90146fc67c6e0829aafc81cd440596eb29d0"
+      }
+    ]
+  },
+  {
+    "archive": "nordic_coastal_cliff_ulmiccava_ue_mid.zip",
+    "source": "https://www.fab.com/listings/35d695d8-ac00-4ac5-8bba-1d46e973af68",
+    "license": "https://www.fab.com/eula",
+    "sha256": "d81a3b3bf62ee4b67180994cf9fe3b10db7aca02f47d39eb1842bf93658a2d85",
+    "files": [
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/ulmiccava_tier_2.bin",
+        "sha256": "683743b9fab05c88709510cb893a2aab445d341601df614ddcf9064516e057dd"
+      },
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/ulmiccava_tier_2.gltf",
+        "sha256": "6b831948771f0a6168adc3c237e167cbc1e34403c84a1b6d0f8c4172c4c93b27"
+      },
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/Textures/T_ulmiccava_2K_B.png",
+        "sha256": "c41044e0a307b30cf9a0fd42b2e10fdec614f07b19db1bd702b295697a920c93"
+      },
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/Textures/T_ulmiccava_2K_F.png",
+        "sha256": "48b8145a268c3eabc0070385921c1146f68d4dba1042105745b14075439a54f7"
+      },
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/Textures/T_ulmiccava_2K_N.png",
+        "sha256": "b8392d2d8eaa2b3c30b1901a2a2601d2aacabb394ff4a21902f678b7a644294b"
+      },
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/Textures/T_ulmiccava_2K_ORM.png",
+        "sha256": "76bd74f7a3718bf54ccfb5826455dcd0911d7edd09f488bbc74ffe2febffd15e"
+      },
+      {
+        "file": "nordic_coastal_cliff_ulmiccava_ue_mid/ulmiccava.json",
+        "sha256": "da7afef30c0da5e6b23def6406a41469395a2f43b7599461b3af196eb63d1920"
+      }
+    ]
+  }
+]

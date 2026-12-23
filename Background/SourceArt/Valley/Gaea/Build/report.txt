@@ -1,0 +1,11 @@
+Result: Success
+Project: C:\Users\ferid\Downloads\PestPesto\SourceArt\Valley\Gaea\PP_Backdrop.terrain
+Build Path: C:\Users\ferid\Downloads\PestPesto\SourceArt\Valley\Gaea\Build
+Resolution: 1024
+Nodes: 12
+Start: 2026-12-19T01:55:59.8526709+04:00
+End: 2026-12-19T01:56:10.9708570+04:00
+Duration: 00:00:11.1184761
+Node failure events: 0
+Export completion events: 1
+Tile completion events: 0
