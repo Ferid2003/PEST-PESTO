@@ -17,7 +17,7 @@ def flower(b, m, d, cell=15, mat="Crops", droop=0): b.add(leaf(d, d, cell, lift=
 
 
 # ------------------------------------------------------------------ bush crops: basil, potato, eggplant, pepper
-def bush(b, H, W, n, cell, lw, mat="Crops", stems=1, leafmat=None, bare=.12, seed=0, fork=.35):
+def bush(b, H, W, n, cell, lw, mat="Stem", stems=1, leafmat=None, bare=.12, seed=0, fork=.35):
     """Branching herb: stems fork, leaves sit in a dome that is lighter at the top. Returns the branch ends for fruit and flowers."""
     r = b.r; tips = []
     for s in range(stems):

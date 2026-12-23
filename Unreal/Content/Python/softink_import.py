@@ -178,7 +178,9 @@ def _finish(mesh, which, j, had):
     sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     glassy = any("Glass" in s and "Pane" not in s and "Day" not in s and "Green" not in s for s in j["slots"])
     nanite = mesh.get_editor_property("nanite_settings")
-    nanite.enabled = j["tris"] >= NANITE_FROM and not glassy and not _leafy(j)          # Nanite can't draw see-through glass and drops loose leaves
+    nanite.enabled = j["tris"] >= NANITE_FROM and not glassy           # Nanite can't draw see-through glass
+    keep = unreal.NaniteShapePreservation                              # without this, Nanite drops loose leaves even at 3 m
+    nanite.set_editor_property("shape_preservation", keep.PRESERVE_AREA if _leafy(j) else keep.NONE)
     sub.set_nanite_settings(mesh, nanite, apply_changes=True)
     body = mesh.get_editor_property("body_setup")
     if which in WALK_ON or mesh.get_name().startswith(SOLID):

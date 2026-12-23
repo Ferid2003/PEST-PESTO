@@ -178,7 +178,8 @@ def limb(b, p0, p1, r0, r1, mat, sag=.0, k=6, seg=9, wob=.18):
 def tree(b, H, crown, trunk_h, trunk_r, bark, cell, size, n, lobes, fruit=None, gnarl=1, aspect=.8):
     """Trunk, limbs to each crown lobe, then sprays over the lobes. crown = (rx, ry, rz)."""
     r = b.r; cz = H - crown[2]; fork = np.array([r.uniform(-.1, .1) * gnarl, r.uniform(-.1, .1) * gnarl, trunk_h]); P = limb(b, (0, 0, -.15), fork, trunk_r * 1.25, trunk_r * .85, bark, k=7, seg=12, wob=.45 * gnarl)
-    for i in range(5): a = i * 72 + r.uniform(-15, 15); b.add(tube([(math.cos(math.radians(a)) * trunk_r * q, math.sin(math.radians(a)) * trunk_r * q, z) for q, z in ((.5, .34), (1.1, .12), (1.9, .0), (2.5, -.08))], [trunk_r * .5, trunk_r * .45, trunk_r * .3, trunk_r * .1], 7, wob=.2, seed=i), bark)
+    low = 1 if trunk_r >= .09 else trunk_r * 5                       # small and potted trees need low roots, not posts
+    for i in range(5): a = i * 72 + r.uniform(-15, 15); b.add(tube([(math.cos(math.radians(a)) * trunk_r * q, math.sin(math.radians(a)) * trunk_r * q, z * low) for q, z in ((.5, .34), (1.1, .12), (1.9, .0), (2.5, -.08))], [trunk_r * .5, trunk_r * .45, trunk_r * .3, trunk_r * .1], 7, wob=.2, seed=i), bark)
     L = []
     for i in range(lobes):
         a = i * 2 * pi / lobes * (1 if i < lobes - 1 else 0) + r.uniform(-.35, .35); k = r.uniform(.42, .60) if i < lobes - 1 else .08; z = cz + (r.uniform(-.30, .22) if i < lobes - 1 else .50) * crown[2]
