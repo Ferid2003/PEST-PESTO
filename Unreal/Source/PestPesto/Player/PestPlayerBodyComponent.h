@@ -76,7 +76,8 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Pest|Body") FPestWorkChanged OnWorkChanged;
 
 	/** Every machine: shows a tool in a hand. Call it from OnWorkChanged or an OnRep. Null puts it away. The mesh's origin is the grip, the working end points to -Z and the face (blade edge, spout) to +X; the clips turn the hand bone to match. */
-	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void SetHandProp(UStaticMesh* Mesh, bool bLeft = false, FTransform Offset = FTransform());
+	UFUNCTION(BlueprintCallable, Category = "Pest|Body", meta = (AutoCreateRefTerm = "Offset")) void SetHandProp(UStaticMesh* Mesh, bool bLeft, const FTransform& Offset);
+	void SetHandProp(UStaticMesh* Mesh, bool bLeft = false) { SetHandProp(Mesh, bLeft, FTransform::Identity); }
 
 	// ---- carrying
 	/** Server: puts something in both hands. Hotbar, tools and consumables are off until ClearCarry. */
@@ -90,7 +91,7 @@ public:
 
 	// ---- gestures
 	/** Owning client or server: Wave, Cheer, Interact. Everyone sees it. */
-	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void PlayGesture(FName Gesture);
+	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void PlayGesture(FName Name);
 	/** The other player this one could high-five right now, or null. */
 	UFUNCTION(BlueprintPure, Category = "Pest|Body") AActor* FindHighFive() const;
 	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void HighFive();
@@ -106,7 +107,7 @@ public:
 
 	// ---- look
 	/** Owning client or server: picks a character and a colour. */
-	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void SetLook(int32 Character, int32 Colour);
+	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void SetLook(int32 NewCharacter, int32 Colour);
 	UFUNCTION(BlueprintPure, Category = "Pest|Body") int32 GetCharacterIndex() const { return LookCharacter; }
 	UFUNCTION(BlueprintPure, Category = "Pest|Body") int32 GetColourIndex() const { return LookColour; }
 
@@ -125,11 +126,11 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
-	UFUNCTION(Server, Reliable) void ServerGesture(FName Gesture);
+	UFUNCTION(Server, Reliable) void ServerGesture(FName Name);
 	UFUNCTION(Server, Reliable) void ServerUse(int32 Slot);
 	UFUNCTION(Server, Reliable) void ServerCancelUse();
 	UFUNCTION(Server, Reliable) void ServerHighFive(AActor* Partner);
-	UFUNCTION(Server, Reliable) void ServerSetLook(uint8 Character, uint8 Colour);
+	UFUNCTION(Server, Reliable) void ServerSetLook(uint8 NewCharacter, uint8 Colour);
 	UFUNCTION(Client, Reliable) void ClientUseEnded();
 	UFUNCTION() void OnRep_Look();
 	UFUNCTION() void OnRep_Carry();
@@ -138,8 +139,8 @@ private:
 
 	bool IsServer() const;
 	bool IsLocal() const;
-	void Share(FName Gesture, float Seconds, bool bFromOwner);
-	void StartGesture(FName Gesture, float Seconds);
+	void Share(FName Name, float Seconds, bool bFromOwner);
+	void StartGesture(FName Name, float Seconds);
 	bool CanUse(int32 Slot, int32& Item) const;
 	void BeginUse(int32 Slot, int32 Item);
 	void FinishUse();

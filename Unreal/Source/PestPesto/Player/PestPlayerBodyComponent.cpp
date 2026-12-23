@@ -195,7 +195,7 @@ void UPestPlayerBodyComponent::ShowProp(UStaticMeshComponent* Prop, UStaticMesh*
 	Prop->SetRelativeTransform(Offset * Upright);
 }
 
-void UPestPlayerBodyComponent::SetHandProp(UStaticMesh* Mesh, bool bLeft, FTransform Offset)
+void UPestPlayerBodyComponent::SetHandProp(UStaticMesh* Mesh, bool bLeft, const FTransform& Offset)
 {
 	ShowProp(bLeft ? ToolL : ToolR, Mesh, 0.f, Offset);
 }

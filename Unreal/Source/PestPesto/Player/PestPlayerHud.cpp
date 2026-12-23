@@ -12,6 +12,7 @@
 #include "Player/PestPlayerBodyComponent.h"
 #include "Player/PestPlayerMoveComponent.h"
 #include "Styling/SlateTypes.h"
+#include "Styling/StyleDefaults.h"
 #include "UObject/UnrealType.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -351,7 +352,7 @@ TSharedRef<SWidget> SPestPlayerHud::MakeCursor()
 		if (Scale <= 0.0) return TOptional<FSlateRenderTransform>();
 		const FVector2D Corner((Size.X - 1920.0 * Scale) * 0.5, Size.Y - 1080.0 * Scale);
 		const FVector2D Mouse(Page.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
-		return FSlateRenderTransform(FVector2D((Mouse - Corner) / Scale - FVector2D(30, 30)));
+		return FSlateRenderTransform(FVector2f((Mouse - Corner) / Scale - FVector2D(30, 30)));
 	}));
 	return Box;
 }
