@@ -127,7 +127,11 @@ void UPestEnemyBody::BeginPlay()
 	const pest::KindData& Body = pest::kindData(Kind);
 	UCapsuleComponent* Capsule = Owner->GetCapsuleComponent();
 	const FVector Feet = GetFeet();
+	const float OldHalf = Capsule->GetUnscaledCapsuleHalfHeight();
 	Capsule->SetCapsuleSize(Body.radius, FMath::Max(Body.radius, Body.height / 2));
+	if (!Look)
+		for (USceneComponent* Part : Capsule->GetAttachChildren())
+			if (Part) Part->AddRelativeLocation(FVector(0, 0, OldHalf - Capsule->GetUnscaledCapsuleHalfHeight()));   // the static model stands on the floor too
 	Capsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
 	if (Owner->HasAuthority()) Owner->SetActorLocation(Feet + FVector(0, 0, Capsule->GetScaledCapsuleHalfHeight()), false, nullptr, ETeleportType::TeleportPhysics);
 
