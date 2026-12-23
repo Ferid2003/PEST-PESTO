@@ -46,9 +46,9 @@ UPestPlayerBodyComponent* UPestPlayerBodyComponent::Of(const AActor* Player)
 bool UPestPlayerBodyComponent::IsServer() const { return GetOwner() && GetOwner()->HasAuthority(); }
 bool UPestPlayerBodyComponent::IsLocal() const { return Character && Character->IsLocallyControlled(); }
 
-void UPestPlayerBodyComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UPestPlayerBodyComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UPestPlayerBodyComponent, LookCharacter);
 	DOREPLIFETIME(UPestPlayerBodyComponent, LookColour);
 	DOREPLIFETIME(UPestPlayerBodyComponent, Carry);

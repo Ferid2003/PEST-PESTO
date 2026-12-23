@@ -75,9 +75,9 @@ bool UPestInventoryComponent::HasAuthority() const
 	return GetOwner() && GetOwner()->HasAuthority();
 }
 
-void UPestInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UPestInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION(UPestInventoryComponent, SlotItem, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UPestInventoryComponent, SlotCount, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UPestInventoryComponent, SlotGrade, COND_OwnerOnly);

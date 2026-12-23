@@ -118,7 +118,7 @@ public:
 	/** Server: call when something else changes what is in hand, such as picking up a crate. */
 	void Refresh();
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	virtual void BeginPlay() override;

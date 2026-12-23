@@ -21,7 +21,7 @@ public:
 	static APestDroppedItem* Drop(AActor& From, int32 Item, int32 Count, int32 Grade, UStaticMesh* Mesh);
 
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
 	UFUNCTION() void OnTouched(UPrimitiveComponent* Mine, AActor* Other, UPrimitiveComponent* Theirs, int32 Body, bool bSweep, const FHitResult& Hit);

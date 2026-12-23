@@ -26,9 +26,9 @@ APestDroppedItem::APestDroppedItem()
 	Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
-void APestDroppedItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APestDroppedItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APestDroppedItem, Mesh);
 	DOREPLIFETIME(APestDroppedItem, Item);
 }

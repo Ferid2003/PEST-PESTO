@@ -1,6 +1,6 @@
 # Player body, inventory and consumables (C++)
 
-**Status:** Planned: written, never compiled or played · **Design target:** [GDD 01](../GDD/01_World_and_Coop.md), [Soft Ink](../Design/ArtDirection_SoftInk.md). What runs today is in [Player_Inventory](Player_Inventory.md).
+**Status:** Planned: compiles, not installed or played yet · **Design target:** [GDD 01](../GDD/01_World_and_Coop.md), [Soft Ink](../Design/ArtDirection_SoftInk.md). What runs today is in [Player_Inventory](Player_Inventory.md).
 
 ## Where it lives
 `Unreal/Source/PestPesto/Player/`, numbers in `Unreal/Content/Data/player.json`, install script `Unreal/Content/Python/import_player.py`, characters in [`Art/Blender/Characters/Player`](../../Art/Blender/Characters/Player/README.md).
@@ -50,7 +50,7 @@
 - **In the game, 2 players on a listen server:** each player watches the other walk, run, back up, turn, jump, hoe, carry plates, drink and high-five. Then fill the backpack, move stacks, use and cancel a consumable, and check that both players see the same.
 
 ## Known limits
-- Nothing here has run in Unreal yet, so expect fixes at the first compile.
+- The code compiles as a game build, but nothing here has been installed or played in Unreal yet.
 - No menu for picking a character. The server gives each player a free colour and the less used character; `SetLook` changes it.
 - The arena character doesn't use this body yet.
 - Hands don't reach for the exact spot of a pot or plant.
