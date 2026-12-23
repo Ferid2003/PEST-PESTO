@@ -139,6 +139,8 @@ def _same_spot(mesh, back=False):
             cur = c.static_mesh
             new = mesh(pairs[cur.get_name()]) if cur and cur.get_name() in pairs else None
             if new:
+                a.modify()                                     # without these two the change is lost when the level is saved
+                c.modify()
                 c.set_editor_property("override_materials", [])
                 c.set_static_mesh(new)
                 n += 1

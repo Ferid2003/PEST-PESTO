@@ -33,7 +33,7 @@ FarmValley, 2 players. Take an order, cook it, drop it on the pass as player 1, 
 
 ## Known limits
 - Customers walk fixed paths (no navmesh AI). No rating, daily report, tickets or NPC staff yet (see design target).
-- Soft Ink models for the trattoria, both dining rooms, kitchen, tableware and dishes are ready but not in Unreal yet ([how to import](../../Art/Blender/SoftInk/README.md)).
+- Soft Ink models for the trattoria, both dining rooms, kitchen, tableware and dishes are in the owner's Unreal project since 2026-12-23, but not in this repo's snapshot and not tested in the game ([details](../../Art/Blender/SoftInk/README.md)). The kitchen in `L_Valley` is empty until the restaurant setup script places the stations.
 
 ## Changes
 - 2026-12-18: serving pass, 9-dish menu, Trattoria L1 replaced the Bistro set (backup map `Content/Farm/Maps/Backup/FarmValley_Bistro`).

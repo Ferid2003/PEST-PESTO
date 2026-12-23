@@ -33,7 +33,7 @@ Set `HourSeconds` low, Play, watch the phase change, use the gate at night and c
 ## Known limits
 - Travel reloads the map; the farm state survives only through the save system.
 - Design wants one streamed World Partition day world (`L_Valley`); today FarmValley is a regular map.
-- `L_Valley` still shows the plain vertex-coloured buildings. Their Soft Ink replacements are ready; `softink_world.swap()` places them and `restore()` undoes it ([how to](../../Art/Blender/SoftInk/README.md)).
+- In the owner's project `L_Valley` has the Soft Ink buildings since 2026-12-23; this repo's snapshot still has the plain ones. Checked in the editor, not in the game: stairs, upper floors and the insides of the mill and barns are untested. Some flower pots at the trattoria front stand doubled. `softink_world.restore()` undoes the swap ([how to](../../Art/Blender/SoftInk/README.md)).
 - The prep-phase clock freeze from the design is not built.
 
 ## Changes

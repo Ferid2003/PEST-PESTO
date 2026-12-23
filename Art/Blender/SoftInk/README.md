@@ -2,7 +2,7 @@
 
 Everything on the day side of the game, remade in the [Soft Ink style](../../../Docs/Design/ArtDirection_SoftInk.md): 309 meshes. Combat art is not part of it.
 
-> **State on 2026-12-23:** modelled, polished and exported. In Unreal, the materials and the Env set are imported and look close to the previews in a test level. The other sets, the valley swap and the game test are **still to do**.
+> **State on 2026-12-23:** all 309 meshes and their materials are in the owner's Unreal project, and `L_Valley` has the new buildings. **Paused** while the gameplay systems come first. Still to do: re-import the four woolly meshes (three sheep stages and `SM_Food_SheepWool`), run `setup_restaurant.py`, remove doubled flower pots at the trattoria front, compare with the approved pictures, check frame rate, play it solo and with two players, then add the assets to `Unreal/` and regenerate the content index.
 
 ![Trattoria front](Previews/Trattoria_Front.jpg)
 ![Second dining room](Previews/Dining_Room.jpg)
@@ -59,6 +59,8 @@ Needs the editor, but not the game. Close Play first and make a copy of `Content
 3. Open `L_Valley`, then `import softink_world as sw; sw.check()`. When the list is empty, run `sw.swap()`. Old actors are set aside, not deleted, and `sw.restore()` brings them back.
 4. Run `setup_restaurant.py` for the kitchen stations, look around, save the level.
 5. Regenerate `Docs/Generated/CONTENT_INDEX.md` and update the Known limits of the system docs.
+
+Import big buildings a few at a time and restart the editor in between: on 16 GB of memory, free memory fell to 0.5 GB.
 
 Check on the first run
 - Colours against the previews. If the wear looks washed out, the importer changed the vertex colours.
