@@ -24,6 +24,8 @@ SRC = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "
 MEL, EAL = unreal.MaterialEditingLibrary, unreal.EditorAssetLibrary
 MP, MSM = unreal.MaterialProperty, unreal.MaterialShadingModel
 INK_TAG = {0: 0.20, 1: 0.50, 2: 0.30}
+# Thin sheets seen from both sides, such as tiles from under the eave. Unreal draws only the front unless told otherwise.
+SHEETS = ("RoofTile", "Straw", "WoodCut", "Bark", "Linen", "ClothCheck", "ClothRed", "ClothGreen", "Burlap", "Pasta", "Steel", "DuckBill", "Comb")
 
 NOISE = """struct FInkNoise {
   float h(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -336,8 +338,9 @@ def instance(name, p):
         o.set_editor_property("override_shading_model", model is not None)
         if model is not None:
             o.set_editor_property("shading_model", model)
-        o.set_editor_property("override_two_sided", bool(p.get("two")))
-        o.set_editor_property("two_sided", bool(p.get("two")))
+        both = bool(p.get("two")) or name in SHEETS
+        o.set_editor_property("override_two_sided", both)
+        o.set_editor_property("two_sided", both)
         mi.set_editor_property("base_property_overrides", o)
     MEL.update_material_instance(mi)
     EAL.save_loaded_asset(mi, only_if_is_dirty=False)
