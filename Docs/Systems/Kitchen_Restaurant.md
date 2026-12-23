@@ -41,6 +41,7 @@
 **With other systems**
 - **Farm:** `APestRestaurant::Deposit(World, ItemId, Grade, Count)` puts products in the pantry. Players can also empty their bag at the pantry. Wheat only goes in by hand, because the mill needs it too.
 - **Upgrades:** reads `Kitchen.*`, `Dining.*`, `Menu.*`, `Pantry.*` and `Player.PlateCarry` through `UPestEffects`, and sends `Kitchen.*`, `Dining.*` and `Day.Started` events. `Day.Started` is sent once per day, also after a map change. In maps without a restaurant, `BP_DayNight` sends it.
+- **Consumables:** items of kind `snack` are consumables from `upgrades.json` (source Kitchen). They raise `Restaurant.Snack`, and `GiveSnack` puts them in the cook's bag, or at their feet when it is full. The tests fail when the two files disagree on a recipe. Bread Basket and Scrub Bomb find the nearest table to where they landed.
 - **Player body:** carried plates, tools in the hand and work animations go through `UPestPlayerBodyComponent`.
 
 ## Put it in a map
@@ -51,7 +52,7 @@ import setup_restaurant; setup_restaurant.build()
 It knows `FarmValley` and `L_Valley`, can be run again after changing a position, and ends with a check. In `FarmValley` it first copies the map to `Farm/Maps/Backup/FarmValley_OldKitchen`, then replaces `BP_Restaurant`, `BP_CookStation` and `BP_ServingPass` with plain meshes in the same place. In `L_Valley` it furnishes the kitchen in slots K01 to K08 and uses the dining tables that stand in the sala.
 
 ## Data
-20 dishes, 12 drinks, 46 cooking steps, 10 kinds of guests, 10 regulars, 8 kinds of day. All numbers are placeholders.
+20 dishes, 12 drinks, 53 cooking steps (7 of them make snacks for the team), 10 kinds of guests, 10 regulars, 8 kinds of day. All numbers are placeholders.
 
 **Adding a dish:** in `restaurant_data.json` add its item, the steps (`ops`) that make its parts, and an entry in `dishes`. Put its model in `MODELS` or `PLATED` in `setup_restaurant.py`, so the model is part of the packaged game. Then run the tests.
 

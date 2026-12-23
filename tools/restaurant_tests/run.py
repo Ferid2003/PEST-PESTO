@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build and run the restaurant tests: the rules and a scripted player. Argument sim: simulate service days."""
+import json
 import pathlib
 import shutil
 import subprocess
@@ -20,7 +21,19 @@ def build(compiler, main_file, program, simulate):
     return subprocess.Popen([compiler, *flags, f"-I{CORE}", *map(str, sources), "-o", str(program)])
 
 
+def check_snacks():
+    """The snacks cooked in the kitchen are consumables of the upgrade catalogue. Both files must agree on them."""
+    data = json.loads(DATA.read_text(encoding="utf-8"))
+    upgrades = json.loads((DATA.parent / "upgrades.json").read_text(encoding="utf-8"))
+    wanted = {c["id"]: c["recipe"] for c in upgrades["consumables"] if c["source"] == "Kitchen"}
+    snacks = {item["id"] for item in data["items"] if item["kind"] == "snack"}
+    cooked = {op["output"]: op["inputs"] for op in data["ops"] if op["output"] in snacks}
+    if cooked != wanted or snacks != set(wanted):
+        sys.exit(f"Snacks in restaurant_data.json and Kitchen consumables in upgrades.json differ: {sorted(snacks ^ set(wanted)) or cooked}")
+
+
 def main():
+    check_snacks()
     compiler = shutil.which("g++") or shutil.which("clang++")
     if not compiler:
         sys.exit("Install g++ or clang++ first.")

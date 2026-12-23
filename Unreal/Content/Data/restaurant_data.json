@@ -79,7 +79,14 @@
   {"id": "TiramisuTray", "name": "Tiramisu tray", "kind": "part", "source": "kitchen", "cold": true},
   {"id": "TagliatelleHot", "name": "Boiled tagliatelle", "kind": "part", "source": "kitchen"},
   {"id": "LasagnaTray", "name": "Lasagna tray", "kind": "part", "source": "kitchen"},
-  {"id": "RavioliHot", "name": "Boiled ravioli", "kind": "part", "source": "kitchen"}
+  {"id": "RavioliHot", "name": "Boiled ravioli", "kind": "part", "source": "kitchen"},
+  {"id": "NonnasSoup", "name": "Nonna's Soup", "kind": "snack", "note": "Food you cook burns later"},
+  {"id": "CornFritters", "name": "Corn Fritters", "kind": "snack", "note": "Carry more plates"},
+  {"id": "PumpkinGnocchi", "name": "Pumpkin Gnocchi", "kind": "snack", "note": "A bigger backpack"},
+  {"id": "CloudMeringue", "name": "Cloud Meringue", "kind": "snack", "note": "One more jump, and you float"},
+  {"id": "HoneyCandy", "name": "Honey Candy", "kind": "snack", "note": "Guests tip you more"},
+  {"id": "WarriorsLasagna", "name": "Warrior's Lasagna", "kind": "snack", "note": "More health in the arena"},
+  {"id": "BreadBasket", "name": "Bread Basket", "kind": "snack", "note": "Put it on a table to calm its guests"}
  ],
  "ops": [
   {"id": "SliceTomato", "name": "Slice tomatoes", "station": "Board", "skill": "chop", "inputs": {"Tomato": 1}, "output": "SlicedTomato", "portions": 2, "cuts": 6, "bpm": 100},
@@ -127,7 +134,14 @@
   {"id": "BakeParmigiana", "name": "Bake parmigiana", "station": "Oven", "skill": "bake", "inputs": {"SlicedEggplant": 4, "TomatoSauce": 2, "Mozzarella": 2}, "output": "ParmigianaTray", "portions": 4, "time": 36, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
   {"id": "RoastPeppers", "name": "Roast stuffed peppers", "station": "Oven", "skill": "bake", "inputs": {"FilledPeppers": 2, "OliveOil": 1}, "output": "PeppersTray", "portions": 2, "time": 28, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
   {"id": "BakeLasagna", "name": "Bake garden lasagna", "station": "Oven", "skill": "bake", "inputs": {"PastaSheets": 4, "TomatoSauce": 2, "Ricotta": 2, "ChoppedVeg": 2}, "output": "LasagnaTray", "portions": 4, "time": 40, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
-  {"id": "LayerTiramisu", "name": "Layer tiramisu", "station": "Bench", "skill": "knead", "inputs": {"Sponge": 3, "MascarponeCream": 3, "GroundGrain": 1, "Cocoa": 1}, "output": "TiramisuTray", "portions": 6, "rest": 20, "presses": 6}
+  {"id": "LayerTiramisu", "name": "Layer tiramisu", "station": "Bench", "skill": "knead", "inputs": {"Sponge": 3, "MascarponeCream": 3, "GroundGrain": 1, "Cocoa": 1}, "output": "TiramisuTray", "portions": 6, "rest": 20, "presses": 6},
+  {"id": "CookNonnasSoup", "name": "Cook Nonna's Soup", "station": "Stove", "skill": "heat", "inputs": {"Tomato": 2, "Carrot": 1}, "output": "NonnasSoup", "portions": 1, "time": 24, "heat": 1, "cues": [{"at": 0.5, "do": "Stir"}], "burn": 14},
+  {"id": "FryCornFritters", "name": "Fry Corn Fritters", "station": "Stove", "skill": "heat", "inputs": {"Corn": 2, "Egg": 1}, "output": "CornFritters", "portions": 1, "time": 14, "heat": 2, "cues": [{"at": 0.5, "do": "Flip"}], "burn": 9},
+  {"id": "CookPumpkinGnocchi", "name": "Cook Pumpkin Gnocchi", "station": "Stove", "skill": "heat", "inputs": {"Pumpkin": 1, "Wheat": 2}, "output": "PumpkinGnocchi", "portions": 1, "time": 18, "heat": 2, "cues": [{"at": 0.5, "do": "Stir"}], "burn": 12},
+  {"id": "BakeCloudMeringue", "name": "Bake Cloud Meringue", "station": "Oven", "skill": "bake", "inputs": {"Egg": 3, "Honey": 1}, "output": "CloudMeringue", "portions": 1, "time": 26, "tempLow": 100, "tempHigh": 170, "burn": 12},
+  {"id": "CookHoneyCandy", "name": "Cook Honey Candy", "station": "Stove", "skill": "heat", "inputs": {"Honey": 2}, "output": "HoneyCandy", "portions": 1, "time": 12, "heat": 3, "cues": [{"at": 0.4, "do": "Stir"}], "burn": 6},
+  {"id": "BakeWarriorsLasagna", "name": "Bake Warrior's Lasagna", "station": "Oven", "skill": "bake", "inputs": {"Wheat": 2, "Tomato": 2, "Mozzarella": 1}, "output": "WarriorsLasagna", "portions": 1, "time": 34, "tempLow": 200, "tempHigh": 270, "cues": [{"at": 0.5, "do": "Turn"}], "burn": 14},
+  {"id": "BakeBreadBasket", "name": "Bake a Bread Basket", "station": "Oven", "skill": "bake", "inputs": {"Wheat": 2}, "output": "BreadBasket", "portions": 1, "time": 20, "tempLow": 200, "tempHigh": 300, "burn": 10}
  ],
  "dishes": [
   {"id": "TomatoSoup", "name": "Tomato soup", "italian": "Zuppa di pomodoro", "tier": 1, "price": 14, "course": "main", "tags": ["soup", "warm", "light"], "inputs": {"SoupPot": 1}, "vessel": "Bowl", "salt": 2, "garnish": "Basil", "requests": ["ExtraBasil", "LightSalt"], "mesh": "/Game/Restaurant/Food/SM_Food_TomatoSoup_Bowl/SM_Food_TomatoSoup_Bowl/StaticMeshes/SM_Food_TomatoSoup_Bowl.SM_Food_TomatoSoup_Bowl"},

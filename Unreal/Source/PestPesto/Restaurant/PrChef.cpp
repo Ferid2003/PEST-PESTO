@@ -446,8 +446,13 @@ namespace pr
 				if (!Needs) { continue; }
 				for (const Need& Entry : *Needs) { if (!Useful[Entry.item]) { Useful[Entry.item] = true; Queue.push_back(Entry.item); } }
 			}
-			// Bread for the basket is worth grilling even without a dish that uses it.
-			for (size_t Index = 0; Index < data.ops.size(); ++Index) { if (data.ops[Index].station == Kind && Useful[data.ops[Index].output]) { choices.push_back(static_cast<int>(Index)); } }
+			// Snacks for the team show as soon as somebody can make them, or has part of what they need.
+			const auto Near = [&](const OpDef& Step)
+			{
+				return data.items[Step.output].kind == ItemKind::Snack
+					&& std::any_of(Step.inputs.begin(), Step.inputs.end(), [&](const Need& Entry) { return Seen.CountOf(data, Entry.item) >= Entry.count; });
+			};
+			for (size_t Index = 0; Index < data.ops.size(); ++Index) { if (data.ops[Index].station == Kind && (Useful[data.ops[Index].output] || Near(data.ops[Index]))) { choices.push_back(static_cast<int>(Index)); } }
 		}
 		// What the tickets need comes first, then what can be made now, then today's menu. The order stays put while the panel is open.
 		const std::vector<bool> Wanted = Seen.Wanted(data);
@@ -457,7 +462,7 @@ namespace pr
 			const int Item = bItems ? Choice : data.ops[Choice].output;
 			const ItemDef& Def = data.items[Item];
 			const std::vector<Need>& Needs = !bItems ? data.ops[Choice].inputs : (Def.kind == ItemKind::Dish ? data.dishes[Def.def].inputs : data.drinks[Def.def].inputs);
-			int Score = Wanted[Item] ? 0 : 4;
+			int Score = Wanted[Item] ? 0 : (Def.kind == ItemKind::Snack ? 8 : 4);
 			if (!Seen.HasAll(data, Needs)) { Score += 2; }
 			if (bItems) { for (const MenuView& Entry : Seen.menu) { if (Entry.item == Item && !Entry.bOn) { Score += 1; } } }
 			return Score;
@@ -1103,7 +1108,7 @@ namespace pr
 			Row.batch = bItems ? 1 : data.ops[Choice].portions;
 			Row.tub = bItems ? 0 : Seen.CountOf(data, Item);
 			Row.bWanted = Wanted[Item];
-			if (!bItems) { Row.use = UseText(Seen, Item); }
+			if (!bItems) { Row.use = Def.kind == ItemKind::Snack ? "For you: " + Def.note : UseText(Seen, Item); }
 			if (Kind == StationKind::Oven) { Row.side = std::to_string(static_cast<int>(data.ops[Choice].tempLow)) + " to " + std::to_string(static_cast<int>(data.ops[Choice].tempHigh)) + " C"; }
 			Out.recipes.push_back(Row);
 		}

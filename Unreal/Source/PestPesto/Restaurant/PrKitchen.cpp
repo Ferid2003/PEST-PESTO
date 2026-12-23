@@ -543,6 +543,11 @@ namespace pr
 			// StartOp checked for room, so a finished pan always finds its place.
 			PutShelf(Step.output, Portions, Quality);
 		}
+		else if (data.items[Step.output].kind == ItemKind::Snack)
+		{
+			// The game puts it in the bag of whoever took it off the heat, or at their feet when the bag is full.
+			Raise("Restaurant.Snack", Work.player, static_cast<float>(Portions), -1, Step.output, StationId);
+		}
 		else
 		{
 			if (!MiseHasRoom(Step.output)) { Work.bNoRoom = true; return false; }

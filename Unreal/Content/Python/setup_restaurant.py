@@ -41,7 +41,7 @@ MODELS = {
 PLATED = ("Minestrone", "RoastGarden", "GardenSalad", "GrilledCorn", "PumpkinSoup", "GnocchiPomodoro", "Parmigiana", "StuffedPeppers",
           "TruffleTagliatelle", "GardenLasagna", "LemonRavioli")
 BOILS = ("CookSoup", "CookMinestrone", "CookSauce", "BoilSpaghetti", "BoilGnocchi", "BoilTagliatelle", "BoilRavioli", "CookPumpkin",
-         "CookCurd", "CookSyrup")                      # these steps use the pot, the rest the pan
+         "CookCurd", "CookSyrup", "CookNonnasSoup", "CookPumpkinGnocchi", "CookHoneyCandy")   # these steps use the pot, the rest the pan
 DRINKS = {                                             # id: (vessel, colour of the liquid)
     "Lemonade": ("SM_Drink_TallGlass", (0.95, 0.78, 0.22)), "CarrotJuice": ("SM_Drink_TallGlass", (0.95, 0.30, 0.03)),
     "WatermelonGranita": ("SM_Drink_TallGlass", (0.85, 0.09, 0.10)), "Canarino": ("SM_Drink_Cup", (0.90, 0.66, 0.16)),

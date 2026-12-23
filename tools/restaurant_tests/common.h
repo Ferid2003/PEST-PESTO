@@ -15,6 +15,7 @@ struct TestHost : pr::Host
 	std::map<std::string, float> total;
 	std::map<std::string, float> mult, add;
 	std::map<std::string, bool> flags;
+	pr::GameEvent snack;
 
 	float Mult(const char* Stat, int) const override { const auto It = mult.find(Stat); return It == mult.end() ? 1.f : It->second; }
 	float Add(const char* Stat, int) const override { const auto It = add.find(Stat); return It == add.end() ? 0.f : It->second; }
@@ -24,6 +25,7 @@ struct TestHost : pr::Host
 	{
 		++seen[Event.id];
 		total[Event.id] += Event.value;
+		if (Event.id == "Restaurant.Snack") { snack = Event; }
 		if (Event.id == "Restaurant.Reputation") { reputation = std::max(0, reputation + static_cast<int>(Event.value)); }
 	}
 };

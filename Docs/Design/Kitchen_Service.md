@@ -46,6 +46,9 @@ Nine kinds of station. A station does one job at a time, the stove has two pans,
 
 **Nothing is sold, nothing is bought.** Old ingredients lose grade and go to the compost. Salt, pepper, water, sugar, yeast and ice are free.
 
+### Snacks for the team
+Seven consumables from the [upgrade catalogue](Upgrades_Catalogue.md) are cooked here and go straight into the cook's bag: Nonna's Soup, Corn Fritters, Pumpkin Gnocchi and Honey Candy on the stove, Cloud Meringue, Warrior's Lasagna and the Bread Basket in the oven. They use the same pans and crops as the guests' food, so a snack is a choice. A burnt one is lost. A snack appears at the bottom of the station's list as soon as the pantry holds enough of one of its ingredients.
+
 ### Menu
 The board counts how many portions the pantry can make, marks what can't be cooked, and names the missing goods and the stations a dish needs. Dishes share one pantry, so tomatoes used for soup are gone for the pizza. Guests are only offered what can still be made.
 

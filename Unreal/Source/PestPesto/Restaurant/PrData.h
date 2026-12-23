@@ -7,7 +7,8 @@
 
 namespace pr
 {
-	enum class ItemKind { Ingredient, Basic, Component, Part, Dish, Drink };
+	/** A Snack is for the team: it goes from the pan into the cook's bag, not to a guest. */
+	enum class ItemKind { Ingredient, Basic, Component, Part, Dish, Drink, Snack };
 	enum class StationKind { Board, Mortar, Bench, Dairy, Stove, Oven, Plating, Bar, Sink, Count };
 	enum class Skill { Chop, Grind, Knead, Heat, Bake, Plate, Pour, Steep, Press, Espresso };
 
@@ -16,6 +17,8 @@ namespace pr
 	struct ItemDef
 	{
 		std::string id, name;
+		/** Snacks: what it does, in a few words. */
+		std::string note;
 		ItemKind kind = ItemKind::Ingredient;
 		int tier = 1;
 		int keepDays = 1;

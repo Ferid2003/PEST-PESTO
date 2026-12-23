@@ -180,6 +180,8 @@ private:
 	void FlushEvents();
 	void Handle(const pr::GameEvent& Event);
 	void OnEffectAction(const FPestEffectAction& Action);
+	void GiveSnack(APawn* Cook, FName Item, int32 Count);
+	TArray<int32> TablesNear(const FVector& Location, float Radius) const;
 	bool CanReach(const APawn* Pawn, int32 Number, const pr::Command& Command) const;
 	int32 DepositFrom(APawn* Pawn, FString& Why);
 	void ShowCarry();

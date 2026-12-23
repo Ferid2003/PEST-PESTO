@@ -46,7 +46,7 @@ namespace pr
 			return -1;
 		}
 
-		static const char* const KindNames[] = { "ingredient", "basic", "component", "part", "dish", "drink" };
+		static const char* const KindNames[] = { "ingredient", "basic", "component", "part", "dish", "drink", "snack" };
 		static const char* const StationNames[] = { "Board", "Mortar", "Bench", "Dairy", "Stove", "Oven", "Plating", "Bar", "Sink" };
 		static const char* const SkillNames[] = { "chop", "grind", "knead", "heat", "bake", "plate", "pour", "steep", "press", "espresso" };
 	}
@@ -81,9 +81,10 @@ namespace pr
 			ItemDef Def;
 			Def.id = Node["id"].Str();
 			Def.name = Node["name"].Str();
-			const int Kind = EnumByName(Node["kind"].Str(), KindNames, 6);
+			const int Kind = EnumByName(Node["kind"].Str(), KindNames, 7);
 			if (Kind < 0) { Error = "Unknown kind on item " + Def.id; return false; }
 			Def.kind = static_cast<ItemKind>(Kind);
+			Def.note = Node["note"].Str();
 			Def.tier = Node["tier"].I(1);
 			Def.keepDays = Node["keep"].I(1);
 			Def.bCold = Node["cold"].B();

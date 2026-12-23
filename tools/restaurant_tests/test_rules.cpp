@@ -470,6 +470,34 @@ int main(int, char** Args)
 		EXPECT(S.PantryCount(D.Item("OliveOil")) > 0);
 	}
 
+	{ // Snacks for the team go to whoever takes them off the heat, never to a tub, the shelf or the menu.
+		int Snacks = 0;
+		for (size_t Index = 0; Index < D.ops.size(); ++Index)
+		{
+			const OpDef& Step = D.ops[Index];
+			if (D.items[Step.output].kind != ItemKind::Snack) { continue; }
+			++Snacks;
+			TestHost H;
+			Sim S(D, H, 8);
+			const Kitchen K(S);
+			const int Station = Step.station == StationKind::Stove ? K.stove : K.oven;
+			for (const Need& Entry : Step.inputs)
+			{
+				if (D.items[Entry.item].kind == ItemKind::Ingredient) { S.Deposit(Entry.item, 1, Entry.count); }
+				else { Tub Held; Held.item = Entry.item; Held.count = Entry.count; S.mise.push_back(Held); }
+			}
+			Why.clear();
+			EXPECT(!S.SetOnMenu(Step.output, true, Why));
+			while (Step.skill == Skill::Bake && S.stations[Station].temp < Step.tempLow + 20.f) { S.AddLog(Station); }
+			EXPECT(S.StartOp(Station, static_cast<int>(Index), 0, Why));
+			S.SetHeat(Station, 0, Step.heat);
+			for (int T = 0; T < 2000 && S.stations[Station].slots[0].state == SlotState::Cooking; ++T) { S.Tick(.1f); S.DoCue(Station, 0, 0); }
+			EXPECT(S.stations[Station].slots[0].state == SlotState::Ready && S.Take(Station, 0, 1, Why));
+			EXPECT(H.snack.player == 1 && H.snack.item == Step.output && static_cast<int>(H.snack.value) == Step.portions && S.shelf.empty() && S.mise.empty() && S.stations[Station].slots[0].state == SlotState::Empty);
+		}
+		EXPECT(Snacks == 7);
+	}
+
 	{ // A bigger room comes with more plates, so the fourth cook isn't stuck at the sink.
 		TestHost H;
 		Sim S(D, H, 8);

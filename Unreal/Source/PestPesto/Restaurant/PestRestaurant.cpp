@@ -642,6 +642,7 @@ void APestRestaurant::Handle(const pr::GameEvent& Event)
 	else if (Event.id == "Restaurant.Tip" && Pawn) { UPestEffects::AddTips(this, Pawn, FMath::RoundToInt(Event.value)); }
 	else if (Event.id == "Restaurant.Reputation") { UPestEffects::AddReputation(this, FMath::RoundToInt(Event.value)); }
 	else if (Event.id == "Restaurant.Opened") { bServedToday = true; }
+	else if (Event.id == "Restaurant.Snack") { GiveSnack(Pawn, ToName(Data.items[Event.item].id), FMath::RoundToInt(Event.value)); }
 	// Paid coins stay in the bank, so the food they paid for must stay gone.
 	if (Event.id == "Dining.Paid" || Event.id == "Restaurant.Opened") { bSaveSoon = true; }
 
@@ -664,6 +665,29 @@ void APestRestaurant::MulticastSound_Implementation(FName Event, FVector_NetQuan
 	if (Sound && *Sound) { UGameplayStatics::PlaySoundAtLocation(this, *Sound, Location); }
 }
 
+/** Into the bag of the cook. What doesn't fit lands at their feet. */
+void APestRestaurant::GiveSnack(APawn* Cook, FName Item, int32 Count)
+{
+	UPestInventoryComponent* Bag = Cook ? UPestInventoryComponent::Of(Cook) : nullptr;
+	if (!Bag) { UE_LOG(LogPest, Warning, TEXT("Restaurant: nobody could take the %s."), *Item.ToString()); return; }
+	const int32 Left = Bag->GiveByName(Item, Count);
+	const int32 Number = Bag->FindItem(Item);
+	if (Left > 0 && Number >= 0) { Bag->DropStack(Number, Left); }
+}
+
+/** The tables near a place, nearest first. Consumables hit the furniture, which knows nothing about the rules. */
+TArray<int32> APestRestaurant::TablesNear(const FVector& Location, float Radius) const
+{
+	const TArray<APestSpot*>& Tables = SpotsOf(EPestSpotKind::Table);
+	TArray<int32> Near;
+	for (int32 Table = 0; Table < Tables.Num() && Table < static_cast<int32>(Sim->tables.size()); ++Table)
+	{
+		if (Tables[Table]->DistanceTo(Location) <= Radius) { Near.Add(Table); }
+	}
+	Near.Sort([&Tables, &Location](int32 A, int32 B) { return Tables[A]->DistanceTo(Location) < Tables[B]->DistanceTo(Location); });
+	return Near;
+}
+
 /** Something an upgrade asked for. */
 void APestRestaurant::OnEffectAction(const FPestEffectAction& Action)
 {
@@ -676,6 +700,13 @@ void APestRestaurant::OnEffectAction(const FPestEffectAction& Action)
 		else if (const APestSpot* Spot = Cast<APestSpot>(Action.Subject))
 		{
 			if (Spot->Kind == EPestSpotKind::Table && Spot->Index < static_cast<int32>(Sim->tables.size()) && Sim->tables[Spot->Index].party >= 0) { Sim->AddPatience(Sim->tables[Spot->Index].party, Action.Percent); }
+		}
+		else if (Action.Scope == TEXT("table"))
+		{
+			for (const int32 Table : TablesNear(Action.Location, 150.f))
+			{
+				if (Sim->tables[Table].party >= 0) { Sim->AddPatience(Sim->tables[Table].party, Action.Percent); break; }
+			}
 		}
 	}
 	else if (Action.Action == TEXT("RaiseGrade"))
@@ -699,10 +730,14 @@ void APestRestaurant::OnEffectAction(const FPestEffectAction& Action)
 	}
 	else if (Action.Action == TEXT("CleanTables"))
 	{
-		const TArray<APestSpot*>& Tables = SpotsOf(EPestSpotKind::Table);
-		for (int32 Table = 0; Table < Tables.Num(); ++Table)
+		// A number means the nearest dirty ones, wherever they stand in the room.
+		int32 Left = Action.Count > 0 ? Action.Count : MAX_int32;
+		for (const int32 Table : TablesNear(Action.Location, Action.Radius > 0.f ? Action.Radius : 2000.f))
 		{
-			if (Tables[Table] == Action.Subject || (Action.Radius > 0.f && Tables[Table]->DistanceTo(Action.Location) <= Action.Radius)) { Sim->CleanTable(Table); }
+			const bool bAimed = Action.Radius > 0.f || Action.Count > 0 || TableSpot(Table) == Action.Subject;
+			if (!bAimed || Left <= 0 || (Sim->tables[Table].dirty <= 0 && !Sim->tables[Table].bSpill)) { continue; }
+			Sim->CleanTable(Table);
+			--Left;
 		}
 	}
 }
