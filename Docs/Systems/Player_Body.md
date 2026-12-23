@@ -39,11 +39,12 @@
 
 ## To connect it in the editor
 1. Compile the module. Unpack the characters into `Unreal/SourceArt/Player`, then run the steps at the top of `import_player.py`. Its `inventory()` step stops if old variables are left; remove those by hand.
-2. `BP_FarmHUD`: stop drawing the hotbar. Draw the grid and tabs only on the Shop tab.
-3. `BP_Farmer`: holding E or left click on a farm spot calls `StartWork`, letting go calls `StopWork`. Skip Interact when `FindHighFive` returns a player.
-4. `SG_PestPesto`: save and load `SlotGrade`, `QuickItem` and `QuickCount` beside the old slot arrays.
-5. Check that things stand upright in the hands (`PropUp`), and that feet don't slide.
-6. Remove `BPC_PuppetAnim` from `BP_Farmer`. Customers still use it.
+2. `BP_FarmHUD`: stop drawing the hotbar. Draw the grid and tabs only on the Shop tab, and draw all tabs: it stops at 8 and Consumables is the ninth. Check that the shop opens by its name, not by its number.
+3. `BP_Farmer`, `Server_UseItem` (F): when the item has an `EffectName`, call `UseConsumable` with it and take the item only if that returns true. The old boost code stays for items without one; today it uses up every item in PowerUps.
+4. `BP_Farmer`: holding E or left click on a farm spot calls `StartWork`, letting go calls `StopWork`. Skip Interact when `FindHighFive` returns a player.
+5. `SG_PestPesto`: save and load `SlotGrade`, `QuickItem` and `QuickCount` beside the old slot arrays.
+6. Check that things stand upright in the hands (`PropUp`), and that feet don't slide.
+7. Remove `BPC_PuppetAnim` from `BP_Farmer`. Customers still use it.
 
 ## How to test
 - **Rules only, no Unreal needed:** compile `Tests/InventoryRulesTest.cpp` with `PEST_STANDALONE_TESTS` defined. It passed on 2026-12-22.
