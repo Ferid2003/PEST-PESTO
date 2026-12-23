@@ -1,6 +1,6 @@
 # Kitchen, restaurant and guests
 
-**Status:** Written and tested outside Unreal; not compiled in the engine or played yet · **Design:** [Kitchen_Service](../Design/Kitchen_Service.md), [GDD 03](../GDD/03_Kitchen_and_Restaurant.md), places in [LevelArchitecture](../Design/LevelArchitecture.md#the-kitchen)
+**Status:** Compiles in Unreal 5.9, rules tested outside the engine; not played yet · **Design:** [Kitchen_Service](../Design/Kitchen_Service.md), [GDD 03](../GDD/03_Kitchen_and_Restaurant.md), places in [LevelArchitecture](../Design/LevelArchitecture.md#the-kitchen)
 
 ## Where it lives
 | Path | What |
@@ -40,7 +40,7 @@
 
 **With other systems**
 - **Farm:** `APestRestaurant::Deposit(World, ItemId, Grade, Count)` puts products in the pantry. Players can also empty their bag at the pantry. Wheat only goes in by hand, because the mill needs it too.
-- **Upgrades:** reads `Kitchen.*`, `Dining.*`, `Menu.*`, `Pantry.*` and `Player.PlateCarry` through `UPestEffects`, and sends `Kitchen.*`, `Dining.*` and `Day.Started` events. Nothing else may send `Day.Started`; it is sent once per day, also after a map change.
+- **Upgrades:** reads `Kitchen.*`, `Dining.*`, `Menu.*`, `Pantry.*` and `Player.PlateCarry` through `UPestEffects`, and sends `Kitchen.*`, `Dining.*` and `Day.Started` events. `Day.Started` is sent once per day, also after a map change. In maps without a restaurant, `BP_DayNight` sends it.
 - **Player body:** carried plates, tools in the hand and work animations go through `UPestPlayerBodyComponent`.
 
 ## Put it in a map
@@ -66,7 +66,7 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 4. Two players on a listen server: player 1 cooks, player 2 serves. Hand a plate over, pay, and check that the bank rises for both and tips only for the ones who served. Join in the middle of a service.
 
 ## Known limits
-- Not compiled in Unreal yet. Things to look at first: how tools sit in the hands, where the pans stand on the stove, whether the day strip covers `BP_FarmHUD`, and the reach of stations in the narrow kitchen of Trattoria L1.
+- Not played yet. Things to look at first: how tools sit in the hands, where the pans stand on the stove, whether the day strip covers `BP_FarmHUD`, and the reach of stations in the narrow kitchen of Trattoria L1.
 - The stations that are new have Soft Ink models, but those are not imported yet. Until then the closest existing prop stands there, or nothing.
 - Guests walk set routes. They use the navmesh only for the first stretch, when there is one.
 - Olive oil needs the press, and mushrooms, truffles and grapes need sources the farm doesn't have yet. The menu board shows those dishes as not possible.

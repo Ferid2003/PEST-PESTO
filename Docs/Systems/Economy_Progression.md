@@ -37,7 +37,8 @@ The build still follows the earlier GDD model (5 rarities, one coin bank). The t
 4. Wait 30 s, stop, Play again: coins, upgrades, inventories and journal return. Delete `Saved/SaveGames/PestPesto.sav` to reset.
 
 ## Known limits
-Personal currencies (Tips), buy-pads, 7-tier rarity and the Market are design-only so far.
+- Buy-pads, 7-tier rarity and the Market are design-only so far.
+- The new upgrades, consumables, Tips and job levels are written in C++ but not in the game yet: [Upgrades](Upgrades.md). When they are hooked up, they replace the upgrade tracks and power-ups on this page.
 
 ## Changes
 - 2026-12-18: progression, rewards, achievements and saving added.

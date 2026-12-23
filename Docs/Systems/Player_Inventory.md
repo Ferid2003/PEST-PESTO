@@ -27,6 +27,7 @@
 | J | Journal (collection, achievements, stats) |
 | V | First / third person |
 | In the restaurant | Keys for cooking, serving and paying are in [Kitchen_Restaurant](Kitchen_Restaurant.md#how-it-works) |
+| K | Upgrade board (planned, see [Upgrades](Upgrades.md)) |
 
 ## Data
 Start inventory: 8 seeds of each crop. Inventory categories come from `DA_GameData.Categories`.

@@ -32,6 +32,7 @@ Run `python tools/check_docs.py` before you push. It catches the mechanical miss
 | Gameplay behaviour added or changed | That system's `Docs/Systems/*.md`: How it works, Data, How to test, Known limits, Changes (dated line) |
 | Controls or keys changed | `Docs/Systems/Player_Inventory.md` controls table (and `Combat.md` for arena keys) |
 | Blueprint, data asset or map added, renamed, moved or deleted | Its system doc; `Docs/RESOURCE_INDEX.md` if it is listed there; regenerate `Docs/Generated/CONTENT_INDEX.md` |
+| Upgrade, consumable, job level or area level added or changed | `Unreal/Content/Python/upgrade_catalog.py`, then `python tools/check_upgrades.py --write`; `Docs/Systems/Upgrades.md` if a rule changed |
 | New game system | New `Docs/Systems/<Name>.md` from the same sections; row in `Docs/Systems/README.md` and `Docs/RESOURCE_INDEX.md` |
 | Feature removed from the build | Delete it from its system doc (keep one dated line under Changes); regenerate the content index |
 | Bug fixed that the doc described wrongly | Correct the system doc |
