@@ -74,12 +74,40 @@ Placeholder numbers, set in `BP_CombatCharacter`.
 | Extra spread per shot (max) | 0.6° (1.5°) | 0.3° (1.9°) | 0 | 1.0° (1.5°) |
 
 ## Enemies and waves
-- **Gnawling**: fast fodder that leaps at you.
-- **Sporemaw**: keeps its distance and spits acid.
-- **Husk**: armoured heavy that charges. Shoot the weak spots.
-- **Brood Tyrant**: boss of wave 5. It spawns Gnawlings.
+- **Gnawling**: fast fodder that flanks, hides round corners, leaps and climbs ledges.
+- **Sporemaw**: keeps its distance, spits acid where you are heading, and moves after three shots.
+- **Husk**: armoured heavy that cleaves, slams and charges. A charge into a wall staggers it. Shoot the weak spots.
+- **Brood Tyrant**: boss of wave 5. It charges, slams, sprays acid and calls Gnawlings.
+
+Every attack has a wind-up you can read: the body pulls back, the green glow swells and the monster growls.
 
 There are five waves with a 15 s break between them. Enemy counts grow 60% for each extra player, with at most 24 alive at once.
+
+## How enemies think and move
+One squad brain per arena runs on the server, 15 times a second.
+
+1. **Map.** During the countdown it floods the level outward from the spawn markers with collision traces. It finds floors on every storey, ramps, drops, climbable ledges, cover, and how big a body fits. Nothing is placed by hand, so a new map needs only the usual actor tags.
+2. **Watch.** It tracks each player's speed, turning and view for two seconds, reacts 0.35 s late like a person, and predicts where they will be. Enemies share what they see.
+3. **Jobs.** Press, flank, cut off, ambush, shoot, escort or fall back. Targets are spread over the team, and routes avoid each other and places where enemies keep dying.
+4. **Turns.** Only two melee, two ranged and one heavy attacker may attack a player at once, fewer when that player is nearly down. The others prowl round, move or hide.
+5. **Body.** The server walks, leaps, charges and strikes. A strike needs reach, height and a clear line, so nobody is hit through a wall or from a storey below. Every machine plays the same clip from the same server time.
+
+Movement never slides: walk and run clips advance with the ground covered. Feet follow stairs and slopes, the head follows the player, bodies lean into turns, flinch when hit, and duck under low arches.
+
+| Part | File |
+| --- | --- |
+| Brain and level map, plain C++ without Unreal | `Unreal/Source/PestPesto/*/Combat/Tactics*` |
+| Runs the brain in the arena | `PestTacticsSubsystem` in the same folder |
+| Body, attacks, clip choice | `PestEnemyBody`, a component on `BP_EnemyBase` |
+| Crossfades, feet, head | `PestEnemyAnim` (there is no Animation Blueprint) |
+| Mesh, clips, weak spots, sounds per kind | `PestEnemyLook` data assets, written by `Unreal/Content/Python/import_enemy_rigs.py` |
+| Blueprint graphs that connect it | `Unreal/Scripts/enemy_body_blueprint.dsl` |
+| Skeletons and animations (Blender Python) | [`Art/Blender/Combat/Enemies/Rig`](../../Art/Blender/Combat/Enemies/Rig/README.md) |
+| Numbers: speeds, damage, timings, turns | `Unreal/Content/Data/Combat/enemies.json` (placeholders) |
+
+**Try tactics without Unreal:** `python tools/tactics_sim/run.py` fights scripted players in the Bastion and prints a scorecard against the first enemy behaviour. `run.py arena_vertical_test` uses a map with three storeys, and `render.py` makes a top-down clip. Run it after every change to the brain.
+
+**Watch tactics in the game:** on the host, type `Pest.ShowTactics 1` in the console. The log then shows each attack (wind-up, strike, then hit or missed, with the time and how far away the player was) and, every 5 seconds, the squad's jobs, the most attackers at once and hits per attack. A spit logs only its shot, because the projectile decides the hit. `Pest.ShowTactics 2` also draws each enemy's job, action and target. Not in shipping builds.
 
 ## How the Bastion is built
 Everything visible comes from a kit of stone pieces, and everything solid is a separate set of hidden boxes and ramps. So the look can change without touching how it plays.
@@ -95,7 +123,7 @@ Everything visible comes from a kit of stone pieces, and everything solid is a s
 
 - Change the layout file or the kit and run the build script again. It replaces only the actors it made (tag `BastionBuild`), so don't move those by hand.
 - The map tells the shared combat Blueprints about itself with actor tags: `CustomArena` (don't spawn the Cellar), `PlayerSpawn`, `EnemySpawn` and `BossSpawn`.
-- Enemies follow a saved navmesh around walls and up the ramps. In a map without one, such as the Cellar, they walk straight at the nearest player.
+- Enemies don't use the navmesh; the squad brain maps the level itself.
 - The kit needs Nanite, which needs DirectX 12 with Shader Model 6 ([Unreal notes](../../Unreal/AGENTS.md)). Without it, Unreal draws coarse stand-in meshes.
 
 ## The valley portal
@@ -133,6 +161,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - In the same session: from FarmValley to the Cellar and back, with the run ended by command during wave 1.
 - Frame time at 1920 x 1080 on the owner's PC, average in Bastion fights: 14 to 16 ms on Medium, 19 ms on High. The graphics card is the limit: 13 to 15 ms on Medium, over the 12 ms budget.
 - When measuring frame time, don't take screenshots and keep the test script light: both add long stalls of their own. Watch the PC's heat too.
+- The squad brain, enemy bodies and rigs compile in Unreal 5.9 as a game build, but have not run in the game yet. In the simulator, a player who runs laps in the Bastion takes about 300 damage a minute instead of 1,000, spread over attacks that can be dodged.
 - Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, a defeat after starting from `L_Valley`, and opening the Night Chest on the farm.
 
 ## Known limits
@@ -146,6 +175,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-22: enemies fight as a squad, with skeletons, real movement and readable attacks. Attacks no longer reach through walls or up a storey. Joining players see the right enemy health.
 - 2026-12-22: portal from `L_Valley` to the Bastion and back, ammo colour.
 - 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.

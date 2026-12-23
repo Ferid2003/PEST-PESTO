@@ -1,0 +1,38 @@
+{
+ "note": "Enemy numbers: cm, seconds, radians. Placeholders until the balancing pass. The simulator (tools/tactics_sim) uses the same defaults from TacticsBrain.cpp.",
+ "squad": {"reaction": 0.35, "leadSkill": 0.9, "aimError": 55, "meleeAttackers": 2, "rangedAttackers": 2, "heavyAttackers": 1, "attackGap": 0.55, "mercyHealth": 0.3, "ambushShare": 0.15},
+ "extras": {"tyrantShots": 3, "tyrantSpreadDegrees": 7, "summonCount": 3, "corpseSeconds": 4},
+ "kinds": {
+  "Gnawling": {
+   "radius": 38, "height": 100, "walk": 220, "run": 620, "turnRate": 9, "maxDrop": 650, "maxClimb": 480, "ringMin": 480, "ringMax": 780, "dodges": true,
+   "Bite": {"windup": 0.28, "active": 0.12, "recover": 0.45, "cooldown": 1.2, "minRange": 0, "maxRange": 170, "damage": 8, "reach": 130},
+   "Leap": {"windup": 0.42, "active": 0.55, "recover": 0.55, "cooldown": 3.5, "minRange": 300, "maxRange": 850, "damage": 12, "speed": 1150, "reach": 130},
+   "Traverse": {"windup": 0.12, "active": 0.45, "recover": 0.12, "cooldown": 0.3},
+   "Stagger": {"windup": 0, "active": 0, "recover": 0.7, "cooldown": 3}
+  },
+  "Sporemaw": {
+   "radius": 60, "height": 200, "walk": 170, "run": 330, "turnRate": 5, "maxDrop": 480, "maxClimb": 0, "ringMin": 1000, "ringMax": 1900, "dodges": true,
+   "Bite": {"windup": 0.28, "active": 0.12, "recover": 0.45, "cooldown": 1.2, "minRange": 0, "maxRange": 170, "damage": 8, "reach": 130},
+   "Spit": {"windup": 0.65, "active": 0.05, "recover": 0.6, "cooldown": 2.4, "minRange": 500, "maxRange": 2400, "damage": 14, "speed": 1700, "reach": 160},
+   "Traverse": {"windup": 0.12, "active": 0.45, "recover": 0.45, "cooldown": 0.3},
+   "Stagger": {"windup": 0, "active": 0, "recover": 0.7, "cooldown": 3}
+  },
+  "Husk": {
+   "radius": 60, "height": 220, "walk": 150, "run": 300, "turnRate": 3.2, "maxDrop": 480, "maxClimb": 0, "ringMin": 350, "ringMax": 650, "dodges": false,
+   "Charge": {"windup": 0.8, "active": 1.4, "recover": 0.9, "cooldown": 8, "minRange": 500, "maxRange": 1800, "damage": 35, "speed": 1050, "reach": 150},
+   "Cleave": {"windup": 0.55, "active": 0.15, "recover": 0.7, "cooldown": 1.6, "minRange": 0, "maxRange": 260, "damage": 25, "reach": 200},
+   "Slam": {"windup": 0.75, "active": 0.1, "recover": 0.9, "cooldown": 5, "minRange": 0, "maxRange": 380, "damage": 30, "reach": 420},
+   "Traverse": {"windup": 0.12, "active": 0.45, "recover": 0.45, "cooldown": 0.3},
+   "Stagger": {"windup": 0, "active": 0, "recover": 0.7, "cooldown": 3}
+  },
+  "BroodTyrant": {
+   "radius": 120, "height": 290, "walk": 170, "run": 360, "turnRate": 2.4, "maxDrop": 0, "maxClimb": 0, "ringMin": 450, "ringMax": 1100, "dodges": false,
+   "Spit": {"windup": 0.8, "active": 0.05, "recover": 0.8, "cooldown": 5, "minRange": 700, "maxRange": 2600, "damage": 18, "speed": 1700, "reach": 220},
+   "Charge": {"windup": 0.8, "active": 1.4, "recover": 0.9, "cooldown": 8, "minRange": 500, "maxRange": 1800, "damage": 35, "speed": 1050, "reach": 150},
+   "Cleave": {"windup": 0.55, "active": 0.15, "recover": 0.7, "cooldown": 1.6, "minRange": 0, "maxRange": 260, "damage": 25, "reach": 200},
+   "Slam": {"windup": 0.75, "active": 0.1, "recover": 0.9, "cooldown": 5, "minRange": 0, "maxRange": 380, "damage": 30, "reach": 420},
+   "Summon": {"windup": 1.2, "active": 0.1, "recover": 0.8, "cooldown": 14, "minRange": 0, "maxRange": 99999},
+   "Stagger": {"windup": 0, "active": 0, "recover": 0.7, "cooldown": 3}
+  }
+ }
+}

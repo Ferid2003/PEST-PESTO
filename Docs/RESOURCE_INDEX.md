@@ -13,6 +13,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Upgrades, consumables, job and area levels, Tips (C++, not in the game yet) | [Systems/Upgrades](Systems/Upgrades.md) | `Source/PestPesto/Effects`, `Content/Data/upgrades.json` |
 | Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
 | Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
+| How enemies think and move, tactics simulator | [Systems/Combat](Systems/Combat.md) "How enemies think and move" | `Unreal/Source/PestPesto/*/Combat`, `tools/tactics_sim` |
 | Find any asset path | `Generated/CONTENT_INDEX.md` (run `python tools/gen_content_index.py`) | |
 
 ## Design (where it's heading)
