@@ -109,7 +109,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 
 ## Rewards
 - **Essence** comes from every kill (Gnawling 1, Sporemaw 3, Husk 10, Tyrant 100) plus a wave bonus.
-- Killing the Tyrant also unlocks the Maw "Basilisk" skin.
+- Killing the Tyrant also unlocks the Maw "Basilisk" skin, through the [swappable interface](Swappable.md). When a player enters an arena, the server looks for "Mother's Day Off" in the host's `PestPesto_Combat` save and opens the skin for that player. Before 2026-12-24 every PC read its own save and showed the skin on everyone.
 - After a cleared night, a **Night Chest** appears next to the Arena Gate on the farm. Press E to open it. It adds the Essence and rolls a Legendary-or-better reward from the shared progression (`BFL_Progression.GrantRandomReward(3)`).
 - Planned, not connected yet: clearing the arena and killing the Tyrant each give every player one roll on the [arena drop table](../Design/Upgrades_Catalogue.md#arena-drops), and Essence goes to each player's own purse on the upgrade board. Steps: `Unreal/Scripts/arena_rewards_blueprint.dsl`.
 - Combat never pays coins: money comes only from the restaurant.
@@ -147,6 +147,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-24: the Maw's Basilisk look is a version that each player can switch, and the Maw's damage is multiplied by the version's `Damage` (1 for now).
 - 2026-12-22: portal from `L_Valley` to the Bastion and back, ammo colour.
 - 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.

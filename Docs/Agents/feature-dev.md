@@ -23,6 +23,7 @@ Search `Docs/Generated/CONTENT_INDEX.md` for asset paths before asking the edito
 - Anything visible you add meets the [visual quality bar](../Design/VisualQuality.md): no engine basic shapes or flat untextured forms. If the art doesn't exist, find a ready-made asset or hand that part to `asset-artist`.
 - Write the 5-line brief first (goal, in scope, out of scope, acceptance test, systems touched).
 - Prefer data over code: a new crop, dish, power-up or upgrade should be a new data asset row, not a new Blueprint.
+- Anything that can have skins, tiers or other versions implements `IPestSwappable` ([Swappable](../Systems/Swappable.md)). Don't write a second swap system.
 - Anything you'd repeat (spawning, layout, bulk property edits) goes in a re-runnable editor Python script under `Unreal/Content/Python/` or `Unreal/Scripts/`.
 - Server owns game state. New player actions go through a RunOnServer event on `BP_Farmer`, and new state must replicate.
 - Stop Play before recompiling Blueprints (it has crashed the editor). Save after every scripted step.

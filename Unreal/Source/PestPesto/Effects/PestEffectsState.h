@@ -58,6 +58,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerBuy(FName Upgrade);
 	UFUNCTION(Server, Reliable) void ServerChoosePath(FName Upgrade, uint8 Index);
 	UFUNCTION(Server, Reliable) void ServerChoosePerk(FName Job, uint8 AtLevel, uint8 Index);
+	/** Called through UPestSwap::Choose. */
+	UFUNCTION(Server, Reliable) void ServerChooseVariant(UObject* Thing, FName Variant);
 
 	/** Shows the player what they got. Item is none for Essence. bWaits: it is handed over at home. */
 	UFUNCTION(Client, Reliable) void ClientGift(const FString& From, FName Item, int32 Essence, bool bWaits);

@@ -235,6 +235,31 @@ int main(int, char** Args)
 		Junk.Read("nonsense\nL\nA x\nL Gone 3\n", 0);
 		EXPECT(Near(R.Mult("Farm.GrowthSpeed", Junk, &Junk, None), 1));
 	}
+	{   // versions of swappable things
+		Owner Team, P;
+		const std::vector<Variant> Gun{{"Standard", "", 1}, {"Basilisk", "MawBasilisk", 1}}, Soil{{"Bare", "", 1}, {"Dark", "LivingSoil", 2}, {"Black", "LivingSoil", 3}};
+		EXPECT(PickVariant({}, "", "", Team, &P) == -1 && PickVariant(Gun, "", "", Team, &P) == 0 && PickVariant(Gun, "basilisk", "", Team, &P) == 0);
+		P.Unlocks.insert(Lower("MawBasilisk"));
+		EXPECT(PickVariant(Gun, "", "", Team, &P) == 1 && PickVariant(Gun, "standard", "", Team, &P) == 0 && PickVariant(Gun, "gone", "", Team, &P) == 1);
+		EXPECT(PickVariant(Gun, "", "", Team, nullptr) == 0);
+		Team.Levels["LivingSoil"] = 1;
+		EXPECT(PickVariant(Soil, "", "", Team, nullptr) == 0);
+		Team.Levels["LivingSoil"] = 2;
+		EXPECT(PickVariant(Soil, "", "", Team, &P) == 1 && !IsUnlocked(Soil[2], Team, &P));
+		Team.Levels["LivingSoil"] = 3;
+		EXPECT(PickVariant(Soil, "", "", Team, &P) == 2 && PickVariant(Soil, "DARK", "", Team, &P) == 1);
+		const std::vector<Variant> Outfit{{"Marco_1", "", 1}, {"Marco_2", "", 1}, {"Lucia_1", "", 1}, {"Regalia", "Slayer", 1}};
+		EXPECT(PickVariant(Outfit, "", "Marco_2", Team, &P) == 1 && PickVariant(Outfit, "lucia_1", "Marco_2", Team, &P) == 2);
+		P.Unlocks.insert("slayer");
+		EXPECT(PickVariant(Outfit, "", "Marco_2", Team, &P) == 3 && PickVariant(Outfit, "marco_1", "Regalia", Team, &P) == 0);
+		P.Variants["gun.maw"] = "standard";
+		for (const bool bServer : {true, false})
+		{
+			Owner Copy;
+			Copy.Read(P.Write(bServer, 0), 0);
+			EXPECT(Copy.Variants == P.Variants && Copy.Unlocks == P.Unlocks);
+		}
+	}
 	std::cout << Count - Bad << " of " << Count << " checks passed\n";
 	return Bad ? 1 : 0;
 }

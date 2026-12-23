@@ -718,6 +718,36 @@ int Rules::JobLevel(const Str& JobId, const Owner& Player) const
 	return Level;
 }
 
+// ------------------------------------------------------------------ versions of swappable things
+Str Lower(Str In)
+{
+	for (char& C : In) if (C >= 'A' && C <= 'Z') C = static_cast<char>(C - 'A' + 'a');
+	return In;
+}
+
+bool IsUnlocked(const Variant& What, const Owner& Team, const Owner* Player)
+{
+	if (What.Needs.empty()) return true;
+	for (const Owner* O : {&Team, Player})
+		if (O && (O->Level(What.Needs) >= std::max(1, What.Level) || O->Unlocks.count(Lower(What.Needs)))) return true;
+	return false;
+}
+
+int PickVariant(const std::vector<Variant>& All, const Str& Chosen, const Str& Now, const Owner& Team, const Owner* Player)
+{
+	int Best = All.empty() ? -1 : 0;
+	bool bEarned = false;
+	for (int I = 0; I < static_cast<int>(All.size()); ++I)
+	{
+		if (!IsUnlocked(All[I], Team, Player)) continue;
+		if (!Chosen.empty() && Lower(All[I].Id) == Lower(Chosen)) return I;
+		// Free versions are a matter of taste, so none of them is better than the one it has.
+		if (!All[I].Needs.empty()) { Best = I; bEarned = true; }
+		else if (!bEarned && Lower(All[I].Id) == Lower(Now)) Best = I;
+	}
+	return Best;
+}
+
 // ------------------------------------------------------------------ saving and replication
 Str Owner::Write(bool bServer, double Now) const
 {
@@ -728,6 +758,8 @@ Str Owner::Write(bool bServer, double Now) const
 	for (const Str& V : ChangedToday) O << "D " << V << '\n';
 	for (const auto& V : AreaLevels) O << "R " << V.first << ' ' << V.second << '\n';
 	for (const auto& V : Xp) O << "X " << V.first << ' ' << V.second << '\n';
+	for (const auto& V : Variants) O << "V " << V.first << ' ' << V.second << '\n';
+	for (const Str& V : Unlocks) O << "U " << V << '\n';
 	for (const Active& A : Actives)
 		O << "A " << A.Id << ' ' << A.bConsumable << ' ' << (A.Ends < 0 ? -1.0 : std::max(0.0, A.Ends - Now)) << ' ' << A.Days << ' ' << A.Stacks << ' ' << A.Power << '\n';
 	if (bServer)
@@ -755,6 +787,8 @@ void Owner::Read(const Str& Text, double Now)
 		else if (Tag == "D") ChangedToday.insert(Id);
 		else if (Tag == "R") L >> AreaLevels[Id];
 		else if (Tag == "X") L >> Xp[Id];
+		else if (Tag == "V") { Str Chosen; if (L >> Chosen) Variants[Id] = Chosen; }
+		else if (Tag == "U") Unlocks.insert(Id);
 		else if (Tag == "C") L >> Counters[Id];
 		else if (Tag == "T") L >> TipsToday[Id];
 		else if (Tag == "A")

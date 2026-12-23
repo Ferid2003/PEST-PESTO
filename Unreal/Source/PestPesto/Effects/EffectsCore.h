@@ -115,6 +115,8 @@ struct Owner
 	std::vector<Active> Actives;
 	std::map<Str, int> AreaLevels;     // team only
 	std::map<Str, double> Xp;          // players only
+	std::map<Str, Str> Variants;       // swappable thing -> the version chosen for it, lower case
+	std::set<Str> Unlocks;             // versions earned as a reward, lower case
 	int Reputation = 0, Tips = 0, Essence = 0;
 	int Day = 0;                       // the team counts days; a player who was away catches up
 
@@ -127,6 +129,16 @@ struct Owner
 	Str Write(bool bServer, double Now) const;
 	void Read(const Str& Text, double Now);
 };
+
+/** The part of a swappable thing's version that the rules need. See Swap/PestSwappable.h. */
+struct Variant { Str Id, Needs; int Level = 1; };
+
+/** Unreal names ignore upper and lower case, so names that aren't in the catalogue are kept in lower case. */
+Str Lower(Str In);
+/** Free, bought (Needs is an upgrade at this level) or earned (Needs is in Unlocks). */
+bool IsUnlocked(const Variant& What, const Owner& Team, const Owner* Player);
+/** Which version to use: the chosen one if it's open, else the last one that was bought or earned, else the one it has now, else the first. -1 = empty list. */
+int PickVariant(const std::vector<Variant>& All, const Str& Chosen, const Str& Now, const Owner& Team, const Owner* Player);
 
 /** Something another system has to do. */
 struct Action { Str Do, Item, Scope; double Percent = 0, Radius = 0; int Count = 0; };

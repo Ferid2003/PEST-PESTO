@@ -5,6 +5,7 @@
 #include "PestPesto.h"
 #include "Components/ActorComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/Player.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Controller.h"
@@ -16,6 +17,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Net/UnrealNetwork.h"
+#include "Swap/PestSwapSubsystem.h"
 
 static const TCHAR* const PestEffectsSlot = TEXT("PestPestoEffects");
 // Actors with these tags mark an area by their bounds. Any actor works, such as a trigger box.
@@ -27,6 +29,9 @@ static const char* const PestPendingGrowth = "Pending.GrowAll";
 static const PestFx::Str PestPendingItem = "Pending.Item.";
 // The farm save fills the backpack just after a player arrives, so a gift handed over earlier would be overwritten.
 static constexpr float PestHandOverDelay = 5.f;
+
+// Which offline slot each player has. The local player and the connections live on through seamless travel; the order of the controllers doesn't.
+static TMap<TWeakObjectPtr<const UPlayer>, FString> PestSlots;
 
 static PestFx::Str PestToStd(const FString& In) { return PestFx::Str(TCHAR_TO_UTF8(*In)); }
 
@@ -99,6 +104,12 @@ void APestEffectsOwner::ClientGift_Implementation(const FString& From, FName Ite
 {
 	const UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(this);
 	if (Fx) SPestGiftNote::Show(Cast<APlayerController>(GetOwner()), Fx->Catalog(), From, Fx->Spell(Item), Essence, bWaits);
+}
+
+void APestEffectsOwner::ServerChooseVariant_Implementation(UObject* Thing, FName Variant)
+{
+	UPestSwapSubsystem* Swap = UPestSwapSubsystem::Get(this);
+	if (Swap && !bTeam) Swap->Choose(Thing, Variant, *this);
 }
 
 // ------------------------------------------------------------------ subsystem
@@ -198,19 +209,27 @@ void UPestEffectsSubsystem::SpawnMissingPlayers()
 	for (int32 I = Players.Num() - 1; I >= 0; --I)
 	{
 		APestEffectsOwner* P = Players[I];
-		if (!P) Players.RemoveAt(I);
-		else if (!IsValid(P->GetOwner())) P->Destroy();   // left the game; EndPlay saves and unregisters
+		if (!P) { Players.RemoveAt(I); continue; }
+		// Left the game, or got a new player state in seamless travel. EndPlay saves and frees the slot, which is read again below.
+		const APlayerController* PC = Cast<APlayerController>(P->GetOwner());
+		if (!IsValid(PC) || PC->PlayerState != P->PlayerState) P->Destroy();
 	}
+	for (auto It = PestSlots.CreateIterator(); It; ++It)
+		if (!It->Key.IsValid() || !IsValid(It->Key->PlayerController)) It.RemoveCurrent();
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
 		APlayerController* PC = It->Get();
-		if (!PC || !PC->PlayerState || FindPlayer(PC)) continue;
+		if (!PC || !PC->Player || !PC->PlayerState || FindPlayer(PC)) continue;
 		// Signed-in players keep their progress in any join order. Offline ones are told apart by order only.
 		const FUniqueNetIdRepl& Account = PC->PlayerState->GetUniqueId();
 		const bool bSignedIn = Account.IsValid() && Account.GetType() != FName(TEXT("NULL"));
-		FString Key = bSignedIn ? Account.ToString() : FString(TEXT("Slot0"));
-		const auto Taken = [this](const FString& In) { return Players.ContainsByPredicate([&In](const TObjectPtr<APestEffectsOwner>& P) { return P && P->SaveKey == In; }); };
-		for (int32 Slot = 1; !bSignedIn && Taken(Key); ++Slot) Key = FString::Printf(TEXT("Slot%d"), Slot);
+		FString Key = bSignedIn ? Account.ToString() : PestSlots.FindRef(PC->Player.Get());
+		const auto Taken = [](const FString& In) { for (const auto& S : PestSlots) if (S.Value == In) return true; return false; };
+		for (int32 Slot = 0; Key.IsEmpty(); ++Slot)
+		{
+			const FString Free = FString::Printf(TEXT("Slot%d"), Slot);
+			if (!Taken(Free)) Key = PestSlots.Add(PC->Player.Get(), Free);
+		}
 
 		APestEffectsOwner* New = GetWorld()->SpawnActorDeferred<APestEffectsOwner>(APestEffectsOwner::StaticClass(), FTransform::Identity, PC);
 		if (!New) continue;
@@ -476,6 +495,7 @@ void UPestEffectsSubsystem::Buy(FName Upgrade, APestEffectsOwner& Player)
 	Rules().UpdateAreas(Team->Core);
 	Changed(*Team);
 	Changed(Player);
+	if (UPestSwapSubsystem* Swap = UPestSwapSubsystem::Get(this)) Swap->UseNew(Upgrade);
 	Save();
 }
 
