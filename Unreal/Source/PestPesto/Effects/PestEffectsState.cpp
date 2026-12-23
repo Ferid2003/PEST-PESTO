@@ -32,9 +32,9 @@ APestEffectsOwner::APestEffectsOwner()
 	SetNetUpdateFrequency(10.f);
 }
 
-void APestEffectsOwner::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutProps) const
+void APestEffectsOwner::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(OutProps);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APestEffectsOwner, PlayerState);
 	DOREPLIFETIME(APestEffectsOwner, bTeam);
 	DOREPLIFETIME(APestEffectsOwner, bLastOrders);
