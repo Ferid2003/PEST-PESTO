@@ -10,6 +10,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Animal pens and products | [Systems/Animals](Systems/Animals.md) | `BP_AnimalPen`, `Content/Animals` |
 | Cooking, customers, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | `BP_CookStation`, `BP_Customer`, `BP_Restaurant`, `BP_ServingPass` |
 | Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |
+| Upgrades, consumables, job and area levels, Tips (C++, not in the game yet) | [Systems/Upgrades](Systems/Upgrades.md) | `Source/PestPesto/Effects`, `Content/Data/upgrades.json` |
 | Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
 | Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
 | Find any asset path | `Generated/CONTENT_INDEX.md` (run `python tools/gen_content_index.py`) | |
@@ -24,6 +25,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Farm and animal design | [GDD/02](GDD/02_Farm_and_Animals.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "farming design" |
 | Restaurant and kitchen design | [GDD/03](GDD/03_Kitchen_and_Restaurant.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |
 | Currencies, rarity, buy-pads, power-ups, player upgrades | [Design/Tycoon_Economy](Design/Tycoon_Economy.md) (open the heading you need) |
+| Full list of upgrades, levels and consumables | [Design/Upgrades_Catalogue](Design/Upgrades_Catalogue.md) (generated) |
 | Combat design | [GDD/05](GDD/05_Combat.md), [GDD/06](GDD/06_Legendaries_and_Achievements.md) |
 | Valley layout, coordinates, building sizes, kitchen stations K01 to K17 | [Design/LevelArchitecture](Design/LevelArchitecture.md) (open the heading you need) |
 | UE5 level setup (World Partition, data layers, slots) | [Design/LevelArchitecture: UE5 level setup](Design/LevelArchitecture.md#ue5-level-setup) |
