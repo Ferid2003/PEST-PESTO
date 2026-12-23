@@ -110,8 +110,10 @@ public:
 	/** The name UPestEffects::UseConsumable knows this item by. */
 	FName EffectOf(int32 Item) const;
 
-	/** Owning client: a slot was clicked in the backpack. */
-	void RequestClick(int32 Slot);
+	/** Owning client: a slot was clicked in the backpack. A right click takes half, or puts down one. */
+	void RequestClick(int32 Slot, bool bPart = false);
+	/** Owning client: drops the stack on the cursor, or else one of the item in hand. */
+	void RequestDrop();
 	/** Owning client: the backpack closed, so the cursor puts its stack back. */
 	void RequestReturnCursor();
 	const TArray<FName>& GetTabs() const { return Tabs; }
@@ -126,11 +128,13 @@ protected:
 
 private:
 	UFUNCTION(Server, Reliable) void ServerSelectSlot(int32 Slot);
-	UFUNCTION(Server, Reliable) void ServerClick(int32 Slot);
+	UFUNCTION(Server, Reliable) void ServerClick(int32 Slot, bool bPart);
+	UFUNCTION(Server, Reliable) void ServerDrop();
 	UFUNCTION(Server, Reliable) void ServerReturnCursor();
 	UFUNCTION() void OnRep_Slots();
 
 	bool HasAuthority() const;
+	void DoClick(int32 Slot, bool bPart);
 	void Fit();
 	void RefreshSize();
 	void Changed();

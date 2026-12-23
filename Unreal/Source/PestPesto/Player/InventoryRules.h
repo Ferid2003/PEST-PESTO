@@ -85,6 +85,24 @@ namespace PestInventory
 		if (Cursor.Count == 0) Cursor.Clear();
 	}
 
+	/** A right click: an empty cursor picks up half, a full one puts down one. */
+	inline void ClickPart(FStack& Slot, FStack& Cursor, int MaxStack)
+	{
+		if (Cursor.Empty())
+		{
+			if (Slot.Empty()) return;
+			Cursor = {Slot.Item, (Slot.Count + 1) / 2, Slot.Grade};
+			Slot.Count -= Cursor.Count;
+			if (Slot.Count == 0) Slot.Clear();
+			return;
+		}
+		if (Slot.Empty()) Slot = {Cursor.Item, 0, Cursor.Grade};
+		else if (!Slot.Same(Cursor.Item, Cursor.Grade)) return;
+		if (Slot.Count >= MaxStack) return;
+		++Slot.Count;
+		if (--Cursor.Count == 0) Cursor.Clear();
+	}
+
 	/** Grows, or shrinks and moves what was in the lost slots into the remaining ones. Returns what no longer fits. */
 	template <typename MaxOf>
 	FStacks Resize(FStacks& Slots, int Num, MaxOf&& MaxStackOf)

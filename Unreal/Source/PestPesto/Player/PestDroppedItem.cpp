@@ -5,6 +5,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
 #include "Player/PestInventoryComponent.h"
 
@@ -44,6 +45,15 @@ APestDroppedItem* APestDroppedItem::Drop(AActor& From, int32 InItem, int32 InCou
 	FHitResult Hit;
 	if (World->LineTraceSingleByChannel(Hit, Start, Spot, ECC_Visibility, Skip)) Spot = Hit.ImpactPoint - Ahead * 20.f;
 	if (World->LineTraceSingleByChannel(Hit, Spot, Spot - FVector(0, 0, 600), ECC_Visibility, Skip)) Spot = Hit.ImpactPoint;
+
+	// the same thing dropped again joins the pile
+	for (TActorIterator<APestDroppedItem> It(World); It; ++It)
+	{
+		if (It->Item != InItem || It->Grade != InGrade || It->Count <= 0 || FVector::DistSquared(It->GetActorLocation(), Spot) > FMath::Square(100.0)) continue;
+		It->Count += InCount;
+		It->Wait = 1.f;
+		return *It;
+	}
 
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
