@@ -7,6 +7,8 @@ Read the root [`AGENTS.md`](../AGENTS.md) first. This file only adds what is spe
 - It is a snapshot of the live project on the owner's PC, which is not a git checkout. Copy changed files here after editor work and open a PR.
 - `Content/Python/init_unreal.py` sets Medium quality on editor start. `pp_editor.py`, `pp_mesh.py`, `Scripts/*.py` and `SourceArt/*.bin` belong to the old LookDev camera studies and are not part of the game.
 - `.codex/config.toml` points Codex at the local Unreal MCP server.
+- `Source/PestPesto` is the one C++ module (UE 5.9, Visual Studio 2022 Build Tools 14.44.35230 on the owner's PC). Its [README](Source/PestPesto/README.md) says who owns which folder. Everyone who opens the project needs a compiled build.
+- `Content/Data/` holds JSON and fonts that the C++ reads at runtime. They are not `.uasset` files.
 - System docs: [`Docs/Systems/`](../Docs/Systems/README.md).
 
 ## Development performance

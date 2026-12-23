@@ -11,6 +11,8 @@ How to use it:
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
 | D-33 | 2026-12-22 | Combat | **Enemies fight as a squad.** They predict, flank, cut off and take turns instead of swarming, so running in circles while shooting is not enough. The logic reads any map by itself, including levels with several storeys, and enemies visibly walk, leap and climb instead of gliding. | Active |
+| D-32 | 2026-12-22 | Economy | Lots of upgrades, levels and consumables with descriptions for the farm and restaurant, bold ideas included: "maybe 20s", not 50 (read as about 20 per area). Players pick and experiment. Prices and balance come in a later pass. Full list: [Upgrades_Catalogue](Design/Upgrades_Catalogue.md). | Active |
+| D-31 | 2026-12-22 | Tech | New gameplay systems may be written in C++, in one shared module (`PestPesto`). Existing Blueprints stay and call it. | Active |
 | D-30 | 2026-12-22 | Tech | The project targets DirectX 12 with Shader Model 6, so Nanite draws dense models at full detail. PCs without DirectX 12 can't run the game. | Active |
 | D-29 | 2026-12-22 | Art | **No blocky visuals.** Nothing the player sees is built from plain polygons: no bare engine shapes, no untextured or flat-coloured low-poly forms. The look has to be worth Unreal's performance cost. Applies to every level, prop, weapon, character and effect, and to every agent. How to meet it: [Visual quality bar](Design/VisualQuality.md). | Active |
 | D-28 | 2026-12-22 | World | Work builds on the latest valley world (`L_Valley` with its terrain, rocks and vegetation). A portal in that world leads to the combat arena; no separate stand-in world. | Active |

@@ -26,6 +26,7 @@
 | F | Use the selected power-up for the whole team |
 | J | Journal (collection, achievements, stats) |
 | V | First / third person |
+| K | Upgrade board (planned, see [Upgrades](Upgrades.md)) |
 
 ## Data
 Start inventory: 8 seeds of each crop. Inventory categories come from `DA_GameData.Categories`.

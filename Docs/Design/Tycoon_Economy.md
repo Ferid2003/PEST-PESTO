@@ -32,7 +32,7 @@ There is one shared currency and a personal wallet for each player. The shared b
 | **Blight Essence** | Personal | Combat: kills, assists, revives, waves survived and time survived | Jumps, dash, slide, Vitality, Shield, gun mastery |
 | *Reserved slot* | Personal | For example Medals from achievements, if the upgrade list needs it | Decided later |
 
-**Stars** are not a currency. They are the restaurant’s lifetime reputation, rising with good ratings, and they gate section tiers.
+**Reputation** is not a currency. It rises with good ratings, is never spent, and opens area levels (D-12).
 
 This keeps the GDD rule that bank money comes only from serving food. Tips never go into the bank and can’t buy base items.
 
@@ -106,7 +106,7 @@ Examples by tier: Tomato seed (Common), Cherry tomato (Uncommon), San Marzano (R
 
 ## Tycoon build-out and unlocks
 
-The valley starts almost empty and is built from **buy-pads** paid from the team bank. This is the classic tycoon button, adapted to first person. Each section (Restaurant, Kitchen, Farm, Animals, Storage, Armory) has five **tiers**, and each tier holds 4 to 8 buy-pads. Buying every pad in a tier, plus a Star threshold, opens the next tier.
+The valley starts almost empty and is built from **buy-pads** paid from the team bank. This is the classic tycoon button, adapted to first person. Each section (Restaurant, Kitchen, Farm, Animals, Storage, Armory) has five **tiers**, and each tier holds 4 to 8 buy-pads. Buying every pad in a tier, plus a Reputation threshold, opens the next tier.
 
 ### How a buy-pad works in first person
 
@@ -131,14 +131,20 @@ The valley starts almost empty and is built from **buy-pads** paid from the team
 | Gate to open the tier | Tier II | Tier III | Tier IV | Tier V |
 | --- | --- | --- | --- | --- |
 | Pads in the previous tier | All | All | All | All |
-| Stars (lifetime) | 50 | 250 | 1,000 | 4,000 |
+| Reputation | 500 | 1,500 | 4,000 | 10,000 |
 | Other | none | First arena clear | Ricettario page 3 | One Legendary in that section |
 
 New content later means a Tier VI and beyond, new pads in existing tiers, or new sections. Each is a set of rows that unlocks for every save that meets the gate.
 
-### Upgrade tracks on built objects
+### Upgrades of each area
 
-Once a station is built, it gets its own track of 5 levels, using the tracks in GDD page 04 (for example Oven: +1 slot, -10% oven time). Looking at a built object and holding **U** opens its upgrade card. Tracks are paid from the bank. A level shows in the world: level 3 adds brass trim, level 5 adds a gold rim and a faint glow.
+The Farm and animals, Kitchen and Dining room areas each have more than 20 upgrades of 1 to 5 levels, paid from the bank. The full list with descriptions is in [Upgrades_Catalogue](Upgrades_Catalogue.md).
+
+- An area has five levels. It goes up by itself once the team has the Reputation and owns four of its upgrades per level reached so far. A new level opens more upgrades and gives a gift.
+- Some upgrades end in a choice between two or three paths. The team can switch paths once a day for free, so trying things is safe.
+- Many upgrades react to what players do ("every 5 dishes you cook...") instead of only adding a percentage.
+- Each one changes how the place looks, so progress is visible.
+- They are bought on the upgrade board (K). Buy-pads remain the way to build new stations and rooms.
 
 ### Where seeds, animals and rare items come from
 
@@ -173,7 +179,7 @@ The achievement board in the office lists team and personal achievements with th
 | --- | --- | --- |
 | Green Thumb | Harvest 500 crops | Rare seed set (San Marzano, Genovese basil) |
 | Old MacNonna | Own one of every basic animal | Epic animal: Silkie hen |
-| Five Stars | Reach a 5-star rating | Lucky Coin tonic unlocked in the shop |
+| Five Stars | Reach a 5-star rating | A Lucky Coin |
 | Night Shift | Clear the Cellar arena | Lantern 09 unlock |
 | Mother’s Day Off | Defeat the Broodmother | Legendary roll guaranteed |
 | Full Book | Complete any Ricettario page | That page’s Secret item |
@@ -207,20 +213,21 @@ Every player starts with **one jump**. Extra jumps are bought in order. In-air j
 
 Implementation note: the current arena character has 2 jumps hard-coded. Set the default to 1 and read the count from the player’s saved upgrade level (`JumpMaxCount = 1 + AirJumps`). Server owns the value, and it is replicated.
 
-### Mobility and handling
+### Other personal upgrades
+
+All personal upgrades are in [Upgrades_Catalogue](Upgrades_Catalogue.md), section "Player upgrades". Day ones cost Tips; Espresso Legs (jumps) and Dash cost Essence. Combat-only tracks:
 
 | Track | Levels | Per level | Currency | Cost curve |
 | --- | --- | --- | --- | --- |
-| Sprint | 5 | +4% sprint speed | Tips | 80 x 2^(n-1) |
-| Carry | 5 | +1 hand slot for ingredients and plates (day) | Tips | 60 x 2^(n-1) |
-| Quick Hands | 5 | -6% hold time on chopping, milking and planting (day) | Tips | 60 x 2^(n-1) |
-| Charm slot | 2 | +1 relic Charm slot | Tips | 1,500, 5,000 |
-| Dash | 4 | lv1 unlocks the dash (1 charge, 4 s). Then -0.5 s cooldown, and lv4 gives a 2nd charge | Essence | 200, 500, 1,200, 3,000 |
 | Slide | 3 | lv1 unlocks the slide, then longer and keeps more momentum | Essence | 250, 700, 1,800 |
 | Vitality | 5 | +10 max HP (night) | Essence | 120 x 2^(n-1) |
 | Shield Cell | 5 | +10 max shield, and lv5 regenerates shield 25% faster | Essence | 120 x 2^(n-1) |
 
 The dash and the second jump are deliberately not free, so the first nights feel heavier and the upgrades feel like a real power jump.
+
+### Job levels
+
+Every player levels four jobs by doing them: Farmer, Rancher, Chef and Host, 20 levels each. Each level gives a small bonus. Levels 5, 10, 15 and 20 offer one of two perks, which the player can change for free. Nobody is locked into a role.
 
 ### Gun mastery (per player, per gun)
 
@@ -252,26 +259,20 @@ Power-ups come in five kinds. Every kind uses the shared modifier system (`UPest
 
 ### Stacking rules
 
-- Two of the same tonic **extend** the timer (up to 3 days). They never stack the magnitude.
-- Different tonics on the same stat multiply, but the product is capped at x3.
+- Two of the same consumable **extend** the timer (up to three helpings, or 3 days). They never stack the magnitude.
+- Upgrades add up; different consumables on the same stat multiply, and that product is capped at x3.
 - Zones never stack with themselves, but they do stack with tonics.
 - Each player equips **one Aura relic** (a big bonus) and **one Charm relic** (a small bonus), plus two more Charm slots bought with Tips.
 - Team-scope power-ups show on every player’s HUD in a top-right strip with rarity frames and timers.
 
-### Day tonics (coins)
+### Consumables
 
-| Tonic | Rarity | Scope | Effect | Duration | Cost |
-| --- | --- | --- | --- | --- | --- |
-| Espresso Rush | Common | Team | +15% move speed | 1 day | 400 |
-| Fertile Moon | Common | Farm | -30% crop grow time | 1 day | 600 |
-| Rush Hour Sign | Uncommon | Restaurant | +50% guest spawn, -20% patience | 1 day | 900 |
-| Golden Ladle | Uncommon | Kitchen | -25% cook time | 1 day | 900 |
-| Happy Pasture | Uncommon | Animals | Happiness locked at 100% | 1 day | 900 |
-| Bumper Crop | Rare | Farm | +1 yield on every harvest | 1 day | 2,000 |
-| Grandma’s Secret | Rare | Restaurant | +25% dish price | 1 day | 2,500 |
-| Lucky Coin | Epic | Restaurant | 10% chance a guest pays double | 1 day | 6,000 |
-| Four-Leaf Basil | Epic | Team | +1.0x Luck on tonight’s combat drop rolls | 1 day | 8,000 |
-| Saint’s Day Feast | Legendary | Team | All day tonics’ effects x1.5 | 1 day | achievement reward |
+The full list is in [Upgrades_Catalogue](Upgrades_Catalogue.md). There are three kinds: food and drinks for one player, things to throw or place on a spot, and tonics for the whole team.
+
+- **Market** sells Common and Uncommon ones for coins.
+- **Your kitchen** cooks personal food from your own crops, so farming feeds the team as well as the guests.
+- **Rare and better** ones only come from arena drops and achievements (D-16).
+- A player can have one meal active at a time, or two with Second Stomach.
 
 ### Zones (built objects)
 
@@ -349,7 +350,7 @@ Everything is a data table, and the systems read through `UPestModifierSubsystem
 | `DT_Currencies` | Currency | Id, shared or personal, icon, HUD order |
 | `DT_TaskPayouts` | Task | Task id, currency, amount, daily cap |
 | `DT_TycoonPads` | Buy-pad | Section, tier, cost, prerequisites, actor class to spawn, unlocks |
-| `DT_SectionTiers` | Section tier | Section, tier, Stars needed, other gate |
+| `DT_SectionTiers` | Section tier | Section, tier, Reputation needed, other gate |
 | `DT_UpgradeTracks` | Track level | Track id, level, cost, modifier list |
 | `DT_MarketStock` | Shop item | Item id, price, unlock (section tier) |
 | `DT_DropTables` | Drop entry | Table id (arena, boss, milestone, Gilded), item id, rarity, weight |
@@ -358,7 +359,7 @@ Everything is a data table, and the systems read through `UPestModifierSubsystem
 | `DT_PowerUps` | Power-up | Kind, scope, rarity, stat, op, value, duration, cost, source |
 | `DT_Ricettario` | Book slot | Page, item id, set bonus |
 
-Save data: base state lives in the host save (`PestPesto_Tycoon`): pads owned, track levels, Stars, pantry, Vault and Ricettario. Player state lives in each player’s own save (`PestPesto_Player`): Tips, Essence, personal upgrades, relics, shards and pity counters.
+Save data: base state lives in the host save (`PestPesto_Tycoon`): pads owned, track levels, Reputation, pantry, Vault and Ricettario. Player state lives in each player’s own save (`PestPesto_Player`): Tips, Essence, personal upgrades, relics, shards and pity counters.
 
 ## Build plan
 
