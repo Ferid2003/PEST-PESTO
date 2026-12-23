@@ -12,6 +12,8 @@ class UPestFarmWorkComponent;
 class UPestFarmMachineComponent;
 struct FPestEffectAction;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPestFarmHarvested, AActor*, Player, FName, Crop, int32, Count);
+
 UCLASS()
 class PESTPESTO_API UPestFarmSubsystem : public UWorldSubsystem
 {
@@ -34,6 +36,14 @@ public:
 	TArray<UPestPlotComponent*> PlotsNear(const FVector& Location, float Radius) const;
 
 	TArray<TWeakObjectPtr<UPestFarmWorkComponent>> Workers;
+
+	/** Server: a player picked a ripe crop. BP_FarmGameState counts it for the journal and the achievements. */
+	UPROPERTY(BlueprintAssignable, Category = "Pest|Farm") FPestFarmHarvested OnHarvested;
+	/** Server: what the collected rewards and the older shop power-ups add. BP_FarmGameState keeps these up to date.
+	 *  They multiply with the upgrades of UPestEffects. */
+	UPROPERTY(BlueprintReadWrite, Category = "Pest|Farm") float GrowthBonus = 1.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Pest|Farm") float YieldBonus = 1.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Pest|Farm") float ExtraCropChance = 0.f;
 
 	void AddMachine(UPestFarmMachineComponent* Machine);
 	void RemoveMachine(UPestFarmMachineComponent* Machine);

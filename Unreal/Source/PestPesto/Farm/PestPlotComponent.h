@@ -26,6 +26,9 @@ public:
 	/** Off while the field hasn't been bought. BP_FieldSection sets it on the server. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, Category = "Pest|Farm") bool bUnlocked = true;
 
+	/** Server: growth speed from this field's own upgrade. BP_FieldSection keeps it up to date. */
+	UPROPERTY(BlueprintReadWrite, Category = "Pest|Farm") float FieldGrowth = 1.f;
+
 	/** Server and clients: something visible changed. Swap meshes, drive the soil material, play effects here. */
 	UPROPERTY(BlueprintAssignable, Category = "Pest|Farm") FPestPlotChanged OnChanged;
 

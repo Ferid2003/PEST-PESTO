@@ -63,7 +63,8 @@ void UPestPlotComponent::SetCrop(FName Name)
 FarmRules::FMods UPestPlotComponent::ReadMods(const UObject* World, const AActor* Player)
 {
 	FarmRules::FMods M;
-	M.Growth = UPestEffects::StatMult(World, "Farm.GrowthSpeed", Player);
+	const UPestFarmSubsystem* Farm = UPestFarmSubsystem::Get(World);
+	M.Growth = UPestEffects::StatMult(World, "Farm.GrowthSpeed", Player) * (Farm ? Farm->GrowthBonus : 1.f);
 	M.WaterUse = UPestEffects::StatMult(World, "Farm.WaterUse", Player);
 	M.WeedChance = UPestEffects::StatMult(World, "Farm.WeedChance", Player);
 	M.PestChance = UPestEffects::StatMult(World, "Farm.PestChance", Player);
@@ -77,7 +78,9 @@ FarmRules::FMods UPestPlotComponent::ReadMods(const UObject* World, const AActor
 
 void UPestPlotComponent::ServerTick(const FarmRules::FMods& Mods, int32 Seconds)
 {
-	for (int32 i = 0; i < Seconds; ++i) FarmRules::Tick(State, Rules(), 1.f, Mods, PestFarmRoll);
+	FarmRules::FMods Here = Mods;
+	Here.Growth *= FieldGrowth;
+	for (int32 i = 0; i < Seconds; ++i) FarmRules::Tick(State, Rules(), 1.f, Here, PestFarmRoll);
 	Refresh(Mods);
 }
 
@@ -221,7 +224,8 @@ void UPestPlotComponent::HarvestFor(AActor* Player, bool bNotify)
 	UPestFarmWorkComponent* Worker = Player ? Player->FindComponentByClass<UPestFarmWorkComponent>() : nullptr;
 	if (!C || !Worker) return;        // the harvest needs a bag to go into
 	const FName Name = Crop;
-	const FPestCrop Row = *UPestFarmSubsystem::Get(this)->FindCrop(Name);
+	UPestFarmSubsystem* Farm = UPestFarmSubsystem::Get(this);
+	const FPestCrop Row = *Farm->FindCrop(Name);
 	const bool bTree = C->bTree;
 	const FarmRules::FHarvest H = FarmRules::Harvest(State, *C, ReadMods(this, Player));
 	if (!H.bDone) return;
@@ -234,8 +238,9 @@ void UPestPlotComponent::HarvestFor(AActor* Player, bool bNotify)
 	if (!H.bWithered)
 	{
 		int32 Count = H.Count + FMath::RoundToInt(UPestEffects::StatAdd(this, "Farm.YieldAdd", Player));
-		Count = FMath::Max(1, FMath::RoundToInt(Count * UPestEffects::StatMult(this, "Farm.YieldMult", Player)));
-		if (FMath::FRand() < UPestEffects::StatAdd(this, "Farm.BonusCropChance", Player)) ++Count;
+		Count = FMath::Max(1, FMath::RoundToInt(Count * Farm->YieldBonus * UPestEffects::StatMult(this, "Farm.YieldMult", Player)));
+		if (FMath::FRand() < UPestEffects::StatAdd(this, "Farm.BonusCropChance", Player) + Farm->ExtraCropChance) ++Count;
+		Farm->OnHarvested.Broadcast(Player, Name, Count);
 		Worker->GiveItem(Name, Count, H.Grade);
 	}
 	if (!bTree && H.bPlantGone)       // always enough to plant again, so nobody runs out of seed
