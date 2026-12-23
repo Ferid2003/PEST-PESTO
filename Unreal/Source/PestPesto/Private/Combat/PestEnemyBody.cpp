@@ -77,9 +77,9 @@ UPestEnemyBody::UPestEnemyBody()
 	SetIsReplicatedByDefault(true);
 }
 
-void UPestEnemyBody::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UPestEnemyBody::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UPestEnemyBody, Action);
 	DOREPLIFETIME(UPestEnemyBody, Focus);
 	DOREPLIFETIME(UPestEnemyBody, bDead);
