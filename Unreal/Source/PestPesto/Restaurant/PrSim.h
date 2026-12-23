@@ -251,6 +251,8 @@ namespace pr
 
 		// ---- Day
 		void Tick(float Seconds);
+		/** Somebody else in the kitchen: open orders cook themselves from the pantry, one after the other and perfectly. */
+		bool bHelper = false;
 		/** Flips the OPEN sign. Needs a menu. */
 		bool Open(std::string& Why);
 		/** Ends the day once the last guest left: ages food, rolls tomorrow and returns the report. */
@@ -382,6 +384,7 @@ namespace pr
 		bool bOpen = false;
 		float clock = 9.f;
 		float nextArrival = 5.f;
+		float helperWait = 0.f;
 		bool bCriticDue = false;
 		bool bStreakSaved = false;
 		int players = 1;
@@ -424,6 +427,8 @@ namespace pr
 		void TickHeat(StationInst& Station, Slot& Work, float Seconds);
 		void TickGuests(float Seconds);
 		void TickArrivals(float Seconds);
+		void TickHelper(float Seconds);
+		bool HelpWith(int Item);
 		void Enter(Party& Who, PartyState State);
 		void ChooseOrders(Party& Who);
 		int PickDish(const Party& Who, const Stock& Left, bool bDessert);

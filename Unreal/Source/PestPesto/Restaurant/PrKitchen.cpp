@@ -823,6 +823,66 @@ namespace pr
 		return Best;
 	}
 
+	void Sim::TickHelper(float Seconds)
+	{
+		if (!bHelper) { helperWait = 0.f; return; }
+		helperWait += Seconds;
+		if (helperWait < data.cfg.helperSeconds) { return; }
+		// Whoever is running out of patience comes first.
+		std::vector<const Party*> Order;
+		for (const Party& Who : parties) { if (Who.state == PartyState::Waiting) { Order.push_back(&Who); } }
+		std::stable_sort(Order.begin(), Order.end(), [](const Party* A, const Party* B) { return A->patience < B->patience; });
+		for (const Party* Who : Order)
+		{
+			for (const Line& Entry : Who->lines) { if (!Entry.bServed && HelpWith(Entry.item)) { helperWait = 0.f; return; } }
+		}
+	}
+
+	/** Cooks one open order from what is in the kitchen and puts it on the pass. What the players are busy with stays theirs. */
+	bool Sim::HelpWith(int Item)
+	{
+		const bool bDish = data.items[Item].kind == ItemKind::Dish;
+		if (static_cast<int>(pass.size()) >= data.cfg.passSlots || (bDish && cleanPlates <= 0)) { return false; }
+		const PlateClaim For = NextLine(Item);
+		if (For.party < 0) { return false; }
+		const int Wish = parties[For.party].lines[For.line].request;
+
+		Stock Before;
+		Before.counts.assign(data.items.size(), 0);
+		for (const Batch& Entry : pantry) { Before.counts[Entry.item] += Entry.count; }
+		for (const Tub& Entry : mise) { Before.counts[Entry.item] += Entry.count; }
+		for (const Tub& Entry : shelf) { Before.counts[Entry.item] += Entry.count; }
+		Stock After = Before;
+		if (!Reserve(After, Item)) { return false; }
+		for (size_t Index = 0; Index < Before.counts.size(); ++Index)
+		{
+			const int Part = static_cast<int>(Index);
+			for (int Unit = After.counts[Index]; Unit < Before.counts[Index]; ++Unit) { TakeOne(Part); }
+			// The rest of a batch is put away for the next plate, if there is a place for it.
+			const int Rest = After.counts[Index] - Before.counts[Index];
+			if (Rest <= 0) { continue; }
+			if (data.items[Index].kind == ItemKind::Part) { if (ShelfHasRoom(Part)) { PutShelf(Part, Rest, 95.f); } }
+			else if (MiseHasRoom(Part)) { PutMise(Part, Rest, 95.f); }
+		}
+
+		Plate Out;
+		Out.item = Item;
+		Out.quality = Out.plating = 100.f;
+		if (bDish)
+		{
+			const RequestDef* Ask = Wish >= 0 ? &data.requests[Wish] : nullptr;
+			Out.salt = SaltFor(data.dishes[data.items[Item].def], Ask);
+			if (Ask && Ask->check == "garnish") { Out.garnish = Ask->value; }
+			if (Ask && Ask->check == "oil") { Out.bOil = false; }
+			if (Ask && Ask->check == "cheese") { Out.bCheese = true; }
+			--cleanPlates;
+			++today.dishes;
+		}
+		pass.push_back(Out);
+		Raise("Restaurant.Helped", -1, 100.f, -1, Item);
+		return true;
+	}
+
 	bool Sim::FinishPlate(int Station, int Player, const PlatingInput& Input)
 	{
 		Slot* Work = WorkSlot(Station, Player);

@@ -498,6 +498,29 @@ int main(int, char** Args)
 		EXPECT(Snacks == 7);
 	}
 
+	{ // Nonna helps: with nobody at the stove she cooks what was ordered, the way it was asked for, and nothing else.
+		TestHost H;
+		Sim S(D, H, 8);
+		const Kitchen K(S);
+		Room(S, { "TomatoSoup", "Caprese", "Omelette" });
+		Stock(S, D, 1, 40);
+		Why.clear();
+		EXPECT(S.Open(Why));
+		const int Id = S.SpawnParty(D.Guest("Tourists"), 2, false);
+		for (int T = 0; T < 1200 && S.FindParty(Id)->state != PartyState::ReadyToOrder; ++T) { S.Tick(.1f); S.NotifyArrived(Id); }
+		for (int Guest = 0; Guest < 8 && S.FindParty(Id)->state == PartyState::ReadyToOrder; ++Guest) { S.TakeOrder(Id, 0); S.Suggest(Id, 0, 0); }
+		EXPECT(S.FindParty(Id)->state == PartyState::Waiting);
+		const size_t Asked = S.FindParty(Id)->lines.size();
+		for (int T = 0; T < 100; ++T) { S.Tick(.1f); }
+		EXPECT(S.pass.empty());
+		S.bHelper = true;
+		for (int T = 0; T < 600; ++T) { S.Tick(.1f); }
+		EXPECT(S.pass.size() == std::min(Asked, static_cast<size_t>(D.cfg.passSlots)));
+		for (const Plate& Done : S.pass) { EXPECT(Done.quality >= 100.f); }
+		while (!S.pass.empty() && S.PickUp(0, 0, Why)) { S.Serve(Id, 0, Why); }
+		EXPECT(S.pass.empty() && S.HandsOf(0).empty());
+	}
+
 	{ // A bigger room comes with more plates, so the fourth cook isn't stuck at the sink.
 		TestHost H;
 		Sim S(D, H, 8);

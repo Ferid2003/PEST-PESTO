@@ -240,6 +240,7 @@
   "platesPerTable": 3,
   "dirtyRoom": 0.5,
   "cueWindow": 4,
+  "helperSeconds": 8,
   "perfectWindow": 6,
   "passSlots": 6,
   "shelfSlots": 8,

@@ -195,6 +195,7 @@ namespace pr
 		clock = std::min(24.f, clock + Seconds / data.cfg.hourSeconds);
 		TickArrivals(Seconds);
 		TickGuests(Seconds);
+		TickHelper(Seconds);
 	}
 
 	// ---------------------------------------------------------------- Arrivals

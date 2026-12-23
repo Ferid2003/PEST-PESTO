@@ -250,7 +250,7 @@ namespace pr
 		SetF("baseArrival", cfg.baseArrival); SetF("arrivalMin", cfg.arrivalMin); SetF("seatAfter", cfg.seatAfter);
 		SetF("passFresh", cfg.passFresh); SetF("passCold", cfg.passCold); SetF("warmerHold", cfg.warmerHold);
 		SetF("ovenCool", cfg.ovenCool); SetF("ovenLog", cfg.ovenLog); SetF("ovenMax", cfg.ovenMax); SetF("ovenStart", cfg.ovenStart);
-		SetF("burnFire", cfg.burnFire); SetF("cueWindow", cfg.cueWindow); SetF("perfectWindow", cfg.perfectWindow); SetF("dirtyRoom", cfg.dirtyRoom);
+		SetF("burnFire", cfg.burnFire); SetF("cueWindow", cfg.cueWindow); SetF("helperSeconds", cfg.helperSeconds); SetF("perfectWindow", cfg.perfectWindow); SetF("dirtyRoom", cfg.dirtyRoom);
 		SetF("hourSeconds", cfg.hourSeconds); SetF("open", cfg.open); SetF("lastOrders", cfg.lastOrders); SetF("close", cfg.close);
 		SetF("specialPrice", cfg.specialPrice); SetF("specialDemand", cfg.specialDemand); SetF("masteryPrice", cfg.masteryPrice); SetF("masteryWindow", cfg.masteryWindow);
 		SetI("maxQueue", cfg.maxQueue); SetI("busyBase", cfg.busyBase); SetI("busyPerPlayer", cfg.busyPerPlayer); SetI("plates", cfg.plates); SetI("platesPerTable", cfg.platesPerTable); SetI("plateCarry", cfg.plateCarry); SetI("passSlots", cfg.passSlots); SetI("shelfSlots", cfg.shelfSlots);

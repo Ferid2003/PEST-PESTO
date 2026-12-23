@@ -102,7 +102,7 @@ namespace pr
 		float baseArrival = 48, arrivalMin = 12, seatAfter = 15;
 		float passFresh = 45, passCold = 120, warmerHold = 180;
 		float ovenCool = 2.2f, ovenLog = 120, ovenMax = 450, ovenStart = 20;
-		float burnFire = 14, cueWindow = 4, perfectWindow = 6, dirtyRoom = .5f;
+		float burnFire = 14, cueWindow = 4, perfectWindow = 6, helperSeconds = 8, dirtyRoom = .5f;
 		float hourSeconds = 75, open = 10, lastOrders = 19.5f, close = 20;
 		float specialPrice = 1.2f, specialDemand = 2.f, masteryPrice = .04f, masteryWindow = .08f;
 		int maxQueue = 4, busyBase = 1, busyPerPlayer = 2, plates = 12, platesPerTable = 3, plateCarry = 2, passSlots = 6, shelfSlots = 8;

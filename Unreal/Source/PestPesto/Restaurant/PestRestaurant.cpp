@@ -290,7 +290,7 @@ void APestRestaurant::Tick(float Seconds)
 	if (Sim)
 	{
 		SlowWait -= Seconds;
-		if (SlowWait <= 0.f) { SlowWait = .5f; UpdateCrew(); UpdateTables(); }
+		if (SlowWait <= 0.f) { SlowWait = .5f; UpdateCrew(); UpdateTables(); UpdateHelper(); }
 		Sim->Tick(Seconds);
 		DriveDay();
 		MoveGuests(Seconds);
@@ -663,6 +663,12 @@ void APestRestaurant::MulticastSound_Implementation(FName Event, FVector_NetQuan
 {
 	const TObjectPtr<USoundBase>* Sound = Sounds.Find(Event);
 	if (Sound && *Sound) { UGameplayStatics::PlaySoundAtLocation(this, *Sound, Location); }
+}
+
+/** Postcard to Nonna: while it lasts, she cooks the open orders. */
+void APestRestaurant::UpdateHelper()
+{
+	Sim->bHelper = UPestEffects::GetActiveEffects(this, nullptr).ContainsByPredicate([](const FPestActiveEffect& Effect) { return Effect.Id == TEXT("PostcardNonna"); });
 }
 
 /** Into the bag of the cook. What doesn't fit lands at their feet. */
