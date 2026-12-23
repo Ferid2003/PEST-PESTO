@@ -20,7 +20,8 @@ class PESTPESTO_API UPestFarmWorkComponent : public UActorComponent
 public:
 	UPestFarmWorkComponent();
 
-	static const FName CompostItem, GreensItem;
+	static const FName CompostItem;
+	static const FName GreensItem;
 	/** The crop a seed item grows into, or None. */
 	static FName CropOfSeed(const UObject* World, FName Item);
 
