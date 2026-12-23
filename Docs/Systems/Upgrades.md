@@ -29,7 +29,7 @@
 - **Team stats:** stats in `TEAM_ONLY` are read without a player, so personal upgrades can't use them. The checker enforces this.
 - **Places:** give an actor the tag `PestFarmZone` or `PestKitchenZone`, and its bounds count as the farm or kitchen.
 - **Money:** `GetCoins`, `AddCoins` and `SpendCoins` use the `Coins` variable of `BP_FarmGameState`. Reputation, Tips and Essence are stored here.
-- **New day:** `BP_DayNight` sends `Day.Started` once per day number, when the team comes home from the arena or after a skipped night, and never when an `APestRestaurant` is in the map (it sends its own).
+- **New day:** `BP_DayNight` sends `Day.Started` once per day number, when the team comes home from the arena or after a skipped night, and never when an `APestRestaurant` is in the map (it sends its own). The last day that started is kept in its own save slot, `PestPestoDay`; copy or reset it together with the other saves.
 - **Items:** `Content/Python/setup_consumables.py` makes or updates one `DA_Item_FX_<id>` per consumable and appends them to `DA_GameData.Items`. Run it again after changing the catalogue.
 - **Saving:** slot `PestPestoEffects`, every 30 s when something changed, on every purchase and when a map closes. Players are found by online account, or by join order when nobody is signed in.
 - **Arena:** growth earned there (Moon Garden) waits in the save until the farm is loaded.
