@@ -11,6 +11,7 @@ Stage design rules (from the Farmer's Delight analysis):
 - Re-harvestable crops go back one stage after picking.
 
 ## Done
+- [x] Farm goods in Soft Ink: hand mill, olive press, flour sack, olive oil bottle, 26 item icons (`Scripts/softink/farm_goods.py`, exports in `Unreal/SourceArt`)
 - [x] Dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad
 - [x] Decorative plants: potted basil, lemon tree, olive tree, tomato plant in a pot
 - [x] Shared: `SM_Farm_SoilPlot`, `SM_Farm_CropStake`, `SM_Farm_PaddyPlot`, `SM_Farm_VineTrellis`
