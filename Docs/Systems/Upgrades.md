@@ -1,6 +1,6 @@
 # Upgrades, consumables, levels and Tips
 
-**Status:** Planned: the code is written and its rules are tested, but it has never been compiled or run in Unreal · **Design target:** [Upgrades_Catalogue](../Design/Upgrades_Catalogue.md) (full list), [Tycoon_Economy](../Design/Tycoon_Economy.md)
+**Status:** Partly built: the board, buying, saving, effects and the 33 items work in Unreal with 2 players. Most stats are only read by the new C++ systems, which are not connected in the Blueprints yet · **Design target:** [Upgrades_Catalogue](../Design/Upgrades_Catalogue.md) (full list), [Tycoon_Economy](../Design/Tycoon_Economy.md)
 
 ## Where it lives
 | File | What |
@@ -29,6 +29,8 @@
 - **Team stats:** stats in `TEAM_ONLY` are read without a player, so personal upgrades can't use them. The checker enforces this.
 - **Places:** give an actor the tag `PestFarmZone` or `PestKitchenZone`, and its bounds count as the farm or kitchen.
 - **Money:** `GetCoins`, `AddCoins` and `SpendCoins` use the `Coins` variable of `BP_FarmGameState`. Reputation, Tips and Essence are stored here.
+- **New day:** `BP_DayNight` sends `Day.Started` once per day number, when the team comes home from the arena or after a skipped night, and never when an `APestRestaurant` is in the map (it sends its own).
+- **Items:** `Content/Python/setup_consumables.py` makes or updates one `DA_Item_FX_<id>` per consumable and appends them to `DA_GameData.Items`. Run it again after changing the catalogue.
 - **Saving:** slot `PestPestoEffects`, every 30 s when something changed, on every purchase and when a map closes. Players are found by online account, or by join order when nobody is signed in.
 - **Arena:** growth earned there (Moon Garden) waits in the save until the farm is loaded.
 
@@ -47,11 +49,16 @@ In Unreal, 2 players on a listen server:
 4. Travel to the arena and back, then stop and play again. Levels, Tips and effects are kept.
 
 ## Known limits
-- To do in the editor: compile the module, call `Notify("Day.Started")` from `BP_DayNight` only in maps without an `APestRestaurant` (the restaurant sends it once per new day), tag the farm zone (`setup_restaurant.py` places the kitchen one), add `EffectName`, `UseStyle` and `UseSeconds` to `PDA_Item`, make the consumable items, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
+- To do in the editor: tag the farm zone `PestFarmZone` (FarmValley has no single actor for it; `BP_FieldSection` is a candidate), connect the farm, player and restaurant systems that read the stats, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
+- No shop sells the 33 items (`DA_Item_FX_*`) yet. `BP_Farmer.Server_UseItem` must check `EffectName` first, or it uses up team items without effect, and the HUD draws only 8 tabs, so Consumables (the 9th) is hidden. Their icons and meshes are borrowed.
+- Tested on one PC only, with 2 players in one process. Not tested: two separate PCs, a packaged game.
+- The board is one per process, and the clock runs while it is open.
+- The board's font constructor is deprecated in 5.9 (warning only).
 - The bank is saved by the farm save and upgrades by this one. A crash between the two can lose or refund a purchase.
 - The looks described for each upgrade have no art yet.
 - Relics, zones, buy-pads and gun mastery from the Tycoon design are not part of this.
 - Progress is kept in the host's save. It doesn't follow a player to another host yet.
 
 ## Changes
+- 2026-12-23: first compile (game and editor), items made, day start added, two-player test passed. Fixed: keys stayed dead after travelling with the board open.
 - 2026-12-22: written, waiting for the first compile.
