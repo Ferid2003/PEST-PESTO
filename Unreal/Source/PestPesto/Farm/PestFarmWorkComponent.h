@@ -52,7 +52,7 @@ public:
 	void GiveItem(FName Item, int32 Count, int32 Grade);
 
 	virtual void TickComponent(float Dt, ELevelTick Type, FActorComponentTickFunction* Tick) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	virtual void BeginPlay() override;

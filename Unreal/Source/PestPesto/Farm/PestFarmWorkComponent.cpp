@@ -31,9 +31,9 @@ UPestFarmWorkComponent::UPestFarmWorkComponent()
 	SetIsReplicatedByDefault(true);
 }
 
-void UPestFarmWorkComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UPestFarmWorkComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UPestFarmWorkComponent, Water);
 	DOREPLIFETIME(UPestFarmWorkComponent, WorkAnimation);
 	DOREPLIFETIME(UPestFarmWorkComponent, Action);

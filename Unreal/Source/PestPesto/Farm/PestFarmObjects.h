@@ -7,6 +7,8 @@
 
 class UBoxComponent;
 class UPestFarmMachineComponent;
+class UPestPlotComponent;
+class UPestPlotLookComponent;
 class UPestSprinklerComponent;
 class UPestWaterSourceComponent;
 class UStaticMeshComponent;
@@ -20,8 +22,26 @@ class PESTPESTO_API APestFarmObject : public AActor
 public:
 	APestFarmObject();
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<USceneComponent> Base;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UBoxComponent> Area;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UStaticMeshComponent> Model;
+	/** Half the size of the box that catches the look, in cm. The box stands on the actor's origin. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") FVector HalfSize = FVector(40.f);
+
+protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
+};
+
+/** One plot in a raised bed, or a fruit tree when Plot's FixedTree is set. Fields in FarmValley use BP_FarmPlot, with the same two components. */
+UCLASS()
+class PESTPESTO_API APestFarmPlot : public APestFarmObject
+{
+	GENERATED_BODY()
+
+public:
+	APestFarmPlot();
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UPestPlotComponent> Plot;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UPestPlotLookComponent> Look;
 };
 
 /** Well, tank or tap. */

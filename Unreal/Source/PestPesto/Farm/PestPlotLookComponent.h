@@ -26,7 +26,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UStaticMesh> Pests;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UStaticMesh> Stake;
 	/** Height of the soil surface, where the plant stands. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") float SoilHeight = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") float SoilHeight = 10.f;
 
 	virtual void TickComponent(float Dt, ELevelTick Type, FActorComponentTickFunction* Tick) override;
 
@@ -44,6 +44,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Pest;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> StakePart;
 
+	bool bTree = false;
 	float Shown = 1.f;       // the plant's size now
 	float Size = 1.f;        // where the plant's size is heading
 	float Pop = 1.f;         // 0 to 1 through the little jump when a plant changes

@@ -19,7 +19,7 @@ class PESTPESTO_API UPestPlotComponent : public UActorComponent
 public:
 	UPestPlotComponent();
 
-	/** Plots of the same field share this. */
+	/** Plots of the same field share this. Left empty, it is the actor's first tag. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pest|Farm") FName FieldId;
 	/** Orchard spots: the tree that always stands here, such as Lemon. Empty for normal plots. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pest|Farm") FName FixedTree;
@@ -53,7 +53,7 @@ public:
 	FVector GetLocation() const { return GetOwner()->GetActorLocation(); }
 	static FarmRules::FMods ReadMods(const UObject* World, const AActor* Player);
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	virtual void BeginPlay() override;

@@ -18,9 +18,9 @@ UPestPlotComponent::UPestPlotComponent()
 	SetIsReplicatedByDefault(true);
 }
 
-void UPestPlotComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UPestPlotComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UPestPlotComponent, View);
 	DOREPLIFETIME(UPestPlotComponent, bUnlocked);
 }
@@ -28,6 +28,7 @@ void UPestPlotComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 void UPestPlotComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	if (FieldId.IsNone() && GetOwner()->Tags.Num() > 0) FieldId = GetOwner()->Tags[0];
 	if (GetOwner()->HasAuthority())
 	{
 		if (!FixedTree.IsNone())

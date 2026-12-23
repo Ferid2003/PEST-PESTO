@@ -27,6 +27,7 @@ void UPestPlotLookComponent::BeginPlay()
 	Weed->SetRelativeRotation(FRotator(0.f, float(Seed / 7 % 360), 0.f));
 	if (UPestPlotComponent* Plot = GetOwner()->FindComponentByClass<UPestPlotComponent>())
 	{
+		bTree = !Plot->FixedTree.IsNone();      // trees stand in the grass
 		Plot->OnChanged.AddDynamic(this, &UPestPlotLookComponent::Show);
 		Show(Plot->GetView(), Plot->GetView());
 	}
@@ -51,7 +52,7 @@ void UPestPlotLookComponent::SetPart(UStaticMeshComponent* Part, UStaticMesh* Me
 
 void UPestPlotLookComponent::Show(const FPestPlotView& View, const FPestPlotView& Previous)
 {
-	SetPart(Soil, View.bTilled || View.Stage > FarmRules::Empty ? Tilled : Untilled);
+	SetPart(Soil, bTree ? nullptr : View.bTilled || View.Stage > FarmRules::Empty ? Tilled.Get() : Untilled.Get());
 	Soil->SetScalarParameterValueOnMaterials("Wetness", View.Moisture / 100.f);
 	Soil->SetScalarParameterValueOnMaterials("Richness", View.Fertility / 100.f);
 

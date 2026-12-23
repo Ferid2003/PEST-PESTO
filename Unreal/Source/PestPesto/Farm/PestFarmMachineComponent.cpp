@@ -15,9 +15,9 @@ UPestFarmMachineComponent::UPestFarmMachineComponent()
 	SetIsReplicatedByDefault(true);
 }
 
-void UPestFarmMachineComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UPestFarmMachineComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UPestFarmMachineComponent, Loaded);
 	DOREPLIFETIME(UPestFarmMachineComponent, Ready);
 	DOREPLIFETIME(UPestFarmMachineComponent, bRunning);
