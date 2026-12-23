@@ -12,6 +12,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Cooking, customers, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | `BP_CookStation`, `BP_Customer`, `BP_Restaurant`, `BP_ServingPass` |
 | Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |
 | Upgrades, consumables, job and area levels, Tips (C++, not in the game yet) | [Systems/Upgrades](Systems/Upgrades.md) | `Source/PestPesto/Effects`, `Content/Data/upgrades.json` |
+| Skins, upgraded models, any thing with several versions (C++, not in the game yet) | [Systems/Swappable](Systems/Swappable.md) | `Source/PestPesto/Swap`, `Content/Python/setup_variants.py` |
 | Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
 | Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
 | Find any asset path | `Generated/CONTENT_INDEX.md` (run `python tools/gen_content_index.py`) | |
