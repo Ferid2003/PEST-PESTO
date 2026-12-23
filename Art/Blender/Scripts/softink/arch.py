@@ -175,7 +175,9 @@ def slope(b, A, B, C, D, w=.20, L=.42, dirt=0., fascia=True):
 
 
 def ridge(b, p, q, w=.25):
-    p, q = np.array(p, float), np.array(q, float); L = np.linalg.norm(q - p); d = (q - p) / L
+    p, q = np.array(p, float), np.array(q, float); L = np.linalg.norm(q - p)
+    if L < .01: return                                              # a pointed roof has no ridge
+    d = (q - p) / L
     if d[2] > 0: p, q, d = q, p, -d                                 # lay from the top down
     y = np.cross([0, 0, 1.], d); y /= np.linalg.norm(y); M = frame(p, d, y, np.cross(d, y)); n = max(1, round(L / .36)); t = barrel(L / n * 1.18, w)
     for i in range(n): b.add(t, "RoofTile", M @ T((i + 1) * L / n + .03, 0, .035) @ RY(2.4) @ RX(b.r.uniform(-3, 3)), dirt=b.r.uniform(0, .25))
