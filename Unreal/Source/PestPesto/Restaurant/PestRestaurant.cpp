@@ -30,6 +30,8 @@ namespace PestRoom
 	static constexpr double PrepHour = 9.0;
 	/** Night falls at 21. It waits while guests are still inside. */
 	static constexpr double LatestHour = 20.9;
+	/** The restaurant is done for today from here on. */
+	static constexpr double EveningHour = 20.0;
 	static constexpr float Reach = 600.f;
 
 	static FString ToText(const std::string& In) { return UTF8_TO_TCHAR(In.c_str()); }
@@ -177,26 +179,46 @@ void APestRestaurant::StartRules()
 void APestRestaurant::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (FPestEffectActionEvent* Actions = HasAuthority() ? UPestEffects::OnAction(this) : nullptr) { Actions->Remove(ActionHandle); }
-	Save();
+	if (HasAuthority() && Sim)
+	{
+		// The way to the arena leads through the night. Quitting doesn't: that evening goes on next time.
+		const AActor* Heaven = Reason == EEndPlayReason::LevelTransition ? Sky.Get() : nullptr;
+		Save(Heaven && (bServedToday || Read(Heaven, TEXT("Clock"), PrepHour) >= EveningHour));
+	}
 	Super::EndPlay(Reason);
 }
 
-/** Guests are never saved. Leaving in the middle of service starts that day again. */
-void APestRestaurant::Save()
+void APestRestaurant::Save(bool bNight)
 {
-	if (!bSaves || !Sim || Sim->IsOpen()) { return; }
+	bSaveSoon = false;
+	SaveWait = 5.f;
+	if (!bSaves || !Sim) { return; }
 	UPestRestaurantSave* File = Cast<UPestRestaurantSave>(UGameplayStatics::CreateSaveGameObject(UPestRestaurantSave::StaticClass()));
 	if (!File) { return; }
 	File->Rules = ToText(Sim->Save());
+	File->DayStarted = DayStarted;
+	File->bNight = bNight;
 	if (!UGameplayStatics::SaveGameToSlot(File, SaveSlot, 0)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: could not save.")); }
 }
 
 void APestRestaurant::Load()
 {
-	if (!bSaves || !UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) { return; }
+	if (!bSaves || !UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) { Sim->Welcome(); return; }
 	const UPestRestaurantSave* File = Cast<UPestRestaurantSave>(UGameplayStatics::LoadGameFromSlot(SaveSlot, 0));
 	std::string Error;
-	if (File && !Sim->Load(ToPlain(File->Rules), Error)) { UE_LOG(LogPest, Warning, TEXT("Restaurant: the save was not used. %s"), *ToText(Error)); }
+	if (!File || !Sim->Load(ToPlain(File->Rules), Error))
+	{
+		UE_LOG(LogPest, Warning, TEXT("Restaurant: the save was not used. %s"), *ToText(Error));
+		return;
+	}
+	DayStarted = File->DayStarted;
+	if (File->bNight)
+	{
+		// Service already turned the page. Without it the night still passed.
+		if (!Sim->bServed) { Sim->SkipDay(); }
+		Sim->bServed = false;
+	}
+	bServedToday = Sim->bServed;
 }
 
 // ---------------------------------------------------------------- finding things
@@ -275,6 +297,8 @@ void APestRestaurant::Tick(float Seconds)
 		FlushEvents();
 		ShowCarry();
 		Publish(Seconds);
+		SaveWait -= Seconds;
+		if (bSaveSoon && SaveWait <= 0.f) { Save(); }
 	}
 	PropWait -= Seconds;
 	if (PropWait <= 0.f && GetNetMode() != NM_DedicatedServer) { PropWait = .1f; DressRoom(); ShowTools(); }
@@ -374,29 +398,55 @@ AActor* APestRestaurant::FindSky()
 	return nullptr;
 }
 
+void APestRestaurant::StartDay(int32 Day)
+{
+	if (Day <= DayStarted) { return; }
+	DayStarted = Day;
+	Save();
+	UPestEffects::Notify(this, TEXT("Day.Started"), nullptr, GetActorLocation());
+}
+
 /** The sky follows the restaurant while it is open, waits during prep, and runs free in the evening and at night. */
 void APestRestaurant::DriveDay()
 {
 	static const FName ClockName(TEXT("Clock")), DayName(TEXT("Day"));
+	if (Sim->IsLastOrders() != bLastOrdersTold)
+	{
+		bLastOrdersTold = Sim->IsLastOrders();
+		UPestEffects::SetLastOrders(this, bLastOrdersTold);
+	}
 	if (!Sky.IsValid() && SlowWait < .5f) { return; }
 	AActor* Heaven = FindSky();
-	if (!Heaven) { return; }
+	if (!Heaven)
+	{
+		// A map without a sky has no night: the next morning follows straight away.
+		if (!Sim->IsOpen()) { Sim->bServed = bServedToday = false; StartDay(Sim->day); }
+		return;
+	}
 
 	const int32 Day = static_cast<int32>(Read(Heaven, DayName, 1.0));
 	if (SkyDay < 0)
 	{
-		// A loaded game goes on where the restaurant stopped.
-		if (Sim->day > Day) { Write(Heaven, DayName, Sim->day); }
-		SkyDay = FMath::Max(Day, Sim->day);
+		// A loaded game goes on where the restaurant stopped. After service that is the evening of the day before the one on the calendar.
+		const int32 Known = bServedToday ? Sim->day - 1 : Sim->day;
+		SkyDay = FMath::Max(Day, Known);
+		if (Day < Known) { Write(Heaven, DayName, Known); }
+		if (Day > Known) { Sim->bServed = bServedToday = false; Sim->day = Day; }
+		if (bServedToday) { Write(Heaven, ClockName, FMath::Max(EveningHour, Read(Heaven, ClockName, EveningHour))); }
+		else { StartDay(SkyDay); }
 	}
-	else if (Day != SkyDay)
+	else if (Day < SkyDay)
+	{
+		// Something loaded an older day after us.
+		Write(Heaven, DayName, SkyDay);
+	}
+	else if (Day > SkyDay)
 	{
 		SkyDay = Day;
 		if (!Sim->IsOpen() && !bServedToday) { Sim->SkipDay(); }
 		if (!Sim->IsOpen()) { Sim->day = Day; }
-		bServedToday = false;
-		Save();
-		UPestEffects::Notify(this, TEXT("Day.Started"), nullptr, GetActorLocation());
+		Sim->bServed = bServedToday = false;
+		StartDay(Day);
 	}
 
 	const double Clock = Read(Heaven, ClockName, PrepHour);
@@ -411,12 +461,6 @@ void APestRestaurant::DriveDay()
 	{
 		ClockSet = -1.0;
 		if (!bServedToday && Clock > PrepHour && Clock < 12.0) { Write(Heaven, ClockName, PrepHour); }
-	}
-
-	if (Sim->IsLastOrders() != bLastOrdersTold)
-	{
-		bLastOrdersTold = Sim->IsLastOrders();
-		UPestEffects::SetLastOrders(this, bLastOrdersTold);
 	}
 }
 
@@ -598,6 +642,8 @@ void APestRestaurant::Handle(const pr::GameEvent& Event)
 	else if (Event.id == "Restaurant.Tip" && Pawn) { UPestEffects::AddTips(this, Pawn, FMath::RoundToInt(Event.value)); }
 	else if (Event.id == "Restaurant.Reputation") { UPestEffects::AddReputation(this, FMath::RoundToInt(Event.value)); }
 	else if (Event.id == "Restaurant.Opened") { bServedToday = true; }
+	// Paid coins stay in the bank, so the food they paid for must stay gone.
+	if (Event.id == "Dining.Paid" || Event.id == "Restaurant.Opened") { bSaveSoon = true; }
 
 	const bool bLocalOnly = Event.id.compare(0, 11, "Restaurant.") == 0;
 	// A golden guest who came because of a review must not bring in the next one.
@@ -671,6 +717,7 @@ bool APestRestaurant::CanReach(const APawn* Pawn, int32 Number, const pr::Comman
 	switch (Command.act)
 	{
 	case pr::Act::Open:
+	case pr::Act::LastCall:
 	case pr::Act::EndDay: return CloseToAny(EPestSpotKind::Sign);
 	case pr::Act::ToggleMenu:
 	case pr::Act::SetSpecial: return CloseToAny(EPestSpotKind::MenuBoard);
@@ -678,6 +725,7 @@ bool APestRestaurant::CanReach(const APawn* Pawn, int32 Number, const pr::Comman
 	case pr::Act::DiscardShelf:
 	case pr::Act::Deposit: return CloseToAny(EPestSpotKind::Pantry);
 	case pr::Act::PickUp:
+	case pr::Act::DiscardPlate:
 	case pr::Act::PutBack: return CloseToAny(EPestSpotKind::Pass);
 	case pr::Act::Clear:
 	case pr::Act::Mop:
@@ -693,6 +741,7 @@ bool APestRestaurant::CanReach(const APawn* Pawn, int32 Number, const pr::Comman
 	case pr::Act::Suggest:
 	case pr::Act::Serve:
 	case pr::Act::Bread:
+	case pr::Act::OfferElse:
 	case pr::Act::Treat:
 	case pr::Act::Pay:
 	{
@@ -752,6 +801,7 @@ int32 APestRestaurant::DepositFrom(APawn* Pawn, FString& Why)
 	}
 	if (Stored > 0)
 	{
+		bSaveSoon = true;
 		Bag->Refresh();
 		Bag->OnChanged.Broadcast();
 		Why = FString::Printf(TEXT("Stored %d %s."), Stored, Stored == 1 ? TEXT("thing") : TEXT("things"));
@@ -767,6 +817,7 @@ bool APestRestaurant::Deposit(const UObject* World, FName ItemId, int32 Grade, i
 	const int32 Item = Room->Data.Item(ToPlain(ItemId.ToString()));
 	if (Item < 0) { return false; }
 	Room->Sim->Deposit(Item, Grade, Count);
+	Room->bSaveSoon = true;
 	return true;
 }
 

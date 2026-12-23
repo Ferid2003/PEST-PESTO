@@ -49,6 +49,9 @@ class UPestRestaurantSave : public USaveGame
 
 public:
 	UPROPERTY() FString Rules;
+	/** The last morning the rest of the game was told about. */
+	UPROPERTY() int32 DayStarted = 0;
+	UPROPERTY() bool bNight = false;
 };
 
 UCLASS()
@@ -155,12 +158,15 @@ private:
 	void Publish(float Seconds);
 	void UpdateCrew();
 	void UpdateTables();
-	void Save();
+	/** Can run at any time. bNight: the team leaves for the arena, so the next morning follows. */
+	void Save(bool bNight = false);
 	void Load();
 
 	// Day clock
 	AActor* FindSky();
 	void DriveDay();
+	/** Tells the farm and the upgrades about a new day, once per day, also when the map was reloaded in between. */
+	void StartDay(int32 Day);
 
 	// Guests
 	void MoveGuests(float Seconds);
@@ -215,6 +221,10 @@ private:
 	FDelegateHandle ActionHandle;
 	float PublishWait = 0.f, SinceFull = 0.f, SlowWait = 0.f, PropWait = 0.f;
 	double ClockSet = -1.0;
+	/** Seconds until the next save may be written, and whether something changed since the last one. */
+	float SaveWait = 0.f;
+	bool bSaveSoon = false;
+	int32 DayStarted = 0;
 	int32 SkyDay = -1, Reports = 0, BaseTables = 0, EventItem = -1, DayTurn = 0;
 	bool bServedToday = false, bLastOrdersTold = false;
 };

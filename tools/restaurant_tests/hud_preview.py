@@ -37,7 +37,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         program = folder / "preview"
-        subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Wshadow", f"-I{CORE}", str(HERE / "hud_preview.cpp"),
+        subprocess.run(["g++", "-std=c++20", "-Wall", "-Wextra", "-Wshadow", f"-I{CORE}", str(HERE / "hud_preview.cpp"),
                         *map(str, sorted(CORE.glob("Pr*.cpp"))), "-o", str(program)], check=True)
         calls = subprocess.run([str(program), str(ROOT / "Unreal/Content/Data/restaurant_data.json")], check=True,
                                capture_output=True, text=True).stdout
