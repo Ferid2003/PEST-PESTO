@@ -101,7 +101,7 @@ def Well(b):
         n = 14; z = -.05 + k * .165
         for i in range(n): a = (i + .5 * (k % 2)) * 360 / n + r0.uniform(-1.5, 1.5); b.add(stone(.26, 2 * pi * R / n * 1.03, .175, r0.randint(0, 9999), 4, .30, .10), "Limestone", RZ(a) @ T(R - .13, 0, z))
     for i in range(12): b.add(stone(.36, 2 * pi * 1.0 / 12 * 1.02, .11, r0.randint(0, 9999), 4, .24, .06), "Limestone", RZ(i * 30 + 4) @ T(R - .12, 0, .76), wear=1)
-    b.add(lathe([(.80, 0), (.80, .80)], 28, cap=False).warp(lambda V: V * [-1, 1, 1]), "Interior"); b.add(lathe([(.80, .28), (.01, .28)], 28, cap=False), "Water")
+    b.add(lathe([(.80, 0), (.80, .80)], 28, cap=False).warp(lambda V: V * [-1, 1, 1]), "Interior"); b.add(lathe([(.80, .28), (.01, .28)], 28, cap=False).flip(), "Water")
     for s in (-1, 1):
         plank(b, .13, .13, 1.62, "Chestnut", T(0, s * .92, .80), .008, .014)
         plank(b, .07, .07, .62, "Chestnut", T(0, s * .92, 1.80) @ RX(s * 0) @ T(.0, 0, 0) @ RY(38), .004); plank(b, .07, .07, .62, "Chestnut", T(0, s * .92, 1.80) @ RY(-38), .004)
@@ -130,7 +130,7 @@ def barrel(L=.42, w=.17, t=.013, taper=.86, seg=7, lip_=True):
 
 def tiles(b, ly, slope, ang, m, w=.18, both=True, L=.40, ridge=True, wood=True):
     """Pan-and-cover tiled slopes. m sits on the ridge, ridge along Y, slopes fall to +X and -X."""
-    r = b.r; step = L * .82; nr = max(1, int(round(slope / step))); step = slope / nr; ny = max(2, int(round(ly / (w * 1.12)))); wy = ly / ny; tl = [barrel(step * 1.22, wy * .80, taper=k) for k in (.80, .84, .88)]
+    r = b.r; step = L * .82; nr = max(1, int(round(slope / step))); step = slope / nr; ny = max(2, int(round(ly / (w * 1.12)))); wy = ly / ny; tl = [barrel(step * 1.22, wy * .80, taper=k) for k in (.80, .84, .88)]; pans = [barrel(step * 1.22, wy * .80, taper=k, lip_=False).flip() for k in (.80, .84, .88)]
     with b.push(m):
         for s in ((1, -1) if both else (1,)):
             with b.push(RZ(0 if s > 0 else 180) @ RY(ang)):
@@ -139,7 +139,7 @@ def tiles(b, ly, slope, ang, m, w=.18, both=True, L=.40, ridge=True, wood=True):
                 for j in range(nr):
                     for i in range(ny + 1):
                         y = -ly / 2 + i * wy; x = (j + 1) * step + r.uniform(-.014, .014)
-                        if i < ny: b.add(r.choice(tl), "RoofTile", T(x - .012, y + wy / 2, .040) @ RX(180) @ RY(-2.0) @ RZ(r.uniform(-1.2, 1.2)), dirt=.35 + r.uniform(0, .2))
+                        if i < ny: b.add(r.choice(pans), "RoofTile", T(x - .012, y + wy / 2, .040) @ RX(180) @ RY(-2.0) @ RZ(r.uniform(-1.2, 1.2)), dirt=.35 + r.uniform(0, .2))
                         b.add(r.choice(tl), "RoofTile", T(x, y, .030) @ RY(2.6) @ RX(r.uniform(-3, 3)) @ RZ(r.uniform(-1.6, 1.6)), dirt=r.uniform(0, .25))
         if ridge:
             n = max(2, round(ly / .36)); rt = barrel(ly / n * 1.18, .23)
@@ -150,7 +150,7 @@ def PotGeranium(b): pot(b, .17, .30); geranium(b, .27, .16)
 
 def pot(b, r, h, mat="Terracotta", soil=True):
     k = r / .17; b.add(lathe([(r * .66, 0), (r * .70, .012), (r * .93, h * .74), (r * .94, h * .76), (r * 1.06, h * .78), (r * 1.08, h * .80), (r * 1.10, h * .96), (r * 1.08, h), (r * .96, h), (r * .93, h * .97), (r * .90, h * .86)], 28, 35, cap=False), mat)
-    b.add(lathe([(.001, 0), (r * .66, 0)], 28, cap=False).warp(lambda V: V * [-1, 1, 1]), mat)
+    b.add(lathe([(.001, 0), (r * .66, 0)], 28, cap=False), mat)
     if soil: b.add(lathe([(r * .92, h * .86), (r * .5, h * .90), (.001, h * .91)], 20, cap=False), "Soil")
     for s in b.items[-3:]: s[6][:, 1] = np.minimum(s[6][:, 1], .55 + .45 * np.clip(s[1][s[2]][:, 2] / (h * .5) , 0, 1))
 
@@ -246,7 +246,7 @@ def Thistle(b): tuft(b, [7], .16, 9, (.4, .62), .8, 40); tuft(b, [13], .12, 6, (
 def HayBale(b):
     R, L = .70, 1.50; n = 40; a = np.arange(n) * 2 * pi / n; xs = np.linspace(-L / 2, L / 2, 9); P = np.array([[((R + .035 * (noise(np.array([[math.cos(t) * 4, math.sin(t) * 4, x * 5]]))[0] - .5) - .05 * (abs(x) > L / 2 - .02)) * math.cos(t), x, (R - .05 * (abs(x) > L / 2 - .02)) * math.sin(t) + R) for t in a] for x in xs]); b.add(grid(P[::-1], closed_u=True), "Straw")
     for s in (-1, 1):                                     # rolled end: a spiral ridge
-        t = np.linspace(0, 1, 20); G = [[(q * (R - .05) * math.cos(v), s * (L / 2 + .010 * math.sin((q * 7 + v / 6.283) * 6.283)), q * (R - .05) * math.sin(v) + R) for v in a] for q in np.maximum(t, .002)]; b.add(grid(np.array(G), closed_u=True, flip=s > 0), "Straw", b=.35)
+        t = np.linspace(0, 1, 20); G = [[(q * (R - .05) * math.cos(v), s * (L / 2 + .010 * math.sin((q * 7 + v / 6.283) * 6.283)), q * (R - .05) * math.sin(v) + R) for v in a] for q in np.maximum(t, .002)]; b.add(grid(np.array(G), closed_u=True, flip=s < 0), "Straw", b=.35)
     for y in (-.42, 0, .42): b.add(tube([((R + .02) * math.cos(v), y, (R + .02) * math.sin(v) + R) for v in np.linspace(0, 2 * pi, 40)], .011, 5, False), "Rope")
     for i in range(46): v = b.r.uniform(0, 6.28); y = b.r.choice([-1, 1]) * L / 2 * b.r.uniform(.1, 1); s = b.r.uniform(.12, .22); b.add(leafcard(s, s, 5, .3, 2), "Foliage", look((R * math.cos(v) * .98, y, R * math.sin(v) * .98 + R), (math.cos(v), b.r.uniform(-.8, .8), math.sin(v))), b=.9)
 

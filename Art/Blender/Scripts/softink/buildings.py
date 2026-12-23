@@ -203,14 +203,15 @@ def terrace(b):
 
 
 def menuboard(b):
-    for s in (-1, 1):
-        with b.push(T(0, -s * .19, 0) @ RX(s * -11)):
+    """A-board that reads the same from both sides."""
+    lines = [b.r.uniform(.22, .36) for _ in range(6)]
+    for s in (0, 180):
+        with b.push(RZ(s) @ T(0, -.19, 0) @ RX(-11)):
             for x in (-.31, .31): plank(b, .05, .032, 1.18, "Oak", T(x, 0, 0), .003)
             for z in (.16, 1.10): plank(b, .66, .032, .07, "Oak", T(0, 0, z), .003)
             b.add(box(.57, .014, .88, .003), "Slate", T(0, 0, .225))
-            if s > 0:
-                letters(b, "Menu", T(0, -.010, .98), .15, "Chalk", .003)
-                for i in range(6): w = b.r.uniform(.22, .36); b.add(box(w, .003, .012, .001), "Chalk", T(-.23 + w / 2, -.009, .82 - i * .095)); b.add(box(.05, .003, .012, .001), "Chalk", T(.20, -.009, .82 - i * .095))
+            letters(b, "Menu", T(0, -.010, .98), .15, "Chalk", .003)
+            for i, w in enumerate(lines): b.add(box(w, .003, .012, .001), "Chalk", T(-.23 + w / 2, -.009, .82 - i * .095)); b.add(box(.05, .003, .012, .001), "Chalk", T(.20, -.009, .82 - i * .095))
 
 
 def bench(b, L=1.9):
@@ -333,8 +334,7 @@ def sails(b):
             for i in range(n): plank(b, .05, 2.02, .07, "Oak", T(-.02 + .06 * (i / n), .86, 1.7 + i * .60), .004)
             for y in (-.10, .92, 1.84): plank(b, .05, .06, 7.6, "Oak", T(-.055, y, 1.62), .012)
             P = np.array([[(.055 + .16 * math.sin(pi * u) * (.5 + .5 * math.sin(pi * v)), .08 + 1.72 * u, 1.82 + 6.95 * v) for u in np.linspace(0, 1, 9)] for v in np.linspace(0, 1, 19)])
-            g = grid(P, angle=80); 
-            for lo, hi_, m in ((0, 14, "Linen"), (14, 18, "ClothRed")): q = grid(P[lo:hi_ + 1], angle=80, flip=True); b.add(q, m); q2 = grid(P[lo:hi_ + 1] - [.008, 0, 0], angle=80); b.add(q2, m)
+            for lo, hi_, m in ((0, 14, "Linen"), (14, 18, "ClothRed")): b.add(grid(P[lo:hi_ + 1], angle=80), m); b.add(grid(P[lo:hi_ + 1] - [.008, 0, 0], angle=80, flip=True), m)
             for v in np.linspace(.03, .97, 8): b.add(tube([(.06, .02, 1.82 + 6.95 * v), (.04, .10, 1.82 + 6.95 * v + .05)], .012, 5), "Rope")
 
 
@@ -420,13 +420,14 @@ def boat(b, L=7.2, W=2.1):
         for t in st:
             w, s, k = max(wd(t), .012), sheer(t), keel(t); P.append([(-L / 2 + t * L + .25 * v * max(0, t - .7), sd * w * (math.sin(v * pi / 2) ** .72), k + (s - k) * v ** 1.25) for v in np.linspace(0, 1, 9)])
         P = np.array(P)
-        for lo, hi_, m in ((0, 5, "PaintGreen"), (5, 7, "PaintCream"), (7, 8, "Oak")): b.add(grid(P[:, lo:hi_ + 1], angle=60, flip=sd > 0), m, b=.7)
-        b.add(grid(P[:, 2:] * [.99, .95, 1], angle=60, flip=sd < 0), "OakPale", b=.5); b.add(tube(P[:, 8] + [0, 0, .015], .035, 7), "Chestnut")
-    b.add(grid(np.array([[(-L / 2 + t * L * .97 + .08, s * wd(t) * .86, .12) for s in (-1, 1)] for t in st]), flip=True), "Oak")
+        for lo, hi_, m in ((0, 5, "PaintGreen"), (5, 7, "PaintCream"), (7, 8, "Oak")): b.add(grid(P[:, lo:hi_ + 1], angle=60, flip=sd < 0), m, b=.7)
+        b.add(grid(P[:, 2:] * [.99, .95, 1], angle=60, flip=sd > 0), "OakPale", b=.5); b.add(tube(P[:, 8] + [0, 0, .015], .035, 7), "Chestnut")
+    fl = lambda t: wd(t) * .95 * math.sin(pi / 2 * min(1, max(0, (.12 - keel(t)) / (sheer(t) - keel(t))) ** .8)) ** .72      # floor follows the hull at its own height
+    b.add(grid(np.array([[(-L / 2 + t * L * .97 + .08, s * fl(t), .12) for s in (-1, 1)] for t in st if keel(t) < .10]), flip=True), "Oak")
     for x in (-1.9, -.6, 1.1): w = wd((x + L / 2) / L) * 1.86; plank(b, .28, w, .045, "Oak", T(x, 0, .42), .003)
     b.add(tube([(.9, 0, -.1), (.95, 0, 7.4)], [.075, .04], 10), "Chestnut"); b.add(tube([(.9, 0, 1.05), (-3.1, 0, 1.25)], .045, 8), "Chestnut")
     def sail(A, B, C, m, belly):                                       # A foot front, B foot back, C head
-        A, B, C = map(np.array, (A, B, C)); n = 11; P = np.array([[A + (C - A) * v + (B - A) * (1 - v) * u + np.array([0, belly * math.sin(pi * u) * math.sin(pi * min(1, v * .9 + .1)), 0]) for u in np.linspace(0, 1, n)] for v in np.linspace(0, .985, n)]); b.add(grid(P, angle=80), m); b.add(grid(P + [0, .01, 0], angle=80, flip=True), m)
+        A, B, C = map(np.array, (A, B, C)); n = 11; P = np.array([[A + (C - A) * v + (B - A) * (1 - v) * u + np.array([0, belly * math.sin(pi * u) * math.sin(pi * min(1, v * .9 + .1)), 0]) for u in np.linspace(0, 1, n)] for v in np.linspace(0, .985, n)]); b.add(grid(P, angle=80, flip=True), m); b.add(grid(P + [0, .01, 0], angle=80), m)
     sail((.82, 0, 1.2), (-3.0, 0, 1.4), (.90, 0, 7.1), "Linen", .42); sail((3.5, 0, 1.0), (1.15, 0, 1.25), (1.0, 0, 6.2), "ClothRed", .30); b.add(tube([(3.75, 0, .95), (.96, 0, 7.2)], .012, 5), "Rope"); b.add(tube([(-3.5, 0, .7), (.94, 0, 7.3)], .012, 5), "Rope")
 
 

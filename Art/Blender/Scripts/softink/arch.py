@@ -28,10 +28,10 @@ def wall(b, a, c, z0, z1, t=.30, opens=(), mat="Plaster", inner=None, ends=(True
                 if hole((U[i] + U[i + 1]) / 2, (W[j] + W[j + 1]) / 2): continue
                 q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; q = q if side > 0 else q[::-1]; F.append([vid(*k) for k in q]); UV += [(U[k[0]], W[k[1]]) for k in q]
         b.add(Prim(V, F, UV, angle=50), m, b=.8)
-    def strip(p, q, mm=mat, flip=False):
+    def strip(p, q, mm=mat, flip=True):
         P = [pt(*p, t / 2), pt(*q, t / 2), pt(*q, -t / 2), pt(*p, -t / 2)]; l = math.dist(p, q); f = [0, 1, 2, 3]; uv = [(0, 0), (l, 0), (l, t), (0, t)]; b.add(Prim(P, [f[::-1] if flip else f], uv[::-1] if flip else uv), mm, b=.8)
     if cap:
-        for i in range(len(U) - 1): strip((U[i], hi(U[i], H)), (U[i + 1], hi(U[i + 1], H)))
+        for i in range(len(U) - 1): strip((U[i], hi(U[i], H)), (U[i + 1], hi(U[i + 1], H)), flip=False)
     # set 4 mm in, so the end never shares a plane with the next wall's face
     if ends[0]: strip((.004, hi(0, H)), (.004, 0))
     if ends[1]: strip((L - .004, 0), (L - .004, hi(L, H)))
@@ -162,7 +162,7 @@ def slope(b, A, B, C, D, w=.20, L=.42, dirt=0., fascia=True):
     with b.push(M):
         P = [(0, 0, -.02), (LE, 0, -.02), (r1, HS, -.02), (l1, HS, -.02)]; P = P[:3] if abs(r1 - l1) < .01 else P; f = list(range(len(P))); uv = [(p[0], p[1]) for p in P]; b.add(Prim(P, [f], uv), "RoofTile", b=.05, dirt=.85)
         Q = [(p[0], p[1], -.075) for p in P]; b.add(Prim(Q, [f[::-1]], [(p[1], p[0]) for p in Q[::-1]]), "Chestnut", b=.4); b.add(box(LE, .03, .10, .006), "Chestnut", T(LE / 2, .012, -.11))
-        step = L * .80; nr = max(1, round(HS / step)); step = HS / nr; ny = max(1, round(LE / (w * 1.12))); wy = LE / ny; cov = [barrel(step * 1.24, wy * .82, taper=k) for k in (.80, .84, .88)]; pan = barrel(step * 1.24, wy * .82, taper=.84, seg=4, lip_=False)
+        step = L * .80; nr = max(1, round(HS / step)); step = HS / nr; ny = max(1, round(LE / (w * 1.12))); wy = LE / ny; cov = [barrel(step * 1.24, wy * .82, taper=k) for k in (.80, .84, .88)]; pan = barrel(step * 1.24, wy * .82, taper=.84, seg=4, lip_=False).flip()
         for j in range(nr):
             s = j * step; mid = s + step * .4
             for i in range(ny + 1):
@@ -219,7 +219,7 @@ def lantern(b, M, s=1.0):
     with b.push(M @ S(s)):
         b.add(lathe([(.055, 0), (.055, .012), (.030, .022)], 14), "Iron", RX(90)); b.add(tube([(0, 0, 0), (0, -.13, .10), (0, -.24, .12), (0, -.28, .06), (0, -.28, .02)], .011, 7), "Iron")
         with b.push(T(0, -.28, -.36)):
-            b.add(lathe([(.002, .36), (.02, .35), (.04, .32), (.115, .27), (.118, .255), (.09, .25)], 6, 20, cap=False), "Iron"); b.add(lathe([(.03, -.02), (.075, .0), (.078, .018), (.07, .02)], 6, 20), "Iron"); b.add(lathe([(.066, .02), (.092, .25)], 6, 20, cap=False), "LampGlow")
+            b.add(lathe([(.002, .36), (.02, .35), (.04, .32), (.115, .27), (.118, .255), (.09, .25)][::-1], 6, 20, cap=False), "Iron"); b.add(lathe([(.03, -.02), (.075, .0), (.078, .018), (.07, .02)], 6, 20), "Iron"); b.add(lathe([(.066, .02), (.092, .25)], 6, 20, cap=False), "LampGlow")
             for i in range(6): a = i * pi / 3; b.add(tube([(.071 * math.cos(a), .071 * math.sin(a), .015), (.098 * math.cos(a), .098 * math.sin(a), .255)], .0055, 5), "Brass")
 
 
@@ -271,7 +271,7 @@ def table(b, M, r=.42, cloth=True, square=None, setting=True):
                 for i in range(n):
                     a = i * 2 * pi / n; e = q * (1 / max(abs(math.cos(a)), abs(math.sin(a))) if square else 1); e = min(e, q * 1.34) if square else e; f = max(0, (j - 3) / 3); w = 1 + f * .055 * math.sin(a * 12 + 1.3 * math.sin(a * 3)); drop = .045 * f * (math.cos(a * 4) if square else math.sin(a * 5)); row.append((e * k * w * math.cos(a), e * k * w * math.sin(a), dz - drop))
                 R.append(row)
-            R = np.array(R); g = grid(R, closed_u=True, angle=180); A = np.arange(n) * 2 * pi / n; ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))]); uv = np.stack([np.cos(A)[None] * ln[:, None], np.sin(A)[None] * ln[:, None]], -1).reshape(-1, 2)
+            R = np.array(R); g = grid(R, closed_u=True, angle=180, flip=True); A = np.arange(n) * 2 * pi / n; ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))]); uv = np.stack([np.cos(A)[None] * ln[:, None], np.sin(A)[None] * ln[:, None]], -1).reshape(-1, 2)
             if square: uv = np.stack([np.cos(A)[None] * ln[:, None] * np.minimum(1 / np.maximum(np.abs(np.cos(A)), np.abs(np.sin(A))), 1.34), np.sin(A)[None] * ln[:, None] * np.minimum(1 / np.maximum(np.abs(np.cos(A)), np.abs(np.sin(A))), 1.34)], -1).reshape(-1, 2)
             g.UV = uv[g.L]; b.add(g, "ClothCheck", uvrand=False)
         if setting:

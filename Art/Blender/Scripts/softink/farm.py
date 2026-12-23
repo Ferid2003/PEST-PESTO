@@ -118,7 +118,7 @@ def scythe(b):
     for q in (-.90, -.86): b.add(lathe([(.0205, -.008), (.0215, 0), (.0205, .008)], 14), "Iron", T(.05 * math.sin((q + .9) * 2.1), 0, q))
     t = np.linspace(0, 1, 19); mid = np.array([(.03 + .30 * math.sin(k * 1.25) ** 2 * .55, .02 + .74 * k, -.945 + .02 * k) for k in t]); w = .066 * (1 - t ** 2.6) + .003; V = []
     for k in range(19): c = mid[k]; o = np.array([-1, .28 * t[k], 0]); o /= np.linalg.norm(o); V.append([c + o * w[k] * -.5, c + o * w[k] * .30 + [0, 0, .004], c + o * w[k] * .5 + [0, 0, .011], c + o * w[k] * .5 + [0, 0, .001], c + o * w[k] * .3 - [0, 0, .001], c + o * w[k] * -.5 - [0, 0, .0006]])
-    p = grid(np.array(V).transpose(0, 1, 2), closed_u=True, angle=30); b.add(p, "Steel"); b.ground(.2, .3, -.96)
+    p = grid(np.array(V).transpose(0, 1, 2), closed_u=True, angle=30, flip=True); b.add(p, "Steel"); b.ground(.2, .3, -.96)
 
 
 # ------------------------------------------------------------------ compost and yard pieces
@@ -282,9 +282,9 @@ def rows(b, n, sp, j=.02): return [((i - (n - 1) / 2) * sp + b.r.uniform(-j, j),
 @asset("SM_Farm_Carrot_Stage01")
 def car1(b): [carrottop(b, T(x, y, 0), .07, 4) for x, y in rows(b, 3, .21)]
 @asset("SM_Farm_Carrot_Stage02")
-def car2(b): [carrottop(b, T(x, y, 0), .14, 6) for x, y in rows(b, 3, .24)]
+def car2(b): [(carrotroot(b, T(x, y, .004), .08, .014, .3), carrottop(b, T(x, y, 0), .14, 6)) for x, y in rows(b, 3, .24)]
 @asset("SM_Farm_Carrot_Stage03")
-def car3(b): [carrottop(b, T(x, y, 0), .22, 8) for x, y in rows(b, 3, .25)]
+def car3(b): [(carrotroot(b, T(x, y, .012), .12, .028, .2), carrottop(b, T(x, y, .008), .22, 8)) for x, y in rows(b, 3, .25)]
 @asset("SM_Farm_Carrot_Stage04")
 def car4(b): [(carrotroot(b, T(x, y, .035) @ RX(b.r.uniform(-8, 8)), .15, .042, .1), carrottop(b, T(x, y, .030), .29, 10)) for x, y in rows(b, 3, .26)]
 @asset("SM_Farm_Carrot_Harvest")

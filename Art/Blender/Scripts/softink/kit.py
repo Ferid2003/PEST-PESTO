@@ -79,6 +79,12 @@ class Prim:
     def copy(s):
         q = object.__new__(Prim); q.__dict__ = {k: v.copy() for k, v in s.__dict__.items()}; return q
 
+    def flip(s):
+        """Same surface seen from the other side."""
+        e = np.cumsum(s.tot); o = np.repeat(2 * e - s.tot - 1, s.tot) - np.arange(len(s.L)); q = s.copy()
+        for k in ("L", "UV", "W", "G"): setattr(q, k, getattr(s, k)[o])
+        q.N = -s.N[o]; return q
+
     def warp(s, fn, angle=None):
         """Move vertices with fn(V). Pass an angle to rebuild normals, else they are kept."""
         s.V = np.asarray(fn(s.V.copy()), float)

@@ -2,7 +2,7 @@
 
 Everything on the day side of the game, remade in the [Soft Ink style](../../../Docs/Design/ArtDirection_SoftInk.md): 309 meshes. Combat art is not part of it.
 
-> **State on 2026-12-23:** modelled, polished and exported. The Unreal scripts passed a dry run outside Unreal, but have **not run in the editor yet**.
+> **State on 2026-12-23:** modelled, polished and exported. In Unreal, the materials and the Env set are imported and look close to the previews in a test level. The other sets, the valley swap and the game test are **still to do**.
 
 ![Trattoria front](Previews/Trattoria_Front.jpg)
 ![Second dining room](Previews/Dining_Room.jpg)
@@ -21,7 +21,7 @@ The pictures are Blender renders. Unreal light will differ.
 | Kitchen | 59 | Older cookware, tableware, dairy and dishes: same shapes, new surfaces | `restyle.py` |
 | Buildings | 29 | Trattoria, Sala Due, terrace, cortile, winery, farmhouse, barns, pens, mill, market, dock, vineyard | `buildings.py` |
 
-Shared code in `Art/Blender/Scripts/softink/`: `kit.py` (modelling and materials), `arch.py` (walls, windows, roofs), `terrain.py` (valley ground heights), `stage.py` (preview render with the ink line).
+Shared code in `Art/Blender/Scripts/softink/`: `kit.py` (modelling and materials), `arch.py` (walls, windows, roofs), `terrain.py` (valley ground heights), `stage.py` (preview render with the ink line), `facing.py` (finds surfaces that face the wrong way: Unreal hides the back of a face, Blender doesn't, so run it on every new model).
 
 ## Rules of the set
 - Names, pivots and stage numbers match the older meshes, so Unreal updates them in place. Stations are worked from Blender -Y, which is Unreal +Y. Animals face +X.

@@ -39,7 +39,7 @@ def menu(b):
 @asset("SM_Trat_Board")
 def tboard(b):
     from buildings import menuboard
-    menuboard(b)
+    with b.push(RZ(90)): menuboard(b)                                   # panels face +X and -X, as on the old board
 @asset("SM_Sign_OpenClosed")
 def openclosed(b):
     from buildings import letters
@@ -83,7 +83,7 @@ def jar(b, m, h=.16, r=.05, fill="Pasta", lid="Oak"):
 def herbpot(b, m, cell=6, s=1., mat="Crops"):
     with b.push(m @ S(s)): pot(b, .062, .105); [L(b, h * .75, h, cell, T(0, 0, .092) @ RZ(i * 137.5) @ T(0, -.012, 0), mat, lift=8 + 44 * (i / 11), droop=26, cup=.25, nv=4) for i, h in enumerate(b.r.uniform(.11, .17) for _ in range(12))]
 def towel(b, m, w=.24, l=.34, mat="ClothCheck"):
-    with b.push(m): P = np.array([[(x, -.012 - .010 * math.sin(x * 40 + z * 4) * (z / l), -z) for x in np.linspace(-w / 2, w / 2, 15)] for z in np.linspace(0, l, 7)]); g = grid(P, angle=80); b.add(g, mat); b.add(grid(P + [0, .004, 0], angle=80, flip=True), mat); b.add(tube([(-w / 2 - .02, 0, 0), (w / 2 + .02, 0, 0)], .007, 8), "Brass")
+    with b.push(m): P = np.array([[(x, -.012 - .010 * math.sin(x * 40 + z * 4) * (z / l), -z) for x in np.linspace(-w / 2, w / 2, 15)] for z in np.linspace(0, l, 7)]); b.add(grid(P, angle=80, flip=True), mat); b.add(grid(P + [0, .004, 0], angle=80), mat); b.add(tube([(-w / 2 - .02, 0, 0), (w / 2 + .02, 0, 0)], .007, 8), "Brass")
 def tap(b, m, s=1.):
     with b.push(m @ S(s)): b.add(lathe([(.028, 0), (.028, .010), (.016, .018), (.014, .06)], 16, 35), "Brass"); b.add(tube([(0, 0, .05)] + [(0, -.09 + .09 * math.cos(a), .24 + .09 * math.sin(a)) for a in np.linspace(0, pi, 11)] + [(0, -.18, .20)], .0125, 12), "Brass"); b.add(lathe([(.016, 0), (.016, .02)], 12), "Brass", T(0, -.18, .185)); [(b.add(tube([(0, 0, .035), (sx * .075, 0, .035), (sx * .09, 0, .05)], .009, 9), "Brass"), [b.add(tube([(sx * .09, 0, .066), (sx * .09 + .030 * math.cos(a), .030 * math.sin(a), .066)], .0055, 7), "Brass") for a in np.arange(4) * pi / 2 + .4], b.add(ball(.017), "Ceramic", T(sx * .09, 0, .062))) for sx in (-1, 1)]
 
@@ -108,7 +108,7 @@ def passs(b):
     b.add(tube([(-1.09, .10, 1.585), (1.09, .10, 1.585)], .016, 10), "Brass"); b.add(box(2.04, .018, .048, .004), "Steel", T(0, .16, 1.36)); b.add(tube([(-1.02, .148, 1.36), (1.02, .148, 1.36)], .007, 7), "Brass")
     for i in range(4):
         x = -.78 + i * .52; b.add(tube([(x, .10, 1.585), (x, .06, 1.53), (x, .0, 1.50)], .008, 8), "Brass"); b.add(lathe([(.105, 1.31), (.108, 1.315), (.100, 1.36), (.060, 1.43), (.026, 1.47), (.020, 1.51), (.001, 1.515)], 26, 40, cap=False), "Copper", T(x, 0, 0)); b.add(lathe([(.020, 1.468), (.054, 1.43), (.094, 1.36), (.102, 1.318)], 26, 60, cap=False).warp(lambda V: V), "Enamel", T(x, 0, 0)); b.add(ball(.052, .06), "LampGlow", T(x, 0, 1.335))
-    for i, x in enumerate((-.86, -.62, .30, .52)): P = np.array([[(x + u, .142 - .02 * v * v, 1.375 - v * (.17 + .02 * (i % 2))) for u in (-.045, 0, .045)] for v in np.linspace(0, 1, 5)]); g = grid(P, angle=80); b.add(g, "Paper"); b.add(grid(P + [0, .001, 0], angle=80, flip=True), "Paper"); [b.add(box(.05, .001, .003, .0004), "Interior", T(x - .008, .1405 - .02 * v * v, 1.375 - v * .17) @ RX(-6)) for v in (.25, .4, .55, .7)]
+    for i, x in enumerate((-.86, -.62, .30, .52)): P = np.array([[(x + u, .142 - .02 * v * v, 1.375 - v * (.17 + .02 * (i % 2))) for u in (-.045, 0, .045)] for v in np.linspace(0, 1, 5)]); b.add(grid(P, angle=80, flip=True), "Paper"); b.add(grid(P + [0, .001, 0], angle=80), "Paper"); [b.add(box(.05, .001, .003, .0004), "Interior", T(x - .008, .1405 - .02 * v * v, 1.375 - v * .17) @ RX(-6)) for v in (.25, .4, .55, .7)]
 @asset("SM_Station_Sink")
 def sink(b):
     w, d = 1.40, .65; cabinet(b, w, d, .72, doors=3, drawers=False, top=None, back=True)
@@ -382,7 +382,7 @@ def strands(b, n, mat, w=0., R=.055, z=.028, h=.030):
     r = b.r
     for i in range(n):
         a0 = r.uniform(0, 2 * pi); q = R * r.uniform(.35, 1); zz = z + h * (1 - (q / R) ** 2) * r.uniform(.5, 1); sp = r.uniform(3.2, 5.2); P = [(q * (1 + .10 * math.sin(3 * t + i)) * math.cos(a0 + t) + .008 * math.sin(i), q * (1 + .10 * math.sin(2 * t + i)) * math.sin(a0 + t) + .008 * math.cos(i), zz + .004 * math.sin(4 * t + i)) for t in np.linspace(0, sp, 22)]
-        if w: P = np.array(P); b.add(grid(np.stack([P + [0, 0, w / 2], P * [.95, .95, 1] - [0, 0, w / 2]]).transpose(0, 1, 2), angle=80), mat); b.add(grid(np.stack([P + [0, 0, w / 2], P * [.95, .95, 1] - [0, 0, w / 2]]) * [.985, .985, 1], angle=80, flip=True), mat)
+        if w: P = np.array(P); b.add(grid(np.stack([P + [0, 0, w / 2], P * [.95, .95, 1] - [0, 0, w / 2]]).transpose(0, 1, 2), angle=80, flip=True), mat); b.add(grid(np.stack([P + [0, 0, w / 2], P * [.95, .95, 1] - [0, 0, w / 2]]) * [.985, .985, 1], angle=80), mat)
         else: b.add(tube(P, .0021, 6), mat)
 @asset("SM_Food_TruffleTagliatelle_Plated")
 def truffle(b):
@@ -482,7 +482,7 @@ def curtains(b):
         for j in range(nz):
             t = j / (nz - 1); z = 1.65 - 2.30 * t; tie = math.exp(-((t - .60) / .20) ** 2); wd = .40 * (1 - .62 * tie) + .05 * t; x0 = .88 + .02 * tie
             for i in range(nx): u = i / (nx - 1); P[j, i] = (s * (x0 - wd * u), -.085 - .030 * math.sin(u * 2 * pi * 5.5 + .6 * math.sin(t * 5 + s)) * (1 - .45 * tie) - .012 * math.sin(u * 23 + t * 4), z)
-        b.add(grid(P, angle=85, flip=s > 0), "Linen", b=.5); b.add(grid(P + [0, .003, 0], angle=85, flip=s < 0), "Linen", b=.5); b.add(tube([(s * (.90 - .155 * q), -.125 + .05 * abs(q * 2 - 1) ** 2, .27 - .02 * math.sin(q * 3)) for q in np.linspace(0, 1, 9)], .014, 8), "ClothRed"); [b.add(tube([(s * (.89 - .40 * k / 6), -.085 + .012 * math.cos(a), 1.66 + .016 * math.sin(a)) for a in np.linspace(0, 6.28, 10)], .003, 5), "Brass") for k in range(7)]
+        b.add(grid(P, angle=85, flip=s < 0), "Linen", b=.5); b.add(grid(P + [0, .003, 0], angle=85, flip=s > 0), "Linen", b=.5); b.add(tube([(s * (.90 - .155 * q), -.125 + .05 * abs(q * 2 - 1) ** 2, .27 - .02 * math.sin(q * 3)) for q in np.linspace(0, 1, 9)], .014, 8), "ClothRed"); [b.add(tube([(s * (.89 - .40 * k / 6), -.085 + .012 * math.cos(a), 1.66 + .016 * math.sin(a)) for a in np.linspace(0, 6.28, 10)], .003, 5), "Brass") for k in range(7)]
 
 
 def build(name): b = Build(name, seed=sum(map(ord, name))); REG[name](b); return b
