@@ -7,6 +7,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | --- | --- | --- |
 | Movement, input, interaction, inventory, HUD | [Systems/Player_Inventory](Systems/Player_Inventory.md) | `Content/Farm/Blueprints` (`BP_Farmer`, `BPC_Inventory`, `BP_FarmHUD`), `Content/Farm/Input` |
 | Crops, plots, buying fields | [Systems/Farm](Systems/Farm.md) | `BP_FarmPlot`, `BP_FieldSection`, `Content/Farm/Crops`, `Content/Data/farm_crops.json`, C++ in `Source/PestPesto/Farm` |
+| Player characters, animations, consumable slots, sprint and dash (C++) | [Systems/Player_Body](Systems/Player_Body.md) | `Unreal/Source/PestPesto/Player`, `Content/Python/import_player.py` |
 | Animal pens and products | [Systems/Animals](Systems/Animals.md) | `BP_AnimalPen`, `Content/Animals` |
 | Cooking, customers, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | `BP_CookStation`, `BP_Customer`, `BP_Restaurant`, `BP_ServingPass` |
 | Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |

@@ -12,6 +12,7 @@ Stage design rules (from the Farmer's Delight analysis):
 
 ## Done
 - [x] Farm goods in Soft Ink: hand mill, olive press, flour sack, olive oil bottle, 26 item icons (`Scripts/softink/farm_goods.py`, exports in `Unreal/SourceArt`)
+- [x] Player characters: Marco and Lucia, rigged with 45 animations each ([README](Characters/Player/README.md))
 - [x] Dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad
 - [x] Decorative plants: potted basil, lemon tree, olive tree, tomato plant in a pot
 - [x] Shared: `SM_Farm_SoilPlot`, `SM_Farm_CropStake`, `SM_Farm_PaddyPlot`, `SM_Farm_VineTrellis`
