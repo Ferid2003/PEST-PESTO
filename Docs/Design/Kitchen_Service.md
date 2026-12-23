@@ -2,7 +2,7 @@
 
 What a day in the trattoria plays like: guests come in, order from a menu the team wrote, and the players cook, pour, plate, serve and take the money. This page is the design. How it is built is in [Systems/Kitchen_Restaurant](../Systems/Kitchen_Restaurant.md). All numbers live in `Unreal/Content/Data/restaurant_data.json` and are placeholders until the balancing pass.
 
-**Requested by the owner on 2026-12-22** ([D-31](../DECISIONS.md)). The owner asked for a "super detailed" restaurant simulator and left most choices to the builder. Those choices are listed under [Choices to review](#choices-to-review).
+**Requested by the owner on 2026-12-22** ([D-34](../DECISIONS.md)). The owner asked for a "super detailed" restaurant simulator and left most choices to the builder. Those choices are listed under [Choices to review](#choices-to-review).
 
 ## The idea in five lines
 1. **The farm writes the menu.** Every dish and drink is made from what the team grew, milked or gathered. The menu board shows how many portions today's pantry can still make.
