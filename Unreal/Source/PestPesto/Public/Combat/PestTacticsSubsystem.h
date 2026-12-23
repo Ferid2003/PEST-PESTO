@@ -54,6 +54,11 @@ public:
 	/** Standing players, refreshed every frame. */
 	const TArray<FPestPrey>& GetPrey() const { return Prey; }
 	const TArray<TWeakObjectPtr<UPestEnemyBody>>& GetBodies() const { return Bodies; }
+	/** Is Pest.ShowTactics on? */
+	static bool IsWatched();
+	static const TCHAR* ActName(pest::Act Act);
+	/** A blow, leap or charge reached a player. Only counted for Pest.ShowTactics. */
+	void NoteHit(pest::Act Act) { ++Landed[int32(Act)]; }
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
@@ -73,8 +78,15 @@ private:
 	float SinceThink = 0.f;
 	double LookedForArena = -10;
 
+	// What Pest.ShowTactics reports.
+	int32 Started[int32(pest::Act::Count)] = {}, Landed[int32(pest::Act::Count)] = {};
+	int32 MostAttackers = 0;
+	TMap<int32, uint32> SeenActs;
+	double NextReport = 0;
+
 	void FindPrey();
 	void Think(float DeltaTime);
+	void Watch();
 };
 
 inline FVector ToUE(const pest::Vec& V) { return FVector(V.x, V.y, V.z); }

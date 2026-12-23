@@ -115,6 +115,8 @@ private:
 	void Fire(const pest::ActData& Data);
 	void MoveAlongLedge(double Progress);
 	void FaceTowards(const FVector& Point, float DeltaTime, float Haste);
+	/** One log line about the current attack, while Pest.ShowTactics is on. */
+	void Tell(const TCHAR* What) const;
 
 	// Every machine: what it looks like.
 	FName LocoClip;

@@ -2,17 +2,22 @@
 
 #include "Combat/PestEnemyBody.h"
 #include "Components/CapsuleComponent.h"
+#include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "EnemyTuning.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "PestPesto.h"
 #include "PestReflect.h"
 #include "Stats/Stats.h"
 
 static constexpr float PestThinkStep = 1.f / 15.f;
+
+static TAutoConsoleVariable<int32> CVarPestShowTactics(TEXT("Pest.ShowTactics"), 0,
+	TEXT("Host only. 1: log every attack, and every 5 s what the squad is doing. 2: also draw each enemy's job, action and target."), ECVF_Cheat);
 
 // --- The level -----------------------------------------------------------------------------------
 
@@ -173,4 +178,51 @@ void UPestTacticsSubsystem::Think(float DeltaTime)
 		for (const FPestPrey& P : Prey) if (P.In.id == Orders[i].target) Target = P.Pawn.Get();
 		Living[i]->Obey(Orders[i], Target);
 	}
+	if (IsWatched()) Watch();
+}
+
+bool UPestTacticsSubsystem::IsWatched() { return CVarPestShowTactics.GetValueOnGameThread() > 0; }
+
+const TCHAR* UPestTacticsSubsystem::ActName(pest::Act Act)
+{
+	static const TCHAR* const Names[] = {TEXT("None"), TEXT("Bite"), TEXT("Leap"), TEXT("Spit"), TEXT("Charge"), TEXT("Cleave"), TEXT("Slam"), TEXT("Summon"), TEXT("Traverse"), TEXT("Stagger")};
+	static_assert(UE_ARRAY_COUNT(Names) == int32(pest::Act::Count));
+	return Names[int32(Act)];
+}
+
+void UPestTacticsSubsystem::Watch()
+{
+#if !UE_BUILD_SHIPPING
+	static const TCHAR* const RoleNames[] = {TEXT("Press"), TEXT("Flank"), TEXT("CutOff"), TEXT("Ambush"), TEXT("Shoot"), TEXT("Escort"), TEXT("FallBack")};
+	static_assert(UE_ARRAY_COUNT(RoleNames) == int32(pest::Role::Count));
+
+	UWorld* World = GetWorld();
+	const bool bDraw = CVarPestShowTactics.GetValueOnGameThread() > 1;
+	int32 Roles[int32(pest::Role::Count)] = {}, Attackers = 0;
+	for (size_t i = 0; i < Orders.size(); ++i)
+	{
+		const pest::AgentOut& Order = Orders[i];
+		++Roles[int32(Order.role)];
+		const bool bAttacking = Order.act != pest::Act::None && Order.act != pest::Act::Traverse && Order.act != pest::Act::Stagger;
+		if (bAttacking) ++Attackers;
+		uint32& Seen = SeenActs.FindOrAdd(Order.id);
+		if (Order.act != pest::Act::None && Order.actSerial != Seen) { Seen = Order.actSerial; ++Started[int32(Order.act)]; }
+		if (!bDraw) continue;
+		const FVector Top = ToUE(AgentsIn[i].pos) + FVector(0, 0, pest::kindData(AgentsIn[i].kind).height + 30);
+		const FColor Color = bAttacking ? FColor::Red : Order.token ? FColor::Orange : FColor::White;
+		DrawDebugString(World, Top, FString::Printf(TEXT("%s %s"), RoleNames[int32(Order.role)], Order.act == pest::Act::None ? TEXT("") : ActName(Order.act)), nullptr, Color, PestThinkStep * 1.5f, true);
+		for (const FPestPrey& P : Prey)
+			if (P.In.id == Order.target) DrawDebugLine(World, Top, ToUE(Brain.predict(P.In.id, 0.5)) + FVector(0, 0, 60), Color, false, PestThinkStep * 1.5f);
+	}
+	MostAttackers = FMath::Max(MostAttackers, Attackers);
+
+	if (World->GetTimeSeconds() < NextReport) return;
+	NextReport = World->GetTimeSeconds() + 5;
+	FString Line;
+	for (int32 i = 0; i < int32(pest::Role::Count); ++i) if (Roles[i]) Line += FString::Printf(TEXT("%s %d, "), RoleNames[i], Roles[i]);
+	Line += FString::Printf(TEXT("most attacking at once %d. Since the start:"), MostAttackers);
+	for (int32 i = 1; i < int32(pest::Act::Count); ++i) if (Started[i]) Line += FString::Printf(TEXT(" %s %d (%d hit)"), ActName(pest::Act(i)), Started[i], Landed[i]);
+	UE_LOG(LogPest, Log, TEXT("Enemy tactics: %d alive, %s"), int32(Orders.size()), *Line);
+	MostAttackers = 0;
+#endif
 }

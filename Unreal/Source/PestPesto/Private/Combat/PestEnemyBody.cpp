@@ -278,10 +278,22 @@ void UPestEnemyBody::Begin(const pest::AgentOut& NewOrder)
 	Action.From = GetFeet();
 	Action.To = ToUE(Order.actTo);
 	if (Order.act == pest::Act::Stagger && Owner->GetCharacterMovement()->IsMovingOnGround()) Owner->GetCharacterMovement()->StopMovementImmediately();
+	Tell(TEXT("winds up"));
+}
+
+void UPestEnemyBody::Tell(const TCHAR* What) const
+{
+#if !UE_BUILD_SHIPPING
+	if (!UPestTacticsSubsystem::IsWatched() || Order.act == pest::Act::None || Order.act == pest::Act::Traverse || Order.act == pest::Act::Stagger) return;
+	const double Away = Focus ? FVector::Dist2D(Focus->GetActorLocation(), Owner->GetActorLocation()) : -1;
+	UE_LOG(LogPest, Log, TEXT("Enemy attack: t %.2f, %s, %s %s, %.2f s into it, player %.0f cm away"), ServerNow(), *Owner->GetName(),
+		UPestTacticsSubsystem::ActName(Order.act), What, ActTime, Away);
+#endif
 }
 
 void UPestEnemyBody::End()
 {
+	if (Order.act != pest::Act::None && !bActive) Tell(TEXT("was cut short"));
 	UCharacterMovementComponent* Move = Owner->GetCharacterMovement();
 	if (bOnLedge) { bOnLedge = false; Move->SetMovementMode(MOVE_Falling); }
 	Move->MaxAcceleration = 2600.f;
@@ -330,7 +342,7 @@ void UPestEnemyBody::ServerTick(float DeltaTime)
 	if (T < 0) { FaceTowards(ToUE(Order.actTo), DeltaTime, 1.8f); return; }
 	if (Order.act == pest::Act::Traverse) FaceTowards(ToUE(Order.actTo), DeltaTime, 2.5f);
 	const bool bFirst = !bActive;
-	if (bFirst) { bActive = true; OnActive(Data); }
+	if (bFirst) { bActive = true; Tell(TEXT("strikes")); OnActive(Data); }
 	if (T < Data.active || bFirst)
 	{
 		switch (Order.act)
@@ -358,6 +370,7 @@ void UPestEnemyBody::ServerTick(float DeltaTime)
 	if (!bFinished)
 	{
 		bFinished = true;
+		if (Struck.IsEmpty() && Data.reach > 0 && Order.act != pest::Act::Spit) Tell(TEXT("missed"));
 		if (bOnLedge) { MoveAlongLedge(1); bOnLedge = false; Move->SetMovementMode(MOVE_Falling); }
 		if (Order.act == pest::Act::Charge) { Move->MaxWalkSpeed = 1.f; Move->MaxAcceleration = 2600.f; }
 	}
@@ -444,6 +457,8 @@ void UPestEnemyBody::Strike(const pest::ActData& Data)
 		const FVector Chest(0, 0, 90);
 		if (!Squad->GetProbe().clear(ToPest(Feet + Chest), ToPest(ToUE(P.In.pos) + Chest))) continue;
 		Struck.Add(P.Pawn);
+		if (UPestTacticsSubsystem* Counter = GetWorld()->GetSubsystem<UPestTacticsSubsystem>()) Counter->NoteHit(Order.act);
+		Tell(TEXT("hit"));
 		if (Order.act == pest::Act::Leap)
 		{
 			// The pounce ends on the player instead of carrying the body through them.

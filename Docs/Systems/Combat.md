@@ -107,6 +107,8 @@ Movement never slides: walk and run clips advance with the ground covered. Feet 
 
 **Try tactics without Unreal:** `python tools/tactics_sim/run.py` fights scripted players in the Bastion and prints a scorecard against the first enemy behaviour. `run.py arena_vertical_test` uses a map with three storeys, and `render.py` makes a top-down clip. Run it after every change to the brain.
 
+**Watch tactics in the game:** on the host, type `Pest.ShowTactics 1` in the console. The log then shows each attack (wind-up, strike, then hit or missed, with the time and how far away the player was) and, every 5 seconds, the squad's jobs, the most attackers at once and hits per attack. A spit logs only its shot, because the projectile decides the hit. `Pest.ShowTactics 2` also draws each enemy's job, action and target. Not in shipping builds.
+
 ## How the Bastion is built
 Everything visible comes from a kit of stone pieces, and everything solid is a separate set of hidden boxes and ramps. So the look can change without touching how it plays.
 
