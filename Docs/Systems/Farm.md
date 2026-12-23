@@ -27,6 +27,7 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 | `PestSprinklerComponent`, `PestWaterSourceComponent` | Sprinkler; well and taps |
 
 **To connect it in the editor:** `Unreal/Content/Python/farm_setup.py` does most of it. Run `softink_import` (farm sets) and `import_player.farmer()` first.
+0. Models made for this system: hand mill, olive press, flour sack and oil bottle in `Unreal/SourceArt/SoftInk/FBX/Farm`, from `Art/Blender/Scripts/softink/farm_goods.py` (needs the Soft Ink kit from its own branch). The same script renders the icons.
 1. `icons()`, then `items()`: adds `Greens`, `Compost`, `Flour`, `OliveOil` and a crop and `<Crop>Seed` item for each new crop to `DA_GameData`.
 2. By hand in `BP_FarmPlot`: empty the events and `Interact`, so the old growth logic stops. Then `plot()` adds `PestPlotComponent` and `PestPlotLookComponent`, which draws the soil, plant, weeds, pests and stake. Plots in a field that isn't bought are hidden, and a hidden plot counts as closed, so `BP_FieldSection` stays as it is.
 3. `tools()`: fills in the hand tools on `BP_Farmer`'s `FarmWork`. By hand in `BP_Farmer`: on use key press, when `FarmWork.IsLookingAtFarm`, call `StartWork` instead of `Interact`; on release, `StopWork`.
