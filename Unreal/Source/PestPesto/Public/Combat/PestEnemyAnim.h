@@ -10,7 +10,7 @@
 class UAnimSequence;
 
 /** One clip in the crossfade. Later layers cover earlier ones as their weight grows. */
-struct FPestAnimLayer
+struct FPestEnemyAnimLayer
 {
 	const UAnimSequence* Clip = nullptr;
 	FName Name;
@@ -30,7 +30,7 @@ struct FPestAnimLeg
 /** Everything the animation threads need for one frame. Copied, so they never touch game objects. */
 struct FPestAnimFrame
 {
-	TArray<FPestAnimLayer, TInlineAllocator<6>> Layers;
+	TArray<FPestEnemyAnimLayer, TInlineAllocator<6>> Layers;
 	TArray<FPestAnimLeg, TInlineAllocator<4>> Legs;
 	TArray<FName, TInlineAllocator<6>> LookBones;
 	FName Pelvis;

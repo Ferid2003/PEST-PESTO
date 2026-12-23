@@ -79,7 +79,7 @@ bool FPestEnemyAnimProxy::Evaluate(FPoseContext& Output)
 	FCompactPose& Pose = Output.Pose;
 
 	bool bFirst = true;
-	for (const FPestAnimLayer& Layer : Frame.Layers)
+	for (const FPestEnemyAnimLayer& Layer : Frame.Layers)
 	{
 		if (!Layer.Clip || (Layer.Weight <= 0.f && !bFirst)) continue;
 		FPoseContext Sample(this);

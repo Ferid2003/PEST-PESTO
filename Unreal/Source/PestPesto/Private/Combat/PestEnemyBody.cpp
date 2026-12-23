@@ -536,12 +536,12 @@ void UPestEnemyBody::Play(FPestAnimFrame& Frame, FName Name, double Time, bool b
 	const UAnimSequence* Clip = Look->Clip(Name);
 	if (!Clip) return;
 	Time = bLoop ? Time : FMath::Clamp(Time, 0.0, double(Clip->GetPlayLength()));
-	FPestAnimLayer* Top = Frame.Layers.Num() ? &Frame.Layers.Last() : nullptr;
+	FPestEnemyAnimLayer* Top = Frame.Layers.Num() ? &Frame.Layers.Last() : nullptr;
 	const bool bRestart = Top && Top->Name == Name && !bLoop && Time < Top->Time - 0.15;
 	if (!Top || Top->Name != Name || bRestart)
 	{
 		if (Frame.Layers.Num() >= 5) Frame.Layers.RemoveAt(0);
-		FPestAnimLayer Layer;
+		FPestEnemyAnimLayer Layer;
 		Layer.Clip = Clip; Layer.Name = Name; Layer.bLoop = bLoop; Layer.FadeTime = Fade;
 		Layer.Weight = Frame.Layers.Num() ? 0.f : 1.f;
 		Frame.Layers.Add(Layer);
@@ -608,7 +608,7 @@ void UPestEnemyBody::PickClip(float DeltaTime, FPestAnimFrame& Frame, const pest
 	if (FMath::FloorToInt(Next * 2) != FMath::FloorToInt(LocoPhase * 2) && !bFalling) Cue(TEXT("Step"));
 	LocoPhase = Next - FMath::FloorToDouble(Next);
 	// The gait that fades out keeps stepping, so its feet don't drag.
-	for (FPestAnimLayer& Layer : Frame.Layers)
+	for (FPestEnemyAnimLayer& Layer : Frame.Layers)
 		if (Layer.Clip && Layer.Name != LocoClip && (Layer.Name == TEXT("Walk") || Layer.Name == TEXT("Run")))
 			Layer.Time = FMath::Frac(Layer.Time / Layer.Clip->GetPlayLength() + LocoPhase - PhaseBefore) * Layer.Clip->GetPlayLength();
 	Play(Frame, LocoClip, LocoPhase * Length, true, Before == TEXT("Idle") ? 0.15f : 0.22f);
