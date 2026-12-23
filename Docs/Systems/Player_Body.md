@@ -1,6 +1,6 @@
 # Player body, inventory and consumables (C++)
 
-**Status:** Prototype: installed in `BP_Farmer`, played alone and with two players in FarmValley. `BP_Farmer` also needs the farm code (`Source/PestPesto/Farm`) · **Design target:** [GDD 01](../GDD/01_World_and_Coop.md), [Soft Ink](../Design/ArtDirection_SoftInk.md). What runs today is in [Player_Inventory](Player_Inventory.md).
+**Status:** Prototype: installed in `BP_Farmer`, played alone and with two players in FarmValley (2026-12-23) · **Design target:** [GDD 01](../GDD/01_World_and_Coop.md), [Soft Ink](../Design/ArtDirection_SoftInk.md). What runs today is in [Player_Inventory](Player_Inventory.md).
 
 ## Where it lives
 `Unreal/Source/PestPesto/Player/`, numbers in `Unreal/Content/Data/player.json`, install script `Unreal/Content/Python/import_player.py`, characters in [`Art/Blender/Characters/Player`](../../Art/Blender/Characters/Player/README.md).
@@ -33,30 +33,35 @@
 | Z X C G, then T and Y | Use a consumable slot |
 | N | Drop one of the item in hand. With the backpack open, drop the stack on the mouse |
 | Right click in the backpack | Take half a stack, or put down one |
-| E near a player | High five |
+| E near a player | High five (upgrade) |
 | H | Wave |
 
 ## Data
 `player.json`: speeds, dash, consumable slots, high five, 6 player colours. All placeholders. `PDA_Item` gets `EffectName`, `UseStyle` (names) and `UseSeconds` (float).
 
-## To connect it in the editor
-1. Compile the module. Unpack the characters into `Unreal/SourceArt/Player`, then run the steps at the top of `import_player.py`. Its `inventory()` step stops if old variables are left; remove those by hand.
-2. `BP_FarmHUD`: stop drawing the hotbar. Draw the grid and tabs only on the Shop tab, and draw all tabs: it stops at 8 and Consumables is the ninth. Check that the shop opens by its name, not by its number.
-3. `BP_Farmer`, `Server_UseItem` (F): when the item has an `EffectName`, call `UseConsumable` with it and take the item only if that returns true. The old boost code stays for items without one; today it uses up every item in PowerUps.
-4. `BP_Farmer`: holding E or left click on a farm spot calls `StartWork`, letting go calls `StopWork`. Skip Interact when `FindHighFive` returns a player.
-5. `SG_PestPesto`: save and load `SlotGrade`, `QuickItem` and `QuickCount` beside the old slot arrays.
-6. Check that things stand upright in the hands (`PropUp`), and that feet don't slide.
-7. Remove `BPC_PuppetAnim` from `BP_Farmer`. Customers still use it.
+## What is connected in the Blueprints
+- `BPC_Inventory` is a child of `UPestInventoryComponent`. Its start items are the default values of its slots.
+- `BP_Farmer` has `PlayerBody`, `PlayerMove` and `FarmWork`. Walking is 450 cm/s, running about 650. Holding E or left click on a farm spot calls `StartWork`, letting go calls `StopWork`. E skips Interact when `FindHighFive` returns a player. `BPC_PuppetAnim` is only on the customers now.
+- `Server_UseItem` (F): an item with an `EffectName` goes through `UseConsumable` and is only taken when that works. Items without one still run the old boost code.
+- `BP_FarmHUD` draws the grid and tabs on the Shop tab only. The C++ screen draws the rest.
+- `SG_PestPesto` also saves grades and quick slots. Older saves still load.
+- `PestFarmWorkComponent` is in `Source/PestPesto/Farm`, so `BP_Farmer` doesn't load without that folder.
+- To import the characters again, run `export.py`, put its output in `Unreal/SourceArt/Player` and follow the top of `import_player.py`.
 
 ## How to test
-- **Rules only, no Unreal needed:** compile `Tests/InventoryRulesTest.cpp` with `PEST_STANDALONE_TESTS` defined. It passed on 2026-12-22.
+- **Rules only, no Unreal needed:** compile `Tests/InventoryRulesTest.cpp` with `PEST_STANDALONE_TESTS` defined. It passed on 2026-12-23.
 - **In the game, 2 players on a listen server:** each player watches the other walk, run, back up, turn, jump, hoe, carry plates, drink and high-five. Then fill the backpack, move stacks, use and cancel a consumable, and check that both players see the same.
 
 ## Known limits
-- The code compiles as a game build, but nothing here has been installed or played in Unreal yet.
+- Items lose their quality when they go into an old kitchen station and come back.
+- A player who left and rejoined in an editor test got the start items, not what they carried. Not checked in a real build.
+- The hand keeps showing the hotbar item while a consumable is eaten or drunk.
+- In first person the held item only shows when you look down.
+- Not tested: pressing Shift by hand (running was switched on by a script), turning on the spot, upgrades that add slots, dash, float and wall jump.
 - No menu for picking a character. The server gives each player a free colour and the less used character; `SetLook` changes it.
 - The arena character doesn't use this body yet.
 - Hands don't reach for the exact spot of a pot or plant.
 
 ## Changes
+- 2026-12-23: installed in the game. Stacks can be split and items dropped.
 - 2026-12-22: first version written.
