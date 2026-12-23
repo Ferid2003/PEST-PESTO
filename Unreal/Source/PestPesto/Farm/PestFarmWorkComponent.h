@@ -34,6 +34,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") int32 GetWater() const { return Water; }
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") int32 GetCanSize() const;
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") bool IsWorking() const { return Action != EPestFarmAction::None; }
+	/** True when the player looks at something this component handles, so BP_Farmer calls StartWork instead of Interact. */
+	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") bool IsLookingAtFarm() const;
+	/** The prompt for what the player looks at, or empty. Works on the owning client. */
+	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") FText GetPrompt() const;
 	/** The plot under the crosshair, for the prompt and the highlight. */
 	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") UPestPlotComponent* FindPlot() const;
 

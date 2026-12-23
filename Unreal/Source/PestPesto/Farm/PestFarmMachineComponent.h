@@ -20,6 +20,8 @@ class PESTPESTO_API UPestFarmMachineComponent : public UActorComponent
 public:
 	UPestFarmMachineComponent();
 
+	/** Shown in the prompt, such as "olive press". */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pest|Farm") FText Name;
 	/** Item id to the value it adds: mill Wheat 1, press Olive 1, compost bin Greens 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pest|Farm") TMap<FName, int32> Inputs;
 	/** Above 0: any crop is also welcome, with this value. For the compost bin, so surplus is never wasted. */
@@ -40,6 +42,9 @@ public:
 
 	/** Server: collects what is ready, otherwise loads up to MaxItems of the held item. False when neither applies. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Farm") bool Use(UPestFarmWorkComponent* Worker, int32 MaxItems = 10);
+	/** What Use would do for this player, for the prompt. Empty when there is nothing to do and nothing to say. */
+	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") FText GetPrompt(const UPestFarmWorkComponent* Worker) const;
+	bool CanUse(const UPestFarmWorkComponent* Worker) const;
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") int32 ValueOf(FName Item) const;
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") int32 GetLoaded() const { return Loaded; }
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") int32 GetReady() const { return Ready; }

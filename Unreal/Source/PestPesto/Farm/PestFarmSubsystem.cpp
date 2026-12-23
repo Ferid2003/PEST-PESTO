@@ -67,7 +67,7 @@ TArray<UPestPlotComponent*> UPestFarmSubsystem::PlotsNear(const FVector& Locatio
 {
 	TArray<UPestPlotComponent*> Found;
 	for (UPestPlotComponent* Plot : Plots)
-		if (Plot && Plot->bUnlocked && FVector::DistSquared2D(Plot->GetLocation(), Location) <= FMath::Square(Radius)) Found.Add(Plot);
+		if (Plot && Plot->IsOpen() && FVector::DistSquared2D(Plot->GetLocation(), Location) <= FMath::Square(Radius)) Found.Add(Plot);
 	Found.Sort([&Location](const UPestPlotComponent& A, const UPestPlotComponent& B)
 		{ return FVector::DistSquared2D(A.GetLocation(), Location) < FVector::DistSquared2D(B.GetLocation(), Location); });
 	return Found;
@@ -79,7 +79,7 @@ void UPestFarmSubsystem::TickPlots()
 	const FarmRules::FMods Mods = UPestPlotComponent::ReadMods(this, nullptr);
 	const int32 Steps = FMath::Clamp(FMath::RoundToInt(CVarPestFarmSpeed.GetValueOnGameThread()), 1, 200);
 	for (UPestPlotComponent* Plot : Plots)
-		if (Plot && Plot->bUnlocked) Plot->ServerTick(Mods, Steps);
+		if (Plot && Plot->IsOpen()) Plot->ServerTick(Mods, Steps);
 }
 
 double UPestFarmSubsystem::Now() const { return GetWorld()->GetTimeSeconds(); }
@@ -161,7 +161,7 @@ void UPestFarmSubsystem::DoAction(const FPestEffectAction& Action)
 	{
 		TArray<FName> Fields;
 		for (UPestPlotComponent* Plot : Plots)
-			if (Plot && Plot->bUnlocked) { Targets.Add(Plot); Fields.AddUnique(Plot->FieldId); }
+			if (Plot && Plot->IsOpen()) { Targets.Add(Plot); Fields.AddUnique(Plot->FieldId); }
 		if (Action.Action == GrowField && Fields.Num() > 0)
 		{
 			const FName Field = Fields[FMath::RandHelper(Fields.Num())];

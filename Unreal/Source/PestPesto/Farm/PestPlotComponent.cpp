@@ -114,7 +114,7 @@ void UPestPlotComponent::OnRep_View(const FPestPlotView& Previous) { OnChanged.B
 
 EPestFarmAction UPestPlotComponent::GetAction(const UPestFarmWorkComponent* Worker) const
 {
-	if (!Worker || !bUnlocked) return EPestFarmAction::None;
+	if (!Worker || !IsOpen()) return EPestFarmAction::None;
 	UPestFarmSubsystem* Farm = UPestFarmSubsystem::Get(this);
 	if (!Farm) return EPestFarmAction::None;
 
@@ -131,7 +131,7 @@ EPestFarmAction UPestPlotComponent::GetAction(const UPestFarmWorkComponent* Work
 
 FText UPestPlotComponent::GetPrompt(const UPestFarmWorkComponent* Worker) const
 {
-	if (!Worker || !bUnlocked) return FText::GetEmpty();
+	if (!Worker || !IsOpen()) return FText::GetEmpty();
 	const FText Name = FText::FromString(FName::NameToDisplayString(View.Crop.ToString(), false));
 	UPestFarmSubsystem* Farm = UPestFarmSubsystem::Get(this);
 	const FPestCrop* Row = Farm ? Farm->FindCrop(View.Crop) : nullptr;

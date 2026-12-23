@@ -8,6 +8,8 @@
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 
+#define LOCTEXT_NAMESPACE "PestFarm"
+
 UPestFarmMachineComponent::UPestFarmMachineComponent()
 {
 	SetIsReplicatedByDefault(true);
@@ -54,6 +56,26 @@ int32 UPestFarmMachineComponent::ValueOf(FName Item) const
 	if (const int32* Value = Inputs.Find(Item)) return *Value;
 	UPestFarmSubsystem* Farm = AnyCropValue > 0 ? UPestFarmSubsystem::Get(this) : nullptr;
 	return Farm && Farm->FindCrop(Item) ? AnyCropValue : 0;
+}
+
+bool UPestFarmMachineComponent::CanUse(const UPestFarmWorkComponent* Worker) const
+{
+	const int32 Value = Worker ? ValueOf(Worker->GetHeldItem()) : 0;
+	return Ready > 0 || (Value > 0 && Loaded + Value <= Capacity);
+}
+
+FText UPestFarmMachineComponent::GetPrompt(const UPestFarmWorkComponent* Worker) const
+{
+	auto Pretty = [](FName Item) { return FText::FromString(FName::NameToDisplayString(Item.ToString(), false)); };
+	if (!Worker) return FText::GetEmpty();
+	if (Ready > 0) return FText::Format(LOCTEXT("Collect", "Take {0} {1}"), FText::AsNumber(Ready), Pretty(Output));
+	if (CanUse(Worker)) return FText::Format(LOCTEXT("Load", "Put {0} in the {1}"), Pretty(Worker->GetHeldItem()), Name);
+	if (ValueOf(Worker->GetHeldItem()) > 0) return FText::Format(LOCTEXT("Full", "The {0} is full"), Name);
+	if (bRunning) return FText::Format(LOCTEXT("Busy", "The {0} is working"), Name);
+	TArray<FText> Wanted;
+	for (const TPair<FName, int32>& Input : Inputs) Wanted.Add(Pretty(Input.Key));
+	if (AnyCropValue > 0) Wanted.Add(LOCTEXT("AnyCrop", "any crop"));
+	return FText::Format(LOCTEXT("Needs", "The {0} takes: {1}"), Name, FText::Join(FText::FromString(TEXT(", ")), Wanted));
 }
 
 bool UPestFarmMachineComponent::Use(UPestFarmWorkComponent* Worker, int32 MaxItems)
@@ -114,3 +136,5 @@ void UPestFarmMachineComponent::Changed()
 }
 
 void UPestFarmMachineComponent::OnRep_State() { OnChanged.Broadcast(); }
+
+#undef LOCTEXT_NAMESPACE

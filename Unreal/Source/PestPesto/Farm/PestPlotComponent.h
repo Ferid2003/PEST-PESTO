@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Farm/PestFarmTypes.h"
+#include "GameFramework/Actor.h"
 #include "PestPlotComponent.generated.h"
 
 class UPestFarmWorkComponent;
@@ -29,6 +30,8 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Pest|Farm") FPestPlotChanged OnChanged;
 
 	UFUNCTION(BlueprintPure, Category = "Pest|Farm") const FPestPlotView& GetView() const { return View; }
+	/** Bought, and not hidden under the weeds of a field that is still for sale. */
+	UFUNCTION(BlueprintPure, Category = "Pest|Farm") bool IsOpen() const { return bUnlocked && !GetOwner()->IsHidden(); }
 	/** What this player would do here now. Works on clients, for the prompt. */
 	UFUNCTION(BlueprintCallable, Category = "Pest|Farm") EPestFarmAction GetAction(const UPestFarmWorkComponent* Worker) const;
 	/** "Harvest Tomato", "Water", and what is going on when there is nothing to do. */

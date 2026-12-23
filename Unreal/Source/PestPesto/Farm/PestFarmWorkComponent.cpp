@@ -4,6 +4,7 @@
 #include "Effects/PestEffects.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "Farm/PestFarmMachineComponent.h"
 #include "Farm/PestFarmSubsystem.h"
 #include "Farm/PestPlotComponent.h"
 #include "Farm/PestWaterSourceComponent.h"
@@ -13,6 +14,8 @@
 #include "PestPesto.h"
 #include "Player/PestInventoryComponent.h"
 #include "Player/PestPlayerBodyComponent.h"
+
+#define LOCTEXT_NAMESPACE "PestFarm"
 
 const FName UPestFarmWorkComponent::CompostItem("Compost");
 const FName UPestFarmWorkComponent::GreensItem("Greens");
@@ -147,6 +150,25 @@ UPestPlotComponent* UPestFarmWorkComponent::FindPlot() const
 	return T ? T->FindComponentByClass<UPestPlotComponent>() : nullptr;
 }
 
+bool UPestFarmWorkComponent::IsLookingAtFarm() const
+{
+	const AActor* T = FindTarget();
+	if (!T) return false;
+	if (const UPestPlotComponent* Plot = T->FindComponentByClass<UPestPlotComponent>()) return Plot->IsOpen();
+	return T->FindComponentByClass<UPestWaterSourceComponent>() || T->FindComponentByClass<UPestFarmMachineComponent>();
+}
+
+FText UPestFarmWorkComponent::GetPrompt() const
+{
+	const AActor* T = FindTarget();
+	if (!T) return FText::GetEmpty();
+	if (const UPestPlotComponent* Plot = T->FindComponentByClass<UPestPlotComponent>()) return Plot->GetPrompt(this);
+	if (const UPestFarmMachineComponent* Machine = T->FindComponentByClass<UPestFarmMachineComponent>()) return Machine->GetPrompt(this);
+	if (!T->FindComponentByClass<UPestWaterSourceComponent>()) return FText::GetEmpty();
+	return FText::Format(Water < GetCanSize() ? LOCTEXT("Fill", "Fill the watering can ({0}/{1})") : LOCTEXT("CanFull", "Watering can is full ({0}/{1})"),
+		FText::AsNumber(Water), FText::AsNumber(GetCanSize()));
+}
+
 float UPestFarmWorkComponent::Duration(EPestFarmAction For) const
 {
 	float Seconds = 0.6f;
@@ -208,6 +230,15 @@ void UPestFarmWorkComponent::BeginAction()
 			TimeLeft = Source->FillSeconds / FMath::Max(0.1f, UPestEffects::StatMult(this, "Farm.RefillSpeed", GetOwner()));
 		}
 	}
+	else if (const UPestFarmMachineComponent* Machine = T ? T->FindComponentByClass<UPestFarmMachineComponent>() : nullptr)
+	{
+		if (Machine->CanUse(this))
+		{
+			New = EPestFarmAction::Machine;
+			Animation = "Pour";
+			TimeLeft = Duration(New);
+		}
+	}
 	Target = T;
 	SetAction(New, Animation);
 }
@@ -233,6 +264,11 @@ void UPestFarmWorkComponent::FinishAction()
 	if (Done == EPestFarmAction::Refill)
 	{
 		Water = GetCanSize();
+		return;
+	}
+	if (Done == EPestFarmAction::Machine)
+	{
+		if (UPestFarmMachineComponent* Machine = T ? T->FindComponentByClass<UPestFarmMachineComponent>() : nullptr) Machine->Use(this);
 		return;
 	}
 	UPestPlotComponent* Plot = T ? T->FindComponentByClass<UPestPlotComponent>() : nullptr;
@@ -264,3 +300,5 @@ void UPestFarmWorkComponent::ShowWork()
 	if (UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(GetOwner())) Body->SetHandProp(Tool ? Tool->Get() : nullptr);
 	OnWorkChanged.Broadcast(Action, WorkAnimation);
 }
+
+#undef LOCTEXT_NAMESPACE

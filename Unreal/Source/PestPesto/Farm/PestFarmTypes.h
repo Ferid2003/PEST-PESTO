@@ -5,9 +5,9 @@
 #include "Farm/FarmRules.h"
 #include "PestFarmTypes.generated.h"
 
-/** What the use key does on a plot. Same order as FarmRules::EAction; Refill is the one extra. */
+/** What the use key does on a plot. Same order as FarmRules::EAction; Refill and Machine are extra. */
 UENUM(BlueprintType)
-enum class EPestFarmAction : uint8 { None, Harvest, Pest, Weed, Job, Compost, Till, Plant, Water, Refill };
+enum class EPestFarmAction : uint8 { None, Harvest, Pest, Weed, Job, Compost, Till, Plant, Water, Refill, Machine };
 
 /** One row of Content/Data/farm_crops.json. */
 USTRUCT(BlueprintType)
