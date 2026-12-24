@@ -469,9 +469,9 @@ void APestRestaurant::DriveDay()
 	Sim->bEvening = !Sim->IsOpen() && (bServedToday || Clock >= EveningHour);
 }
 
-/** The night fight is optional: this ends the day without it, for the whole team. */
 bool APestRestaurant::RestUntilMorning()
 {
+	if (!Sim || !Sim->bEvening) { return false; }
 	AActor* Heaven = FindSky();
 	// Two players can ask at the same moment. Only the first one turns the page.
 	if (!Heaven || SkyDay < 0 || RestWait > 0.f) { return false; }
