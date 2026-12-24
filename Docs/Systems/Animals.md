@@ -40,6 +40,8 @@ FarmValley, pens south of the fields. Wait for "ready", hold E, check the items.
 
 ![Hen pen with its sign](Images/Farm/animal_pen.jpg)
 
+In `L_Valley`, `farm_setup.parcels()` places the pens (written, not run in Unreal yet): hens in the coop yard, cows in the paddock beside the barn, sheep in the fold, beehives in the meadow behind the market stalls. The first three yards have their own fences, so the pen's fence is hidden there.
+
 ## Known limits
 - The upgrade board still marks the eight pen upgrades and Happy Pasture as coming later (`COMING_LATER` in `upgrade_catalog.py`, `NOT_ON_SALE` in `setup_consumables.py`). They can go on sale now.
 - The journal's number of collected goods is approximate, and the sign no longer shows the pen's level.
@@ -47,6 +49,7 @@ FarmValley, pens south of the fields. Wait for "ready", hold E, check the items.
 - Rigging candidates: Mesh2Motion (bird and quadruped rigs), see [Docs/Tools.md](../Tools.md).
 
 ## Changes
+- 2026-12-24: places for the four pens in `L_Valley`.
 - 2026-12-24: **connected and tested** in FarmValley, alone and with 2 players: collecting, feeding, petting, watering bees, one more animal per pen, saving and an arena trip.
 - 2026-12-24: balanced the rows of `farm_animals.json`.
 - 2026-12-24: new pens with happiness, feeding and petting written in C++, connected to the upgrade effects; not in the editor yet.

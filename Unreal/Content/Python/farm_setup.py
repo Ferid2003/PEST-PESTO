@@ -10,12 +10,15 @@ Re-runnable. Needs the compiled PestPesto module, the Soft Ink farm models and i
     f.pens()        # BP_AnimalPen. First empty its timer and Interact, see Docs/Systems/Animals.md
     f.build()       # taps, compost bin, mill, press, seed drawers, sprinkler, trees, vines, forage and beds of the open map: FarmValley or L_Valley
     f.hide_bed_decor()   # L_Valley only: the show crops in the beds make room for the players' own
+    f.parcels()     # L_Valley only: the fields for sale (Parcels 2 and 3) and the four animal pens
     f.check()       # prints what is missing
-build() replaces only what it added itself (tag PestFarmSetup). To move something, change its line here.
+build() is for a map that has no farm yet. Running it again makes every plot, machine and tree anew under another name, and crops planted there in
+saved games are lost, so it refuses without build(again=True). parcels() adds only what is missing and leaves the rest where it is.
 """
 import glob
 import json
 import os
+import random
 import shutil
 
 import unreal
@@ -23,6 +26,7 @@ import unreal
 from import_player import BEL, EAL, FARMER, _compile, _component
 
 TAG = "PestFarmSetup"
+PARCEL = "PestFarmParcels"      # what parcels() added
 ZONE = "PestFarmZone"
 PLOT = "/Game/Farm/Blueprints/BP_FarmPlot"
 DATA = "/Game/Farm/Data/DA_GameData"
@@ -245,14 +249,14 @@ def _set_pens():
 
 
 class Farm:
-    def __init__(self, folder): self.folder = folder
+    def __init__(self, folder, tag=TAG): self.folder, self.tag = folder, tag
 
     def spawn(self, cls, label, at, yaw=0.0, half=None, model=None, scale=1.0, tags=()):
         """at: where it stands, in Unreal's centimetres."""
         actor = _actors().spawn_actor_from_class(cls, unreal.Vector(*at), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
         actor.set_actor_label(label)
         actor.set_folder_path(self.folder)
-        actor.tags = [*tags, TAG]
+        actor.tags = [*tags, self.tag]
         shape = mesh(*((model,) if isinstance(model, str) else model)) if model else None
         if shape:
             actor.get_editor_property("model").set_static_mesh(shape)
@@ -385,6 +389,10 @@ def _back_up(path, name):
     os.rename(target + "_part", target)
 
 
+FARMLAND = (-9200, -2500, -3600, 4200)      # the farm and the trattoria
+VALLEY = (-9200, 7000, -3600, 4200)         # and the animal yard
+
+
 def _load(area):
     """Loads this part of a map that streams, so build() finds what it placed before and what stands there."""
     found = unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
@@ -392,12 +400,14 @@ def _load(area):
     unreal.WorldPartitionBlueprintLibrary.load_actors([d.guid for d in found if d.bounds.min.x < x1 and d.bounds.max.x > x0 and d.bounds.min.y < y1 and d.bounds.max.y > y0])
 
 
-def build():
+def build(again=False):
     _guard()
     name, path = _world().get_name(), _world().get_path_name().split(".")[0]
     if name not in LAYOUTS: raise RuntimeError(f"No layout for {name}. Open one of: {', '.join(LAYOUTS)}")
     _back_up(path, name)
-    if name == "L_Valley": _load((-9200, -2500, -3600, 4200))
+    if name == "L_Valley": _load(FARMLAND)
+    if not again and any(TAG in [str(t) for t in a.tags] and a.get_component_by_class(unreal.PestPlotComponent) for a in _actors().get_all_level_actors()):
+        raise RuntimeError("This map has its farm already. Making it anew loses the crops planted there in saved games. build(again=True) does it anyway.")
     for actor in _actors().get_all_level_actors():
         if TAG in [str(t) for t in actor.tags]: _actors().destroy_actor(actor)
     layout, folder = LAYOUTS[name]
@@ -410,26 +420,32 @@ def build():
 
 
 DECOR = "FarmHiddenDecor"
-SHOW_CROPS = {"V_cropCabbage_63": "V_cropCabbage_Beds", "V_cropTomato_99": "V_cropTomato_Beds"}
 
 
 def hide_bed_decor(undo=False):
     """The valley's show cabbages and tomatoes that stand in the six beds of the Orto in L_Valley go into two hidden actors, so the players have the beds to themselves.
     Safe to run twice. hide_bed_decor(undo=True) puts the plants back into the actors they came from. Returns the visible and hidden numbers."""
+    return _set_decor_aside(("Cabbage", "Tomato"), "Beds", lambda field: field == "Orto", undo)
+
+
+def _set_decor_aside(crops, suffix, wanted, undo):
+    """Moves the show crops that stand on the plots of the wanted fields into hidden actors named V_crop<Crop>_<suffix>."""
     _guard()
     if _world().get_name() != "L_Valley": raise RuntimeError("Open L_Valley first")
-    _load((-9200, -2500, -3600, 4200))
+    _load(FARMLAND)
     actors = _actors().get_all_level_actors()
     by_name = {a.get_actor_label(): a for a in actors}
     part = lambda actor: actor.get_component_by_class(unreal.InstancedStaticMeshComponent)
     places = lambda comp: [comp.get_instance_transform(i, True) for i in range(comp.get_instance_count())]
     key = lambda t: tuple(round(v, 1) for v in (*t.translation.to_tuple(), *t.scale3d.to_tuple(), *(abs(q) for q in (t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w))))
-    beds = [a.get_actor_location() for a in actors if a.get_component_by_class(unreal.PestPlotComponent) and "Orto" in [str(t) for t in a.tags]]
-    if not beds: raise RuntimeError("The beds have no plots yet: run build()")
+    beds = [a.get_actor_location() for a in actors if a.get_component_by_class(unreal.PestPlotComponent) and any(wanted(str(t)) for t in a.tags)]
+    if not beds: raise RuntimeError("These beds have no plots yet")
     in_bed = lambda t: any(abs(t.translation.x - b.x) < 60 and abs(t.translation.y - b.y) < 60 for b in beds)
     out = {}
-    for label, copy_label in SHOW_CROPS.items():
-        if label not in by_name: raise RuntimeError(f"{label} is not in this map")
+    for crop in crops:
+        copy_label = f"V_crop{crop}_{suffix}"
+        label = next((n for n in by_name if n.startswith(f"V_crop{crop}_") and n.rsplit("_", 1)[1].isdigit()), None)      # the number is how many there were
+        if not label: raise RuntimeError(f"No V_crop{crop}_<number> in this map")
         source, copy = by_name[label], by_name.get(copy_label)
         before = places(part(source))
         source.modify()      # adding and removing instances does not mark the map as changed, so it would not be saved
@@ -462,6 +478,103 @@ def hide_bed_decor(undo=False):
     return out
 
 
+# ------------------------------------------------------------------ the fields for sale and the animals of L_Valley
+
+SECTION = "/Game/Farm/Blueprints/BP_FieldSection"
+# Plan metres of LevelArchitecture.md. A field is one row of four beds with 16 plots, as in the balanced numbers. field: (middle x, y of the row, x of its sign).
+# The signs stand on both sides of the path between the parcels. Only fields with a price in economy.json are made.
+FIELDS = {2: (-36, -13.46, -42.6), 3: (-36, -16.5, -42.6), 4: (-36, -19.54, -42.6), 5: (-52, -13.46, -45.4), 6: (-52, -16.5, -45.4), 7: (-52, -19.54, -45.4)}
+FIELD_CROPS = {2: "Carrot", 3: "Tomato", 4: "Cabbage", 5: "Pumpkin", 6: "Corn", 7: "Wheat"}      # the show crops that stand there
+OVERGROWN = ("SM_Env_TallGrassDry", "SM_Env_WeedTuft", "SM_Env_Thistle", "SM_Env_Bramble")
+# Kind: (label, middle x, y, size in cm, animals). The yards have their fences and houses already, so the pens stand in the free part of each yard.
+YARDS = {0: ("Coop", 14, -2.8, 420, 4), 1: ("CowPaddock", 61, -1.6, 660, 2), 2: ("SheepFold", 19.5, -15, 640, 3), 3: ("Beehives", 37, 28.4, 560, 3)}
+
+
+def _beds(field):
+    """The middles of the 16 plots of a field, in plan metres."""
+    x, y, _ = FIELDS[field]
+    return [(x + (i - 1.5) * 2.82 + side * 0.52, y + end * 0.54) for i in range(4) for end in (-1, 1) for side in (-1, 1)]
+
+
+def _part(actor, name):
+    """A component of a Blueprint actor by its name there."""
+    return next(c for c in actor.get_components_by_class(unreal.SceneComponent) if c.get_name() == name)
+
+
+def _field(farm, have, number, price):
+    x, y, sign_x = FIELDS[number]
+    tag, folder = f"Field_{number}", f"Valley/Farming/Field_{number}"
+    farm.folder = folder
+    plots = []
+    for i, (px, py) in enumerate(_beds(number)):
+        label = f"Field{number}_Plot_{i}"
+        if label not in have: have[label] = farm.spawn(unreal.load_asset(PLOT).generated_class(), label, (px * 100, -py * 100, 22), tags=(tag,))
+        plots.append(have[label])
+    wild, dice = [], random.Random(number)
+    models = [m for m in map(mesh, OVERGROWN) if m]
+    if not models: raise RuntimeError("None of the models for the overgrown fields is imported")
+    for i in range(20):                                              # five on each bed
+        label = f"Field{number}_Wild_{i}"
+        if label not in have:
+            at = x + (i // 5 - 1.5) * 2.82 + dice.uniform(-0.8, 0.8), y + dice.uniform(-0.8, 0.8)
+            actor = have[label] = farm.spawn(unreal.StaticMeshActor, label, (at[0] * 100, -at[1] * 100, 24), dice.uniform(0, 360))
+            part = actor.static_mesh_component
+            part.set_static_mesh(models[i % len(models)])
+            part.set_collision_profile_name("NoCollision")
+            part.set_world_scale3d(unreal.Vector(*[dice.uniform(0.6, 0.9)] * 3))
+        wild.append(have[label])
+    label = f"Field_{number}"
+    if label not in have: have[label] = farm.spawn(unreal.load_asset(SECTION).generated_class(), label, (x * 100, -y * 100, 0))
+    section = have[label]
+    for name, value in (("FieldId", number), ("Price", price), ("Plots", plots), ("WildActors", wild)): section.set_editor_property(name, value)
+    for name in ("TilledGround", "WildGround"): _part(section, name).set_static_mesh(None)      # the raised beds have their own soil
+    # The sign's text is on its +X side. It faces the path between the parcels.
+    _part(section, "Sign").set_world_location_and_rotation(unreal.Vector(sign_x * 100, -y * 100, 0), unreal.Rotator(roll=0, pitch=0, yaw=180 if sign_x < x else 0), False, True)
+
+
+def parcels(undo=False):
+    """Adds the fields for sale and the animal pens to L_Valley. Safe to run twice: what is there stays, so planted crops do too, and only prices and sizes are set again.
+    parcels(undo=True) takes away what it added, with every crop on it, and brings the show crops back."""
+    _guard()
+    if _world().get_name() != "L_Valley": raise RuntimeError("Open L_Valley first")
+    _back_up(_world().get_path_name().split(".")[0], "L_Valley")
+    _load(VALLEY)
+    prices = {f["id"]: f["price"] for f in json.load(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()) + "Data/economy.json", encoding="utf-8"))["fields"]}
+    fields = [n for n in FIELDS if n in prices]
+    crops = [FIELD_CROPS[n] for n in fields]
+    ours = lambda: {a.get_actor_label(): a for a in _actors().get_all_level_actors() if PARCEL in [str(t) for t in a.tags]}
+    if undo:
+        _set_decor_aside(crops, "Fields", lambda tag: tag.startswith("Field_"), True)
+        for actor in ours().values(): _actors().destroy_actor(actor)
+        unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+        return []
+    missing = sorted(set(prices) - set(FIELDS) - {1})
+    if missing: unreal.log_warning(f"Farm: no place in L_Valley for the fields {missing} of economy.json")
+    have, farm = ours(), Farm("Valley/Farming", PARCEL)
+    for number in fields: _field(farm, have, number, prices[number])
+    farm.folder = "Valley/Farming"
+    for parcel, x in ((2, -36), (3, -52)):
+        if f"Parcel{parcel}_Tap" not in have: farm.water(f"Parcel{parcel}_Tap", ((x + 5.4) * 100, 1160, 0), 180, model="SM_Farm_StandpipeTap")
+    for i, dx in enumerate((-2.82, 2.82)):                           # together they reach the 16 plots of field 4 and no others
+        x, y, _ = FIELDS[4]
+        if f"Farm_Sprinkler_Field4_{i}" not in have:
+            farm.spawn(unreal.PestSprinkler, f"Farm_Sprinkler_Field4_{i}", ((x + dx) * 100, -y * 100, 0), model="SM_Farm_Sprinkler").get_editor_property("sprinkler").set_editor_property("radius", 230)
+    for kind, (label, x, y, size, animals) in YARDS.items():
+        if label not in have: have[label] = farm.spawn(unreal.load_asset(PEN).generated_class(), label, (x * 100, -y * 100, 0))
+        pen = have[label]
+        for name, value in (("Kind", kind), ("PenSize", size), ("AnimalCount", animals)): pen.set_editor_property(name, value)
+        fence = _part(pen, "Fence")
+        fence.set_visibility(kind == 3)                              # the meadow has no fence of its own
+        fence.set_collision_enabled(unreal.CollisionEnabled.QUERY_AND_PHYSICS if kind == 3 else unreal.CollisionEnabled.NO_COLLISION)
+    _set_pens()
+    for number in fields:
+        if f"Zone_Field_{number}" not in have: farm.zone(f"Field_{number}", [(x * 100, -y * 100) for x, y in _beds(number)], 100)
+    for label, x, y, size, _ in YARDS.values():
+        if f"Zone_{label}" not in have: farm.zone(label, [(x * 100 - size / 2, -y * 100 - size / 2), (x * 100 + size / 2, -y * 100 + size / 2)])
+    print("show crops, visible and hidden:", _set_decor_aside(crops, "Fields", lambda tag: tag.startswith("Field_"), False))      # saves the map too
+    return check()
+
+
 def check():
     """Says what is missing. An empty list is good."""
     problems = []
@@ -480,6 +593,9 @@ def check():
     if not count(unreal.PestSeedBoxComponent): problems.append("no seed drawers: run build()")
     grows = {str(a.get_component_by_class(unreal.PestPlotComponent).get_editor_property("fixed_tree")) for a in actors if a.get_component_by_class(unreal.PestPlotComponent)}
     problems += [f"no {c['Name']} grows in this map" for c in CROPS if c["bTree"] and c["Name"] not in grows]
+    if _world().get_name() == "L_Valley":
+        there = {a.get_actor_label() for a in actors}
+        problems += [f"{label} is not in this map: run parcels()" for label in [f"Field_{n}" for n in range(2, 7)] + [y[0] for y in YARDS.values()] if label not in there]
     for actor in actors:
         part = actor.get_component_by_class(unreal.PestAnimalPenComponent)
         if part and str(part.get_editor_property("animal")) == "None": problems.append(f"{actor.get_actor_label()} doesn't know its animal: run build()")
