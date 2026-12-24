@@ -48,13 +48,14 @@ namespace PestItemData
 		return P && P->IsFloatingPoint() ? P->GetFloatingPointPropertyValue(P->ContainerPtrToValuePtr<void>(From)) : 0.0;
 	}
 
-	/** DA_Item_Crop_Tomato is Tomato, DA_Item_Seed_Tomato is TomatoSeed. */
+	/** DA_Item_Crop_Tomato is Tomato, DA_Item_Seed_Tomato is TomatoSeed. DA_Item_Animal_Milk is the sheep's: the kitchen tells it from CowMilk. */
 	FName ShortName(const UObject* Item)
 	{
 		FString Name = Item->GetName();
 		Name.RemoveFromStart(TEXT("DA_Item_"));
 		FString Kind, Rest;
 		if (!Name.Split(TEXT("_"), &Kind, &Rest)) return FName(Name);
+		if (Rest == TEXT("Milk")) return FName("SheepMilk");
 		return FName(Kind == TEXT("Seed") ? Rest + TEXT("Seed") : Rest);
 	}
 }
@@ -499,7 +500,10 @@ FName UPestInventoryComponent::NameOf(int32 Item) const
 
 int32 UPestInventoryComponent::FindItem(FName Name) const
 {
-	return Name.IsNone() ? INDEX_NONE : Info.IndexOfByPredicate([Name](const FItemInfo& I) { return I.Name == Name || I.Effect == Name; });
+	if (Name.IsNone()) return INDEX_NONE;
+	// An old power-up can share its name with the consumable that replaces it, such as LuckyHarvest. The one with an effect wins.
+	const int32 WithEffect = Info.IndexOfByPredicate([Name](const FItemInfo& I) { return I.Effect == Name; });
+	return WithEffect >= 0 ? WithEffect : Info.IndexOfByPredicate([Name](const FItemInfo& I) { return I.Name == Name; });
 }
 
 int32 UPestInventoryComponent::GiveByName(FName Name, int32 Count, int32 Grade)

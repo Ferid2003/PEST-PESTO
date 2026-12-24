@@ -19,6 +19,7 @@ import unreal
 from import_player import BEL, EAL, FARMER, _compile, _component
 
 TAG = "PestFarmSetup"
+ZONE = "PestFarmZone"
 PLOT = "/Game/Farm/Blueprints/BP_FarmPlot"
 DATA = "/Game/Farm/Data/DA_GameData"
 ITEMS = "/Game/Farm/Data/Items"
@@ -182,6 +183,14 @@ class Farm:
         if half: actor.set_editor_property("half_size", unreal.Vector(*half))
         return actor
 
+    def zone(self, label, points, margin=250.0):
+        """An unseen box around these places. Upgrades that work "on the farm" look for its tag (PestEffectsState.cpp)."""
+        if not points: return
+        low = [min(p[i] for p in points) - margin for i in (0, 1)]
+        high = [max(p[i] for p in points) + margin for i in (0, 1)]
+        actor = self.spawn(unreal.TriggerBox, f"Zone_{label}", ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, 150), tags=(ZONE,))
+        actor.get_component_by_class(unreal.BoxComponent).set_box_extent(unreal.Vector((high[0] - low[0]) / 2, (high[1] - low[1]) / 2, 400), True)
+
     def water(self, label, at, yaw=0.0, seconds=1.2, **more):
         self.spawn(unreal.PestWaterSource, label, at, yaw, **more).get_editor_property("source").set_editor_property("fill_seconds", seconds)
 
@@ -240,6 +249,19 @@ def l_valley(farm):
     for tree, x, y in (("Lemon", -40.0, 8.0), ("Olive", -46.5, 8.0)): farm.plot(f"Cortile_{tree}Tree", "Orchard", (x * 100, -y * 100, 0), tree)
 
 
+def _zones(farm):
+    """One box per field, one around each pen and one around the machines, so the trattoria between them stays out."""
+    groups = {}
+    for actor in _actors().get_all_level_actors():
+        at = actor.get_actor_location()
+        if actor.get_component_by_class(unreal.PestPlotComponent): groups.setdefault(str(actor.tags[0]) if actor.tags else "Plots", []).append((at.x, at.y))
+        elif actor.get_component_by_class(unreal.PestFarmMachineComponent): groups.setdefault("Yard", []).append((at.x, at.y))
+        elif actor.get_class().get_name() == "BP_AnimalPen_C":
+            middle, half = actor.get_actor_bounds(False)
+            groups[actor.get_actor_label()] = [(middle.x - half.x, middle.y - half.y), (middle.x + half.x, middle.y + half.y)]
+    for label, points in groups.items(): farm.zone(label, points)
+
+
 LAYOUTS = {"FarmValley": (farm_valley, "Valley/Farming"), "L_Valley": (l_valley, "Valley/Farming")}
 
 
@@ -252,7 +274,9 @@ def build():
     for actor in _actors().get_all_level_actors():
         if TAG in [str(t) for t in actor.tags]: _actors().destroy_actor(actor)
     layout, folder = LAYOUTS[name]
-    layout(Farm(folder))
+    farm = Farm(folder)
+    layout(farm)
+    _zones(farm)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     return check()
 
@@ -271,6 +295,7 @@ def check():
     plots, water, machines = count(unreal.PestPlotComponent), count(unreal.PestWaterSourceComponent), count(unreal.PestFarmMachineComponent)
     if not plots: problems.append("no plots in this map have the new component: run plot(), then reopen the map")
     if water < 1 or machines < 3: problems.append(f"{water} water sources and {machines} machines: run build()")
+    if not any(ZONE in [str(t) for t in a.tags] for a in actors): problems.append(f"no box with the tag {ZONE}, so upgrades for being on the farm do nothing: run build()")
     for line in problems: unreal.log_warning(f"Farm: {line}")
     unreal.log(f"Farm: {plots} plots, {water} water sources, {machines} machines, {len(problems)} problems")
     return problems
