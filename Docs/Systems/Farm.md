@@ -22,7 +22,7 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 | `PestFarmWorkComponent` | The player's side: hold the use key to work, watering can, wider tools, faster together |
 | `PestFarmSubsystem` | Reads the crop table, ticks all plots once a second, saves the farm, carries out upgrade actions |
 | `PestPlotLookComponent` | Draws a plot from its `View` |
-| `PestFarmObjects` | Actors for `farm_setup.py`: water source, sprinkler, machine, raised-bed plot and fruit tree |
+| `PestFarmObjects` | Actors for `farm_setup.py`: water source, sprinkler, machine, raised-bed plot and fruit tree. They are [swappable](Swappable.md): machines and the sprinkler have one version, Standard |
 | `PestFarmMachineComponent` | Mill (2 Wheat, 20 s, Flour), olive press (3 Olive, 30 s, OliveOil), compost bin (Greens 1, any crop 2, batch 4, 45 s, Compost) |
 | `PestSprinklerComponent`, `PestWaterSourceComponent` | Sprinkler; well and taps |
 

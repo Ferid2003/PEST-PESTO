@@ -37,7 +37,7 @@ TOOLS = {"Hoe": "SM_Tool_Hoe", "Water": "SM_Tool_WateringCan", "Scythe": "SM_Too
 # recipe: (name in the prompt, inputs, value of any other crop, cost of a batch, output, seconds, keeps grade, speed stat, event)
 MACHINES = {
     "Mill": ("mill", {"Wheat": 1}, 0, 2, "Flour", 20, True, "Farm.MillSpeed", "Farm.Milled"),
-    "Press": ("olive press", {"Olive": 1}, 0, 3, "OliveOil", 30, True, "Farm.MillSpeed", "Farm.Milled"),
+    "Press": ("olive press", {"Olive": 1}, 0, 3, "OliveOil", 30, True, "Farm.PressSpeed", "Farm.Pressed"),
     "Compost": ("compost bin", {"Greens": 1}, 2, 4, "Compost", 45, False, "", ""),
 }
 
@@ -192,6 +192,7 @@ class Farm:
         for key, value in (("name", unreal.Text(name)), ("inputs", inputs), ("any_crop_value", any_crop), ("batch_cost", cost), ("output", output),
                            ("batch_seconds", seconds), ("keeps_grade", grade), ("speed_stat", stat), ("done_event", event)):
             part.set_editor_property(key, value)
+        actor.set_editor_property("swap_name", f"Farm.{kind}")
         if full: actor.set_editor_property("full_model", mesh(full))
 
     def plot(self, label, field, at, tree=None, yaw=0.0):
@@ -212,7 +213,7 @@ def farm_valley(farm):
     farm.machine("Compost", (-180, -770, -3), 0, model="SM_Farm_CompostBin_Empty", full="SM_Farm_CompostBin_Full")
     farm.machine("Mill", (-170, -480, -3), 0, model="SM_Farm_HandMill")
     farm.machine("Press", (-170, -330, -3), 0, model="SM_Farm_OlivePress")
-    farm.spawn(unreal.PestSprinkler, "Farm_Sprinkler_Field4", (1000, 605, 0), model="SM_Farm_Sprinkler").get_editor_property("sprinkler").set_editor_property("radius", 340)
+    farm.spawn(unreal.PestSprinkler, "Farm_Sprinkler_Field4", (1000, 530, 0), model="SM_Farm_Sprinkler").get_editor_property("sprinkler").set_editor_property("radius", 330)
     # Four trees of the old orchard, now real ones.
     for i, (tree, x, y) in enumerate((("Olive", 379, 1749), ("Lemon", 436, 1313), ("Lemon", 870, 1730), ("Olive", 865, 1304))):
         for actor in _actors().get_all_level_actors():

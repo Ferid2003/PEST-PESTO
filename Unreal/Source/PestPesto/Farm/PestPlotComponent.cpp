@@ -10,7 +10,7 @@
 #define LOCTEXT_NAMESPACE "PestFarm"
 
 static float PestFarmRoll() { return FMath::FRand(); }
-static constexpr float PestCompanionReach = 140.f;      // the four direct neighbours on the 1 m plot grid
+static constexpr float PestCompanionReach = 155.f;      // the neighbours on the 1.5 m grid of FarmValley and in a 1 m raised bed
 
 UPestPlotComponent::UPestPlotComponent()
 {

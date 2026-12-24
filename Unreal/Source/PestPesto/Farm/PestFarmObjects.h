@@ -3,6 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Swap/PestSwappable.h"
 #include "PestFarmObjects.generated.h"
 
 class UBoxComponent;
@@ -15,7 +16,7 @@ class UStaticMeshComponent;
 
 /** A model with a box around it that catches the player's look. The box also works alone, over a building's own door or chute. */
 UCLASS(Abstract)
-class PESTPESTO_API APestFarmObject : public AActor
+class PESTPESTO_API APestFarmObject : public AActor, public IPestSwappable
 {
 	GENERATED_BODY()
 
@@ -28,8 +29,24 @@ public:
 	/** Half the size of the box that catches the look, in cm. The box stands on the actor's origin. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") FVector HalfSize = FVector(40.f);
 
+	/** Name in the save, such as Farm.Mill. Empty: this one never changes its version. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Swap") FName SwapName;
+	/** From the first to the best. There is one for now, the model as placed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Swap") TArray<FPestVariant> Versions;
+
+	virtual FName GetSwapName_Implementation() const override { return SwapName; }
+	virtual TArray<FPestVariant> GetVariants_Implementation() const override { return Versions; }
+	virtual FName GetVariant_Implementation() const override { return Version; }
+	virtual void SetVariant_Implementation(FName Id) override;
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
+	virtual void BeginPlay() override;
+
+private:
+	UPROPERTY(Replicated) FName Version;
 };
 
 /** One plot in a raised bed, or a fruit tree when Plot's FixedTree is set. Fields in FarmValley use BP_FarmPlot, with the same two components. */

@@ -8,6 +8,7 @@
 #include "Farm/PestPlotLookComponent.h"
 #include "Farm/PestSprinklerComponent.h"
 #include "Farm/PestWaterSourceComponent.h"
+#include "Net/UnrealNetwork.h"
 
 APestFarmObject::APestFarmObject()
 {
@@ -22,6 +23,28 @@ APestFarmObject::APestFarmObject()
 	Area->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	Model = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Model"));
 	Model->SetupAttachment(Base);
+	FPestVariant Standard;
+	Standard.Id = "Standard";
+	Standard.Name = NSLOCTEXT("PestFarm", "Standard", "Standard");
+	Versions.Add(Standard);
+}
+
+void APestFarmObject::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(APestFarmObject, Version);
+}
+
+void APestFarmObject::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority() && Version.IsNone() && Versions.Num() > 0) Version = Versions[0].Id;
+	if (!SwapName.IsNone()) UPestSwap::Register(this);
+}
+
+void APestFarmObject::SetVariant_Implementation(FName Id)
+{
+	if (HasAuthority() && Versions.ContainsByPredicate([Id](const FPestVariant& V) { return V.Id == Id; })) Version = Id;
 }
 
 void APestFarmObject::OnConstruction(const FTransform& Transform)
@@ -41,7 +64,11 @@ APestFarmPlot::APestFarmPlot()
 
 APestWaterSource::APestWaterSource() { Source = CreateDefaultSubobject<UPestWaterSourceComponent>(TEXT("Source")); }
 
-APestSprinkler::APestSprinkler() { Sprinkler = CreateDefaultSubobject<UPestSprinklerComponent>(TEXT("Sprinkler")); }
+APestSprinkler::APestSprinkler()
+{
+	SwapName = "Farm.Sprinkler";
+	Sprinkler = CreateDefaultSubobject<UPestSprinklerComponent>(TEXT("Sprinkler"));
+}
 
 APestFarmMachine::APestFarmMachine() { Machine = CreateDefaultSubobject<UPestFarmMachineComponent>(TEXT("Machine")); }
 
