@@ -54,7 +54,7 @@ A solo player serves fewer guests, so without help they need about twice as long
 ## How to run it
 `python tools/balance/run.py` takes under a minute, needs no Unreal and fails when a target is missed. It compiles the game's own rules (restaurant, upgrades, farm, animals) and reads the game's own data files, so a changed number shows up at once. `--diary` prints every day, `--players 2` looks at one team size.
 
-**What it assumes** (`ASSUME` in `run.py`): average cooks, 25% slower than the bots of the restaurant tests; the team buys the cheapest upgrade it can; three dear dishes and two changing ones on the menu; pens, trees and forage visited five times a day; every arena run is won.
+**What it assumes** (`ASSUME` in `run.py`): average cooks, 25% slower than the bots of the restaurant tests; the team buys the cheapest upgrade it can; three dear dishes and two changing ones on the menu; pens, trees and forage visited five times a day; every arena run is won; the ten upgrades marked as coming later are for sale, as in the finished game. `--today` plays without them: then big teams run out of things to buy on many days, and the targets are not meant for that.
 
 ## Where the numbers live
 | Numbers | File |

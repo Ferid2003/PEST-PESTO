@@ -126,6 +126,8 @@ int main(int Count, char** Args)
 	Text << File.rdbuf();
 	std::string Error;
 	if (!Catalog.Load(Text.str(), Error)) { std::printf("%s\n", Error.c_str()); return 1; }
+	// The finished game sells the upgrades that are "coming later" too. Argument 16 plays with only what is for sale today.
+	if (Count <= 16) { for (Fx::Upgrade& U : Catalog.Upgrades) { U.ComingLater = false; } }
 	const int Players = std::atoi(Args[3]), Days = std::atoi(Args[4]), Seed = std::atoi(Args[5]);
 	const float Skill = static_cast<float>(std::atof(Args[6])), Pace = static_cast<float>(std::atof(Args[7]));
 	const int Harvests = std::atoi(Args[8]), Chores = std::atoi(Args[9]), Collections = std::atoi(Args[10]);

@@ -104,12 +104,12 @@ def missing():
     return [i for i, s in SOURCE.items() if s in ("forage", "vineyard", "crop", "tree") and i not in grown]
 
 
-def campaign(out, players, days, seed, work, without, spots):
+def campaign(out, players, days, seed, work, without, spots, today):
     a = ASSUME
     land = ",".join(str(f["price"]) for f in ECONOMY["fields"] if f["price"])
     args = [out / "campaign", DATA / "restaurant_data.json", DATA / "upgrades.json", players, days, seed, a["skill"], a["pace"],
             round(work["harvests"]), round(work["chores"]), a["collections"], essence(players), land or "-", ECONOMY["startCoins"], ",".join(without) or "-",
-            ",".join(f"{k}:{v:.0f}" for k, v in spots.items() if k in SOURCE)]
+            ",".join(f"{k}:{v:.0f}" for k, v in spots.items() if k in SOURCE), *(["today"] if today else [])]
     text = subprocess.run([str(x) for x in args], capture_output=True, text=True, check=True).stdout
     rows = [l for l in text.splitlines() if not l.startswith("#")]
     out_rows = []
@@ -134,6 +134,7 @@ def main():
     p.add_argument("--days", type=int, default=60)
     p.add_argument("--players", type=int)
     p.add_argument("--diary", action="store_true")
+    p.add_argument("--today", action="store_true", help="only upgrades that are for sale now, without those marked as coming later")
     o = p.parse_args()
     sizes = [o.players] if o.players else [1, 2, 3, 4]
     problems = []
@@ -147,7 +148,7 @@ def main():
         fields = ECONOMY["fields"]
         work = {n: farm(out, n, fields[0]["plots"]) for n in sizes}
         spots = yard(out)
-        jobs = {(n, s): pool.submit(campaign, out, n, o.days, s, work[n], missing(), spots) for n in sizes for s in range(1, SEEDS + 1)}
+        jobs = {(n, s): pool.submit(campaign, out, n, o.days, s, work[n], missing(), spots, o.today) for n in sizes for s in range(1, SEEDS + 1)}
         runs = {n: [jobs[n, s].result() for s in range(1, SEEDS + 1)] for n in sizes}
         # Farm supply for the fields owned at each level.
         supply = {(n, lv): pool.submit(farm, out, n, sum(f["plots"] for f in fields[:min(count, len(fields))]), lv, lv >= 4) for n in sizes for lv, count in ASSUME["plots"].items()}
