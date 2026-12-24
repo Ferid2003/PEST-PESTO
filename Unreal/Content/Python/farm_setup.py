@@ -555,6 +555,8 @@ def parcels(undo=False):
     farm.folder = "Valley/Farming"
     for parcel, x in ((2, -36), (3, -52)):
         if f"Parcel{parcel}_Tap" not in have: farm.water(f"Parcel{parcel}_Tap", ((x + 5.4) * 100, 1160, 0), 180, model="SM_Farm_StandpipeTap")
+    for tree, y in (("Lemon", 1.0), ("Olive", -4.0)):                # between the Orto and the greenhouse. With the two in the cortile, two of each as in the balanced numbers
+        if f"Farm_{tree}Tree_2" not in have: farm.plot(f"Farm_{tree}Tree_2", "Orchard", (-5540, -y * 100, 0), tree)
     for i, dx in enumerate((-2.82, 2.82)):                           # together they reach the 16 plots of field 4 and no others
         x, y, _ = FIELDS[4]
         if f"Farm_Sprinkler_Field4_{i}" not in have:

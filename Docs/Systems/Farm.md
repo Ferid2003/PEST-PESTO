@@ -42,7 +42,7 @@ The code is in `Unreal/Source/PestPesto/Farm/`.
 ## Maps
 - `FarmTest`: 18 plots in 3 rows (back row starts ripe) and a showcase strip of every crop at stages 1 to 4.
 - `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 150, 450, 1200, 2500 and 4500 coins (`economy_setup.fields()`). Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
-- `L_Valley`, the final day map: the Orto (6 raised beds, 24 plots) from the start. Parcels 2 and 3 become fields 2 to 6: one field is a row of 4 raised beds with 16 plots, at the prices of `economy.json`. Their signs stand on both sides of the path between the parcels. The last row of Parcel 3 is made too once `economy.json` has a field 7. Each parcel has a tap, and two sprinklers cover field 4.
+- `L_Valley`, the final day map: the Orto (6 raised beds, 24 plots) from the start. Parcels 2 and 3 become fields 2 to 6: one field is a row of 4 raised beds with 16 plots, at the prices of `economy.json`. Their signs stand on both sides of the path between the parcels. The last row of Parcel 3 stays decoration (it becomes field 7 if `economy.json` gets one). Each parcel has a tap, two sprinklers cover field 4, and a second lemon and olive tree stand between the Orto and the greenhouse.
 - Environment meshes are draft Geometry Script art with the palette baked into vertex colours (`M_Env_VC`, `M_Env_VC_Foliage`). Terrain is one mesh, `SM_Env_Terrain`, not a Landscape.
 
 ## Data
