@@ -6,14 +6,12 @@
 `Unreal/Content/Farm/` (`Maps/FarmTest`, `Maps/FarmValley`, `Blueprints`, `Crops/<Crop>`, `Env/Meshes`). Crop source art: `Art/Blender/Crops/` (built by `Art/Blender/Scripts/crops.py`), copies in `Unreal/SourceArt/Farm`.
 
 ## How it works
-- `BP_FarmPlot`: soil plot. `Stage` 0 = empty, 1 to 3 = growing, 4 = ripe. Each stage swaps in `SM_Farm_<Crop>_Stage0N` with a small pop animation. Growth per stage = `SecondsPerStage` (default 5 s), editable per plot. Tomato shows its stake from stage 3 and regrows to stage 3 after picking; other crops reset to empty.
-- Crop data lives in the plot's arrays: `CropNames`, `StageMeshes` (4 per crop), `HarvestMeshes`, `UsesStake`, `RegrowStage`.
-- `BP_HarvestPop`: the harvested item pops out with physics and disappears after 3 s. Harvest gives the produce plus 1 or 2 seeds.
+- `BP_FarmPlot`: soil plot. It keeps its box and its place in a field; the C++ components `Plot` and `Look` do the rest. The use key does the one thing the plot needs. Rules: [Farming](../Design/Farming.md).
 - `BP_FieldSection`: one per buyable field. Set `FieldId` and `Price`. Its `Plots`, `WildActors` (overgrowth) and `OwnedActors` (good fence) arrays point at level actors and are shown or hidden when `Owned` changes. In the editor both versions overlap; only Play applies the state.
 - `BP_FarmGameState` holds the replicated bank (`Coins`), `OwnedFields` and active boosts.
 
-## The new farming system
-The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPlot`. The part up to 2026-12-23 is connected in the owner's project and passed a solo test in FarmValley; those Blueprints and maps are not in the repo yet, and the two-player test is still to do. The six new field crops, vines, cocoa, forage, seed drawers and animal pens (2026-12-24) have not been compiled in Unreal.
+### The C++ part
+The code is in `Unreal/Source/PestPesto/Farm/`.
 
 | File | Job |
 | --- | --- |
@@ -28,7 +26,7 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 | `PestSeedBoxComponent` | Seed drawers: 4 seeds of every crop the player has run out of. A crop's `Reputation` in `farm_crops.json` keeps its seed back until the team has that much |
 | `AnimalRules.h`, `PestAnimalPenComponent` | The animal pens, see [Animals](Animals.md) |
 
-**To connect it in the editor:** `Unreal/Content/Python/farm_setup.py` does most of it. Run `softink_import` (farm sets) and `import_player.farmer()` first.
+**To set it up again in the editor** (done in the project; needed for a new map or after a reset): `Unreal/Content/Python/farm_setup.py` does most of it. Run `softink_import` (farm sets) and `import_player.farmer()` first.
 0. Models made for this system: hand mill, olive press, flour sack and oil bottle in `Unreal/SourceArt/SoftInk/FBX/Farm`, from `Art/Blender/Scripts/softink/farm_goods.py` (needs the Soft Ink kit from its own branch). The same script renders the icons.
    Rice, watermelon, cocoa, grape, mushroom and truffle have no Soft Ink models yet: `stand_ins(folder)` imports the older ones from `Art/Blender/Crops`.
 1. `icons()`, then `items()`: adds `Greens`, `Compost`, `Flour`, `OliveOil` and a crop and `<Crop>Seed` item for each new crop to `DA_GameData`.
@@ -36,13 +34,13 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 3. `tools()`: fills in the hand tools on `BP_Farmer`'s `FarmWork`. `BP_Farmer` already calls `StartWork` when the use key goes down on a farm spot and `StopWork` when it is let go. Check that taps, machines and compost bin count as farm spots too (`FarmWork.IsLookingAtFarm`).
 4. By hand in `BP_FarmHUD`: show `FarmWork.GetPrompt` when it isn't empty. It covers plots, water, mill, press and compost bin.
 5. By hand in `SG_PestPesto`: add one `PestFarmSave` variable. Call `SaveFarm` before saving and `LoadFarm` after loading, with the seconds spent in the arena.
-6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, seed drawers, a sprinkler on field 4, four fruit trees, vines, a cocoa tree, and mushroom and truffle spots. The last three were placed from the plan, so check them in the map. In L_Valley also the six beds of the Orto. It also puts boxes with the tag `PestFarmZone` around the fields, the pens and the machines, for upgrades that work on the farm. It backs the map up first. `check()` lists what is missing.
+6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, seed drawers, a sprinkler on field 4, four fruit trees, vines, a cocoa tree, and mushroom and truffle spots. In L_Valley also the six beds of the Orto. It also puts boxes with the tag `PestFarmZone` around the fields, the pens and the machines, for upgrades that work on the farm. It backs the map up first; `L_Valley` keeps its actors in separate files, so its copy goes to `Saved/Farming/Backup`. `check()` lists what is missing.
 
 **To test it:** the console command `Pest.FarmSpeed 20` ripens a tomato in 12 seconds. With 2 players: plant tomato beside basil, let one plot dry out and weed the other, compare the grades, then go to the arena and back and check the crops are still there.
 
 ## Maps
 - `FarmTest`: 18 plots in 3 rows (back row starts ripe) and a showcase strip of every crop at stages 1 to 4.
-- `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 100, 200, 350, 500, 800 coins until `economy_setup.fields()` sets the balanced 150, 450, 1200, 2500, 4500. Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
+- `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 150, 450, 1200, 2500 and 4500 coins (`economy_setup.fields()`). Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
 - Environment meshes are draft Geometry Script art with the palette baked into vertex colours (`M_Env_VC`, `M_Env_VC_Foliage`). Terrain is one mesh, `SM_Env_Terrain`, not a Landscape.
 
 ## Data
@@ -53,17 +51,22 @@ Balanced numbers: crops in `farm_crops.json`, animals in `farm_animals.json`, fi
 **Adding a crop:** add a row to `farm_crops.json`, import its models (`SM_Farm_<Crop>_Stage01` to `04` and `_Harvest`; other names go in `MODELS` of `farm_setup.py`), add its icons, then run `items()` and `plot()`. `check()` says what is missing.
 
 ## How to test
-FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its sign and check the overgrowth swaps for tilled plots on both players' screens.
+FarmValley, with `Pest.FarmSpeed 20`: till, plant, water, wait 20 s or so, harvest. Buy field 2 at its sign and check the overgrowth swaps for tilled plots on both players' screens.
 
 ## Known limits
 - `SM_Farm_SoilPlot` imports with flipped top faces; `M_Soil_Tilled` is two-sided as a workaround. Real fix: recalculate normals in the Blender source.
-- Crops cannot be sold (design rule). Watering, care, quality and production chains are written but not connected (see above). No hose yet.
-- Plots are not saved, so crops are lost on every trip to the arena. The new system fixes this.
+- Crops cannot be sold (design rule). No hose yet.
+- With 2 players, the host can come home from the arena with a copy of the other player's bag: `BPC_Progression` stores bags by player order. Crops, pens and coins come back right.
+- Growth for the time spent in the arena ignores the field's own upgrade.
+- Rice, watermelon, cocoa, grape, mushroom, truffle and the seed drawers still use older or borrowed models.
+- Not tested: `L_Valley` with 2 players, 3 or 4 players, two separate PCs, a whole day at normal speed.
+- In `L_Valley` the ground players walk on differs from the ground they see, up to 65 cm in places.
 - The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
 
 ## Changes
-- 2026-12-24: balanced crop times, yields, watering, seed gates and field prices (simulated, not played).
-- 2026-12-24: `Player.Reach` upgrades count for farm work, and `build()` places the farm zones (not run in Unreal yet).
+- 2026-12-24: **connected and tested** in Play-in-Editor. FarmValley alone and with a host plus one joining player: all plot work, machines, well, sprinkler, seed drawers with an old save, forage, vines, companions, Superb harvests, two players on one plot, saving, an arena trip. `L_Valley` alone. Rewards and upgrades of 10% count on small harvests too: the part of a piece is a chance of a whole one.
+- 2026-12-24: balanced crop times, yields, watering, seed gates and field prices.
+- 2026-12-24: `Player.Reach` upgrades count for farm work, and `build()` places the farm zones.
 - 2026-12-24: potato, cucumber, eggplant, pepper, watermelon, rice, grape, cocoa, mushroom and truffle added, so every dish has its ingredients. Seed drawers. Bottled Thunder no longer picks an orchard or a forage spot as its field. Seed Saver's Drawer works below 50% now: the chance was rounded away.
 - 2026-12-22: new farming system written in C++ with its own rule tests; not connected in the editor yet.
 - 2026-12-17: farming prototype. 2026-12-18: buyable fields, selling removed.

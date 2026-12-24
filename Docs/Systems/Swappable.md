@@ -44,7 +44,7 @@ Add a row to `VERSIONS` in `setup_variants.py` and name it in `THINGS`. New mesh
 | Thing | Save name | Versions |
 | --- | --- | --- |
 | Maw 03 shotgun | `Gun.Maw` | Standard, Basilisk (needs the reward `MawBasilisk`) |
-| Farm machines and sprinkler | `Farm.<kind>` from `farm_setup.py`, `Farm.Sprinkler` | Standard only. `APestFarmObject` implements the interface; not run in Unreal yet |
+| Farm machines and sprinkler | `Farm.<kind>` from `farm_setup.py`, `Farm.Sprinkler` | Standard only. `APestFarmObject` implements the interface |
 | Player character and colour | `Player.Outfit` | `Marco_Basil` and so on, one per character and colour in `player.json`, all free. In `UPestPlayerBodyComponent`, not tried in the game yet |
 
 ## How to test
