@@ -33,6 +33,7 @@
 | N | Drop one of the held item, or the stack on the mouse |
 | H | Wave |
 | K | Upgrade board, see [Upgrades](Upgrades.md) |
+| In the restaurant | Keys for cooking, serving and paying are in [Kitchen_Restaurant](Kitchen_Restaurant.md#how-it-works) |
 
 ## Data
 Start inventory: 8 seeds of each crop. Inventory categories come from `DA_GameData.Categories`.

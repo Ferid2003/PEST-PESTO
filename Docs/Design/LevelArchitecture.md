@@ -607,7 +607,7 @@ The valley is one World Partition map with no loading inside it. Everything that
 
 - Add one data table, `DT_LevelSlots`: slot id (for example `REST_T2_TABLE3`, `KIT_K06`, `FARM_PARCEL3`), section, tier, world transform, and the `DT_TycoonPads` row that uses it. Pads read their position from this table, so design can move a pad without touching code.
 - Kitchen slots K01 to K17 and tables 1 to 20 keep their numbers in the slot ids, matching this doc and the table number plaques in the game.
-- `BP_Restaurant`’s seat arrays (`SeatLocs`, `TableLocs` and so on) are filled from the table slots that are owned, instead of being typed by hand.
+- Tables, stations and the pass are `APestSpot` actors placed by `setup_restaurant.py`. It reads the tables from the dining tables in the sala, and tables that aren’t owned yet stay hidden.
 
 ### Navigation
 

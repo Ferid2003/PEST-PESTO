@@ -9,7 +9,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Crops, plots, buying fields | [Systems/Farm](Systems/Farm.md) | `BP_FarmPlot`, `BP_FieldSection`, `Content/Farm/Crops`, `Content/Data/farm_crops.json`, C++ in `Source/PestPesto/Farm` |
 | Player characters, animations, consumable slots, sprint and dash (C++) | [Systems/Player_Body](Systems/Player_Body.md) | `Unreal/Source/PestPesto/Player`, `Content/Python/import_player.py` |
 | Animal pens and products | [Systems/Animals](Systems/Animals.md) | `BP_AnimalPen`, `Content/Animals` |
-| Cooking, customers, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | `BP_CookStation`, `BP_Customer`, `BP_Restaurant`, `BP_ServingPass` |
+| Cooking, drinks, guests, serving, menu | [Systems/Kitchen_Restaurant](Systems/Kitchen_Restaurant.md) | C++ in `Unreal/Source/PestPesto/Restaurant`, data in `Content/Data/restaurant_data.json`, map setup in `Content/Python/setup_restaurant.py` |
 | Bank, upgrades, power-ups, rewards, achievements, saving | [Systems/Economy_Progression](Systems/Economy_Progression.md) | `Content/Farm/Data`, `Content/Progression` (`BFL_Progression`) |
 | Upgrades, consumables, job and area levels, Tips (C++, not in the game yet) | [Systems/Upgrades](Systems/Upgrades.md) | `Source/PestPesto/Effects`, `Content/Data/upgrades.json` |
 | Skins, upgraded models, any thing with several versions (C++, not in the game yet) | [Systems/Swappable](Systems/Swappable.md) | `Source/PestPesto/Swap`, `Content/Python/setup_variants.py` |
@@ -26,7 +26,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Game overview, pillars, the day | [GDD.md](GDD.md) |
 | Growing crops: soil, care, quality, crop list | [Design/Farming](Design/Farming.md) |
 | Farm and animal design | [GDD/02](GDD/02_Farm_and_Animals.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "farming design" |
-| Restaurant and kitchen design | [GDD/03](GDD/03_Kitchen_and_Restaurant.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |
+| Restaurant and kitchen design | [Design/Kitchen_Service](Design/Kitchen_Service.md), short version in [GDD/03](GDD/03_Kitchen_and_Restaurant.md); staff and decoration in [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |
 | Currencies, rarity, buy-pads, power-ups, player upgrades | [Design/Tycoon_Economy](Design/Tycoon_Economy.md) (open the heading you need) |
 | Full list of upgrades, levels and consumables | [Design/Upgrades_Catalogue](Design/Upgrades_Catalogue.md) (generated) |
 | Combat design | [GDD/05](GDD/05_Combat.md), [GDD/06](GDD/06_Legendaries_and_Achievements.md) |
