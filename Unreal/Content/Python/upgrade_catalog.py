@@ -206,7 +206,6 @@ UPGRADES = []
 # Shown on the board as "Coming later" and not for sale, because nothing in the game reads their effect yet.
 # Delete a name when its system works, then run `python tools/check_upgrades.py --write`. No C++ build is needed.
 COMING_LATER = {
-    "SoftStraw", "BiggerPens", "LongTrough", "TwinPails", "BarnRadio", "BeeHighway", "GoldenNest", "WarmHands",  # animal pens
     "EspressoMachine",  # espresso at the bar
     "CharmSlots",       # relic Charms
 }

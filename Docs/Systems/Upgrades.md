@@ -37,7 +37,7 @@
 ## Data
 Everything is in `upgrade_catalog.py`. **All prices, timers and counts are placeholders.**
 
-**Coming later:** upgrades named in `COMING_LATER` show on the board as "Coming later" and can't be bought, because nothing reads their effect yet (animal pens, espresso, Charms). When the system works, delete the name and run the checker with `--write`; no C++ build is needed.
+**Coming later:** upgrades named in `COMING_LATER` show on the board as "Coming later" and can't be bought, because nothing reads their effect yet (espresso, Charms). When the system works, delete the name and run the checker with `--write`; no C++ build is needed.
 
 **Adding an upgrade:** add an `up(...)` call that uses known stats, events and actions, then run `python tools/check_upgrades.py --write`. A new stat also needs a line in `STATS` and a system that reads it.
 
@@ -52,7 +52,7 @@ In Unreal, 2 players on a listen server:
 
 ## Known limits
 - To do in the editor: tag the farm zone `PestFarmZone` (FarmValley has no single actor for it; `BP_FieldSection` is a candidate), connect the farm, player and restaurant systems that read the stats, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
-- No shop sells the new items yet. Once the farm, kitchen and dining systems read their stats, run `setup_consumables.stock_shop()`: it puts 9 of the 10 `Market` consumables on sale (Happy Pasture waits until the animal pens read `Animal.*`, see `NOT_ON_SALE`) and takes the old power-ups they replace out of the shop. The other 23 come from the kitchen, combat drops, upgrades and achievements, and none of those hand them out yet. Icons and meshes are borrowed.
+- No shop sells the new items yet. Once the farm, kitchen and dining systems read their stats, run `setup_consumables.stock_shop()`: it puts the 10 `Market` consumables on sale (`NOT_ON_SALE` can hold one back) and takes the old power-ups they replace out of the shop. The other 23 come from the kitchen, combat drops, upgrades and achievements, and none of those hand them out yet. Icons and meshes are borrowed.
 - Tested on one PC only, with 2 players in one process. Not tested: two separate PCs, a packaged game.
 - The board is one per process, and the clock runs while it is open.
 - The board's font constructor is deprecated in 5.9 (warning only).

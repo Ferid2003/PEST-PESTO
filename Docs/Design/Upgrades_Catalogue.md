@@ -17,25 +17,25 @@ Shared: paid from the team bank.
 | **The Bottomless Can** | 4 | 1 | The watering can holds 2 more waterings and fills 15% faster. | A dented copper can that never quite looks empty. |
 | **Seed Saver's Drawer** | 5 | 1 | 10% chance to get your seed back when you harvest. | A cabinet of labelled seed drawers by the homestead door. |
 | **Prize Baskets** | 3 | 1 | Every superb crop you harvest pays you 1, 2 or 3 more Tips. | Ribbons in three colours on the harvest baskets. |
-| **Soft Straw** (coming later) | 5 | 1 | Animals make products 8% faster. | Deep golden straw and little name signs over each stall. |
+| **Soft Straw** | 5 | 1 | Animals make products 8% faster. | Deep golden straw and little name signs over each stall. |
 | **Sunflower Nozzle** | 3 | 2 | Watering also reaches 1 more plot beside the one you aim at. | The can and hose get a wide brass rose shaped like a sunflower. |
 | **Clockwork Seeder** | 2 | 2 | Till and plant 1 more plot in the same row at once. | A brass hand seeder that clicks as it drops seeds. |
 | **Grandad's Scythe** | 3 | 2 | One swing harvests 1 more ripe plot. | An old curved scythe with a family name carved in the handle. |
 | **Scarecrow Nonno** | 3 | 2 | Weeds and pests show up 15% less often. | A scarecrow in Grandad's old jacket. It turns to face you when you aren't looking. |
-| **Room for One More** (coming later) | 4 | 2 | Each pen holds 1 more animal. | Pens grow a new fenced corner with its own gate. |
-| **The Long Table** (coming later) | 4 | 2 | Happiness drops 12% slower. | A feeding trough laid like a dinner table, tablecloth included. |
-| **Twin Pails** (coming later) | 5 | 2 | 6% chance of a double product. | Pairs of polished pails and egg baskets. |
+| **Room for One More** | 4 | 2 | Each pen holds 1 more animal. | Pens grow a new fenced corner with its own gate. |
+| **The Long Table** | 4 | 2 | Happiness drops 12% slower. | A feeding trough laid like a dinner table, tablecloth included. |
+| **Twin Pails** | 5 | 2 | 6% chance of a double product. | Pairs of polished pails and egg baskets. |
 | **The Stubborn Donkey Wheel** | 4 | 2 | The mill and the olive press work 15% faster. | Wind, water and gears take over from the donkey, who now supervises. |
 | **Singing Greenhouse** | 3 | 3 | Every 24, 20 or 16 plots watered, the greenhouse hums a chord and every crop on the farm grows by 3%, 4% or 5%. | Glass panes that ring softly and glow when the chord plays. |
 | **Domino Harvest** | 3 | 3 | Every 14, 11 or 8 harvests, ripe crops within 3 m harvest themselves in a chain. | Baskets hop along the row, one after another. |
 | **Moon Garden** | 4 | 3 | Each arena wave you clear at night grows every planted crop by 4%, 6%, 8% or 10%. You see it when you come home. | Pale night flowers open between the rows while the team is away. |
-| **Barn Radio** (coming later) | 1 | 3 | Pick the station the animals listen to. | A wooden radio on a barn beam. The animals sway to it. |
+| **Barn Radio** | 1 | 3 | Pick the station the animals listen to. | A wooden radio on a barn beam. The animals sway to it. |
 | **Duck Stampede** | 3 | 3 | Chase off a pest and the ducks charge after it. Crops within 3 m grow by 10%, 15% or 20%. | Three ducks wait by the field in single file. The first one has a tiny cap. |
-| **Bee Highway** (coming later) | 1 | 3 | Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds. | Flower garlands strung on poles from the hives to the fields. |
+| **Bee Highway** | 1 | 3 | Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds. | Flower garlands strung on poles from the hives to the fields. |
 | **Second Wind Vines** | 2 | 3 | Tomatoes, basil and other regrowing plants give 1 more picking. | Thicker stems tied with red string. |
 | **Bottled Thunder** | 3 | 4 | Each morning there is a 10%, 20% or 30% chance that lightning strikes one of your fields and every crop in it is ripe at once. | Copper lightning rods with blue sparks in glass jars. |
 | **The Giant's Bed** | 1 | 4 | A superb crop has a 3% chance to grow giant. A giant crop gives three times as much. | White stones ring the best beds, and a ladder leans on the fence, just in case. |
-| **The Golden Nest** (coming later) | 3 | 4 | Every 40, 32 or 25 collections, someone lays a golden egg. Cook with it to raise a dish by one grade. | A velvet-lined nest box with a small lamp. |
+| **The Golden Nest** | 3 | 4 | Every 40, 32 or 25 collections, someone lays a golden egg. Cook with it to raise a dish by one grade. | A velvet-lined nest box with a small lamp. |
 | **Copper Rain** | 3 | 4 | Sprinklers water every plot within 1 more plot of them, so nobody has to. | Copper pipes along the rows and small spinning roses. They leave rainbows in the morning. |
 
 **Living Soil: choose one at the last level** (free to change once a day)
@@ -148,7 +148,7 @@ Personal: each player buys their own.
 | **Green Fingers** | 4 | 100 Tips | 5%, 10%, 15% or 20% chance that a seed you plant starts half grown. | Your gloves sprout a few leaves. |
 | **Mise en Place** | 3 | 140 Tips | After you finish a prep step, you cook 10%, 20% or 30% faster for 15 seconds. | A neat row of bowls on your apron. |
 | **Clean Sweep** | 1 | 250 Tips | Clearing a table makes you sprint 20% faster for 6 seconds. | A cloth trails from your shoulder. |
-| **Warm Hands** (coming later) | 1 | 250 Tips | Petting an animal makes your hold actions 20% faster for 60 seconds. | Tiny hearts knitted on your gloves. |
+| **Warm Hands** | 1 | 250 Tips | Petting an animal makes your hold actions 20% faster for 60 seconds. | Tiny hearts knitted on your gloves. |
 | **Night Appetite** | 1 | 600 Tips | Each dish you serve gives you 1 more health in tonight's arena, up to 30. | A small fork charm that glows at dusk. |
 | **Encore** | 3 | 250 Tips | Every 14, 11 or 8 dishes you serve, you take a bow and the room gets 15% patience back. | A rose appears in your apron pocket. |
 | **High Five** | 1 | 300 Tips | High-five a teammate: you both move and work faster for 60 seconds. | Paint on your palms, in your player colour. |
