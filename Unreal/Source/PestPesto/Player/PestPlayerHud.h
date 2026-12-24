@@ -47,7 +47,7 @@ private:
 	TWeakObjectPtr<UGameViewportClient> Viewport;
 	TSharedPtr<SBox> BarBox, BackpackBox;
 	mutable TMap<int32, TSharedPtr<FSlateBrush>> Icons;
-	int32 SeenSlots = -1, SeenQuick = -1, SeenTabs = -1;
+	int32 SeenSlots = -1, SeenQuick = -1, SeenTabs = -1, SeenSettings = -1;
 	bool bOpen = false, bHighFive = false;
 	double NextLook = 0.0;
 };

@@ -6,6 +6,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "Settings/PestSettings.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateNoResource.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
@@ -149,7 +150,10 @@ void SPestUpgradeBoard::Tick(const FGeometry& Geometry, const double Time, const
 FReply SPestUpgradeBoard::OnKeyDown(const FGeometry& Geometry, const FKeyEvent& Key)
 {
 	const FKey K = Key.GetKey();
-	if (K == EKeys::K || K == EKeys::Escape) Close();
+	// The other keys here are fixed, but the player may open and close the board with another key.
+	const UPestSettings* Keys = UPestSettings::Get();
+	const bool bBoardKey = Keys ? Keys->Values().ToGame(TCHAR_TO_UTF8(*K.GetFName().ToString()), false) == "k" : K == EKeys::K;
+	if (bBoardKey || K == EKeys::Escape) Close();
 	else if (K == EKeys::Q || K == EKeys::Left) SetTab((Tab + JobTab) % (JobTab + 1));
 	else if (K == EKeys::R || K == EKeys::Right) SetTab((Tab + 1) % (JobTab + 1));
 	else if (K == EKeys::W || K == EKeys::Up) Step(-1);

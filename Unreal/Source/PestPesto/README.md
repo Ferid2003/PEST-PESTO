@@ -9,6 +9,7 @@ One module for all new gameplay code. Existing Blueprints stay and call it.
 | `Restaurant/` | Kitchen, guests, service | `"Restaurant/X.h"` |
 | `Farm/` | Plots, animals, mills | `"Farm/X.h"` |
 | `Player/` | Body, inventory, quick slots | `"Player/X.h"` |
+| `Settings/` | Settings menu, presets, key changes. Hints on screen use `KeyText` | `"Settings/PestSettings.h"` |
 | `Public/Combat`, `Private/Combat` | Enemy tactics | `"Combat/X.h"` |
 
 - Stay in your folder. The build files, `PestPesto.h/.cpp` and the `.uproject` entry have one owner (the upgrades work). Ask there for a new module dependency.

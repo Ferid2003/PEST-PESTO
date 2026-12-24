@@ -13,6 +13,7 @@ One file per game system. Each describes the game **as it runs now** in the Unre
 | New upgrades, consumables, job and area levels, Tips (C++) | [Upgrades.md](Upgrades.md) | Planned |
 | Versions, skins and upgraded models of anything (C++) | [Swappable.md](Swappable.md) | Planned |
 | World, maps, day and night | [World_DayNight.md](World_DayNight.md) | Prototype |
+| Settings menu, presets, changeable keys (C++) | [Settings.md](Settings.md) | Planned |
 | Night combat arena | [Combat.md](Combat.md) | Prototype |
 
 ## Rules for these files

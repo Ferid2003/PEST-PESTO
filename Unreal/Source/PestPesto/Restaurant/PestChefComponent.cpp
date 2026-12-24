@@ -17,11 +17,25 @@
 #include "Restaurant/PestGuest.h"
 #include "Restaurant/PestRestaurant.h"
 #include "Restaurant/PestRestaurantHud.h"
+#include "Settings/PestSettings.h"
 
 static TAutoConsoleVariable<bool> CVarPestEasyHands(TEXT("pest.EasyHands"), false, TEXT("Comfort: more time for chopping, stirring, pouring and plating."));
 
 /** Same distance as the interaction trace of the farm. */
 static constexpr float PestChefReach = 350.f;
+
+/** The hints name the keys the game listens to ("Hold E", "W S"). Shows the player's own keys instead. */
+static void PestShowOwnKeys(pr::HudView& Screen)
+{
+	for (std::pair<std::string, std::string>& Hint : Screen.keys)
+	{
+		TArray<FString> Words;
+		FString(UTF8_TO_TCHAR(Hint.first.c_str())).ParseIntoArray(Words, TEXT(" "));
+		for (FString& Word : Words)
+			if (Word.Len() == 1 && FChar::IsUpper(Word[0])) { Word = UPestSettingsLibrary::GetKeyText(FKey(*Word)); }
+		Hint.first = TCHAR_TO_UTF8(*FString::Join(Words, TEXT(" ")));
+	}
+}
 
 /** Made on first use, because the engine's own key list has to exist before it. */
 static const TArray<TPair<pr::Key, FKey>>& PestChefKeys()
@@ -166,6 +180,7 @@ void UPestChefComponent::TickComponent(float Seconds, ELevelTick Type, FActorCom
 	{
 		const FPestEyes Eyes(*Player, *Room);
 		Chef->Compose(Room->Seen(), At, Eyes, Screen);
+		PestShowOwnKeys(Screen);
 	}
 	SetGrip(Chef->IsBusy() ? EGrip::Everything : At.kind != pr::FocusKind::None && !Screen.keys.empty() ? EGrip::Prompt : EGrip::None);
 }

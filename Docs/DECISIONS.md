@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-39 | 2026-12-24 | Settings | The game gets a full settings section: visuals, shadows, sound, UI, key bindings and "all the regular stuff" of modern games, with graphics presets, so that PCs with only integrated graphics can run lighter. Raising the frame rate must not lower the visual quality of the normal look. How it is built: [Settings](Systems/Settings.md). | Active |
 | D-37 | 2026-12-22 | Combat | **Enemies fight as a squad.** They predict, flank, cut off and take turns instead of swarming, so running in circles while shooting is not enough. The logic reads any map by itself, including levels with several storeys, and enemies visibly walk, leap and climb instead of gliding. | Active |
 | D-36 | 2026-12-23 | Tech | **Every piece of gameplay is swappable.** Most things get skins, upgrades and other looks, so there is one interface that every class implements in its own way ("I don't need one shared look but 1 interface that every class will implemented type of thing", "so every piece of gameplay will be swappable"). It is proven on one model first, then used for everything added later. How: [Swappable](Systems/Swappable.md). | Active |
 | D-35 | 2026-12-22 | Farm | Farming must be more realistic and more engaging than plant, wait and harvest, taking its lead from well-reviewed farming games. Proposed design: [Farming](Design/Farming.md). | Active |

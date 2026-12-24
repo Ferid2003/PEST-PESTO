@@ -40,6 +40,9 @@ public:
 	/** What the screen shows right now. Null while there is nothing to draw. */
 	const pr::HudView* GetScreen() const { return bShow ? &Screen : nullptr; }
 
+	/** Hands-on cooking or an order card is open, and has all the keys. */
+	bool IsBusy() const { return Grip == EGrip::Everything; }
+
 	virtual void TickComponent(float Seconds, ELevelTick Type, FActorComponentTickFunction* Function) override;
 
 protected:

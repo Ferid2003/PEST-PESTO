@@ -1,0 +1,602 @@
+{
+	"about": "Rows, choices and presets of the settings menu. A choice sets console variables; null gives a variable back to its quality group. How it works: Docs/Systems/Settings.md. Check with: python tools/settings/check_settings.py",
+	"defaultPreset": "Standard",
+	"integratedPreset": "Light",
+	"arenaPawn": "BP_CombatCharacter",
+	"tabs": [
+		{
+			"id": "Graphics",
+			"name": "Graphics",
+			"rows": [
+				{
+					"id": "ResolutionScale",
+					"name": "Render resolution",
+					"hint": "The world is drawn smaller and scaled up to your screen. Text stays sharp. The biggest gain when the game runs slowly.",
+					"type": "slider",
+					"default": 100,
+					"min": 50,
+					"max": 100,
+					"step": 5,
+					"unit": "%",
+					"cvar": "r.ScreenPercentage",
+					"preset": true
+				},
+				{
+					"id": "AntiAliasing",
+					"name": "Edge smoothing",
+					"hint": "Smooths jagged edges. Sharp also rebuilds detail at a lower render resolution, but costs more.",
+					"type": "choice",
+					"default": "Smooth",
+					"choices": [
+						{"id": "Off", "name": "Off", "set": {"sg.AntiAliasingQuality": 0,"r.AntiAliasingMethod": 0}},
+						{"id": "Fast", "name": "Fast", "set": {"sg.AntiAliasingQuality": 0,"r.AntiAliasingMethod": 1}},
+						{"id": "Smooth", "name": "Smooth", "set": {"sg.AntiAliasingQuality": 1,"r.AntiAliasingMethod": 2}},
+						{"id": "Sharp", "name": "Sharp", "set": {"sg.AntiAliasingQuality": 2,"r.AntiAliasingMethod": 4}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Shadows",
+					"name": "Shadow quality",
+					"hint": "How crisp shadows are. Off is fastest, but things no longer look grounded.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Off", "name": "Off", "set": {"sg.ShadowQuality": 0, "r.ShadowQuality": 0, "r.Shadow.MaxCSMResolution": 512}},
+						{"id": "Low", "name": "Low", "set": {"sg.ShadowQuality": 0, "r.ShadowQuality": 2, "r.Shadow.MaxCSMResolution": 1024}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.ShadowQuality": 1, "r.ShadowQuality": null, "r.Shadow.MaxCSMResolution": null}},
+						{"id": "High", "name": "High", "set": {"sg.ShadowQuality": 2, "r.ShadowQuality": null, "r.Shadow.MaxCSMResolution": null}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.ShadowQuality": 3, "r.ShadowQuality": null, "r.Shadow.MaxCSMResolution": null}}
+					],
+					"preset": true
+				},
+				{
+					"id": "ShadowDistance",
+					"name": "Shadow distance",
+					"hint": "How far away the sun still casts shadows.",
+					"type": "choice",
+					"default": "Normal",
+					"choices": [
+						{"id": "Near", "name": "Near", "set": {"r.Shadow.DistanceScale": 0.4}},
+						{"id": "Normal", "name": "Normal", "set": {"r.Shadow.DistanceScale": null}},
+						{"id": "Far", "name": "Far", "set": {"r.Shadow.DistanceScale": 1.3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Lighting",
+					"name": "Lighting quality",
+					"hint": "Soft shading in corners and under furniture.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.GlobalIlluminationQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.GlobalIlluminationQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.GlobalIlluminationQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.GlobalIlluminationQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Reflections",
+					"name": "Reflections",
+					"hint": "Shine on water, tiles and metal.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.ReflectionQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.ReflectionQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.ReflectionQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.ReflectionQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Textures",
+					"name": "Texture detail",
+					"hint": "Sharpness of surfaces up close. Mostly uses graphics memory, not speed.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.TextureQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.TextureQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.TextureQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.TextureQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "ViewDistance",
+					"name": "View distance",
+					"hint": "How far small things stay visible.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.ViewDistanceQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.ViewDistanceQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.ViewDistanceQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.ViewDistanceQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Vegetation",
+					"name": "Grass and plants",
+					"hint": "How dense the grass and wild plants are. Your crops always show.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.FoliageQuality": 0, "sg.LandscapeQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.FoliageQuality": 1, "sg.LandscapeQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.FoliageQuality": 2, "sg.LandscapeQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.FoliageQuality": 3, "sg.LandscapeQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Effects",
+					"name": "Effects",
+					"hint": "Smoke, sparks, fire and muzzle flashes.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.EffectsQuality": 0, "sg.ShadingQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.EffectsQuality": 1, "sg.ShadingQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.EffectsQuality": 2, "sg.ShadingQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.EffectsQuality": 3, "sg.ShadingQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Clouds",
+					"name": "Moving clouds",
+					"hint": "Clouds with depth. Off leaves a clear sky and helps weak graphics chips.",
+					"type": "choice",
+					"default": "On",
+					"choices": [{"id": "Off", "name": "Off", "set": {"r.VolumetricCloud": 0}}, {"id": "On", "name": "On", "set": {"r.VolumetricCloud": null}}],
+					"preset": true
+				},
+				{
+					"id": "PostProcess",
+					"name": "Picture effects",
+					"hint": "Quality of glow, depth and colour effects.",
+					"type": "choice",
+					"default": "Medium",
+					"choices": [
+						{"id": "Low", "name": "Low", "set": {"sg.PostProcessQuality": 0}},
+						{"id": "Medium", "name": "Medium", "set": {"sg.PostProcessQuality": 1}},
+						{"id": "High", "name": "High", "set": {"sg.PostProcessQuality": 2}},
+						{"id": "Ultra", "name": "Ultra", "set": {"sg.PostProcessQuality": 3}}
+					],
+					"preset": true
+				},
+				{
+					"id": "Bloom",
+					"name": "Glow",
+					"hint": "Soft light around lamps, fire and glowing enemies.",
+					"type": "choice",
+					"default": "On",
+					"choices": [{"id": "Off", "name": "Off", "set": {"r.BloomQuality": 0}}, {"id": "On", "name": "On", "set": {"r.BloomQuality": null}}],
+					"preset": true
+				},
+				{
+					"id": "InkLine",
+					"name": "Ink outlines",
+					"hint": "The thin brown line around buildings and objects.",
+					"type": "choice",
+					"default": "On",
+					"choices": [{"id": "Off", "name": "Off", "set": {}}, {"id": "On", "name": "On", "set": {}}],
+					"use": "InkLine",
+					"preset": true
+				},
+				{
+					"id": "MotionBlur",
+					"name": "Motion blur",
+					"hint": "Blurs the picture when you turn quickly.",
+					"type": "choice",
+					"default": "Off",
+					"choices": [
+						{"id": "Off", "name": "Off", "set": {"r.DefaultFeature.MotionBlur": 0, "r.MotionBlurQuality": 0}},
+						{"id": "On", "name": "On", "set": {"r.DefaultFeature.MotionBlur": 1, "r.MotionBlurQuality": 3}}
+					]
+				}
+			]
+		},
+		{
+			"id": "Display",
+			"name": "Display",
+			"rows": [
+				{
+					"id": "WindowMode",
+					"name": "Window mode",
+					"hint": "Borderless fills the screen and lets you switch to other programs quickly.",
+					"type": "choice",
+					"default": "Borderless",
+					"choices": [
+						{"id": "Fullscreen", "name": "Full screen", "set": {}},
+						{"id": "Borderless", "name": "Borderless", "set": {}},
+						{"id": "Windowed", "name": "Window", "set": {}}
+					],
+					"use": "Window"
+				},
+				{
+					"id": "Resolution",
+					"name": "Resolution",
+					"hint": "The size of the picture. Your screen's own size looks sharpest. To gain speed, lower the render resolution instead.",
+					"type": "resolution",
+					"default": "",
+					"use": "Window"
+				},
+				{
+					"id": "VSync",
+					"name": "V-Sync",
+					"hint": "Stops the picture from tearing, but adds a little input delay.",
+					"type": "choice",
+					"default": "Off",
+					"choices": [{"id": "Off", "name": "Off", "set": {"r.VSync": 0}}, {"id": "On", "name": "On", "set": {"r.VSync": 1}}]
+				},
+				{
+					"id": "FrameLimit",
+					"name": "Frame rate limit",
+					"hint": "A limit keeps a laptop cooler and the speed steadier.",
+					"type": "choice",
+					"default": "120",
+					"choices": [
+						{"id": "30", "name": "30 FPS", "set": {"t.MaxFPS": 30}},
+						{"id": "60", "name": "60 FPS", "set": {"t.MaxFPS": 60}},
+						{"id": "90", "name": "90 FPS", "set": {"t.MaxFPS": 90}},
+						{"id": "120", "name": "120 FPS", "set": {"t.MaxFPS": 120}},
+						{"id": "144", "name": "144 FPS", "set": {"t.MaxFPS": 144}},
+						{"id": "165", "name": "165 FPS", "set": {"t.MaxFPS": 165}},
+						{"id": "240", "name": "240 FPS", "set": {"t.MaxFPS": 240}},
+						{"id": "None", "name": "No limit", "set": {"t.MaxFPS": 0}}
+					]
+				},
+				{
+					"id": "BackgroundLimit",
+					"name": "Limit in the background",
+					"hint": "The frame rate while you are in another program. Your friends need the host's game to keep running well.",
+					"type": "slider",
+					"default": 60,
+					"min": 30,
+					"max": 120,
+					"step": 10,
+					"unit": " FPS",
+					"use": "BackgroundLimit"
+				},
+				{
+					"id": "Brightness",
+					"name": "Brightness",
+					"hint": "Raise it if the night arena is too dark to see enemies.",
+					"type": "slider",
+					"default": 100,
+					"min": 70,
+					"max": 140,
+					"step": 5,
+					"unit": "%",
+					"use": "Brightness"
+				},
+				{
+					"id": "FieldOfView",
+					"name": "Field of view",
+					"hint": "How wide you see, compared with normal. Aiming down sights keeps its own zoom.",
+					"type": "slider",
+					"default": 0,
+					"min": -10,
+					"max": 25,
+					"step": 1,
+					"unit": "°",
+					"use": "FieldOfView",
+					"signed": true
+				}
+			]
+		},
+		{
+			"id": "Sound",
+			"name": "Sound",
+			"rows": [
+				{
+					"id": "VolumeAll",
+					"name": "Everything",
+					"hint": "The volume of the whole game.",
+					"type": "slider",
+					"default": 100,
+					"min": 0,
+					"max": 100,
+					"step": 5,
+					"unit": "%",
+					"use": "VolumeAll"
+				},
+				{
+					"id": "VolumeGuns",
+					"name": "Guns and hits",
+					"hint": "Shots, reloads and hit sounds.",
+					"type": "slider",
+					"default": 100,
+					"min": 0,
+					"max": 100,
+					"step": 5,
+					"unit": "%",
+					"use": "SoundClass",
+					"asset": "SC_Guns"
+				},
+				{
+					"id": "VolumeEnemies",
+					"name": "Enemies",
+					"hint": "Growls, roars and spitting. Low values make it harder to hear what is behind you.",
+					"type": "slider",
+					"default": 100,
+					"min": 0,
+					"max": 100,
+					"step": 5,
+					"unit": "%",
+					"use": "SoundClass",
+					"asset": "SC_Enemies"
+				},
+				{
+					"id": "VolumeWorld",
+					"name": "World",
+					"hint": "The portal, chests, the wave horn, the kitchen and the farm.",
+					"type": "slider",
+					"default": 100,
+					"min": 0,
+					"max": 100,
+					"step": 5,
+					"unit": "%",
+					"use": "SoundClass",
+					"asset": "SC_World"
+				},
+				{
+					"id": "BackgroundSound",
+					"name": "Sound in the background",
+					"hint": "Keep playing sound while you are in another program.",
+					"type": "choice",
+					"default": "Off",
+					"choices": [{"id": "Off", "name": "Off", "set": {}}, {"id": "On", "name": "On", "set": {}}],
+					"use": "BackgroundSound"
+				}
+			]
+		},
+		{
+			"id": "Controls",
+			"name": "Controls",
+			"rows": [
+				{
+					"id": "MouseSpeed",
+					"name": "Mouse speed",
+					"hint": "How fast the view turns.",
+					"type": "slider",
+					"default": 100,
+					"min": 10,
+					"max": 300,
+					"step": 5,
+					"unit": "%",
+					"use": "Mouse"
+				},
+				{
+					"id": "AimSpeed",
+					"name": "Mouse speed while aiming",
+					"hint": "On top of the mouse speed, while you aim down sights.",
+					"type": "slider",
+					"default": 100,
+					"min": 10,
+					"max": 200,
+					"step": 5,
+					"unit": "%",
+					"use": "Mouse"
+				},
+				{
+					"id": "InvertY",
+					"name": "Invert up and down",
+					"hint": "Moving the mouse forward looks down.",
+					"type": "choice",
+					"default": "Off",
+					"choices": [{"id": "Off", "name": "Off", "set": {}}, {"id": "On", "name": "On", "set": {}}],
+					"use": "Mouse"
+				},
+				{
+					"id": "MouseSmoothing",
+					"name": "Mouse smoothing",
+					"hint": "Evens out small jumps of the mouse, but adds a little delay.",
+					"type": "choice",
+					"default": "On",
+					"choices": [{"id": "Off", "name": "Off", "set": {}}, {"id": "On", "name": "On", "set": {}}],
+					"use": "MouseSmoothing"
+				},
+				{
+					"id": "SprintKey",
+					"name": "Run key",
+					"hint": "Hold the key, or press it once to start and once to stop.",
+					"type": "choice",
+					"default": "Hold",
+					"choices": [{"id": "Hold", "name": "Hold", "set": {}}, {"id": "Toggle", "name": "Press once", "set": {}}],
+					"use": "Mouse"
+				},
+				{
+					"id": "AimKey",
+					"name": "Aim key",
+					"hint": "Hold the key, or press it once to start and once to stop.",
+					"type": "choice",
+					"default": "Hold",
+					"choices": [{"id": "Hold", "name": "Hold", "set": {}}, {"id": "Toggle", "name": "Press once", "set": {}}],
+					"use": "Mouse"
+				}
+			]
+		},
+		{
+			"id": "Game",
+			"name": "Game",
+			"rows": [
+				{
+					"id": "ShowFps",
+					"name": "Show frame rate",
+					"hint": "Frames per second in the top left corner.",
+					"type": "choice",
+					"default": "Off",
+					"choices": [{"id": "Off", "name": "Off", "set": {}}, {"id": "On", "name": "On", "set": {}}],
+					"use": "ShowFps"
+				},
+				{
+					"id": "HudSize",
+					"name": "Hotbar size",
+					"hint": "The size of the hotbar and the consumables.",
+					"type": "slider",
+					"default": 100,
+					"min": 80,
+					"max": 120,
+					"step": 5,
+					"unit": "%",
+					"use": "HudSize"
+				},
+				{
+					"id": "EasyHands",
+					"name": "Easier cooking",
+					"hint": "More time for chopping, stirring, pouring and plating.",
+					"type": "choice",
+					"default": "Off",
+					"choices": [{"id": "Off", "name": "Off", "set": {"pest.EasyHands": 0}}, {"id": "On", "name": "On", "set": {"pest.EasyHands": 1}}]
+				}
+			]
+		}
+	],
+	"presets": [
+		{
+			"id": "Light",
+			"name": "Light",
+			"hint": "For PCs without a graphics card.",
+			"values": {
+				"ResolutionScale": 65,
+				"AntiAliasing": "Smooth",
+				"Shadows": "Low",
+				"ShadowDistance": "Near",
+				"Lighting": "Low",
+				"Reflections": "Low",
+				"Textures": "Medium",
+				"ViewDistance": "Low",
+				"Vegetation": "Low",
+				"Effects": "Low",
+				"Clouds": "Off",
+				"PostProcess": "Low",
+				"Bloom": "On",
+				"InkLine": "On"
+			}
+		},
+		{
+			"id": "Standard",
+			"name": "Standard",
+			"hint": "The look the game is made for.",
+			"values": {
+				"ResolutionScale": 100,
+				"AntiAliasing": "Smooth",
+				"Shadows": "Medium",
+				"ShadowDistance": "Normal",
+				"Lighting": "Medium",
+				"Reflections": "Medium",
+				"Textures": "Medium",
+				"ViewDistance": "Medium",
+				"Vegetation": "Medium",
+				"Effects": "Medium",
+				"Clouds": "On",
+				"PostProcess": "Medium",
+				"Bloom": "On",
+				"InkLine": "On"
+			}
+		},
+		{
+			"id": "High",
+			"name": "High",
+			"hint": "Sharper, for a strong graphics card.",
+			"values": {
+				"ResolutionScale": 100,
+				"AntiAliasing": "Smooth",
+				"Shadows": "High",
+				"ShadowDistance": "Normal",
+				"Lighting": "High",
+				"Reflections": "High",
+				"Textures": "High",
+				"ViewDistance": "High",
+				"Vegetation": "High",
+				"Effects": "High",
+				"Clouds": "On",
+				"PostProcess": "High",
+				"Bloom": "On",
+				"InkLine": "On"
+			}
+		},
+		{
+			"id": "Ultra",
+			"name": "Ultra",
+			"hint": "Everything up, for the newest cards.",
+			"values": {
+				"ResolutionScale": 100,
+				"AntiAliasing": "Sharp",
+				"Shadows": "Ultra",
+				"ShadowDistance": "Far",
+				"Lighting": "Ultra",
+				"Reflections": "Ultra",
+				"Textures": "Ultra",
+				"ViewDistance": "Ultra",
+				"Vegetation": "Ultra",
+				"Effects": "Ultra",
+				"Clouds": "On",
+				"PostProcess": "Ultra",
+				"Bloom": "On",
+				"InkLine": "On"
+			}
+		}
+	],
+	"keys": [
+		{
+			"name": "Everywhere",
+			"keys": [
+				{"id": "Forward", "name": "Walk forward", "key": "W", "where": "both"},
+				{"id": "Back", "name": "Walk back", "key": "S", "where": "both"},
+				{"id": "Left", "name": "Walk left", "key": "A", "where": "both"},
+				{"id": "Right", "name": "Walk right", "key": "D", "where": "both"},
+				{"id": "Jump", "name": "Jump", "key": "SpaceBar", "where": "both"},
+				{"id": "Sprint", "name": "Run", "key": "LeftShift", "where": "both"},
+				{"id": "Dash", "name": "Dash", "key": "LeftControl", "where": "both"},
+				{"id": "Use", "name": "Use, serve, revive", "key": "E", "where": "both"}
+			]
+		},
+		{
+			"name": "Farm and restaurant",
+			"keys": [
+				{"id": "Inventory", "name": "Backpack", "key": "Tab", "where": "day"},
+				{"id": "Third", "name": "Use power-up, third kitchen action", "key": "F", "where": "day"},
+				{"id": "NextSlot", "name": "Next hotbar slot, second kitchen action", "key": "R", "where": "day"},
+				{"id": "PreviousSlot", "name": "Previous hotbar slot", "key": "Q", "where": "day"},
+				{"id": "Drop", "name": "Drop item", "key": "N", "where": "day"},
+				{"id": "Recipes", "name": "Recipe book", "key": "B", "where": "day"},
+				{"id": "Upgrade", "name": "Upgrade what you look at", "key": "U", "where": "day"},
+				{"id": "Board", "name": "Upgrade board", "key": "K", "where": "day"},
+				{"id": "Journal", "name": "Journal", "key": "J", "where": "day"},
+				{"id": "Wave", "name": "Wave", "key": "H", "where": "day"},
+				{"id": "View", "name": "First or third person", "key": "V", "where": "day"},
+				{"id": "Quick1", "name": "Consumable 1", "key": "Z", "where": "day"},
+				{"id": "Quick2", "name": "Consumable 2", "key": "X", "where": "day"},
+				{"id": "Quick3", "name": "Consumable 3", "key": "C", "where": "day"},
+				{"id": "Quick4", "name": "Consumable 4", "key": "G", "where": "day"},
+				{"id": "Quick5", "name": "Consumable 5", "key": "T", "where": "day"},
+				{"id": "Quick6", "name": "Consumable 6", "key": "Y", "where": "day"}
+			]
+		},
+		{
+			"name": "Night arena",
+			"keys": [
+				{"id": "Fire", "name": "Fire", "key": "LeftMouseButton", "where": "arena"},
+				{"id": "Aim", "name": "Aim", "key": "RightMouseButton", "where": "arena"},
+				{"id": "Reload", "name": "Reload", "key": "R", "where": "arena"},
+				{"id": "Weapon1", "name": "Warden", "key": "One", "where": "arena"},
+				{"id": "Weapon2", "name": "Hornet", "key": "Two", "where": "arena"},
+				{"id": "Weapon3", "name": "Maw", "key": "Three", "where": "arena"},
+				{"id": "Weapon4", "name": "Heron", "key": "Four", "where": "arena"}
+			]
+		}
+	],
+	"fixedKeys": {
+		"both": ["Escape", "F10", "F11", "Tilde", "Enter", "MouseScrollUp", "MouseScrollDown", "LeftAlt", "RightAlt", "LeftCommand", "RightCommand"],
+		"day": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Zero", "LeftMouseButton"],
+		"arena": []
+	}
+}

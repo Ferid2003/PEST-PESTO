@@ -31,6 +31,7 @@ You can also open an arena map directly and press Play to test combat alone. Whe
 | Left Ctrl or C | Dash |
 | Space (twice) | Double jump |
 | E (hold) | Revive a downed teammate |
+| Escape or F10 | [Settings](Settings.md), where these keys can be changed |
 
 ## Weapons
 | Slot | Gun | Role |

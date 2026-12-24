@@ -30,7 +30,8 @@ Run `python tools/check_docs.py` before you push. It catches the mechanical miss
 | Change | Update |
 | --- | --- |
 | Gameplay behaviour added or changed | That system's `Docs/Systems/*.md`: How it works, Data, How to test, Known limits, Changes (dated line) |
-| Controls or keys changed | `Docs/Systems/Player_Inventory.md` controls table (and `Combat.md` for arena keys) |
+| Controls or keys changed | `Docs/Systems/Player_Inventory.md` controls table (and `Combat.md` for arena keys); the `keys` list in `Unreal/Content/Data/settings.json` |
+| Setting, preset or sound group added or changed | `Unreal/Content/Data/settings.json`, then `python tools/settings/check_settings.py`; `Docs/Systems/Settings.md` |
 | Blueprint, data asset or map added, renamed, moved or deleted | Its system doc; `Docs/RESOURCE_INDEX.md` if it is listed there; regenerate `Docs/Generated/CONTENT_INDEX.md` |
 | Upgrade, consumable, job level or area level added or changed | `Unreal/Content/Python/upgrade_catalog.py`, then `python tools/check_upgrades.py --write` and `python tools/check_systems.py`; `Docs/Systems/Upgrades.md` if a rule changed |
 | Version or skin added, or a thing made swappable | `Unreal/Content/Python/setup_variants.py` or the class that implements it; the Data table in `Docs/Systems/Swappable.md` |

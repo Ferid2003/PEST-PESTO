@@ -14,7 +14,7 @@ public class PestPesto : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "NetCore", "PhysicsCore",
-			"AIModule", "NavigationSystem", "Slate", "SlateCore", "UMG", "Json", "JsonUtilities", "CoreOnline"
+			"AIModule", "NavigationSystem", "Slate", "SlateCore", "UMG", "Json", "JsonUtilities", "CoreOnline", "RHI"
 		});
 	}
 }
