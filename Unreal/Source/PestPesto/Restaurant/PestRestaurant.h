@@ -69,6 +69,9 @@ public:
 	/** Server: puts farm products in the pantry. False when the restaurant doesn't know the item. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Restaurant", meta = (WorldContext = "World", DefaultToSelf = "World"))
 	static bool Deposit(const UObject* World, FName ItemId, int32 Grade = 0, int32 Count = 1);
+	/** Ends the evening without the night fight, for the whole team. For the sign, and for beds later. False when it isn't evening. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Restaurant")
+	bool RestUntilMorning();
 
 	UFUNCTION(BlueprintPure, Category = "Pest|Restaurant") bool IsOpen() const { return View.bOpen; }
 
@@ -165,7 +168,6 @@ private:
 	// Day clock
 	AActor* FindSky();
 	void DriveDay();
-	bool RestUntilMorning();
 	/** Tells the farm and the upgrades about a new day, once per day, also when the map was reloaded in between. */
 	void StartDay(int32 Day);
 
