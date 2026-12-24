@@ -25,6 +25,7 @@ FarmValley, pens south of the fields. Wait for "ready", press E, check the items
 
 ## Known limits
 - Animals are unrigged static meshes; bees are not animated. Goat, turkey and duck are modelled but not in the build.
+- Soft Ink versions of all seven animals and their stages are in the owner's Unreal project since 2026-12-23, but not in this repo's snapshot and not tested in the game ([details](../../Art/Blender/SoftInk/README.md)). The adult and young sheep still need one re-import, for a cleaner fleece. They keep the names and pivots of the old meshes.
 - Rigging candidates: Mesh2Motion (bird and quadruped rigs), see [Docs/Tools.md](../Tools.md).
 
 ## Changes

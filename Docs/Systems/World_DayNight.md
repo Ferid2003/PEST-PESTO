@@ -33,6 +33,8 @@ Set `HourSeconds` low, Play, watch the phase change, use the gate at night and c
 ## Known limits
 - Travel reloads the map; the farm state survives only through the save system.
 - Design wants one streamed World Partition day world (`L_Valley`); today FarmValley is a regular map.
+- In the owner's project `L_Valley` has the Soft Ink buildings since 2026-12-23; this repo's snapshot still has the plain ones. Checked in the editor, not in the game: stairs, upper floors and the insides of the mill and barns are untested. Some flower pots at the trattoria front stand doubled. `softink_world.restore()` undoes the swap ([how to](../../Art/Blender/SoftInk/README.md)).
+- In the owner's `L_Valley` the walkable land is an older shape than the drawn one: more than 10 cm off at 153 of 400 points, up to 2.7 m by the mill (measured 2026-12-24). `Unreal/Content/Python/valley_ground.py` checks and fixes it, but has not run in the editor yet. The script also puts the three mushroom spots back on the land. Don't rebuild the farm for it: `farm_setup.build()` makes new plots, and planted crops in saved games are lost.
 - The prep-phase clock freeze from the design is not built.
 
 ## Changes

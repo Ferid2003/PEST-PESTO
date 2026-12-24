@@ -16,6 +16,8 @@ python Scripts/crop_sheet.py Animals/Sheep       # labelled preview sheet
 
 Status key: ✅ modelled · ⏳ next · ⬜ not started
 
+The game uses the **Soft Ink** versions of all seven animals, built by `Scripts/softink/livestock.py` ([SoftInk/README](../SoftInk/README.md)). Same names, pivots, stages and facing (+X) as the models below. No meat props are in the set.
+
 ## Overview
 
 | Animal | Growth stages | Timer products (from the adult) | Extra / processed | Model status |

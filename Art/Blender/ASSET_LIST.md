@@ -10,6 +10,16 @@ Stage design rules (from the Farmer's Delight analysis):
 - Climbing crops need a support the player places, such as `SM_Farm_CropStake` or a trellis.
 - Re-harvestable crops go back one stage after picking.
 
+## Soft Ink set (current style)
+The game uses these versions. Names, pivots and sizes match the older models below. Details: [SoftInk/README](SoftInk/README.md).
+- [x] Crops, all stages and harvest: tomato, cabbage, carrot, corn, pumpkin, wheat, basil, onion, garlic, lettuce, potato, eggplant, pepper (3 kinds), cucumber, beans, lemon, olive
+- [x] Farm: soil plots, weeds, compost, tools, fences, trees, bushes, flowers, rocks, scarecrow
+- [x] Animals: cow, sheep, goat, chicken, duck, turkey, bee and hive, every stage
+- [x] Restaurant and kitchen: stations, wood oven, shelves, furniture, drinks, dishes, cookware, tableware, dairy, honey, eggs, wool
+- [x] Valley buildings: trattoria, Sala Due, terrace, cortile, winery, farmhouse, barns and pens, mill, market, dock, vineyard
+- [ ] Not redone, not in the Unreal project: beet, radish, red cabbage, sweet potato, melon, watermelon, rice, spring onion, vanilla, cocoa, mushrooms, truffle, grape varieties
+- [ ] Not redone on purpose: meat props (no meat in the game for now, D-02)
+
 ## Done
 - [x] Player characters: Marco and Lucia, rigged with 45 animations each ([README](Characters/Player/README.md))
 - [x] Dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad
