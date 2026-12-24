@@ -18,7 +18,9 @@ namespace pr
 		StartPlate, FinishPlate, StartDrink, FinishDrink, Wash, DiscardTub, DiscardShelf, PickUp, PutBack, HandOver, Seat, TakeOrder,
 		Suggest, Serve, Bread, Treat, Pay, Clear, Mop, GoodTable, LastCall, DiscardPlate, OfferElse,
 		/** Put the harvest from the bag into the pantry. The game around this code carries it out. */
-		Deposit
+		Deposit,
+		/** Skip the night and wake up in the morning. The game around this code turns the clock. */
+		Rest
 	};
 
 	/** a is the station, party, table or item. b is the slot, step or amount. */

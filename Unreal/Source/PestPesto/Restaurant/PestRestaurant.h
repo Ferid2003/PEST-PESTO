@@ -69,6 +69,9 @@ public:
 	/** Server: puts farm products in the pantry. False when the restaurant doesn't know the item. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Restaurant", meta = (WorldContext = "World", DefaultToSelf = "World"))
 	static bool Deposit(const UObject* World, FName ItemId, int32 Grade = 0, int32 Count = 1);
+	/** Ends the evening without the night fight, for the whole team. For the sign, and for beds later. False when it isn't evening. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Restaurant")
+	bool RestUntilMorning();
 
 	UFUNCTION(BlueprintPure, Category = "Pest|Restaurant") bool IsOpen() const { return View.bOpen; }
 
@@ -222,7 +225,7 @@ private:
 	std::vector<std::string> SentQuiet, SentCarry;
 	TWeakObjectPtr<AActor> Sky;
 	FDelegateHandle ActionHandle;
-	float PublishWait = 0.f, SinceFull = 0.f, SlowWait = 0.f, PropWait = 0.f;
+	float PublishWait = 0.f, SinceFull = 0.f, SlowWait = 0.f, PropWait = 0.f, RestWait = 0.f;
 	double ClockSet = -1.0;
 	/** Seconds until the next save may be written, and whether something changed since the last one. */
 	float SaveWait = 0.f;

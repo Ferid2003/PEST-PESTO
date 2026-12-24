@@ -140,7 +140,7 @@ struct Scene
 
 	void Emit(const char* Name, const char* Back, float Clock = 12.67f)
 	{
-		Step();
+		Step({}, bKeyDown);
 		if (V.bOpen) { V.clock = Clock; V.rating = 4.3f; V.streak = 6; }
 		V.day = 4;
 		HudView Hud;
@@ -164,6 +164,8 @@ struct Scene
 	}
 
 	std::string why;
+	/** The use key is still down in the picture. */
+	bool bKeyDown = false;
 };
 
 int main(int, char** Args)
@@ -334,6 +336,17 @@ int main(int, char** Args)
 		On.S.shelf.clear();
 		On.Look(FocusKind::Sign);
 		On.Emit("15_last_call", "dining", 18.2f);
+	}
+	{ // The evening, with the night fight or a rest to choose from
+		Scene On(D);
+		On.S.lastReport.day = 4;
+		On.S.day = 5;
+		On.S.bServed = On.S.bEvening = true;
+		for (size_t Index = 0; Index < D.dayEvents.size(); ++Index) { if (D.dayEvents[Index].id == "CriticVisit") { On.S.dayEvent = static_cast<int>(Index); } }
+		On.Look(FocusKind::Sign);
+		On.Step({ Key::Use }, true, .8f);
+		On.bKeyDown = true;
+		On.Emit("17_evening", "dining");
 	}
 	{ // The pantry
 		Scene On(D);

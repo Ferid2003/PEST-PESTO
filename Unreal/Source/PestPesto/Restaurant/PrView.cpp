@@ -291,12 +291,15 @@ namespace pr
 			const Data& D = From.Defs();
 			W.B(From.IsOpen());
 			W.B(From.IsLastOrders());
+			// Closing turned the page of the calendar already, but for the players it is still the same day.
+			const bool bEvening = From.bEvening && !From.IsOpen();
 			W.B(From.IsServiceOver());
+			W.B(bEvening);
 			W.F(bTimers ? From.Clock() : 0.f, 100.f);
 			W.F(From.Rating(), 10.f);
-			W.I(From.day);
+			W.I(bEvening && From.bServed ? From.day - 1 : From.day);
 			W.I(From.streak);
-			W.I(From.dayEvent);
+			W.I(bEvening && !From.bServed ? From.nextEvent : From.dayEvent);
 			W.I(From.nextEvent);
 			W.I(From.special);
 			W.I(From.DishLimit());
@@ -349,6 +352,7 @@ namespace pr
 			To.bOpen = R.B();
 			To.bLastOrders = R.B();
 			To.bServiceOver = R.B();
+			To.bEvening = R.B();
 			To.clock = R.F(100.f);
 			To.rating = R.F(10.f);
 			To.day = R.I();
