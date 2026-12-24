@@ -57,8 +57,8 @@ In Unreal, 2 players on a listen server:
 
 ## Known limits
 - To do in the editor: run `farm_setup.build()` again, because it now places the `PestFarmZone` boxes that "on the farm" upgrades look for, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
-- Not connected yet, so these change nothing: all `Animal.*` stats and events (the pens are a Blueprint that doesn't use the effects), `Farm.HoseLength`, `Bar.Espresso`, `Player.CharmSlots` and `Player.MaxHealth`. `tools/check_systems.py` keeps the list. `stock_shop()` already sells Happy Pasture, which is one of them.
-- No shop sells the new items yet. Once the farm, kitchen and dining systems read their stats, run `setup_consumables.stock_shop()`: it puts the 10 `Market` consumables on sale and takes the old power-ups they replace out of the shop. The other 23 come from the kitchen, combat drops, upgrades and achievements, and none of those hand them out yet. Icons and meshes are borrowed.
+- Not connected yet, so these change nothing: all `Animal.*` stats and events (the pens are a Blueprint that doesn't use the effects), `Farm.HoseLength`, `Bar.Espresso`, `Player.CharmSlots` and `Player.MaxHealth`. `tools/check_systems.py` keeps the list.
+- No shop sells the new items yet. Once the farm, kitchen and dining systems read their stats, run `setup_consumables.stock_shop()`: it puts 9 of the 10 `Market` consumables on sale (Happy Pasture waits until the animal pens read `Animal.*`, see `NOT_ON_SALE`) and takes the old power-ups they replace out of the shop. The other 23 come from the kitchen, combat drops, upgrades and achievements, and none of those hand them out yet. Icons and meshes are borrowed.
 - Tested on one PC only, with 2 players in one process. Not tested: two separate PCs, a packaged game.
 - The board is one per process, and the clock runs while it is open.
 - The board's font constructor is deprecated in 5.9 (warning only).
