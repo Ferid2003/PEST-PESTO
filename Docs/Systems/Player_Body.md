@@ -63,6 +63,7 @@
 - Hands don't reach for the exact spot of a pot or plant.
 
 ## Changes
+- 2026-12-24: `FindItem` prefers the new consumable when an old power-up has the same name (`LuckyHarvest`, `BountifulBarn`). `DA_Item_Animal_Milk` is called `SheepMilk` (not compiled yet).
 - 2026-12-23: character and colour go through `IPestSwappable`, and the consumable in use shows in the hand (written, not compiled yet).
 - 2026-12-23: installed in the game. Stacks can be split and items dropped.
 - 2026-12-22: first version written.
