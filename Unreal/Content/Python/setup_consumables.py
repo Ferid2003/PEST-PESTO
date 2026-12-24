@@ -19,7 +19,7 @@ GAME_DATA = "/Game/Farm/Data/DA_GameData"
 MAX_STACK = 16  # the same as the old power-ups
 
 # Market items that stay out of the shop, because nothing in the game reads their stats yet.
-NOT_ON_SALE = {"HappyPasture"}  # the animal pens don't read Animal.*; the old Golden Feed still works
+NOT_ON_SALE = set()
 
 # Closest existing item for each consumable: (icon, mesh). Power-ups have no mesh, so the mesh can differ.
 BORROW = {

@@ -1227,7 +1227,7 @@
    "replaces": "Animals",
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Animals make products 8% faster."
   },
   {
@@ -1253,7 +1253,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Each pen holds 1 more animal."
   },
   {
@@ -1279,7 +1279,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Happiness drops 12% slower."
   },
   {
@@ -1305,7 +1305,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "6% chance of a double product."
   },
   {
@@ -1362,7 +1362,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Pick the station the animals listen to."
   },
   {
@@ -1431,7 +1431,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds."
   },
   {
@@ -1468,7 +1468,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Every 40, 32 or 25 collections, someone lays a golden egg. Cook with it to raise a dish by one grade."
   },
   {
@@ -3602,7 +3602,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
-   "coming_later": true,
+   "coming_later": false,
    "text": "Petting an animal makes your hold actions 20% faster for 60 seconds."
   },
   {
