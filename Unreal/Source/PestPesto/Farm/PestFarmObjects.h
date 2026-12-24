@@ -10,6 +10,7 @@ class UBoxComponent;
 class UPestFarmMachineComponent;
 class UPestPlotComponent;
 class UPestPlotLookComponent;
+class UPestSeedBoxComponent;
 class UPestSprinklerComponent;
 class UPestWaterSourceComponent;
 class UStaticMeshComponent;
@@ -80,6 +81,16 @@ class PESTPESTO_API APestSprinkler : public APestFarmObject
 public:
 	APestSprinkler();
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UPestSprinklerComponent> Sprinkler;
+};
+
+UCLASS()
+class PESTPESTO_API APestSeedBox : public APestFarmObject
+{
+	GENERATED_BODY()
+
+public:
+	APestSeedBox();
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UPestSeedBoxComponent> Box;
 };
 
 /** Mill, olive press or compost bin, by the recipe on Machine. */

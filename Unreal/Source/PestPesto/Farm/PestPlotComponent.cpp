@@ -143,6 +143,7 @@ FText UPestPlotComponent::GetPrompt(const UPestFarmWorkComponent* Worker) const
 	{
 	case EPestFarmAction::Harvest:
 		if (View.Stage == FarmRules::Withered) return LOCTEXT("Clear", "Clear the withered plant");
+		if (Row && Row->Harvest == "Dig") return FText::Format(LOCTEXT("Dig", "Dig up {0}"), Name);
 		return FText::Format(View.bGiant ? LOCTEXT("HarvestGiant", "Harvest the giant {0}!") : LOCTEXT("Harvest", "Harvest {0}"), Name);
 	case EPestFarmAction::Pest: return LOCTEXT("Pest", "Pick off the pests");
 	case EPestFarmAction::Weed: return LOCTEXT("Weed", "Pull the weeds");
@@ -159,11 +160,12 @@ FText UPestPlotComponent::GetPrompt(const UPestFarmWorkComponent* Worker) const
 		if (Job == "Thin") return LOCTEXT("Thin", "Thin the seedlings");
 		if (Job == "Check") return LOCTEXT("Check", "Check under the leaves");
 		if (Job == "Mound") return LOCTEXT("Mound", "Mound soil around the stem");
-		return Row && Row->bTree ? LOCTEXT("Prune", "Prune the tree") : LOCTEXT("Pinch", "Pinch off the extra buds");
+		return Row && Row->bTree ? FText::Format(LOCTEXT("Prune", "Prune the {0} back"), Name) : LOCTEXT("Pinch", "Pinch off the extra buds");
 	}
 	default: break;
 	}
 	if (View.Stage == FarmRules::Empty) return LOCTEXT("NeedSeed", "Ready to plant. Hold a seed.");
+	if (Row && Row->bWild) return FText::Format(LOCTEXT("Wild", "{0} grows here. Come back later."), Name);
 	if (View.Moisture < FarmRules::MoistMin) return LOCTEXT("NeedWater", "Thirsty. Fill your watering can.");
 	return FText::Format(LOCTEXT("Growing", "{0}, {1}% grown"), Name, FText::AsNumber(View.Growth));
 }

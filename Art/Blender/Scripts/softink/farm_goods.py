@@ -82,9 +82,23 @@ def build(name): b = Build(name, seed=sum(map(ord, name))); REG[name](b); return
 
 # ------------------------------------------------------------------ pictures
 
-CROPS = ("Tomato", "Wheat", "Carrot", "Cabbage", "Corn", "Pumpkin", "Basil", "Onion", "Garlic", "Lettuce", "Lemon", "Olive")
-ICONS = {**{c: f"SM_Farm_{c}_Harvest" for c in CROPS}, **{f"{c}Seeds": f"SM_Farm_{c}_Stage02" for c in CROPS[:10]},
+CROPS = ("Tomato", "Wheat", "Carrot", "Cabbage", "Corn", "Pumpkin", "Basil", "Onion", "Garlic", "Lettuce", "Potato", "Cucumber", "Eggplant", "Lemon", "Olive")
+OLD = {"Rice": "Rice/SM_Farm_Rice_Harvest", "RiceSeeds": "Rice/SM_Farm_Rice_Stage02", "Watermelon": "Watermelon/SM_Farm_Watermelon_Harvest", "WatermelonSeeds": "Watermelon/SM_Farm_Watermelon_Stage02",
+       "Cocoa": "Cocoa/SM_Farm_Cocoa_Harvest", "Grape": "Grapevine/Varieties/SM_Farm_Grape_Sangiovese_Harvest", "Mushroom": "Mushroom/Porcini/SM_Farm_Porcini_Harvest", "Truffle": "Truffle/SM_Food_Truffle_Black"}     # not remade in Soft Ink yet
+ICONS = {**{c: f"SM_Farm_{c}_Harvest" for c in CROPS}, **{f"{c}Seeds": f"SM_Farm_{c}_Stage02" for c in CROPS[:13]},
+         "Pepper": "SM_Farm_Pepper_Bell_Red_Harvest", "PepperSeeds": "SM_Farm_Pepper_Stage02", **OLD,
          "Greens": "SM_Farm_Weed_A", "Compost": "SM_Farm_CompostSack", "Flour": "SM_Food_Flour", "OliveOil": "SM_Food_OliveOil"}
+
+
+class Old:
+    """A finished model of Art/Blender/Crops, for the pictures of crops that have no Soft Ink model yet."""
+    def __init__(self, path): self.path = Path(__file__).resolve().parents[2] / "Crops" / f"{path}.glb"
+
+    def object(self):
+        bpy.ops.import_scene.gltf(filepath=str(self.path)); obs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = obs[0]
+        if len(obs) > 1: bpy.ops.object.join()
+        bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM"); bpy.ops.object.transform_apply(); return obs[0]
 
 
 def shot(b, out, size=256, view=(-.42, -.80, .46), spp=40):
@@ -108,6 +122,6 @@ if __name__ == "__main__":
         out.mkdir(parents=True, exist_ok=True)
         for item, name in ICONS.items():
             if only and item not in only: continue
-            reset(); lib = next(m for m in (sys.modules[__name__], crops2, farm) if name in m.REG); shot(lib.build(name), out / f"T_Icon_{item}.png"); print(item, flush=True)
+            reset(); shot(Old(name) if item in OLD else next(m for m in (sys.modules[__name__], crops2, farm) if name in m.REG).build(name), out / f"T_Icon_{item}.png"); print(item, flush=True)
     else:
         for i, name in enumerate(("SM_Farm_HandMill", "SM_Farm_OlivePress")): reset(); shot(build(name), out.with_name(f"{out.stem}_{i}.png"), 640, (.75, -.62, .42), 48)

@@ -23,6 +23,7 @@ namespace FarmRules
 	constexpr float WeedEvery = 30.f, WeedChance = 0.06f;
 	constexpr float FineScore = 50.f, SuperbScore = 85.f;
 	constexpr float PeakSeconds = 240.f;       // a ripe crop keeps its grade this long
+	constexpr float FreshSeconds = 90.f;       // wild finds are superb when picked this soon
 	constexpr float WitherSeconds = 720.f;     // and withers after this long (one game day)
 
 	struct FCrop
@@ -32,6 +33,7 @@ namespace FarmRules
 		int Yield = 1;
 		float Thirst = 0.45f;                  // moisture lost per second
 		bool bHasJob = false, bJobClearsPest = false, bTree = false;
+		bool bWild = false;                    // mushrooms and truffles: a place in the woods that needs no care
 		int JobStage = 0;
 		float PestChance = 0.f;
 	};
@@ -76,6 +78,7 @@ namespace FarmRules
 	// Care score, 0 to 100. A crop without a job gets those points for free.
 	inline float Score(const FPlot& P, const FCrop& C, const FMods& M)
 	{
+		if (C.bWild) return Min(100.f, (P.RipeFor <= FreshSeconds ? 90.f : 60.f) + M.QualityAdd);
 		const float Care = P.Grown > 0.f ? (40.f * P.Moist + 20.f * P.Clean) / P.Grown : 60.f;   // grown in an instant by an upgrade
 		float S = Care + 20.f * P.SoilScore;
 		if (P.bJobDone || !C.bHasJob) S += 20.f;
@@ -164,13 +167,13 @@ namespace FarmRules
 		if (P.Moisture >= MoistMin) P.Moist += Dt;
 		if (!P.bWeeds && !P.bPest) P.Clean += Dt;
 		P.WeedClock += Dt;
-		if (P.WeedClock >= WeedEvery)
+		if (P.WeedClock >= WeedEvery && !C->bWild)
 		{
 			P.WeedClock -= WeedEvery;
 			if (!P.bWeeds && Roll() < WeedChance * M.WeedChance) P.bWeeds = true;
 		}
 		const float Length = P.bRegrowing ? C->Regrow : C->Grow / 3.f;     // regrowth is the single step from 3 to ripe
-		P.Progress += Dt * GrowthSpeed(P, M) / Length;
+		P.Progress += Dt * (C->bWild ? M.Growth : GrowthSpeed(P, M)) / Length;
 		if (P.Progress < 1.f) return;
 		P.Progress = 0.f;
 		++P.Stage;
@@ -248,6 +251,7 @@ namespace FarmRules
 	inline EAction NextAction(const FPlot& P, const FCrop* C, bool bHoldsSeed, bool bHoldsCompost, bool bHasWater)
 	{
 		if (P.Stage >= Ripe) return EAction::Harvest;
+		if (C && C->bWild) return EAction::None;
 		if (P.bPest) return EAction::Pest;
 		if (P.bWeeds) return EAction::Weed;
 		if (C && IsJobDue(P, *C)) return EAction::Job;

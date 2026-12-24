@@ -40,7 +40,7 @@ inline std::map<std::string, Crop> loadCrops(const std::string& path)
 		c.Grow = std::stof(r.at("GrowSeconds")); c.Regrow = std::stof(r.at("RegrowSeconds"));
 		c.Pickings = std::stoi(r.at("Pickings")); c.Yield = std::stoi(r.at("Yield")); c.Thirst = std::stof(r.at("Thirst"));
 		c.bHasJob = c.job != "None"; c.bJobClearsPest = c.job == "Check"; c.JobStage = std::stoi(r.at("JobStage"));
-		c.PestChance = std::stof(r.at("PestChance")); c.bTree = r.at("bTree") == "True";
+		c.PestChance = std::stof(r.at("PestChance")); c.bTree = r.at("bTree") == "True"; c.bWild = r.at("bWild") == "True";
 		std::string word;
 		for (char ch : r.at("Companions") + ",")
 			if (isalpha(ch)) word += ch;

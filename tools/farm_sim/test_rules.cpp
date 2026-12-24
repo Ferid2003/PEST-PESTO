@@ -32,6 +32,17 @@ int main(int, char** argv)
 		CHECK(std::abs(grow(p, c) - c.Grow) < 6, n);
 		CHECK(Grade(p, c, none) == Superb, n);
 
+		if (c.bWild)                                               // no care wanted, best when found early, never lost
+		{
+			p = FPlot(); PlaceTree(p);
+			CHECK(std::abs(grow(p, c, false, always) - c.Regrow) < 4, n);
+			CHECK(!p.bWeeds && !p.bPest && Grade(p, c, none) == Superb, n);
+			for (int i = 0; i < FreshSeconds + 5; ++i) Tick(p, &c, 1.f, none, always);
+			CHECK(Grade(p, c, none) == Fine, n);
+			CHECK(NextAction(p, &c, true, true, true) == EAction::Harvest && Harvest(p, c, none).bDone, n);
+			CHECK(NextAction(p, &c, true, true, true) == EAction::None, n);
+			continue;
+		}
 		p = planted(0.f);                                          // total neglect: slow and plain, never lost
 		CHECK(grow(p, c, false, always) < c.Grow * 4, n);
 		FHarvest h = Harvest(p, c, none);

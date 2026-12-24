@@ -2,11 +2,13 @@
 
 Re-runnable. Needs the compiled PestPesto module, the Soft Ink farm models and import_player.farmer(). Stop Play first, one step at a time:
     import farm_setup as f
+    f.stand_ins("C:/.../PEST-PESTO/Art/Blender/Crops")   # older models for six crops that have no Soft Ink ones yet
     f.icons()       # inventory pictures from SourceArt/Farm/Icons
     f.items()       # crops, seeds, compost, flour and oil in DA_GameData
     f.plot()        # BP_FarmPlot. First empty its events: the old growth logic fights the new one (see Docs/Systems/Farm.md)
     f.tools()       # what the farmer holds for each job
-    f.build()       # taps, compost bin, mill, press, sprinkler, trees and beds of the open map: FarmValley or L_Valley
+    f.pens()        # BP_AnimalPen. First empty its timer and Interact, see Docs/Systems/Animals.md
+    f.build()       # taps, compost bin, mill, press, seed drawers, sprinkler, trees, vines, forage and beds of the open map: FarmValley or L_Valley
     f.check()       # prints what is missing
 build() replaces only what it added itself (tag PestFarmSetup). To move something, change its line here.
 """
@@ -32,6 +34,20 @@ GOODS = {
     "Flour": ("DA_Item_Crop_Flour", "Harvest", "Ground at the mill from two sheaves of wheat.", ("SM_Food_Flour",)),
     "OliveOil": ("DA_Item_Crop_OliveOil", "Harvest", "Pressed from three baskets of olives.", ("SM_Food_OliveOil",)),
 }
+# Crops whose models have other names: the four stages, then the harvest.
+MODELS = {
+    "Pepper": (*(f"SM_Farm_Pepper_Stage0{i}" for i in (1, 2, 3)), "SM_Farm_Pepper_Stage04_Bell", "SM_Farm_Pepper_Bell_Red_Harvest"),
+    "Grape": (*(f"SM_Farm_Grapevine_Stage0{i}" for i in (1, 2, 3)), "SM_Farm_Grapevine_Stage04_Sangiovese", "SM_Farm_Grape_Sangiovese_Harvest"),
+    "Cocoa": (*(f"SM_Farm_Cocoa_Stage0{i}" for i in (1, 2, 3, 4)), "SM_Farm_Cocoa_Harvest"),
+    "Mushroom": (*(f"SM_Farm_Porcini_Stage0{i}" for i in (1, 1, 1, 3)), "SM_Farm_Porcini_Harvest"),
+    "Truffle": (*("SM_Farm_Truffle_Dug",) * 3, "SM_Farm_Truffle_DigSpot", "SM_Food_Truffle_Black"),
+}
+# Not remade in Soft Ink yet: these older models stand in.
+STAND_INS = ("Rice", "Watermelon", "Cocoa", "Grapevine", "Grapevine/Varieties", "Mushroom/Porcini", "Truffle")
+# BP_AnimalPen's Kind: row of farm_animals.json, model of the animals that upgrades add
+PENS = {0: ("Chicken", "SM_Animal_Chicken_Stage03_Hen"), 1: ("Cow", "SM_Animal_Cow_Stage03_Adult"), 2: ("Sheep", "SM_Animal_Sheep_Stage03_Adult"),
+        3: ("Bee", "SM_Animal_Beehive_Stage03_Full")}
+PEN = "/Game/Farm/Blueprints/BP_AnimalPen"
 TOOLS = {"Hoe": "SM_Tool_Hoe", "Water": "SM_Tool_WateringCan", "Scythe": "SM_Tool_Scythe", "Weed": "SM_Tool_HandFork", "Tend": "SM_Tool_PruningSnips",
          "Spread": "SM_Farm_CompostSack"}
 # recipe: (name in the prompt, inputs, value of any other crop, cost of a batch, output, seconds, keeps grade, speed stat, event)
@@ -65,15 +81,21 @@ def mesh(*names):
     return _meshes[found].get_asset() if found else None
 
 
+def models(crop):
+    """The names of the four stages and the harvest. The two old trees have three models for the four stages."""
+    name = crop["Name"]
+    if name in MODELS: return MODELS[name]
+    stages = (f"SM_Farm_{name}Tree_Stage0{i}" for i in (1, 2, 2, 3)) if crop["bTree"] else (f"SM_Farm_{name}_Stage0{i}" for i in (1, 2, 3, 4))
+    return (*stages, f"SM_Farm_{name}_Harvest")
+
+
 def plants():
-    """Every crop and stage. The two trees have three models for the four stages."""
+    """Every crop and stage."""
     out = {}
     for crop in CROPS:
-        name = crop["Name"]
-        for stage in range(1, 5):
-            model = f"SM_Farm_{name}Tree_Stage0{(1, 2, 2, 3)[stage - 1]}" if crop["bTree"] else f"SM_Farm_{name}_Stage0{stage}"
+        for stage, model in enumerate(models(crop)[:4], 1):
             found = mesh(model)
-            if found: out[f"{name}_{stage}"] = found
+            if found: out[f"{crop['Name']}_{stage}"] = found
     return out
 
 
@@ -85,6 +107,34 @@ def _dress(look):
 
 
 # ------------------------------------------------------------------ items
+
+def stand_ins(folder):
+    """Imports the older models of STAND_INS that are not in the project yet, from Art/Blender/Crops of a clone of the repo."""
+    _guard()
+    mesh("SM_Farm_SoilPlot")      # reads the list of models
+    tasks = []
+    for part in STAND_INS:
+        files = sorted(glob.glob(f"{folder}/{part}/SM_*.fbx"))
+        if not files: raise RuntimeError(f"No models in {folder}/{part}")
+        for file in files:
+            name = os.path.splitext(os.path.basename(file))[0]
+            if name in _meshes or (part == "Grapevine/Varieties" and "Sangiovese" not in name): continue
+            task = unreal.AssetImportTask()
+            task.filename, task.destination_path, task.destination_name = file, f"/Game/Farm/Crops/{part.split('/')[0]}", name
+            task.automated = task.save = True
+            options = unreal.FbxImportUI()
+            options.import_mesh, options.import_as_skeletal, options.import_materials, options.import_textures, options.import_animations = True, False, True, True, False
+            options.automated_import_should_detect_type = False
+            options.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
+            options.static_mesh_import_data.combine_meshes = True
+            task.options = options
+            tasks.append(task)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    _meshes.clear()
+    missing = [str(task.destination_name) for task in tasks if not mesh(str(task.destination_name))]
+    if missing: raise RuntimeError(f"Did not import: {', '.join(missing)}")
+    return len(tasks)
+
 
 def icons():
     """The pictures made by Art/Blender/Scripts/softink/farm_goods.py. Old ones with the same name are replaced in place."""
@@ -114,7 +164,7 @@ def items():
     rows = [(asset, name, category, text, models) for name, (asset, category, text, models) in GOODS.items()]
     for crop in CROPS:
         name = crop["Name"]
-        rows.append((f"DA_Item_Crop_{name}", name, "Harvest", "Fresh from the field. Cook it in the trattoria.", (f"SM_Farm_{name}_Harvest",)))
+        rows.append((f"DA_Item_Crop_{name}", name, "Harvest", "Found in the woods. Cook it in the trattoria." if crop.get("bWild") else "Fresh from the field. Cook it in the trattoria.", (models(crop)[4],)))
         if not crop["bTree"]: rows.append((f"DA_Item_Seed_{name}", f"{name} Seeds", "Seeds", "Plant on tilled soil.", ()))
     added = []
     for asset, name, category, text, models in rows:
@@ -162,7 +212,34 @@ def tools():
     EAL.save_loaded_asset(bp, only_if_is_dirty=False)
 
 
+def pens():
+    """BP_AnimalPen keeps its fence, animals and sign. The C++ component does the rest. build() tells each pen in the map which animal it has."""
+    _guard()
+    bp = unreal.load_asset(PEN)
+    _component(bp, "Animals", unreal.PestAnimalPenComponent)
+    _compile(bp)
+    EAL.save_loaded_asset(bp, only_if_is_dirty=False)
+
+
 # ------------------------------------------------------------------ maps
+
+def _ground(x, y):
+    """Height of the land there, for places on a slope."""
+    hit = unreal.SystemLibrary.line_trace_single(_world(), unreal.Vector(x, y, 20000), unreal.Vector(x, y, -20000), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
+                                                 True, [], unreal.DrawDebugTrace.NONE, True)
+    if not hit: raise RuntimeError(f"No ground at {x}, {y}")
+    return hit.to_tuple()[4].z      # location of the hit
+
+
+def _set_pens():
+    """Which animal lives in each BP_AnimalPen of the open map."""
+    for actor in _actors().get_all_level_actors():
+        part = actor.get_component_by_class(unreal.PestAnimalPenComponent)
+        if part:
+            animal, model = PENS[int(actor.get_editor_property("Kind"))]
+            part.set_editor_property("animal", animal)
+            part.set_editor_property("extra_model", mesh(model))
+
 
 class Farm:
     def __init__(self, folder): self.folder = folder
@@ -195,6 +272,19 @@ class Farm:
         actor.set_editor_property("swap_name", f"Farm.{kind}")
         if full: actor.set_editor_property("full_model", mesh(full))
 
+    def seeds(self, at, yaw=0.0):
+        self.spawn(unreal.PestSeedBox, "Farm_SeedDrawers", at, yaw, model=("SM_Farm_Crate_Harvest", "SM_Farm_HarvestBasket"))
+
+    def grown(self, name, x, y, yaw=0.0):
+        """A vine, cocoa tree or forage spot, on the ground."""
+        wild, half = name in ("Mushroom", "Truffle"), {"Grape": (100, 40, 90), "Cocoa": (60, 60, 110)}.get(name, (45, 45, 20))
+        self.count = getattr(self, "count", 0) + 1
+        actor = self.spawn(unreal.PestFarmPlot, f"{'Forage' if wild else 'Farm'}_{name}_{self.count}", (x, y, _ground(x, y)), yaw, half=half, tags=({"Grape": "Vineyard", "Cocoa": "Greenhouse"}.get(name, f"Forage_{self.count}"),))      # each place its own, because they lie far apart
+        _dress(actor.get_editor_property("look"))
+        actor.get_editor_property("look").set_editor_property("soil_height", 0.0)
+        actor.get_editor_property("look").set_editor_property("turned", name != "Grape")
+        actor.get_editor_property("plot").set_editor_property("fixed_tree", name)
+
     def plot(self, label, field, at, tree=None, yaw=0.0):
         actor = self.spawn(unreal.PestFarmPlot, label, at, yaw, half=(55, 55, 95) if tree else (50, 50, 20), tags=(field,))
         _dress(actor.get_editor_property("look"))
@@ -221,6 +311,11 @@ def farm_valley(farm):
                 at = actor.get_actor_location()
                 if abs(at.x - x) < 60 and abs(at.y - y) < 60: _actors().destroy_actor(actor)
         farm.plot(f"Farm_{tree}Tree_{i + 1}", "Orchard", (x, y, -3), tree, yaw=i * 77)
+    farm.seeds((-170, -200, -3))
+    # A row of vines and a cocoa tree in the orchard, mushrooms and truffles under its trees. Check these places in the map: they were chosen from the plan.
+    for x in (520, 730): farm.grown("Grape", x, 1530)
+    farm.grown("Cocoa", 1080, 1530)
+    for name, x, y in (("Mushroom", 300, 1660), ("Mushroom", 950, 1220), ("Truffle", 470, 1830), ("Truffle", 780, 1220)): farm.grown(name, x, y)
 
 
 def l_valley(farm):
@@ -238,6 +333,11 @@ def l_valley(farm):
     farm.machine("Mill", (-6600, 2900, 0), half=(330, 330, 150))        # the windmill itself
     farm.machine("Press", (-4700, -1900, 0), model="SM_Farm_OlivePress")
     for tree, x, y in (("Lemon", -40.0, 8.0), ("Olive", -46.5, 8.0)): farm.plot(f"Cortile_{tree}Tree", "Orchard", (x * 100, -y * 100, 0), tree)
+    farm.seeds((-4460, 10, 0), 180)
+    # First row of the vineyard, cocoa in the greenhouse, forage at the edge of the valley. Check these places in the map: they were chosen from the plan.
+    for i in range(4): farm.grown("Grape", -8600 + i * 220, -3200)
+    farm.grown("Cocoa", -6400, 150)
+    for name, x, y in (("Mushroom", -74, -12), ("Mushroom", -58, 20), ("Mushroom", -30, 30), ("Truffle", -61, 24), ("Truffle", -76, 8)): farm.grown(name, x * 100, -y * 100)
 
 
 LAYOUTS = {"FarmValley": (farm_valley, "Valley/Farming"), "L_Valley": (l_valley, "Valley/Farming")}
@@ -253,6 +353,7 @@ def build():
         if TAG in [str(t) for t in actor.tags]: _actors().destroy_actor(actor)
     layout, folder = LAYOUTS[name]
     layout(Farm(folder))
+    _set_pens()
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     return check()
 
@@ -271,6 +372,12 @@ def check():
     plots, water, machines = count(unreal.PestPlotComponent), count(unreal.PestWaterSourceComponent), count(unreal.PestFarmMachineComponent)
     if not plots: problems.append("no plots in this map have the new component: run plot(), then reopen the map")
     if water < 1 or machines < 3: problems.append(f"{water} water sources and {machines} machines: run build()")
+    if not count(unreal.PestSeedBoxComponent): problems.append("no seed drawers: run build()")
+    grows = {str(a.get_component_by_class(unreal.PestPlotComponent).get_editor_property("fixed_tree")) for a in actors if a.get_component_by_class(unreal.PestPlotComponent)}
+    problems += [f"no {c['Name']} grows in this map" for c in CROPS if c["bTree"] and c["Name"] not in grows]
+    for actor in actors:
+        part = actor.get_component_by_class(unreal.PestAnimalPenComponent)
+        if part and str(part.get_editor_property("animal")) == "None": problems.append(f"{actor.get_actor_label()} doesn't know its animal: run build()")
     for line in problems: unreal.log_warning(f"Farm: {line}")
     unreal.log(f"Farm: {plots} plots, {water} water sources, {machines} machines, {len(problems)} problems")
     return problems

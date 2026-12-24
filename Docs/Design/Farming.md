@@ -34,7 +34,7 @@ Growing food should be something players enjoy doing with their hands and get be
 - **Compost bin.** Greens (from weeds and spent plants) and surplus crops go in. Four greens, or two crops, make one compost. This is the only use for surplus, since crops can't be sold.
 
 ## Neighbours
-These pairs help each other when planted side by side: Tomato and Basil, Carrot and Onion, Carrot and Lettuce, Corn and Pumpkin, Cabbage and Garlic. The bonus is +10 quality and half the pests. More of the same pair adds nothing, so mixed beds win over one trick.
+These pairs help each other when planted side by side: Tomato and Basil, Carrot and Onion, Carrot and Lettuce, Corn and Pumpkin, Cabbage and Garlic, Cabbage and Potato, Lettuce and Cucumber, Basil and Pepper. The bonus is +10 quality and half the pests. More of the same pair adds nothing, so mixed beds win over one trick.
 
 ## Quality
 A care score from 0 to 100 decides the grade: time spent moist (40), time free of weeds and pests (20), soil (20), special job (20), a good neighbour (+10).
@@ -60,9 +60,31 @@ A ripe crop keeps its grade for 4 minutes, then drops to Plain, and withers afte
 | Onion | 4 min | Thin the seedlings | Low | Pull |
 | Garlic | 5 min | Pinch the flower stalks | Low | Pull |
 | Wheat | 4 min | None: the easy crop | Low | Scythe |
+| Potato | 5 min | Mound the soil | Medium | Pull |
+| Cucumber | 4 min, then every 2 min, 4 pickings | Tie to the stake | High | Pick |
+| Eggplant | 5 min, then every 2.5 min, 3 pickings | Check under the leaves | High | Pick |
+| Pepper | 5 min, then every 2.5 min, 3 pickings | Pinch the buds | Medium | Pick |
+| Watermelon | 7 min | Pinch the extra flowers | High | Cut |
+| Rice | 5 min | Thin the seedlings | Very high | Scythe |
+| Grape (vines) | every 6 min, never spent | Prune | Very low | Pick |
+| Cocoa (greenhouse tree) | every 7 min, never spent | Prune | Low | Pick |
 | Lemon, Olive (trees) | every 6 min, never spent | Prune | Very low | Pick |
 
-Next: Potato, Eggplant, Pepper, Cucumber, Beans (beans will restore fertility). All of these are already modelled.
+Next: Beans (they will restore fertility). Already modelled.
+
+## Forage
+Mushrooms (every 4 min) and truffles (every 10 min, dug up) grow at fixed spots at the edge of the valley. They need no care. Picked within 90 seconds of ripening they are Superb, later Fine, and Plain after the usual 4 minutes. So a walk round the woods between two services pays off.
+
+## Seeds
+The seed drawers by the field give a few seeds of every crop a player has run out of, so nobody is ever stuck. Later crops can wait for Reputation. When the Market sells seeds, it can take this over.
+
+## Animals
+The same idea as the fields: care makes them faster and their products better, neglect only slows them down.
+- **Happiness** (0 to 100, starts at 60) falls by itself in about 15 minutes. At 0 a pen works at 40% of the listed speed, at 100 at 140%.
+- **Feed** them any crop or greens: +25, or +45 for their favourite (hens corn, cows cabbage, sheep carrot). They refuse food above 80. Surplus crops now have a second use besides compost. Bees want water instead.
+- **Pet** them: +10, once a minute per pen.
+- **Grade:** the average happiness while the product was made. Fine from 45, Superb from 75.
+- Up to 3 rounds of products wait in a pen. During the night fight happiness never falls below 40.
 
 ## Water
 - **Watering can:** 8 waterings, refilled at the well pump or a parcel tap.
@@ -85,6 +107,8 @@ Bots that never hesitate played 40 minutes on the real crop table (`tools/farm_s
 | 18 plots, two players, full care | 45% each | 16.4 | Superb |
 | 41 plots, four players, full care | 68% each | 36.8 | Superb |
 
+The table was made with 10 field crops. With the 16 of today the numbers are 3 to 10% lower and the comparison is the same.
+
 One player can't give 41 plots full care, so the late farm needs partners, sprinklers or both. For balancing: 18 plots may be too much for a solo player who also cooks, until sprinklers arrive.
 
 ## Look
@@ -92,5 +116,5 @@ Everything follows [Soft Ink](ArtDirection_SoftInk.md). State shows on the plot 
 
 ## Later, not in the first version
 - Weather with a daily forecast: rain waters the fields, heat dries them faster.
-- Animals reworked to the same idea: feeding, petting and pasture raise happiness, and happiness raises the grade.
-- Blight on plots after a skipped night, foraging, greenhouse, orchard planting, NPC farmhand.
+- The pasture for the animals, and the goats, ducks and turkeys.
+- Blight on plots after a skipped night, orchard planting, NPC farmhand.
