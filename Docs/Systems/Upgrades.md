@@ -44,10 +44,10 @@ Everything is in `upgrade_catalog.py`. **All prices, timers and counts are place
 
 **Adding a drop or an achievement reward:** give a consumable the source `Drop`, or the source `Achievement` plus a `goal(...)`. The checker finds items that nothing gives.
 
-**Adding an upgrade:** add an `up(...)` call that uses known stats, events and actions, then run `python tools/check_upgrades.py --write`. A new stat also needs a line in `STATS` and a system that reads it.
+**Adding an upgrade:** add an `up(...)` call that uses known stats, events and actions, then run `python tools/check_upgrades.py --write` and `python tools/check_systems.py`. A new stat also needs a line in `STATS` and a system that reads it.
 
 ## How to test
-Without Unreal: `python tools/check_upgrades.py` and `python tools/tests/run_effects_test.py`.
+Without Unreal: `python tools/check_upgrades.py`, `python tools/check_systems.py` (does code read every stat, send every event and carry out every action) and `python tools/tests/run_effects_test.py`.
 
 In Unreal, 2 players on a listen server:
 1. Press K on both. Buy Living Soil as player 2. The coins drop and the level shows for both.
@@ -56,14 +56,15 @@ In Unreal, 2 players on a listen server:
 4. Travel to the arena and back, then stop and play again. Levels, Tips and effects are kept.
 
 ## Known limits
-- To do in the editor: tag the farm zone `PestFarmZone` (FarmValley has no single actor for it; `BP_FieldSection` is a candidate), connect the farm, player and restaurant systems that read the stats, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
+- To do in the editor: run `farm_setup.build()` again, because it now places the `PestFarmZone` boxes that "on the farm" upgrades look for, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
+- Not connected yet, so these change nothing: all `Animal.*` stats and events (the pens are a Blueprint that doesn't use the effects), `Farm.HoseLength`, `Bar.Espresso`, `Player.CharmSlots` and `Player.MaxHealth`. `tools/check_systems.py` keeps the list. `stock_shop()` already sells Happy Pasture, which is one of them.
 - No shop sells the new items yet. Once the farm, kitchen and dining systems read their stats, run `setup_consumables.stock_shop()`: it puts the 10 `Market` consumables on sale and takes the old power-ups they replace out of the shop. The other 23 come from the kitchen, combat drops, upgrades and achievements, and none of those hand them out yet. Icons and meshes are borrowed.
 - Tested on one PC only, with 2 players in one process. Not tested: two separate PCs, a packaged game.
 - The board is one per process, and the clock runs while it is open.
 - The board's font constructor is deprecated in 5.9 (warning only).
 - The bank is saved by the farm save and upgrades by this one. A crash between the two can lose or refund a purchase.
 - The arena drops and the 4 achievements are written and their rules are tested, but not compiled in Unreal, and `BP_WaveDirector` doesn't send the two events yet. The counters need the farm's and restaurant's C++ events.
-- Postcard to Nonna does nothing when used until the restaurant code (PR 31) is merged: it brings the temporary cook.
+- Postcard to Nonna does nothing when used in a build without the restaurant code, which brings the temporary cook.
 - No screen shows how far an achievement is. No Legendary or Mythic consumable drops, so there is no bad-luck protection yet.
 - The looks described for each upgrade have no art yet.
 - Relics, zones, buy-pads and gun mastery from the Tycoon design are not part of this.

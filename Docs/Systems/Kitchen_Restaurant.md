@@ -70,12 +70,13 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 - Not played yet. Things to look at first: how tools sit in the hands, where the pans stand on the stove, whether the day strip covers `BP_FarmHUD`, and the reach of stations in the narrow kitchen of Trattoria L1.
 - The stations that are new have Soft Ink models, but those are not imported yet. Until then the closest existing prop stands there, or nothing.
 - Guests walk set routes. They use the navmesh only for the first stretch, when there is one.
-- Olive oil needs the press, and mushrooms, truffles and grapes need sources the farm doesn't have yet. The menu board shows those dishes as not possible.
+- Olive oil needs the press. Nothing on the farm gives potato, cucumber, eggplant, pepper, rice, mushroom, cocoa, watermelon, grape or truffle yet, so 7 dishes and 4 drinks can't be made. The menu board shows those dishes as not possible.
 - Starting a new game in the other systems doesn't clear the restaurant's own save yet.
 - On the biggest menus, scripted cooks lose up to one guest in five or six. Balancing decides whether that is right.
 - No NPC staff, host stand, music or decoration.
 - No sound files are assigned. The slots are in `Sounds` on `APestRestaurant`.
 
 ## Changes
+- 2026-12-24: `Player.Reach` upgrades count in the restaurant. The hands-on actions also hold back the drop, sprint and dash keys. The pantry accepts sheep milk from the farm. Not compiled yet.
 - 2026-12-22: rewritten as C++ with hands-on cooking, drinks, tickets, bills, ratings, regulars and the daily report. The furnace-style station menu is gone.
 - 2026-12-18: serving pass, 9-dish menu, Trattoria L1 replaced the Bistro set (backup map `Content/Farm/Maps/Backup/FarmValley_Bistro`).

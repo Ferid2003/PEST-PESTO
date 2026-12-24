@@ -33,7 +33,7 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 3. `tools()`: fills in the hand tools on `BP_Farmer`'s `FarmWork`. `BP_Farmer` already calls `StartWork` when the use key goes down on a farm spot and `StopWork` when it is let go. Check that taps, machines and compost bin count as farm spots too (`FarmWork.IsLookingAtFarm`).
 4. By hand in `BP_FarmHUD`: show `FarmWork.GetPrompt` when it isn't empty. It covers plots, water, mill, press and compost bin.
 5. By hand in `SG_PestPesto`: add one `PestFarmSave` variable. Call `SaveFarm` before saving and `LoadFarm` after loading, with the seconds spent in the arena.
-6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, a sprinkler on field 4 and four fruit trees. In L_Valley also the six beds of the Orto. It backs the map up first. `check()` lists what is missing.
+6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, a sprinkler on field 4 and four fruit trees. In L_Valley also the six beds of the Orto. It also puts boxes with the tag `PestFarmZone` around the fields, the pens and the machines, for upgrades that work on the farm. It backs the map up first. `check()` lists what is missing.
 
 **To test it:** the console command `Pest.FarmSpeed 20` ripens a tomato in 12 seconds. With 2 players: plant tomato beside basil, let one plot dry out and weed the other, compare the grades, then go to the arena and back and check the crops are still there.
 
@@ -57,5 +57,6 @@ FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its si
 - The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
 
 ## Changes
+- 2026-12-24: `Player.Reach` upgrades count for farm work, and `build()` places the farm zones (not run in Unreal yet).
 - 2026-12-22: new farming system written in C++ with its own rule tests; not connected in the editor yet.
 - 2026-12-17: farming prototype. 2026-12-18: buyable fields, selling removed.
