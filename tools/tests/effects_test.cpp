@@ -166,12 +166,29 @@ int main(int, char** Args)
 		for (const char* Id : {"LongMemory", "SeedDrawer", "SoftStraw"}) Team.Levels[Id] = 1;
 		EXPECT(R.UpdateAreas(Team) == std::vector<Str>{"farm"} && R.AreaLevel("farm", Team) == 2 && Near(R.Add("Farm.SeedReturn", Team, nullptr, None), .15));
 	}
-	{   // every upgrade and consumable can be bought or used and survives a save
+	{   // "coming later": not for sale and costs nothing, but levels already owned still count
+		Catalog Later = Data;
+		for (Upgrade& U : Later.Upgrades) U.ComingLater = U.Id == "LivingSoil" || U.Id == "GoodShoes";
+		const Rules Shop(Later);
+		Owner Team, P;
+		P.Tips = 1000;
+		int Pay = 0;
+		EXPECT(Shop.BuyLevel("LivingSoil", Team, &P, 1 << 30, Pay) == Buy::ComingLater && Pay == 0 && Team.Level("LivingSoil") == 0);
+		EXPECT(Shop.BuyLevel("GoodShoes", Team, &P, 0, Pay) == Buy::ComingLater && P.Tips == 1000 && P.Level("GoodShoes") == 0);
+		Team.Levels["LivingSoil"] = 2;
+		EXPECT(Near(Shop.Mult("Farm.GrowthSpeed", Team, nullptr, None), 1.16));
+		Team.Levels["LivingSoil"] = 5;
+		EXPECT(Shop.CanBuy("LivingSoil", Team, &P, 1 << 30) == Buy::MaxLevel);
+	}
+	{   // every upgrade (also those marked "coming later", once on sale) and consumable can be bought or used and survives a save
+		Catalog OnSale = Data;
+		for (Upgrade& U : OnSale.Upgrades) U.ComingLater = false;
+		const Rules Shop(OnSale);
 		Owner Team, P;
 		for (const auto& A : Data.Areas) Team.AreaLevels[A.first] = 5;
 		int Pay = 0;
 		for (const Upgrade& U : Data.Upgrades)
-			for (int L = 1; L <= U.Levels; ++L) { P.Tips = P.Essence = 1 << 30; EXPECT(R.BuyLevel(U.Id, Team, &P, 1 << 30, Pay) == Buy::Ok); }
+			for (int L = 1; L <= U.Levels; ++L) { P.Tips = P.Essence = 1 << 30; EXPECT(Shop.BuyLevel(U.Id, Team, &P, 1 << 30, Pay) == Buy::Ok); }
 		std::vector<Action> Out;
 		for (const auto& C : Data.Consumables) EXPECT(R.Use(C.first, Team, P, 50, Out));
 		Fire("Farm.Harvested", Team, &P);

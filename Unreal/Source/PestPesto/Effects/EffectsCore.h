@@ -35,6 +35,7 @@ struct Upgrade
 {
 	Str Id, Name, Desc, Look, Area, Currency;
 	int Tier = 1, Levels = 1;
+	bool ComingLater = false;   // shown, but not for sale yet
 	double Base = 0, Growth = 1;
 	std::vector<Mod> Mods;
 	std::vector<Trigger> Triggers;
@@ -139,7 +140,7 @@ struct Event
 	std::function<double()> Random;   // 0 to 1
 };
 
-enum class Buy { Ok, Unknown, MaxLevel, AreaLocked, NeedsOther, TooExpensive };
+enum class Buy { Ok, Unknown, MaxLevel, AreaLocked, NeedsOther, TooExpensive, ComingLater };
 
 struct Rules
 {

@@ -37,6 +37,8 @@
 ## Data
 Everything is in `upgrade_catalog.py`. **All prices, timers and counts are placeholders.**
 
+**Coming later:** upgrades named in `COMING_LATER` show on the board as "Coming later" and can't be bought, because nothing reads their effect yet (animal pens, espresso, Charms). When the system works, delete the name and run the checker with `--write`; no C++ build is needed.
+
 **Adding an upgrade:** add an `up(...)` call that uses known stats, events and actions, then run `python tools/check_upgrades.py --write`. A new stat also needs a line in `STATS` and a system that reads it.
 
 ## How to test
