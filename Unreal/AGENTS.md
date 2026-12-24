@@ -18,7 +18,7 @@ The project targets **DirectX 12 with Shader Model 6** (`Config/DefaultEngine.in
 
 Use Medium for everyday editing. `Config/DefaultEditor.ini` sets the desktop viewport to 70% with no 720p floor. The SystemSettingsEditor section in `Config/DefaultEngine.ini` selects temporal AA and disables Lumen passes. Keep conventional shadows, ray tracing off, and few shadow-casting lights (the trattoria uses 2 of 7). Profile extra shadow casters.
 
-Targets at 1920 x 1080 output (decision D-38): 120 FPS on the development PC, so the mean frame, the game thread, the render thread and the GPU each stay below 8.3 ms, also with 24 enemies in the arena or a full restaurant; 60 FPS (16.7 ms) on integrated graphics. No single frame above 25 ms. None of it may cost visible quality. Also at least 2 GB system RAM free, under 3.5 GB dedicated GPU memory on the 4 GB target. The editor once froze at about 20 GB RAM during a big scripted import: save after every step and avoid huge single calls.
+Targets at 1920 x 1080 output (decision D-38): 120 FPS on the development PC, so the mean frame, the game thread, the render thread and the GPU each stay below 8.3 ms, also with 24 enemies in the arena or a full restaurant; 60 FPS (16.7 ms) on integrated graphics with the lighter preset of the settings menu. No single frame above 25 ms. The full look must stay as it is. Also at least 2 GB system RAM free, under 3.5 GB dedicated GPU memory on the 4 GB target. The editor once froze at about 20 GB RAM during a big scripted import: save after every step and avoid huge single calls.
 
 For comparisons use the same camera, real-time game view and dimensions. Exclude background throttling and shader compilation. Record GPU, mean frame time and p95 over repeated runs.
 
