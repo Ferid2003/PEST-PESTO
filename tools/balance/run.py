@@ -44,7 +44,7 @@ SPREAD = (.45, 2.1)         # other team sizes may be this much faster or slower
 FULL_DAY = (38, 60)         # a team of two owns every shared upgrade between these days
 MAX_LOST = .12              # share of guests who walk out
 FEED = (1.3, 5)             # harvest compared with what guests and animals use. A level 5 farm may grow more
-SPOTS = {"Lemon": 2, "Olive": 2, "Grape": 2, "Cocoa": 1, "Mushroom": 2, "Truffle": 2}      # in FarmValley: farm_setup.py. One pen of each animal
+SPOTS = {"Lemon": 2, "Olive": 2, "Grape": 4, "Cocoa": 1, "Mushroom": 3, "Truffle": 2}      # in L_Valley: farm_setup.py. One pen of each animal
 BLIGHT_PLOTS, BLIGHT_ANIMALS = .1, .35      # share of plots and of each pen that stands still after a skipped night. Designed, not built yet
 KITCHEN_FROM_FARM = {"Flour": ("Wheat", 2), "OliveOil": ("Olive", 3)}
 SEEDS = 3
@@ -225,6 +225,9 @@ def main():
         use = {n: [sum(r["used"].get(k, 0) * t for r in rows_at for k, t in names.items()) / len(rows_at) if (rows_at := [r for rows, _ in runs[n] for r in rows if r["tier"] == lv]) else None
                    for lv in range(1, 6)] for n in sizes}
         print(f"{item} {given:.0f} | " + " | ".join(f"{n}: " + ", ".join("-" if v is None else f"{v:.0f}" for v in row) for n, row in use.items()))
+        if item == "Olive":         # the others run out in the simulated kitchen too, oil doesn't
+            most = max(v for row in use.values() for v in row if v is not None)
+            check(given >= .9 * most, f"olives: {given:.0f} a day, but the kitchen presses up to {most:.0f}")
     print(f"The animals eat {spots['Meals']:.0f} crops a day.")
 
     print("\nAchievements: day on which each step is reached")
