@@ -5,6 +5,7 @@ One module for all new gameplay code. Existing Blueprints stay and call it.
 | Folder | System | Include as |
 | --- | --- | --- |
 | `Effects/` | Upgrades, consumables, job levels, currencies | `"Effects/PestEffects.h"` |
+| `Swap/` | The interface every swappable thing implements | `"Swap/PestSwappable.h"` |
 | `Restaurant/` | Kitchen, guests, service | `"Restaurant/X.h"` |
 | `Farm/` | Plots, animals, mills | `"Farm/X.h"` |
 | `Player/` | Body, inventory, quick slots | `"Player/X.h"` |

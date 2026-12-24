@@ -5,11 +5,13 @@ One file per game system. Each describes the game **as it runs now** in the Unre
 | System | File | Status |
 | --- | --- | --- |
 | Player, input, inventory, HUD | [Player_Inventory.md](Player_Inventory.md) | Prototype |
+| Player body, animations, consumables (C++) | [Player_Body.md](Player_Body.md) | Prototype |
 | Farm, crops, fields, valley map | [Farm.md](Farm.md) | Prototype |
 | Animals and pens | [Animals.md](Animals.md) | Prototype |
 | Kitchen, restaurant, customers | [Kitchen_Restaurant.md](Kitchen_Restaurant.md) | Prototype |
 | Economy, upgrades, power-ups, progression, saving | [Economy_Progression.md](Economy_Progression.md) | Prototype |
 | New upgrades, consumables, job and area levels, Tips (C++) | [Upgrades.md](Upgrades.md) | Planned |
+| Versions, skins and upgraded models of anything (C++) | [Swappable.md](Swappable.md) | Planned |
 | World, maps, day and night | [World_DayNight.md](World_DayNight.md) | Prototype |
 | Night combat arena | [Combat.md](Combat.md) | Prototype |
 

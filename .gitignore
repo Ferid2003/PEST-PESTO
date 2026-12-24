@@ -2,6 +2,7 @@
 build/
 __pycache__/
 Art/Blender/Combat/Bastion/Export/
+Art/Blender/Characters/Player/Export/
 Unreal/Binaries/
 Unreal/Intermediate/
 Unreal/Saved/
