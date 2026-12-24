@@ -1,6 +1,7 @@
 #include "Effects/PestUpgradeBoard.h"
 
 #include "Effects/PestEffectsState.h"
+#include "Effects/PestSlateLook.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
@@ -8,7 +9,6 @@
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateNoResource.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
-#include "Misc/Paths.h"
 #include "Styling/SlateTypes.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -25,30 +25,10 @@
 
 namespace PestBoard
 {
-static FLinearColor Colour(const TCHAR* Hex, float Alpha = 1.f)
-{
-	FLinearColor C = FLinearColor::FromSRGBColor(FColor::FromHex(Hex));
-	C.A = Alpha;
-	return C;
-}
-// Soft Ink palette
-static const FLinearColor Ink = Colour(TEXT("3A2418")), Linen = Colour(TEXT("FFF1D0")), Plaster = Colour(TEXT("F3D6A6")), Green = Colour(TEXT("1F5E58")),
-	Red = Colour(TEXT("AA3931")), Terracotta = Colour(TEXT("C0633D")), TerracottaLight = Colour(TEXT("CF7450")), Chestnut = Colour(TEXT("75412B")),
-	Brass = Colour(TEXT("E0A556")), Lemon = Colour(TEXT("FBB320")), Faded = Colour(TEXT("8D6F55")), Dots = Colour(TEXT("C9A777")), Muted = Colour(TEXT("D9BC93"));
-
 // Areas of the first four tabs. The fifth is the job levels.
 static const char* const Areas[] = {"farm", "kitchen", "dining", "player"};
 static const TCHAR* const Titles[] = {TEXT("Farm"), TEXT("Kitchen"), TEXT("Dining room"), TEXT("You"), TEXT("Jobs")};
 static constexpr int32 JobTab = 4;
-
-/** Sizes are pixels on a 1920 x 1080 screen. */
-static FSlateFontInfo Font(const TCHAR* File, float Pixels)
-{
-	return FSlateFontInfo(FPaths::ProjectContentDir() / TEXT("Data/Fonts") / File, Pixels * 0.75f);
-}
-static FSlateFontInfo Title(float Pixels) { return Font(TEXT("YoungSerif-Regular.ttf"), Pixels); }
-static FSlateFontInfo Body(float Pixels) { return Font(TEXT("AlegreyaSans-Medium.ttf"), Pixels); }
-static FSlateFontInfo Strong(float Pixels) { return Font(TEXT("AlegreyaSans-ExtraBold.ttf"), Pixels); }
 
 // Brushes live as long as the game, because Slate only keeps pointers to them.
 struct FLook
@@ -72,14 +52,8 @@ struct FLook
 	static const FLook& Get() { static const FLook Look; return Look; }
 };
 
-static FString Str(const PestFx::Str& In) { return UTF8_TO_TCHAR(In.c_str()); }
 static FName Name(const PestFx::Str& In) { return FName(UTF8_TO_TCHAR(In.c_str())); }
 static FString Number(int32 Value) { return FText::AsNumber(Value).ToString(); }
-
-static TSharedRef<STextBlock> Text(const FString& In, const FSlateFontInfo& Face, const FLinearColor& Tint, bool bWrap = false)
-{
-	return SNew(STextBlock).Text(FText::FromString(In)).Font(Face).ColorAndOpacity(Tint).AutoWrapText(bWrap);
-}
 }
 
 using namespace PestBoard;
