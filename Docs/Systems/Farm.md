@@ -60,10 +60,20 @@ FarmValley, with `Pest.FarmSpeed 20`: till, plant, water, wait 20 s or so, harve
 - Growth for the time spent in the arena ignores the field's own upgrade.
 - Rice, watermelon, cocoa, grape, mushroom, truffle and the seed drawers still use older or borrowed models.
 - Not tested: `L_Valley` with 2 players, 3 or 4 players, two separate PCs, a whole day at normal speed.
-- In `L_Valley` the ground players walk on differs from the ground they see, up to 65 cm in places.
+- In `L_Valley` the ground players walk on differs from the ground they see: more than 10 cm at 153 of 400 measured points, up to 2.7 m on the knoll by the mill.
+- The farm Blueprints, items and `FarmValley` use Soft Ink models (`/Game/SoftInk`: Farm, Crops2, Materials, Textures) that are not on this branch, except the hand mill, olive press, flour and oil. Without the Soft Ink import those crops, tools and yard props are missing.
 - The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
 
+## Pictures
+From Play-in-Editor on 2026-12-24.
+
+| | |
+| --- | --- |
+| ![Field 1](Images/Farm/field.jpg) Field 1 in `FarmValley` | ![Two players](Images/Farm/two_players.jpg) Two players on one field |
+| ![Yard](Images/Farm/yard_seed_drawers.jpg) Seed drawers, olive press, hand mill and tap | ![Beds](Images/Farm/valley_beds.jpg) The empty Orto beds in `L_Valley` |
+
 ## Changes
+- 2026-12-24: the farm assets are on this branch. A harvest or a pen rounds its bonus by chance, so Heirloom Tomato's 10% gives an extra piece now and then. `hide_bed_decor()` in `farm_setup.py` hides the show cabbages and tomatoes in the six `L_Valley` beds; `hide_bed_decor(undo=True)` brings them back.
 - 2026-12-24: **connected and tested** in Play-in-Editor. FarmValley alone and with a host plus one joining player: all plot work, machines, well, sprinkler, seed drawers with an old save, forage, vines, companions, Superb harvests, two players on one plot, saving, an arena trip. `L_Valley` alone. Rewards and upgrades of 10% count on small harvests too: the part of a piece is a chance of a whole one.
 - 2026-12-24: balanced crop times, yields, watering, seed gates and field prices.
 - 2026-12-24: `Player.Reach` upgrades count for farm work, and `build()` places the farm zones.
