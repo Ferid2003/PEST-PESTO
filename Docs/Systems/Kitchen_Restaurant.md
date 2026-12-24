@@ -30,7 +30,7 @@
 **Controls**
 | Key | Action |
 | --- | --- |
-| E | Use what you look at: start, stir, take off, pick up, seat, order, serve, pay. Hold it to wash, clear, mop, put out a fire or call last orders at the sign |
+| E | Use what you look at: start, stir, take off, pick up, seat, order, serve, pay. Hold it to wash, clear, mop, put out a fire, call last orders at the sign or, in the evening, rest until morning there |
 | R, F | Second and third action shown in the prompt (heat, log, bread, treat, offer something else, compost, special) |
 | Mouse wheel, W A S D | Choose in a panel |
 | Left mouse button or E | The hands-on action: cut, press, pour, place |
@@ -77,5 +77,6 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 - No sound files are assigned. The slots are in `Sounds` on `APestRestaurant`.
 
 ## Changes
+- 2026-12-24: "Rest until morning" at the sign, because the night fight is optional. The server saves and calls `StartNewDay` on `BP_DayNight`; beds can use `APestRestaurant::RestUntilMorning` later. A key that is still down from turning the sign no longer calls last orders. Rules tested outside Unreal, not compiled yet.
 - 2026-12-22: rewritten as C++ with hands-on cooking, drinks, tickets, bills, ratings, regulars and the daily report. The furnace-style station menu is gone.
 - 2026-12-18: serving pass, 9-dish menu, Trattoria L1 replaced the Bistro set (backup map `Content/Farm/Maps/Backup/FarmValley_Bistro`).

@@ -193,9 +193,9 @@ namespace pr
 		{
 			const float X = 1580.f;
 			Card(P, X, 20.f, 308.f, View.bOpen ? 128.f : 104.f);
-			P.Text(X + 16.f, 27.f, View.bOpen ? Clock(View.clock) : "Prep time", 30.f, Face::Title, Ink, Align::Left, 0.f);
+			P.Text(X + 16.f, 27.f, View.bOpen ? Clock(View.clock) : (View.bEvening ? "Evening" : "Prep time"), 30.f, Face::Title, Ink, Align::Left, 0.f);
 			P.Text(X + 292.f, 34.f, "Day " + Num(View.day), 20.f, Face::Body, InkSoft, Align::Right, 0.f);
-			P.Text(X + 16.f, 66.f, View.bLastOrders ? "Last orders" : View.event, 20.f, Face::Bold, View.bLastOrders ? Red : Terracotta, Align::Left, 276.f);
+			P.Text(X + 16.f, 66.f, View.bLastOrders ? "Last orders" : (View.bEvening ? "Tomorrow: " + View.event : View.event), 20.f, Face::Bold, View.bLastOrders ? Red : Terracotta, Align::Left, 276.f);
 			if (View.bOpen)
 			{
 				Stars(P, X + 27.f, 110.f, 10.f, View.rating);

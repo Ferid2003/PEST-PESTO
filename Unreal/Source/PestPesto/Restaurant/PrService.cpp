@@ -103,6 +103,7 @@ namespace pr
 	bool Sim::Open(std::string& Why)
 	{
 		if (bOpen) { return false; }
+		if (bEvening) { Why = "The day is over. The trattoria opens again tomorrow."; return false; }
 		if (static_cast<int>(menu.size()) < data.cfg.menuMin) { Why = "Put at least " + std::to_string(data.cfg.menuMin) + " dishes on the board first."; return false; }
 		const std::vector<int> Ready = Portions(menu, 1);
 		if (std::find(Ready.begin(), Ready.end(), 1) == Ready.end()) { Why = "The pantry can't make anything on the board yet."; return false; }

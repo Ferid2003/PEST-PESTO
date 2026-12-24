@@ -22,6 +22,7 @@
 #include "Restaurant/PestChefComponent.h"
 #include "Restaurant/PestGuest.h"
 #include "Sound/SoundBase.h"
+#include "UObject/StructOnScope.h"
 
 namespace PestRoom
 {
@@ -289,6 +290,7 @@ void APestRestaurant::Tick(float Seconds)
 	View.Tick(Data, Seconds);
 	if (Sim)
 	{
+		RestWait -= Seconds;
 		SlowWait -= Seconds;
 		if (SlowWait <= 0.f) { SlowWait = .5f; UpdateCrew(); UpdateTables(); UpdateHelper(); }
 		Sim->Tick(Seconds);
@@ -447,6 +449,8 @@ void APestRestaurant::DriveDay()
 		if (!Sim->IsOpen()) { Sim->day = Day; }
 		Sim->bServed = bServedToday = false;
 		StartDay(Day);
+		// A new day starts in the morning, however it came.
+		if (Read(Heaven, ClockName, PrepHour) >= EveningHour) { Write(Heaven, ClockName, PrepHour); }
 	}
 
 	const double Clock = Read(Heaven, ClockName, PrepHour);
@@ -462,6 +466,30 @@ void APestRestaurant::DriveDay()
 		ClockSet = -1.0;
 		if (!bServedToday && Clock > PrepHour && Clock < 12.0) { Write(Heaven, ClockName, PrepHour); }
 	}
+	Sim->bEvening = !Sim->IsOpen() && (bServedToday || Clock >= EveningHour);
+}
+
+/** The night fight is optional: this ends the day without it, for the whole team. */
+bool APestRestaurant::RestUntilMorning()
+{
+	AActor* Heaven = FindSky();
+	// Two players can ask at the same moment. Only the first one turns the page.
+	if (!Heaven || SkyDay < 0 || RestWait > 0.f) { return false; }
+	RestWait = 5.f;
+	Save();
+	if (UFunction* Begin = Heaven->FindFunction(TEXT("StartNewDay")))
+	{
+		FStructOnScope Room(Begin);
+		Heaven->ProcessEvent(Begin, Room.GetStructMemory());
+	}
+	else
+	{
+		Write(Heaven, TEXT("Day"), SkyDay + 1);
+		Write(Heaven, TEXT("Clock"), PrepHour);
+	}
+	if (static_cast<int32>(Read(Heaven, TEXT("Day"), SkyDay)) <= SkyDay) { UE_LOG(LogPest, Warning, TEXT("Restaurant: BP_DayNight did not start a new day right away.")); }
+	DriveDay();
+	return true;
 }
 
 // ---------------------------------------------------------------- guests
@@ -759,7 +787,8 @@ bool APestRestaurant::CanReach(const APawn* Pawn, int32 Number, const pr::Comman
 	{
 	case pr::Act::Open:
 	case pr::Act::LastCall:
-	case pr::Act::EndDay: return CloseToAny(EPestSpotKind::Sign);
+	case pr::Act::EndDay:
+	case pr::Act::Rest: return CloseToAny(EPestSpotKind::Sign);
 	case pr::Act::ToggleMenu:
 	case pr::Act::SetSpecial: return CloseToAny(EPestSpotKind::MenuBoard);
 	case pr::Act::DiscardTub:
@@ -816,6 +845,7 @@ bool APestRestaurant::Do(APlayerController* Player, const pr::Command& Command, 
 	const bool bDone = pr::Perform(*Sim, Number, Command, Reason);
 	Why = ToText(Reason);
 	if (bDone && Command.act == pr::Act::EndDay) { ++Reports; Save(); }
+	if (bDone && Command.act == pr::Act::Rest) { return RestUntilMorning(); }
 	return bDone;
 }
 

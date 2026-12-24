@@ -73,7 +73,7 @@ namespace pr
 	struct HudView
 	{
 		// Day strip
-		bool bOpen = false, bLastOrders = false;
+		bool bOpen = false, bLastOrders = false, bEvening = false;
 		float clock = 9.f, rating = 3.f;
 		int day = 1, streak = 0, coins = 0, cleanPlates = 0, dirtyPlates = 0;
 		std::string event, eventNote, tomorrow;

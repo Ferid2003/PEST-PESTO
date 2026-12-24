@@ -70,6 +70,8 @@ namespace pr
 
 		// Day
 		bool bOpen = false, bLastOrders = false, bServiceOver = false;
+		/** Closed for the night. The day stays the old one and dayEvent is already tomorrow's. */
+		bool bEvening = false;
 		float clock = 9.f, rating = 3.f;
 		int day = 1, streak = 0, dayEvent = 0, nextEvent = 0, special = -1, dishLimit = 6, drinkLimit = 4;
 		std::vector<MenuView> menu;

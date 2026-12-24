@@ -92,6 +92,7 @@ namespace pr
 		case Act::LastCall: if (!On.IsOpen() || On.IsLastOrders()) { return false; } On.LastCall(); return true;
 		case Act::DiscardPlate: return On.DiscardPlate(Do.a);
 		case Act::OfferElse: return On.OfferElse(Do.a, Player, Why);
+		case Act::Rest: return On.bEvening && !On.IsOpen();
 		default: return false;
 		}
 	}
@@ -335,7 +336,15 @@ namespace pr
 			break;
 		case FocusKind::Sign:
 			To.title = Seen.bOpen ? "Open" : "Closed";
-			if (!Seen.bOpen)
+			if (Seen.bEvening)
+			{
+				To.note = "The day is done. Rest here, or take the gate to the night fight.";
+				To.use = Do(Act::Rest);
+				To.holdSeconds = 1.5f;
+				To.keys.push_back({ "Hold E", "Rest until morning" });
+				if (Seen.report.day > 0) { To.secondOpens = HudPanel::Report; To.keys.push_back({ "R", Seen.report.day == Seen.day ? "Today's report" : "Yesterday's report" }); }
+			}
+			else if (!Seen.bOpen)
 			{
 				int Dishes = 0, Empty = 0;
 				std::string First;
@@ -652,8 +661,9 @@ namespace pr
 
 		const bool bPlaying = game.IsActive();
 		UpdateGame(Seen, Input, Seconds);
-		if (bPlaying || game.IsActive()) { held = 0.f; holdAction.clear(); return; }
-		if (panel != HudPanel::None) { held = 0.f; holdAction.clear(); UpdatePanel(Seen, Input, Seconds); return; }
+		// A key that is still down from something else never counts as holding. It has to be pressed again.
+		if (bPlaying || game.IsActive()) { held = 0.f; bHeldDone = Input.bUseHeld; holdAction.clear(); return; }
+		if (panel != HudPanel::None) { held = 0.f; bHeldDone = Input.bUseHeld; holdAction.clear(); UpdatePanel(Seen, Input, Seconds); return; }
 
 		const Offer Here = MakeOffer(Seen, At);
 		holdAction.clear();
@@ -679,6 +689,7 @@ namespace pr
 			if (!Input.bUseHeld) { bHeldDone = false; }
 			if (Pressed(Input, Key::Use))
 			{
+				bHeldDone = Input.bUseHeld;
 				if (Here.opens != HudPanel::None) { OpenPanel(Seen, Here.opens, At); return; }
 				if (Here.use.act != Act::None)
 				{
@@ -821,6 +832,7 @@ namespace pr
 	{
 		Out = HudView();
 		Out.bOpen = Seen.bOpen;
+		Out.bEvening = Seen.bEvening;
 		Out.bLastOrders = Seen.bLastOrders;
 		Out.clock = Seen.clock;
 		Out.rating = Seen.rating;

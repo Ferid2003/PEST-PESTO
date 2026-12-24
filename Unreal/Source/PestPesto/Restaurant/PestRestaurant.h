@@ -165,6 +165,7 @@ private:
 	// Day clock
 	AActor* FindSky();
 	void DriveDay();
+	bool RestUntilMorning();
 	/** Tells the farm and the upgrades about a new day, once per day, also when the map was reloaded in between. */
 	void StartDay(int32 Day);
 
@@ -222,7 +223,7 @@ private:
 	std::vector<std::string> SentQuiet, SentCarry;
 	TWeakObjectPtr<AActor> Sky;
 	FDelegateHandle ActionHandle;
-	float PublishWait = 0.f, SinceFull = 0.f, SlowWait = 0.f, PropWait = 0.f;
+	float PublishWait = 0.f, SinceFull = 0.f, SlowWait = 0.f, PropWait = 0.f, RestWait = 0.f;
 	double ClockSet = -1.0;
 	/** Seconds until the next save may be written, and whether something changed since the last one. */
 	float SaveWait = 0.f;
