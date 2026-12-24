@@ -3,17 +3,28 @@
 Found 2026-12-24: "A01  Limestone valley" draws the current land but collides with an older version of it, up to 2.7 m off
 near the mill. The land was reshaped after its collision was made, and the old collision was saved with the actor.
 
-In the editor, with L_Valley open and Play stopped:
+In the editor, with L_Valley open, saved, and Play stopped:
   import valley_ground as g
+  g.backup()       # copies the map's files to Saved/ValleyGround and returns the folder
   g.check()        # changes nothing: drawn against walkable height for the land, the roads and every other valley mesh with collision
   g.fix()          # makes the collision again from the drawn mesh, for the meshes that are off
-  g.check()        # must be empty. Then save, open the map again and check once more: the save is where it went wrong before
-  g.floating()     # plots, start points and markers that now stand above or below the ground, because they were placed on the old one
+  g.check()        # must no longer list the land or the roads
+  g.settle()       # the three mushroom spots were placed on the old land: moves only their height
+  g.floating()     # what still stands above or below the land. Should be empty
+Then save, open the map again, and run check() and floating() once more: the save is where it went wrong before.
+Undo before saving: open the map again without saving. After saving: undo_steps() prints how to put the copy back.
+Don't run farm_setup.build() for this. It makes every farm object anew, and crops already planted in a saved game are lost.
 """
+import os
+import shutil
+
 import unreal
 
 LAND = "A01  Limestone valley"
 FAR = 100000.0
+MAP = "Valley/Maps/L_Valley"
+AREA = (-9200, -2500, -3600, 4200)      # farm and trattoria, the same part farm_setup.py loads
+PARTS = ("", "__ExternalActors__/", "__ExternalObjects__/")
 _wrong = []
 
 
@@ -21,6 +32,8 @@ def _actors(cls=unreal.Actor):
     level = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_name()
     if level != "L_Valley":
         raise RuntimeError(f"Open L_Valley first, this is {level}")
+    if unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor():
+        raise RuntimeError("Stop Play first")
     return [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if isinstance(a, cls)]
 
 
@@ -28,6 +41,56 @@ def _walk(comp, x, y):
     """Height of a component's own collision at x, y, or None. Nothing else in the level can get in the way."""
     hit = comp.line_trace_component(unreal.Vector(x, y, FAR), unreal.Vector(x, y, -FAR), True, False, False)
     return hit[0].z if hit else None
+
+
+def _folder(path): return unreal.Paths.convert_relative_path_to_full(path)
+
+
+def backup():
+    """Copies the saved map to Saved/ValleyGround/<time> and returns that folder. Save the map first."""
+    _actors()
+    dirty = [p.get_name() for p in unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages()]
+    if dirty:
+        raise RuntimeError(f"Save the map first, {len(dirty)} parts of it have changes")
+    content = _folder(unreal.Paths.project_content_dir())
+    target = "%sValleyGround/%s" % (_folder(unreal.Paths.project_saved_dir()), unreal.DateTime.now().to_string().replace(":", "."))
+    size = 0
+    for part in PARTS:
+        source = f"{content}{part}{MAP}" + ("" if part else ".umap")
+        if part and os.path.isdir(source):
+            shutil.copytree(source, f"{target}/{part}{MAP}")
+        elif not part:
+            os.makedirs(os.path.dirname(f"{target}/{MAP}"))
+            shutil.copy2(source, f"{target}/{MAP}.umap")
+    for folder, _, files in os.walk(target):
+        size += sum(os.path.getsize(os.path.join(folder, f)) for f in files)
+    unreal.log(f"Map copied to {target}, {size / 1e6:.0f} MB")
+    return target
+
+
+def undo_steps(copy):
+    """Prints how to put a copy made by backup() back. The editor holds the map's files open, so this can't run in it."""
+    content = _folder(unreal.Paths.project_content_dir())
+    win = lambda path: path.replace("/", "\\")                         # robocopy takes a forward slash for an option
+    lines = ["Close the editor first. This also takes back everything else that was saved in L_Valley since the copy. In PowerShell:"]
+    lines += [f'robocopy "{win(copy + "/" + p + MAP)}" "{win(content + p + MAP)}" /MIR' for p in PARTS[1:] if os.path.isdir(f"{copy}/{p}{MAP}")]
+    lines.append(f'Copy-Item "{win(copy + "/" + MAP)}.umap" "{win(content + MAP)}.umap" -Force')
+    unreal.log("\n".join(lines))
+    return lines
+
+
+def _load():
+    """The map streams, so this brings in the land, the roads and what stands around the farm and the trattoria."""
+    x0, x1, y0, y1 = AREA
+    found = unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
+    unreal.WorldPartitionBlueprintLibrary.load_actors([d.guid for d in found or [] if d.bounds.min.x < x1 and d.bounds.max.x > x0 and d.bounds.min.y < y1 and d.bounds.max.y > y0])
+
+
+def _land():
+    for a, c in _solid():
+        if a.get_actor_label() == LAND:
+            return c
+    raise RuntimeError(f"{LAND} is not loaded, or has no collision")
 
 
 def _solid():
@@ -43,6 +106,9 @@ def check(limit=5.0, points=2000):
     Road strips lie up to 9 cm above each other where they cross."""
     query, rows = unreal.GeometryScript_MeshQueries, []
     _wrong.clear()
+    _actors()
+    _load()
+    _land()
     for a, c in _solid():
         mesh, tf, name = c.get_dynamic_mesh(), c.get_world_transform(), a.get_actor_label()
         count = query.get_num_vertex_ids(mesh)
@@ -81,18 +147,36 @@ def fix():
     return len(_wrong)
 
 
-def floating(limit=10.0):
-    """[(actor, cm above the land)] for things placed by a trace on the land. Negative is sunk in. Farm plots: run farm_setup.build() again."""
-    land = next(c for a, c in _solid() if a.get_actor_label() == LAND)
-    rows = []
+def settle():
+    """Puts the mushroom spots on the land, straight up or down: [(actor, old height, new height)]. The actors stay the same ones, so saved games still find them."""
+    check()
+    if _land() in _wrong:
+        raise RuntimeError("The land is still off. Run fix() first")
+    moved = []
     for a in _actors():
-        folder = str(a.get_folder_path())
-        if not (folder.startswith("Valley/Farming") or isinstance(a, (unreal.PlayerStart, unreal.TargetPoint))):
+        if a.get_actor_label().startswith("Forage_Mushroom"):
+            p = a.get_actor_location()
+            z = _walk(_land(), p.x, p.y)
+            if z is not None and abs(z - p.z) > 0.5:
+                a.modify()
+                a.set_actor_location(unreal.Vector(p.x, p.y, z), False, True)
+                moved.append((a.get_actor_label(), round(p.z, 1), round(z, 1)))
+    return moved
+
+
+def floating(limit=10.0):
+    """[(actor, cm above the land)] for the farm's objects and the start points. Negative is sunk in.
+    Left out, because they are not meant to stand on the land: plots on the raised beds, the zone boxes, and the windmill's use area."""
+    land, rows = _land(), []
+    for a in _actors():
+        label = a.get_actor_label()
+        start = isinstance(a, unreal.PlayerStart)
+        if not (start or str(a.get_folder_path()).startswith("Valley/Farming")) or label.startswith(("Orto_Plot", "Zone_", "Farm_Mill")):
             continue
         p = a.get_actor_location()
-        foot = p.z - (a.get_editor_property("capsule_component").get_scaled_capsule_half_height() if isinstance(a, unreal.PlayerStart) else 0)
+        foot = p.z - (a.get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height() if start else 0)
         z = _walk(land, p.x, p.y)
         if z is not None and abs(foot - z) > limit:
-            rows.append((a.get_actor_label(), round(foot - z, 1)))
+            rows.append((label, round(foot - z, 1)))
     rows.sort(key=lambda r: -abs(r[1]))
     return rows
