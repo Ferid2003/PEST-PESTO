@@ -1,6 +1,6 @@
-"""The way from L_Valley to the arena: a stone portal in the nave of the ruined chapel.
+"""The way from L_Valley to the arena: a stone portal in the nave of the ruined chapel, and the Night Chest by its steps.
 
-Re-runnable. Stop Play first, then: import valley_arena_gate; valley_arena_gate.build()
+Re-runnable. Stop Play first, run night_chest.py once (the chest's model), then: import valley_arena_gate; valley_arena_gate.build()
 Only adds actors tagged ArenaPortal (and replaces them on the next run). Terrain, planting, rocks, lights and
 buildings of the valley are not touched. L_Valley stays on the owner's PC, so run this on the local map.
 The gate logic is BP_ArenaGate: without a day/night clock in the map it is always open.
@@ -14,12 +14,14 @@ ROOT = "/Game/Combat/Art/Portal"
 KIT = "/Game/Combat/Art/Bastion/Kit/SM_BA_"
 GAME_MODE = "/Game/Farm/Blueprints/BP_FarmGameMode"
 GATE = "/Game/Combat/Blueprints/BP_ValleyGate"
+CHEST = "/Game/Combat/Blueprints/BP_RewardChest"
 TAG = "ArenaPortal"
 # Plan metres (east, north, up). The chapel door, the nave and the portal share the axis x = 68.
 FLOOR, PORTAL, DOOR_STEP = 7.66, (68.0, 62.0), 55.55
 STARTS = ((66.4, 44.5), (69.6, 44.5), (66.4, 42.3), (69.6, 42.3))      # the open lawn, facing the portal
 RUBBLE = ((64.5, 53.9, 75, 0.75), (71.9, 53.8, 310, 0.9))        # beside the steps; the nave has its own in SM_VC_Debris
 CHAPEL_STONE = {"Trim": (2.85, 2.75, 2.62), "Stone": (1.65, 1.48, 1.28)}     # the pale limestone of the ruin
+CHEST_AT, CHEST_YAW = (71.1, 51.7), 112.0      # on the lawn right of the steps, turned to the path; clear of the way up
 EAL, MEL, MP = bm.EAL, bm.MEL, bm.MP
 
 
@@ -138,6 +140,21 @@ def _steps():
     ramp.static_mesh_component.set_visibility(False)
 
 
+def _ground(world, x, y):
+    return unreal.SystemLibrary.line_trace_single(world, _vec(x, y, 30), _vec(x, y, -5), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
+                                                  True, [], unreal.DrawDebugTrace.NONE, False).to_tuple()[4]
+
+
+def _check_chest():
+    """Before anything is touched: the chest has its model, and the map has no second one."""
+    if not EAL.does_asset_exist("/Game/Combat/Art/NightChest/SM_NightChest_Lid"):
+        raise RuntimeError("Run night_chest.assets() and night_chest.blueprint() first")
+    others = [a.get_actor_label() for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+              if a.get_class().get_name() == "BP_RewardChest_C" and not a.actor_has_tag(TAG)]
+    if others:
+        raise RuntimeError(f"There is another Night Chest in the map: {others}")
+
+
 def build():
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -148,6 +165,7 @@ def build():
         if not levels.load_level(MAP):
             raise RuntimeError(f"Could not open {MAP}")
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    _check_chest()
     old = [a for a in actors.get_all_level_actors() if a.actor_has_tag(TAG)]
     if old:
         actors.destroy_actors(old)
@@ -158,10 +176,10 @@ def build():
     for i, (x, y, yaw, size) in enumerate(RUBBLE):         # fallen stone ties the arch and the steps to the ruin
         _piece("RubblePile", f"Portal rubble {i + 1}", _vec(x, y, FLOOR if y > DOOR_STEP else FLOOR - 1.05), yaw, (size,) * 3)
     for i, (x, y) in enumerate(STARTS):
-        ground = unreal.SystemLibrary.line_trace_single(world, _vec(x, y, 30), _vec(x, y, -5), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
-                                                        True, [], unreal.DrawDebugTrace.NONE, False).to_tuple()[4]
         look = unreal.MathLibrary.find_look_at_rotation(_vec(x, y, 0), _vec(*PORTAL, 0)).yaw
-        _spawn(unreal.PlayerStart, f"Valley start {i + 1}", ground + unreal.Vector(0, 0, 100), yaw=look)
+        _spawn(unreal.PlayerStart, f"Valley start {i + 1}", _ground(world, x, y) + unreal.Vector(0, 0, 100), yaw=look)
+    # The Night Chest shows itself only when the team comes home with a reward.
+    _spawn(EAL.load_blueprint_class(CHEST), "Night Chest", _ground(world, *CHEST_AT) - unreal.Vector(0, 0, 3), yaw=CHEST_YAW)
     world.get_world_settings().set_editor_property("default_game_mode", EAL.load_blueprint_class(GAME_MODE))
     if not levels.save_current_level():
         raise RuntimeError("The portal was placed but the level was not saved")
