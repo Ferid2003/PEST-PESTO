@@ -31,6 +31,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 Set `HourSeconds` low, Play, watch the phase change, use the gate at night and check the team returns to the next morning with progress kept.
 
 ## Known limits
+- In the owner's `L_Valley` the walkable land is an older shape than the drawn one: more than 10 cm off at 153 of 400 points, up to 2.7 m by the mill (measured 2026-12-24). `Unreal/Content/Python/valley_ground.py` checks and fixes it, but has not run in the editor yet. The script also puts the three mushroom spots back on the land. Don't rebuild the farm for it: `farm_setup.build()` makes new plots, and planted crops in saved games are lost.
 - The night fight is optional ([D-41](../DECISIONS.md)). With an arena map set, the clock stops at 21:00 until the team takes the Arena Gate or rests at the trattoria's sign. Resting is not tested in the game yet.
 - Travel reloads the map; the farm state survives only through the save system.
 - Design wants one streamed World Partition day world (`L_Valley`); today FarmValley is a regular map.
