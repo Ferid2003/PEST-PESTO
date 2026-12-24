@@ -33,12 +33,12 @@ These exist only in FarmValley. Read from the docs and scripts, so check each on
 | Missing | What to do |
 | --- | --- |
 | Clock and sun (`BP_DayNight`) | Without it there is no evening, the next morning follows right after closing, and the portal is always open. Place one that drives the valley's own sun |
-| Fields for sale (`BP_FieldSection`) | Only the six beds of the Orto exist (24 plots). Parcels 2 and 3 are planned in [LevelArchitecture](../Design/LevelArchitecture.md#the-farm); then set their prices with `economy_setup.fields()` |
-| Animal pens (`BP_AnimalPen`) | Coop, cow barn, sheep fold and beehives in [the animal yard](../Design/LevelArchitecture.md#the-animal-yard), then `farm_setup._set_pens()` |
+| Fields for sale (`BP_FieldSection`) | Only the Orto exists (24 plots). `farm_setup.parcels()` adds fields 2 to 6 in Parcels 2 and 3; then set their prices with `economy_setup.fields()`. Written, not run yet |
+| Animal pens (`BP_AnimalPen`) | The same `farm_setup.parcels()` places all four in the animal yard |
 | Night Chest (`BP_RewardChest`) | By the portal. The victory text also points to the farm |
 | Two players | Never tested in this map with farm and restaurant |
 
-Don't run `farm_setup.build()` there again: it makes every farm object anew, and crops in saved games are lost.
+Don't run `farm_setup.build()` there again: it makes every farm object anew, and crops in saved games are lost. It refuses by itself now. `parcels()` leaves what stands there alone.
 
 ## How to test
 Set `HourSeconds` low, Play, watch the phase change, use the gate at night and check the team returns to the next morning with progress kept.
