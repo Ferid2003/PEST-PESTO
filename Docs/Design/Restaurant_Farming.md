@@ -18,6 +18,8 @@ The five ideas worth taking, in priority order:
 
 ## Pest & Pesto restaurant design, adapted from Farm & Feast
 
+> Cooking, service, patience and ratings are now designed in detail in [Kitchen_Service](Kitchen_Service.md). Where this section says something else, that page wins. NPC staff, supply contracts and decoration below are still the plan for later.
+
 Pest & Pesto should keep its current rule that players can cook, and add Farm & Feast’s front-of-house chain on top. With 1 to 4 players, each task in the chain becomes a job someone can own, and NPC staff fill whatever jobs nobody takes.
 
 ### Stations and jobs in the trattoria
