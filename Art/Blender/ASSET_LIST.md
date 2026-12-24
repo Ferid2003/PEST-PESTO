@@ -21,6 +21,7 @@ The game uses these versions. Names, pivots and sizes match the older models bel
 - [ ] Not redone on purpose: meat props (no meat in the game for now, D-02)
 
 ## Done
+- [x] Player characters: Marco and Lucia, rigged with 45 animations each ([README](Characters/Player/README.md))
 - [x] Dishes: pesto spaghetti, pizza margherita, tomato soup, caprese salad
 - [x] Decorative plants: potted basil, lemon tree, olive tree, tomato plant in a pot
 - [x] Shared: `SM_Farm_SoilPlot`, `SM_Farm_CropStake`, `SM_Farm_PaddyPlot`, `SM_Farm_VineTrellis`
