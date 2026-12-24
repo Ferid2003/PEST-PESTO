@@ -25,7 +25,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 - `BP_DayNight`: replicated `Clock`, `Day`, `Phase`; moves the sun, announces phases. `StartNewDay()`, `SkipToClosing()`. One game hour = `HourSeconds` (30 s). In maps with an `APestRestaurant`, the restaurant holds the clock during prep and sets it during service ([Kitchen_Restaurant](Kitchen_Restaurant.md)).
 - `BP_ArenaGate` (west of the pens): `ArenaMap` string, uses `ServerTravel`. E during the day closes early; during the closed hour it skips to night. Saves before travel.
 - `BP_ValleyGate` (ruined chapel in `L_Valley`): child of `BP_ArenaGate` that leads to the Bastion. Without a `BP_DayNight` in the map it is always open. The team returns to the map it left. Details in [Combat](Combat.md).
-- `BP_RewardChest` (Night Chest) sits next to the gate.
+- `BP_RewardChest` (Night Chest) sits next to the gate, and beside the chapel steps in `L_Valley`.
 
 ## What L_Valley still needs
 These exist only in FarmValley. Read from the docs and scripts, so check each one in the map first.
@@ -35,7 +35,7 @@ These exist only in FarmValley. Read from the docs and scripts, so check each on
 | Clock and sun (`BP_DayNight`) | Without it there is no evening, the next morning follows right after closing, and the portal is always open. Place one that drives the valley's own sun |
 | Fields for sale (`BP_FieldSection`) | Only the Orto exists (24 plots). `farm_setup.parcels()` adds fields 2 to 6 in Parcels 2 and 3; then set their prices with `economy_setup.fields()`. Written, not run yet |
 | Animal pens (`BP_AnimalPen`) | The same `farm_setup.parcels()` places all four in the animal yard |
-| Night Chest (`BP_RewardChest`) | By the portal. The victory text also points to the farm |
+| Night Chest (`BP_RewardChest`) | `night_chest.py`, then `valley_arena_gate.build()`, place it beside the chapel steps. The new victory text and the tests are in `Unreal/Scripts/valley_return_blueprint.dsl`. Written, not run yet |
 | Two players | Never tested in this map with farm and restaurant |
 
 Don't run `farm_setup.build()` there again: it makes every farm object anew, and crops in saved games are lost. It refuses by itself now. `parcels()` leaves what stands there alone.

@@ -128,7 +128,7 @@ Everything visible comes from a kit of stone pieces, and everything solid is a s
 - The kit needs Nanite, which needs DirectX 12 with Shader Model 6 ([Unreal notes](../../Unreal/AGENTS.md)). Without it, Unreal draws coarse stand-in meshes.
 
 ## The valley portal
-`BP_ValleyGate` is a child of `BP_ArenaGate` with a turning green surface in a stone arch. `Unreal/Content/Python/valley_arena_gate.py` makes its materials and places the arch, steps, gate and four start points in `L_Valley` (tag `ArenaPortal`). It leaves the rest of the valley alone. `L_Valley` is not in this repo, so run the script on a copy of that map.
+`BP_ValleyGate` is a child of `BP_ArenaGate` with a turning green surface in a stone arch. `Unreal/Content/Python/valley_arena_gate.py` makes its materials and places the arch, steps, gate, four start points and the Night Chest beside the steps in `L_Valley` (tag `ArenaPortal`). `valley_chapel_build.py` places the ruined chapel around it (tag `ValleyChapel`): stone by stone from `Art/Blender/Combat/Bastion/Source/valley_chapel.py`, with hidden collision boxes. It hides the valley's old block chapel, moves one tree out of the view and plants grass along the walls. `restore()` brings the old chapel back. `L_Valley` is not in this repo, so run both scripts on a copy of that map.
 
 ## Where it lives
 `Unreal/Content/Combat/` (Blueprints, Input, Materials, Audio, Art). Source art: `Art/Blender/Combat/` (guns on the shared Kit, enemies in `Combat/Enemies`).
@@ -139,7 +139,7 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 ## Rewards
 - **Essence** comes from every kill (Gnawling 1, Sporemaw 3, Husk 10, Tyrant 100) plus a wave bonus.
 - Killing the Tyrant also unlocks the Maw "Basilisk" skin, through the [swappable interface](Swappable.md). When a player enters an arena, the server looks for "Mother's Day Off" in the host's `PestPesto_Combat` save and opens the skin for that player. Before 2026-12-24 every PC read its own save and showed the skin on everyone.
-- After a cleared night, a **Night Chest** appears next to the Arena Gate on the farm. Press E to open it. It adds the Essence and rolls a Legendary-or-better reward from the shared progression (`BFL_Progression.GrantRandomReward(3)`).
+- After a cleared night, a **Night Chest** appears where the team left for the arena: beside the chapel steps in `L_Valley`, next to the Arena Gate in FarmValley. Press E to open it. Its model comes from `Unreal/Content/Python/night_chest.py` ([source](../../Art/Blender/Combat/NightChest/README.md)). It adds the Essence and rolls a Legendary-or-better reward from the shared progression (`BFL_Progression.GrantRandomReward(3)`).
 - Planned, not connected yet: clearing the arena and killing the Tyrant each give every player one roll on the [arena drop table](../Design/Upgrades_Catalogue.md#arena-drops), and Essence goes to each player's own purse on the upgrade board. Steps: `Unreal/Scripts/arena_rewards_blueprint.dsl`.
 - Combat never pays coins: money comes only from the restaurant.
 - The arena reports `Kills` and `WavesCleared` to the shared progression stats, which drive the Pest Control and Night Survivor achievements.
@@ -160,15 +160,16 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
   - the server refusing shots that are too fast or during a reload.
 - For gunplay changes, test at 60 FPS and again at about 20 FPS (`t.MaxFPS 20`), and check the markers on the joining player's screen. Pictures: `Art/Renders/CombatGunplay/`.
 - Checked on 2026-12-22 with a scripted player, solo and with a host plus one joining player on the same PC: `L_Valley`, the portal, five waves in the Bastion, victory, and the return to `L_Valley`. The script refilled health, and removed enemies left after 40 s and the Tyrant after 75 s.
+- Checked solo with the new chapel: walking from a start point up the steps and round the arch, travel to the Bastion, defeat, and the return to `L_Valley`.
 - In the same session: from FarmValley to the Cellar and back, with the run ended by command during wave 1.
 - Frame time at 1920 x 1080 on the owner's PC, average in Bastion fights: 14 to 16 ms on Medium, 19 ms on High. The graphics card is the limit: 13 to 15 ms on Medium, over the 12 ms budget.
 - When measuring frame time, don't take screenshots and keep the test script light: both add long stalls of their own. Watch the PC's heat too.
 - The squad brain, enemy bodies and rigs compile in Unreal 5.9 as a game build, but have not run in the game yet. In the simulator, a player who runs laps in the Bastion takes about 300 damage a minute instead of 1,000, spread over attacks that can be dodged.
-- Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, a defeat after starting from `L_Valley`, and opening the Night Chest on the farm.
+- Not yet checked: play over a real internet connection, killing the Tyrant by gunfire, difficulty, sound, reviving, a defeat after starting from `L_Valley`, two players in the new chapel, and opening the Night Chest.
 
 ## Known limits
 - A few frames in a five-wave run take 50 to 90 ms. Not traced yet.
-- `L_Valley` has no Night Chest. The reward of a night started there is saved, but the victory text still points to the farm.
+- Not in the game yet: the Night Chest in `L_Valley`, its new model, and the changes in `Unreal/Scripts/valley_return_blueprint.dsl` (victory text, and `L_Valley` as the way home when the arena is opened on its own). They wait for the next editor session.
 - The portal and the Blight crystals glow green. [GDD 01](../GDD/01_World_and_Coop.md) describes a violet glow; the owner has not chosen yet.
 - The victory banner is cut off in small windows (960 x 540).
 - All four guns are carried at once. The GDD's two-slot loadout is not in yet.
@@ -177,9 +178,10 @@ You have 100 health and a 50 shield. At zero you are **downed** for 30 s, and a 
 - Large Blueprints with about 90 or more collision components break physics bounds, which is why the arena is split into `BP_Arena`, `BP_ArenaCover` and `BP_ArenaDecor`.
 
 ## Changes
+- 2026-12-24: Night Chest prepared for `L_Valley`, with a real model in place of engine shapes.
 - 2026-12-24: the Maw's Basilisk look is a version that each player can switch, and the Maw's damage is multiplied by the version's `Damage` (1 for now).
 - 2026-12-22: enemies fight as a squad, with skeletons, real movement and readable attacks. Attacks no longer reach through walls or up a storey. Joining players see the right enemy health.
-- 2026-12-22: portal from `L_Valley` to the Bastion and back, ammo colour.
+- 2026-12-22: portal from `L_Valley` to the Bastion and back, in a new ruined chapel. Ammo colour.
 - 2026-12-22: Bastion arena, enemies that find their way around walls, dimmer hit and kill flashes.
 - 2026-12-22: gunplay reworked: recoil patterns, faster aiming, moving reload parts, server-confirmed hit markers, server fire-rate check.
 - 2026-12-18: arena, guns, enemies, waves (PR 13). Hit registration, travel and empty-arena fixes (PRs 14, 15).
