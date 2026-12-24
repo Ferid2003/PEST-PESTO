@@ -60,6 +60,6 @@ FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its si
 - The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
 
 ## Changes
-- 2026-12-24: potato, cucumber, eggplant, pepper, watermelon, rice, grape, cocoa, mushroom and truffle added, so every dish has its ingredients. Seed drawers. Bottled Thunder no longer picks an orchard or a forage spot as its field.
+- 2026-12-24: potato, cucumber, eggplant, pepper, watermelon, rice, grape, cocoa, mushroom and truffle added, so every dish has its ingredients. Seed drawers. Bottled Thunder no longer picks an orchard or a forage spot as its field. Seed Saver's Drawer works below 50% now: the chance was rounded away.
 - 2026-12-22: new farming system written in C++ with its own rule tests; not connected in the editor yet.
 - 2026-12-17: farming prototype. 2026-12-18: buyable fields, selling removed.
