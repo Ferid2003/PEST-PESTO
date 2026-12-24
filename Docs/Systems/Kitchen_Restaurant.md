@@ -54,6 +54,8 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 ## Data
 20 dishes, 12 drinks, 53 cooking steps (7 of them make snacks for the team), 10 kinds of guests, 10 regulars, 8 kinds of day. The numbers are balanced by simulation, not by play yet: [Balance](../Design/Balance.md).
 
+**Team share:** `teamShare` in `restaurant_data.json` has one number per team size, for the bank's part of a bill (`Dining.Paid`, coins earned in the report) and for Reputation gains. The receipt and tips use the full bill. An empty list switches it off. Rules: `Sim::TeamShare`.
+
 **Adding a dish:** in `restaurant_data.json` add its item, the steps (`ops`) that make its parts, and an entry in `dishes`. Put its model in `MODELS` or `PLATED` in `setup_restaurant.py`, so the model is part of the packaged game. Then run the tests.
 
 **Console:** `pest.Restaurant.Stock 20` fills the pantry, `pest.Restaurant.Open` writes a menu and opens, `pest.EasyHands 1` gives more time for hands-on actions.
@@ -72,11 +74,12 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 - Guests walk set routes. They use the navmesh only for the first stretch, when there is one.
 - Olive oil needs the press.
 - Starting a new game in the other systems doesn't clear the restaurant's own save yet.
-- In the balanced simulation 9% of guests walk out on a solo player, 6% on two players and 3% or less on bigger teams.
+- In the balanced simulation 11% of guests walk out on a solo player, 6% on two players and 4% or less on bigger teams.
 - No NPC staff, host stand, music or decoration.
 - No sound files are assigned. The slots are in `Sounds` on `APestRestaurant`.
 
 ## Changes
+- 2026-12-24: the team share, `teamShare`, on bills and Reputation gains (tested outside Unreal).
 - 2026-12-24: `Player.Reach` upgrades count in the restaurant. The hands-on actions also hold back the drop, sprint and dash keys. The pantry accepts sheep milk from the farm. Not compiled yet.
 - 2026-12-22: rewritten as C++ with hands-on cooking, drinks, tickets, bills, ratings, regulars and the daily report. The furnace-style station menu is gone.
 - 2026-12-18: serving pass, 9-dish menu, Trattoria L1 replaced the Bistro set (backup map `Content/Farm/Maps/Backup/FarmValley_Bistro`).

@@ -243,6 +243,8 @@ namespace pr
 		int AddTable(int Seats, bool bUnlocked = true);
 		/** Plates the house owns. A bigger room comes with more of them. */
 		int PlateStock() const;
+		/** Bills and Reputation gains count this many times for the team that is here now, so small teams keep up. An empty teamShare list switches it off. */
+		float TeamShare() const;
 		void SetPlayers(int Count) { players = Count < 1 ? 1 : Count; }
 		/** The first Count tables are in use. A table with guests stays until they left. */
 		void SetTables(int Count);

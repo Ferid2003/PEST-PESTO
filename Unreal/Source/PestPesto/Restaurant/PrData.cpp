@@ -257,7 +257,7 @@ namespace pr
 		SetI("miseSlots", cfg.miseSlots); SetI("miseMax", cfg.miseMax); SetI("menuMin", cfg.menuMin); SetI("menuMax", cfg.menuMax); SetI("drinkMax", cfg.drinkMax); SetI("pantryKeep", cfg.pantryKeep);
 		if (!ReadNeeds(C["starter"], cfg.starter, "The starter pantry")) { return false; }
 		cfg.reputationTiers = Floats(C["reputationTiers"]); cfg.lunch = Floats(C["lunch"]); cfg.dinner = Floats(C["dinner"]);
-		cfg.playerScale = Floats(C["playerScale"]); cfg.masteryXp = Floats(C["masteryXp"]);
+		cfg.playerScale = Floats(C["playerScale"]); cfg.teamShare = Floats(C["teamShare"]); cfg.masteryXp = Floats(C["masteryXp"]);
 		cfg.streakSteps = Floats(C["streakSteps"]); cfg.streakTips = Floats(C["streakTips"]);
 		if (cfg.lunch.size() != 2 || cfg.dinner.size() != 2 || cfg.playerScale.empty() || cfg.masteryXp.empty()
 			|| cfg.reputationTiers.empty() || cfg.streakSteps.size() != cfg.streakTips.size())

@@ -78,6 +78,7 @@ Every guest gives 1 to 5 stars for food (half of it), speed, room and plating, p
 
 - **The bill** goes to the shared bank. Price depends on the dish, its mastery, and whether it is the special.
 - **Tips** belong to the players who carried something to that table, shared equally in whole coins. No tip below 3 stars.
+- **Team share:** the bank gets 1.5 times the bill for a solo player and a bit less than the bill for three or four, and Reputation gains follow the same share, so every team size moves at a similar pace ([Balance](Balance.md#team-share)).
 - **Reputation** goes up from 3 stars and down for 1 star and walkouts. It is never spent and unlocks menu tiers.
 - **Streak:** 5, 10 and 20 happy tables in a row raise tips.
 

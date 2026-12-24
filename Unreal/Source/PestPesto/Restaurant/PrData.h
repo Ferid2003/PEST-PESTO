@@ -109,7 +109,7 @@ namespace pr
 		int miseSlots = 12, miseMax = 12, menuMin = 3, menuMax = 6, drinkMax = 4, pantryKeep = 5;
 		/** What a new trattoria finds in its pantry. */
 		std::vector<Need> starter;
-		std::vector<float> reputationTiers, lunch, dinner, playerScale, masteryXp, streakSteps, streakTips;
+		std::vector<float> reputationTiers, lunch, dinner, playerScale, teamShare, masteryXp, streakSteps, streakTips;
 	};
 
 	struct Data

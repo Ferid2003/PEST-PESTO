@@ -226,7 +226,7 @@ int main(int, char** Args)
 		{
 			EXPECT(!S.Pay(Id, Who->bill + 1, 0, Why));
 			EXPECT(S.Pay(Id, Who->bill, 0, Why));
-			EXPECT(H.total["Dining.Paid"] == static_cast<float>(Who->bill));
+			EXPECT(H.total["Dining.Paid"] == std::round(static_cast<float>(Who->bill) * D.cfg.teamShare[0]) && S.today.earned == static_cast<int>(H.total["Dining.Paid"]));
 			EXPECT(Who->guests[0].stars >= 4);
 			EXPECT(S.tables[0].dirty == 2 && S.dirtyPlates == 0);
 			EXPECT(S.ClearTable(0, 0) && S.dirtyPlates == 2);
@@ -439,6 +439,27 @@ int main(int, char** Args)
 		Who = Wait(S, Id, PartyState::WantsBill);
 		EXPECT(Who && S.Pay(Id, Who->bill, 0, Why));
 		EXPECT(H.total["Restaurant.Tip"] == S.today.tips && S.today.tips == std::floor(S.today.tips) && S.today.tips > 0.f && H.seen["Restaurant.Tip"] <= 2);
+	}
+
+	{ // The team's share: each size gets its own part of the bill and of Reputation gains, losses stay whole, and no list means no share.
+		Data Off = D;
+		Off.cfg.teamShare.clear();
+		for (int Crew = 1; Crew <= 5; ++Crew)
+		{
+			for (const Data* Rules : { &D, static_cast<const Data*>(&Off) })
+			{
+				TestHost H;
+				Sim S(*Rules, H, 8);
+				S.SetPlayers(Crew);
+				const float Want = Rules == &Off ? 1.f : D.cfg.teamShare[std::min(Crew, 4) - 1];
+				EXPECT(S.TeamShare() == Want);
+				Party Guest;
+				Guest.id = 77; Guest.state = PartyState::WantsBill; Guest.bill = 100;
+				Guest.guests.resize(1);
+				S.parties.push_back(Guest);
+				EXPECT(S.Pay(77, 100, -1, Why) && H.total["Dining.Paid"] == std::round(100.f * Want));
+			}
+		}
 	}
 
 	{ // Leaving in the middle of service: before the first bill the day starts again, after it the day is over. Nothing sold comes back.

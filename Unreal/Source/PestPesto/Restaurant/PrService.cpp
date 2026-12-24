@@ -75,9 +75,15 @@ namespace pr
 		return std::max(1.f, Score);
 	}
 
+	float Sim::TeamShare() const
+	{
+		const std::vector<float>& Shares = data.cfg.teamShare;
+		return Shares.empty() ? 1.f : Shares[std::min(Shares.size(), static_cast<size_t>(players)) - 1];
+	}
+
 	void Sim::AddReputation(int Amount)
 	{
-		if (Amount > 0) { Amount = static_cast<int>(std::lround(static_cast<float>(Amount) * host.Mult("Dining.ReputationGain", -1))); }
+		if (Amount > 0) { Amount = static_cast<int>(std::lround(static_cast<float>(Amount) * host.Mult("Dining.ReputationGain", -1) * TeamShare())); }
 		if (Amount == 0) { return; }
 		today.reputation += Amount;
 		Raise("Restaurant.Reputation", -1, static_cast<float>(Amount));
@@ -815,14 +821,16 @@ namespace pr
 
 		today.guests += static_cast<int>(Who->guests.size());
 		today.starSum += Sum;
-		today.earned += Who->bill;
+		// The guests pay what the receipt says. The bank gets the team's share of it.
+		const int Paid = std::max(1, static_cast<int>(std::lround(static_cast<float>(Who->bill) * TeamShare())));
+		today.earned += Paid;
 		today.tips += static_cast<float>(Tip);
 
 		static const int RepShare[6] = { 0, -2, 0, 1, 2, 4 };
 		int Rep = 0;
 		for (const GuestSeat& Seated : Who->guests) { Rep += RepShare[Seated.stars]; }
 		AddReputation(Rep * Type.rep);
-		Raise("Dining.Paid", Player, static_cast<float>(Who->bill), PartyId, -1, -1, Type.id);
+		Raise("Dining.Paid", Player, static_cast<float>(Paid), PartyId, -1, -1, Type.id);
 
 		// Everyone who carried something to this table shares the tip in whole coins. The odd ones go to whoever carried most.
 		std::vector<std::pair<int, int>> Crew;

@@ -21,12 +21,12 @@ Average of three simulated campaigns of 60 days for each team size.
 
 | | 1 player | 2 players | 3 players | 4 players |
 | --- | ---: | ---: | ---: | ---: |
-| Area level 2, 3, 4, 5 on day | 7, 19, 46, later than 60 | 4, 11, 24, 36 | 3, 7, 15, 23 | 3, 6, 12, 17 |
-| All shared upgrades and land bought | later than 60 | 51 | 36 | 29 |
-| Coins a day at level 1 to 5 | 375, 601, 1008, 1804 | 637, 1048, 1908, 3447, 4948 | 684, 1492, 2601, 4582, 7082 | 815, 1786, 3415, 5115, 8627 |
-| Guests who walk out | 9% | 6% | 3% | 1% |
-| Average stars | 4.3 | 4.4 | 4.6 | 4.8 |
-| Tips a day for each player | 484 | 693 | 844 | 896 |
+| Area level 2, 3, 4, 5 on day | 5, 12, 30, 49 | 4, 11, 24, 36 | 4, 8, 18, 26 | 4, 8, 16, 23 |
+| All shared upgrades and land bought | 65 | 51 | 42 | 40 |
+| Coins a day at level 1 to 5 | 546, 854, 1552, 2802, 3905 | 637, 1048, 1908, 3447, 4948 | 709, 1264, 2221, 3825, 5942 | 651, 1292, 2378, 3921, 5959 |
+| Guests who walk out | 11% | 6% | 4% | 2% |
+| Average stars | 4.2 | 4.4 | 4.6 | 4.8 |
+| Tips a day for each player | 596 | 693 | 811 | 829 |
 | Essence for each player in a won run | 530 | 608 | 686 | 764 |
 
 All shared upgrades and land cost 153,610 coins together. With the numbers from before this pass they cost 448,198, a solo player needed 42 days for level 3 and never reached level 4, and the fields grew many times what the kitchen could use.
@@ -43,6 +43,14 @@ All shared upgrades and land cost 153,610 coins together. With the numbers from 
 - **Items** cost 15 to 150 coins. The Rush Hour Sign was changed because it could lose money.
 - **Achievements** come in steps over weeks, not all in the first days.
 
+## Team share
+A solo player serves fewer guests, so without help they need about twice as long as two players: area level 4 on day 46, level 5 after day 60. So the bank gets a share of every bill, and every Reputation gain counts by the same share: 1.5 for one player, 1 for two, 0.85 for three and 0.7 for four.
+
+- The receipt and what the player types stay the same. Tips and Reputation losses are not touched.
+- The number of players at the moment of payment counts, so it follows people who join or leave.
+- It is one list, `teamShare` in `restaurant_data.json`. Change the four numbers there, or make the list empty to switch the rule off.
+- Prices don't change with the team size. That was the earlier plan, and in the simulation it didn't help a solo player, because Reputation held them back and not coins.
+
 ## How to run it
 `python tools/balance/run.py` takes under a minute, needs no Unreal and fails when a target is missed. It compiles the game's own rules (restaurant, upgrades, farm, animals) and reads the game's own data files, so a changed number shows up at once. `--diary` prints every day, `--players 2` looks at one team size.
 
@@ -57,10 +65,8 @@ All shared upgrades and land cost 153,610 coins together. With the numbers from 
 | Starting coins, land, seed prices, Essence | `Unreal/Content/Data/economy.json`. These live in Blueprints and assets, so run `Content/Python/economy_setup.py` once in the editor |
 
 ## Open points
-- **Solo is slow.** A solo player takes about twice as long as two players, and four players half as long. Counting each bill and its Reputation 1.5, 1, 0.85 and 0.7 times for 1 to 4 players brings the teams close together: area level 5 comes on day 50, 36, 27 and 24, and everything is bought by day 64, 51, 42 and 41. That is a new rule, so the owner decides.
-- **Prices by team size:** [Tycoon_Economy](Tycoon_Economy.md) says shared prices scale 1.0, 1.3, 1.6 and 1.9 with the team. That isn't built, and simulating it didn't help a solo player, because Reputation holds them back and not coins.
+- **Team share** (below) was picked by the coordinator on 2026-12-24 because it is easy to change. The owner has not confirmed it.
 - **Late farm:** at level 5 the fields grow about five times what guests and animals eat. The kitchen moves on to dishes with fewer crops, and there is no other use for the rest than feed and compost.
 - **Wool** has no use yet.
-- **Seed Saver's Drawer** adds 10% of a seed for each level, but the plot rounds it to whole seeds, so it does nothing below 50%.
 - **First Service** and duplicate rewards of the old progression still pay coins, which breaks D-06.
 - **Combat:** enemy health, weapon damage and wave sizes were not balanced here. Only what a run pays was.

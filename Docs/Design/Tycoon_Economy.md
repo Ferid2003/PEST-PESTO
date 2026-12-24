@@ -327,7 +327,7 @@ This is our version of “fight rare enemies for huge multipliers”, and it wor
 | Seeds and animals from drops | Team | Go to the shared pantry or Vault, credited to the player who rolled them. |
 | Relics, gun mods and skins from drops | Player | Each player rolls separately, with no loot stealing. Duplicates become that player’s shards. |
 | Golden Guest and Gilded Blight rewards | Team | Shared by everyone in the map. |
-| Scaling | Team | Bank prices scale x1.0, x1.3, x1.6 and x1.9 for 1 to 4 players, matching the higher income of bigger teams. Personal prices never scale. |
+| Scaling | Team | The bank gets 1.5, 1, 0.85 or 0.7 times each bill for 1 to 4 players, and Reputation gains count the same way ([team share](Balance.md#team-share)). Prices never scale. |
 
 A late joiner keeps their personal upgrades and wallet and plays in the host’s base. Only the host’s save holds base progress.
 
