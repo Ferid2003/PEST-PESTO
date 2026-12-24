@@ -100,7 +100,7 @@ Shared: paid from the team bank.
 | **One More Page** | 3 | 2 | Put 1 more dish and 1 more drink on the menu board. | The menu board gets a hinged extra panel. |
 | **Host Stand** | 3 | 2 | The stand seats guests after 3 seconds instead of 15. They wait at the door 20% longer. | A walnut stand with a guest book and a reading lamp. |
 | **On the House** | 3 | 2 | New gifts for impatient guests: first a bread basket, then coffee, then the dessert cart. | A sideboard fills with bread, tiny cups and a cart with squeaky wheels. |
-| **The Hissing Machine** | 1 | 2 | Make espresso at the bar. | A brass espresso machine with an eagle on top. It hisses at strangers. |
+| **The Hissing Machine** (coming later) | 1 | 2 | Make espresso at the bar. | A brass espresso machine with an eagle on top. It hisses at strangers. |
 | **On a Roll** | 1 | 2 | Every dish served raises all prices by 1%, up to 15%. One guest walking out resets it. | A brass counter on the wall flips up with each plate. |
 | **Cat in the Window** | 3 | 2 | Every 12, 9 or 6 parties seated, the cat picks a lap. That table's patience is full again and drains only when the cat leaves. | A tabby asleep on the sill. It chooses, not you. |
 | **Music Corner** | 1 | 2 | Hire the band and choose what they play. | A small stage with an accordion, a mandolin and a stool. |
@@ -141,7 +141,7 @@ Personal: each player buys their own.
 | **Side Pouch** | 2 | 300 Tips | 1 more quick consumable slot. | A small pouch on each hip. |
 | **Slow Digestion** | 5 | 100 Tips | Your own consumables last 10% longer. | A tin lunchbox with your name on it. |
 | **Second Stomach** | 1 | 1500 Tips | Keep two different meals active at once. | Your belt gets a second hole. |
-| **Charm Bracelet** | 2 | 1500 Tips | 1 more relic Charm slot. | Charms jingle on your wrist. |
+| **Charm Bracelet** (coming later) | 2 | 1500 Tips | 1 more relic Charm slot. | Charms jingle on your wrist. |
 | **Sensible Shoes** | 5 | 90 Tips | Move 4% faster on the farm and in the kitchen. | Boots outside, clogs inside. They swap themselves at the door. |
 | **Fire Marshal** | 3 | 160 Tips | Put out a pan fire and the whole room claps: every guest gets 10%, 15% or 20% patience back. Once every 90 seconds. | A shiny red helmet hangs from your belt. |
 | **Little Black Notebook** | 5 | 120 Tips | Earn 6% more job XP, and dishes you cook gain mastery 6% faster. | A notebook that fills with sketches. |

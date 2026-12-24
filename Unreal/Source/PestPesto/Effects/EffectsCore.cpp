@@ -170,6 +170,7 @@ bool Catalog::Load(const Str& Json, Str& Error)
 		U.Area = J["area"].S; U.Currency = J["currency"].S;
 		U.Tier = J["tier"].Int(); U.Levels = J["levels"].Int(); U.Base = J["base"].N; U.Growth = J["growth"].N;
 		U.Mods = FxMods(J["mods"]); U.Triggers = FxTriggers(J["triggers"]); U.Paths = FxPaths(J["paths"]);
+		U.ComingLater = J["coming_later"].N != 0;
 		for (const FxJson& R : J["requires"].Items) U.Requires.push_back(R.S);
 		Upgrades.push_back(U);
 	}
@@ -570,6 +571,7 @@ Buy Rules::CanBuy(const Str& Id, const Owner& Team, const Owner* Player, int Coi
 	const Owner& Who = U->Personal() ? *Player : Team;
 	const int Next = Who.Level(Id) + 1;
 	if (Next > U->Levels) return Buy::MaxLevel;
+	if (U->ComingLater) return Buy::ComingLater;
 	if (!U->Personal() && AreaLevel(U->Area, Team) < U->Tier) return Buy::AreaLocked;
 	for (const Str& Need : U->Requires) if (Who.Level(Need) < 1) return Buy::NeedsOther;
 	const int Have = U->Currency == "Coins" ? Coins : !Player ? 0 : U->Currency == "Tips" ? Player->Tips : Player->Essence;

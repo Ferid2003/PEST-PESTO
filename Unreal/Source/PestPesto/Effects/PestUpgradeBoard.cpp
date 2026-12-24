@@ -316,10 +316,11 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeList()
 			}
 			const int32 Level = (bPersonal ? Mine : Team).Level(U.Id);
 			const PestFx::Buy State = Fx->Rules().CanBuy(U.Id, Team, &Mine, Fx->GetCoins());
-			const bool bLocked = State == PestFx::Buy::AreaLocked;
-			FString Right = State == PestFx::Buy::MaxLevel ? TEXT("Complete") : bLocked ? FString() : Number(U.Price(Level + 1));
-			if (bPersonal && State != PestFx::Buy::MaxLevel) Right += TEXT(" ") + Str(U.Currency);
-			const FLinearColor Tint = State == PestFx::Buy::MaxLevel ? Green : State == PestFx::Buy::TooExpensive ? Red : Ink;
+			const bool bLater = State == PestFx::Buy::ComingLater;
+			const bool bLocked = State == PestFx::Buy::AreaLocked || bLater;
+			FString Right = State == PestFx::Buy::MaxLevel ? TEXT("Complete") : bLater ? TEXT("Coming later") : bLocked ? FString() : Number(U.Price(Level + 1));
+			if (bPersonal && !bLocked && State != PestFx::Buy::MaxLevel) Right += TEXT(" ") + Str(U.Currency);
+			const FLinearColor Tint = State == PestFx::Buy::MaxLevel ? Green : bLater ? Faded : State == PestFx::Buy::TooExpensive ? Red : Ink;
 			List->AddSlot()[MakeRow(Name(U.Id), Str(U.Name), Level, U.Levels, Right, Tint, bLocked)];
 		}
 	}
@@ -381,6 +382,12 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeDetail()
 
 	if (U->Levels > 1) Line(FString::Printf(TEXT("Level %d of %d."), Level, U->Levels) + (U->SameEachLevel() ? TEXT(" Each level adds the same again.") : TEXT("")), Body(26), Ink);
 	if (!U->Paths.empty() && U->Levels > 1) Line(TEXT("The last level lets you choose a path."), Body(26), Ink);
+	if (State == PestFx::Buy::ComingLater)
+	{
+		Line(TEXT("Coming later"), Strong(30), Terracotta);
+		Line(TEXT("This one is not for sale yet."), Body(26), Ink);
+		return Page;
+	}
 	if (State == PestFx::Buy::AreaLocked)
 	{
 		int32 Owned = 0;
