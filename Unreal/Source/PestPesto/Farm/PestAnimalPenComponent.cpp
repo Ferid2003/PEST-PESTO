@@ -197,7 +197,7 @@ void UPestAnimalPenComponent::Collect(const FPestAnimal& Kind, UPestFarmWorkComp
 	{
 		int32 Count = AnimalRules::Amount(Kind.Products[I].Count, State.Ready, View.Animals, Kind.Animals, FMath::FRand());
 		if (I == 0) Count += More;
-		Count = FMath::Max(1, FMath::RoundToInt(Count * Times * (Farm ? Farm->AnimalYieldBonus : 1.f)));
+		Count = FMath::Max(1, FMath::FloorToInt(Count * Times * (Farm ? Farm->AnimalYieldBonus : 1.f) + FMath::FRand()));
 		Worker->GiveItem(Kind.Products[I].Item, Count, State.ReadyGrade);
 	}
 	State.Ready = 0;

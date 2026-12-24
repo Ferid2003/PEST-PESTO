@@ -1,5 +1,5 @@
 // Rules of the animal pens. Plain C++ with no Unreal types, so they can be tested without the engine: tools/farm_sim/run.sh
-// All numbers are placeholders until the balancing pass. Design: Docs/Design/Farming.md, "Animals"
+// Numbers are balanced with tools/balance (Docs/Design/Balance.md). Design: Docs/Design/Farming.md, "Animals"
 #pragma once
 
 namespace AnimalRules

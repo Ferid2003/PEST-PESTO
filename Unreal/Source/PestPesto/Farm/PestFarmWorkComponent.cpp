@@ -26,6 +26,8 @@ static constexpr float PestWorkReach = 350.f;          // the same reach as BP_F
 static constexpr float PestWorkLeash = 450.f;          // walking further than this drops the action
 static constexpr float PestPartnerReach = 400.f, PestPartnerSpeed = 1.15f;
 
+static float PestReachMult(const UPestFarmWorkComponent* Worker) { return UPestEffects::StatMult(Worker, "Player.Reach", Worker->GetOwner()); }
+
 UPestFarmWorkComponent::UPestFarmWorkComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -128,7 +130,7 @@ void UPestFarmWorkComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
 	if (IsWorking())
 	{
 		const AActor* T = Target.Get();
-		if (!T || FVector::DistSquared(WorkSpot, GetOwner()->GetActorLocation()) > FMath::Square(PestWorkLeash))
+		if (!T || FVector::DistSquared(WorkSpot, GetOwner()->GetActorLocation()) > FMath::Square(PestWorkLeash * PestReachMult(this)))
 			SetAction(EPestFarmAction::None, NAME_None);
 		else if ((TimeLeft -= Dt) <= 0.f) FinishAction();
 		else return;
@@ -148,7 +150,7 @@ AActor* UPestFarmWorkComponent::FindTarget(FVector* Spot) const
 	const FVector From = Pawn->GetPawnViewLocation();
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(PestFarmWork), false, Pawn);
 	FHitResult Hit;
-	if (!GetWorld()->LineTraceSingleByChannel(Hit, From, From + Pawn->GetBaseAimRotation().Vector() * PestWorkReach, ECC_Visibility, Params))
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, From, From + Pawn->GetBaseAimRotation().Vector() * PestWorkReach * PestReachMult(this), ECC_Visibility, Params))
 		return nullptr;
 	if (Spot) *Spot = Hit.ImpactPoint;
 	return Hit.GetActor();

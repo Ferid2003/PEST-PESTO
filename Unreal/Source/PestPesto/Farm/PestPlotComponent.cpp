@@ -240,7 +240,8 @@ void UPestPlotComponent::HarvestFor(AActor* Player, bool bNotify)
 	if (!H.bWithered)
 	{
 		int32 Count = H.Count + FMath::RoundToInt(UPestEffects::StatAdd(this, "Farm.YieldAdd", Player));
-		Count = FMath::Max(1, FMath::RoundToInt(Count * Farm->YieldBonus * UPestEffects::StatMult(this, "Farm.YieldMult", Player)));
+		// A part of a piece is a chance of a whole one, so 10% more also helps on a harvest of three.
+		Count = FMath::Max(1, FMath::FloorToInt(Count * Farm->YieldBonus * UPestEffects::StatMult(this, "Farm.YieldMult", Player) + FMath::FRand()));
 		if (FMath::FRand() < UPestEffects::StatAdd(this, "Farm.BonusCropChance", Player) + Farm->ExtraCropChance) ++Count;
 		Farm->OnHarvested.Broadcast(Player, Name, Count);
 		Worker->GiveItem(Name, Count, H.Grade);
