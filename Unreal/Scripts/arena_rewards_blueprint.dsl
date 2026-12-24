@@ -14,7 +14,7 @@
 
 ; 3. SaveResults: pays each player's own purse, once per run, on a win and on a defeat (TeamEssence is halved before).
 ;    In the same step remove the node that adds TeamEssence to SG_CombatProgress. Read first who uses that saved number:
-;    the Night Chest on the farm adds it as well, so take its Essence part out too, or players are paid twice.
+;    the Night Chest adds it as well, so take its Essence part out too, or players are paid twice.
 ;    Essence that is already in old saves stays there unused.
 (bind _players (`self.AllPlayers`))
 (for _player _players
@@ -28,8 +28,8 @@
 
 ; Test with a host and one joining player:
 ; - Kill the boss and clear the arena: each screen shows its own notes. The log has "Boss defeated: player 0 gets ...".
-; - Back on the farm, about 5 seconds after arriving, each player has their items in the backpack, once.
+; - Back home in L_Valley, about 5 seconds after arriving, each player has their items in the backpack, once.
 ; - Press K, tab "You": both have the run's Essence, plus any from a Common or Uncommon roll.
 ; - Eat a Warrior's Lasagna at home, then enter the arena: 25 more health for that player only, still 25 more in wave 2.
 ; - Lose a run on purpose: half the Essence and no items.
-; - Stop right after winning, before the farm loads, and start again: the items still arrive.
+; - Stop right after winning, before the valley loads, and start again: the items still arrive.
