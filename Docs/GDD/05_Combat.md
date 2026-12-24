@@ -57,8 +57,10 @@ Loadout: 2 guns + Warden can't be dropped in v1 (slot 1 = Warden, slot 2 = choic
 | **Husk** | Heavy | 600 (300 armour) | Armoured brute, slow walk then a charge in a straight line; ground slam | Exposed Blight core after armour breaks |
 | **Broodmother** | Boss (wave 5) | 6,000 | Three phases: spawns Gnawers from her abdomen; acid rain; enraged charges. Opens to a core at 66% and 33% | Core (×3) |
 
-Enemy AI: Behavior Trees + EQS for positioning; a shared **Director** (`APestWaveDirector`) controls spawns, pacing and
-pressure (when players are low HP it waits 2 s longer between spawn bursts).
+**Squad behaviour:** the enemies of an arena share one squad brain. It predicts where each player is heading, gives every enemy
+a job (press, flank, cut off, ambush, shoot, escort, fall back) and lets only a few attack at once, so every attack can be read
+and dodged. It learns the level by itself, storeys included. When a player is low on health, fewer enemies attack them.
+A shared **Director** controls spawns and pacing.
 
 ## Run pickups (drop from enemies)
 Health orb (+25), Shield cell (+25), Ammo, and rare power-ups for the rest of the run:

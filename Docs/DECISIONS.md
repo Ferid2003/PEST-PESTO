@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-37 | 2026-12-22 | Combat | **Enemies fight as a squad.** They predict, flank, cut off and take turns instead of swarming, so running in circles while shooting is not enough. The logic reads any map by itself, including levels with several storeys, and enemies visibly walk, leap and climb instead of gliding. | Active |
 | D-36 | 2026-12-23 | Tech | **Every piece of gameplay is swappable.** Most things get skins, upgrades and other looks, so there is one interface that every class implements in its own way ("I don't need one shared look but 1 interface that every class will implemented type of thing", "so every piece of gameplay will be swappable"). It is proven on one model first, then used for everything added later. How: [Swappable](Systems/Swappable.md). | Active |
 | D-35 | 2026-12-22 | Farm | Farming must be more realistic and more engaging than plant, wait and harvest, taking its lead from well-reviewed farming games. Proposed design: [Farming](Design/Farming.md). | Active |
 | D-34 | 2026-12-22 | Restaurant | The restaurant becomes a detailed simulator: guests come in, order from the menu, are served and pay, and players cook food and drinks by hand from the farm's crops. The builder decides the details and asks for feedback at the end. Design: [Kitchen_Service](Design/Kitchen_Service.md). | Active |
@@ -37,7 +38,7 @@ How to use it:
 | D-12 | 2026-12-18 | Progression | The never-spent progression number is called **Reputation** (Farm & Feast's Hype). Tiers are gated by it. | Active |
 | D-11 | 2026-12-18 | Co-op | Solo-only pauses are the lowest priority; the game is co-op first. | Active |
 | D-10 | 2026-12-18 | Player | Players start with 1 jump. Extra jumps are an upgrade. | Active |
-| D-09 | 2026-12-18 | Combat | A real enemy behaviour system comes later. | Active |
+| D-09 | 2026-12-18 | Combat | A real enemy behaviour system comes later. | Superseded by D-37 |
 | D-08 | 2026-12-17 | World | One streamed day world (restaurant + farm). Combat arenas are separate maps. | Active |
 | D-07 | 2026-12-17 | Co-op | One shared team bank for up to 4 players. | Active |
 | D-06 | 2026-12-17 | Economy | Money comes only from serving restaurant food. Crops and animal products cannot be sold. | Active |

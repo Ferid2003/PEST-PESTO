@@ -15,6 +15,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | Skins, upgraded models, any thing with several versions (C++, not in the game yet) | [Systems/Swappable](Systems/Swappable.md) | `Source/PestPesto/Swap`, `Content/Python/setup_variants.py` |
 | Maps, day/night clock, Arena Gate | [Systems/World_DayNight](Systems/World_DayNight.md) | `BP_DayNight`, `BP_ArenaGate`, `Content/Farm/Maps` |
 | Guns, enemies, waves, revive | [Systems/Combat](Systems/Combat.md) | `Content/Combat` |
+| How enemies think and move, tactics simulator | [Systems/Combat](Systems/Combat.md) "How enemies think and move" | `Unreal/Source/PestPesto/*/Combat`, `tools/tactics_sim` |
 | Find any asset path | `Generated/CONTENT_INDEX.md` (run `python tools/gen_content_index.py`) | |
 
 ## Design (where it's heading)
