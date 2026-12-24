@@ -222,6 +222,7 @@ namespace pr
 				W.I(Who.ticket);
 				W.I(Who.regular >= 0 ? From.hearts[Who.regular] : -1);
 				W.I(Who.bill);
+				W.I(Who.bill > 0 ? From.BankPart(Who.bill) : 0);
 				W.U(static_cast<unsigned>(Who.state));
 				W.F(bTimers ? Who.patience : 0.f, 250.f);
 				W.F(bTimers ? Who.drain : 0.f, 100000.f);
@@ -264,6 +265,7 @@ namespace pr
 				Who.ticket = R.I();
 				Who.hearts = R.I();
 				Who.bill = R.I();
+				Who.bank = R.I();
 				const unsigned State = R.U();
 				if (Type >= D.guests.size() || State > static_cast<unsigned>(PartyState::StormedOut)) { R.bOk = false; }
 				if (!R.bOk) { return; }

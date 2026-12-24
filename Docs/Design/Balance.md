@@ -46,7 +46,7 @@ All shared upgrades and land cost 153,610 coins together. With the numbers from 
 ## Team share
 A solo player serves fewer guests, so without help they need about twice as long as two players: area level 4 on day 46, level 5 after day 60. So the bank gets a share of every bill, and every Reputation gain counts by the same share: 1.5 for one player, 1 for two, 0.85 for three and 0.7 for four.
 
-- The receipt and what the player types stay the same. Tips and Reputation losses are not touched.
+- The total on the receipt and what the player types stay the same. A line under it shows what goes to the bank. Tips and Reputation losses are not touched.
 - The number of players at the moment of payment counts, so it follows people who join or leave.
 - It is one list, `teamShare` in `restaurant_data.json`. Change the four numbers there, or make the list empty to switch the rule off.
 - Prices don't change with the team size. That was the earlier plan, and in the simulation it didn't help a solo player, because Reputation held them back and not coins.

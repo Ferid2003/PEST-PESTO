@@ -35,7 +35,7 @@ namespace pr
 
 	struct PartyView
 	{
-		int id = -1, type = 0, regular = -1, size = 1, table = -1, ticket = 0, hearts = -1, bill = 0;
+		int id = -1, type = 0, regular = -1, size = 1, table = -1, ticket = 0, hearts = -1, bill = 0, bank = 0;
 		PartyState state = PartyState::Arriving;
 		float patience = 1.f, drain = 0.f;
 		bool bGolden = false, bBread = false, bDessert = false;

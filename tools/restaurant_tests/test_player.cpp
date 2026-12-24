@@ -213,6 +213,7 @@ private:
 			case HudPanel::Terminal:
 			{
 				const std::string Bill = std::to_string(Me.hud.bill);
+				EXPECT(Me.hud.bank == S.BankPart(Me.hud.bill));
 				if (Me.hud.typed.size() < Bill.size()) { Tap(Input, static_cast<Key>(static_cast<int>(Key::Num0) + (Bill[Me.hud.typed.size()] - '0'))); }
 				else { Tap(Input, Key::Enter); }
 				break;

@@ -1060,6 +1060,7 @@ namespace pr
 			}
 			for (const Need& Entry : Who->receipt) { Out.receipt.push_back({ data.items[Entry.item].name, Entry.count }); }
 			Out.bill = Who->bill;
+			Out.bank = Who->bank;
 			Out.typed = typed;
 			Out.keys = { { "0-9", "Type the total" }, { "Enter", "OK" }, { "Right click", "Cancel" } };
 			return;

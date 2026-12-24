@@ -702,7 +702,8 @@ namespace pr
 		static void DrawTerminal(Painter& P, const HudView& View)
 		{
 			const float LineH = 30.f;
-			const float ReceiptH = 128.f + LineH * static_cast<float>(View.receipt.size());
+			const bool bShare = View.bank != View.bill;
+			const float ReceiptH = (bShare ? 160.f : 128.f) + LineH * static_cast<float>(View.receipt.size());
 			const float X = 1040.f, Y = 520.f - ReceiptH * .5f;
 			Card(P, X, Y, 340.f, ReceiptH, 4.f, White);
 			P.Text(X + 170.f, Y + 14.f, "Pest & Pesto", 26.f, Face::Title, Ink, Align::Center, 0.f);
@@ -716,6 +717,11 @@ namespace pr
 			P.Line({ { X + 20.f, At + 4.f }, { X + 320.f, At + 4.f } }, Ink, 2.f);
 			P.Text(X + 22.f, At + 14.f, "Total", 26.f, Face::Bold, Ink, Align::Left, 0.f);
 			P.Text(X + 318.f, At + 14.f, Num(View.bill), 26.f, Face::Bold, Ink, Align::Right, 0.f);
+			if (bShare)
+			{
+				P.Text(X + 22.f, At + 52.f, "Goes to our bank", 18.f, Face::Body, Sage, Align::Left, 230.f);
+				P.Text(X + 318.f, At + 52.f, Num(View.bank), 18.f, Face::Bold, Sage, Align::Right, 0.f);
+			}
 
 			const float TX = 1420.f, TY = 330.f;
 			Card(P, TX, TY, 270.f, 400.f, 26.f, Bottle);

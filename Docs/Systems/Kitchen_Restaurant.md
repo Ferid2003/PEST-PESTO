@@ -54,7 +54,7 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 ## Data
 20 dishes, 12 drinks, 53 cooking steps (7 of them make snacks for the team), 10 kinds of guests, 10 regulars, 8 kinds of day. The numbers are balanced by simulation, not by play yet: [Balance](../Design/Balance.md).
 
-**Team share:** `teamShare` in `restaurant_data.json` has one number per team size, for the bank's part of a bill (`Dining.Paid`, coins earned in the report) and for Reputation gains. The receipt and tips use the full bill. An empty list switches it off. Rules: `Sim::TeamShare`.
+**Team share:** `teamShare` in `restaurant_data.json` has one number per team size, for the bank's part of a bill (`Dining.Paid`, coins earned in the report) and for Reputation gains. The receipt and tips use the full bill; under the total the receipt shows what goes to the bank when that differs. An empty list switches it off. Rules: `Sim::TeamShare`.
 
 **Adding a dish:** in `restaurant_data.json` add its item, the steps (`ops`) that make its parts, and an entry in `dishes`. Put its model in `MODELS` or `PLATED` in `setup_restaurant.py`, so the model is part of the packaged game. Then run the tests.
 

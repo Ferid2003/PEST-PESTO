@@ -245,6 +245,8 @@ namespace pr
 		int PlateStock() const;
 		/** Bills and Reputation gains count this many times for the team that is here now, so small teams keep up. An empty teamShare list switches it off. */
 		float TeamShare() const;
+		/** What the bank gets of a bill. */
+		int BankPart(int Bill) const;
 		void SetPlayers(int Count) { players = Count < 1 ? 1 : Count; }
 		/** The first Count tables are in use. A table with guests stays until they left. */
 		void SetTables(int Count);

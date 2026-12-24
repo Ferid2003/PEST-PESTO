@@ -111,6 +111,8 @@ namespace pr
 		// Card terminal
 		std::vector<std::pair<std::string, int>> receipt;
 		int bill = 0;
+		/** What the bank gets of it, which depends on the size of the team. */
+		int bank = 0;
 		std::string typed;
 
 		Report report;

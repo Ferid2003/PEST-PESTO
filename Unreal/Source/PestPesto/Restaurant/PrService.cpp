@@ -81,6 +81,11 @@ namespace pr
 		return Shares.empty() ? 1.f : Shares[std::min(Shares.size(), static_cast<size_t>(players)) - 1];
 	}
 
+	int Sim::BankPart(int Bill) const
+	{
+		return std::max(1, static_cast<int>(std::lround(static_cast<float>(Bill) * TeamShare())));
+	}
+
 	void Sim::AddReputation(int Amount)
 	{
 		if (Amount > 0) { Amount = static_cast<int>(std::lround(static_cast<float>(Amount) * host.Mult("Dining.ReputationGain", -1) * TeamShare())); }
@@ -822,7 +827,7 @@ namespace pr
 		today.guests += static_cast<int>(Who->guests.size());
 		today.starSum += Sum;
 		// The guests pay what the receipt says. The bank gets the team's share of it.
-		const int Paid = std::max(1, static_cast<int>(std::lround(static_cast<float>(Who->bill) * TeamShare())));
+		const int Paid = BankPart(Who->bill);
 		today.earned += Paid;
 		today.tips += static_cast<float>(Tip);
 
