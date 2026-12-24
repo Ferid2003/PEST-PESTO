@@ -9,12 +9,14 @@ Re-runnable. Needs the compiled PestPesto module, the Soft Ink farm models and i
     f.tools()       # what the farmer holds for each job
     f.pens()        # BP_AnimalPen. First empty its timer and Interact, see Docs/Systems/Animals.md
     f.build()       # taps, compost bin, mill, press, seed drawers, sprinkler, trees, vines, forage and beds of the open map: FarmValley or L_Valley
+    f.hide_bed_decor()   # L_Valley only: the show crops in the beds make room for the players' own
     f.check()       # prints what is missing
 build() replaces only what it added itself (tag PestFarmSetup). To move something, change its line here.
 """
 import glob
 import json
 import os
+import shutil
 
 import unreal
 
@@ -168,14 +170,14 @@ def items():
         rows.append((f"DA_Item_Crop_{name}", name, "Harvest", "Found in the woods. Cook it in the trattoria." if crop.get("bWild") else "Fresh from the field. Cook it in the trattoria.", (models(crop)[4],)))
         if not crop["bTree"]: rows.append((f"DA_Item_Seed_{name}", f"{name} Seeds", "Seeds", "Plant on tilled soil.", ()))
     added = []
-    for asset, name, category, text, models in rows:
+    for asset, name, category, text, shapes in rows:
         path = f"{ITEMS}/{asset}"
         item = unreal.load_asset(path) if EAL.does_asset_exist(path) else None
         if not item:
             item = EAL.duplicate_asset(f"{ITEMS}/DA_Item_{'Seed' if category == 'Seeds' else 'Crop'}_Tomato", path)
             icon = f"{ICONS}/T_Icon_{name.replace(' ', '')}"
             for key, value in (("DisplayName", "Olive Oil" if name == "OliveOil" else name), ("Description", text),
-                               ("Category", category), ("Mesh", mesh(*models) if models else None),
+                               ("Category", category), ("Mesh", mesh(*shapes) if shapes else None),
                                ("Icon", unreal.load_asset(icon) if EAL.does_asset_exist(icon) else None)):
                 item.set_editor_property(key, value)
             EAL.save_loaded_asset(item, only_if_is_dirty=False)
@@ -284,11 +286,11 @@ class Farm:
     def seeds(self, at, yaw=0.0):
         self.spawn(unreal.PestSeedBox, "Farm_SeedDrawers", at, yaw, model=("SM_Farm_Crate_Harvest", "SM_Farm_HarvestBasket"))
 
-    def grown(self, name, x, y, yaw=0.0):
-        """A vine, cocoa tree or forage spot, on the ground."""
+    def grown(self, name, x, y, yaw=0.0, z=None):
+        """A vine, cocoa tree or forage spot, on the ground, or at height z where a roof is above it or the land you see is not the land you walk on."""
         wild, half = name in ("Mushroom", "Truffle"), {"Grape": (100, 40, 90), "Cocoa": (60, 60, 110)}.get(name, (45, 45, 20))
         self.count = getattr(self, "count", 0) + 1
-        actor = self.spawn(unreal.PestFarmPlot, f"{'Forage' if wild else 'Farm'}_{name}_{self.count}", (x, y, _ground(x, y)), yaw, half=half, tags=({"Grape": "Vineyard", "Cocoa": "Greenhouse"}.get(name, f"Forage_{self.count}"),))      # each place its own, because they lie far apart
+        actor = self.spawn(unreal.PestFarmPlot, f"{'Forage' if wild else 'Farm'}_{name}_{self.count}", (x, y, _ground(x, y) if z is None else z), yaw, half=half, tags=({"Grape": "Vineyard", "Cocoa": "Greenhouse"}.get(name, f"Forage_{self.count}"),))      # each place its own, because they lie far apart
         _dress(actor.get_editor_property("look"))
         actor.get_editor_property("look").set_editor_property("soil_height", 0.0)
         actor.get_editor_property("look").set_editor_property("turned", name != "Grape")
@@ -323,7 +325,7 @@ def farm_valley(farm):
     farm.seeds((-170, -200, -3))
     # A row of vines and a cocoa tree in the orchard, mushrooms and truffles under its trees. Check these places in the map: they were chosen from the plan.
     for x in (520, 730): farm.grown("Grape", x, 1530)
-    farm.grown("Cocoa", 1080, 1530)
+    farm.grown("Cocoa", 625, 1760)
     for name, x, y in (("Mushroom", 300, 1660), ("Mushroom", 950, 1220), ("Truffle", 470, 1830), ("Truffle", 780, 1220)): farm.grown(name, x, y)
 
 
@@ -338,15 +340,15 @@ def l_valley(farm):
                 farm.plot(f"Orto_Plot_{i * 2 + j}_{k}", "Orto", (px * 100, -py * 100, 22))
     farm.water("Orto_Tap", (-4460, -90, 0), 180, model="SM_Farm_StandpipeTap")
     farm.water("Cortile_Well", (-4320, -1300, 0), seconds=2, half=(125, 125, 110))
-    farm.machine("Compost", (-5250, -380, 0), 90, model="SM_Farm_CompostBin_Empty", full="SM_Farm_CompostBin_Full")
-    farm.machine("Mill", (-6600, 2900, 0), half=(330, 330, 150))        # the windmill itself
-    farm.machine("Press", (-4700, -1900, 0), model="SM_Farm_OlivePress")
-    for tree, x, y in (("Lemon", -40.0, 8.0), ("Olive", -46.5, 8.0)): farm.plot(f"Cortile_{tree}Tree", "Orchard", (x * 100, -y * 100, 0), tree)
-    farm.seeds((-4460, 10, 0), 180)
+    farm.machine("Compost", (-5200, -420, 8), 90, model="SM_Farm_CompostBin_Empty", full="SM_Farm_CompostBin_Full")
+    farm.machine("Mill", (-6600, 2900, 210), half=(385, 385, 180))      # the windmill itself, on its knoll
+    farm.machine("Press", (-4380, -1760, 8), model="SM_Farm_OlivePress")
+    for tree, x, y in (("Lemon", -40.0, 8.0), ("Olive", -35.5, 15.0)): farm.plot(f"Cortile_{tree}Tree", "Orchard", (x * 100, -y * 100, 8), tree)
+    farm.seeds((-4390, 120, 0), 180)
     # First row of the vineyard, cocoa in the greenhouse, forage at the edge of the valley. Check these places in the map: they were chosen from the plan.
-    for i in range(4): farm.grown("Grape", -8600 + i * 220, -3200)
-    farm.grown("Cocoa", -6400, 150)
-    for name, x, y in (("Mushroom", -74, -12), ("Mushroom", -58, 20), ("Mushroom", -30, 30), ("Truffle", -61, 24), ("Truffle", -76, 8)): farm.grown(name, x * 100, -y * 100)
+    for i in range(4): farm.grown("Grape", -8600 + i * 220, -3040, z=148)
+    farm.grown("Cocoa", -6400, 150, z=0)
+    for name, x, y in (("Mushroom", -74, 15), ("Mushroom", -60, 16.5), ("Mushroom", -30, 30), ("Truffle", -65.5, 16.5), ("Truffle", -76, 8)): farm.grown(name, x * 100, -y * 100, z=3 if name == "Truffle" else None)
 
 
 def _zones(farm):
@@ -365,12 +367,37 @@ def _zones(farm):
 LAYOUTS = {"FarmValley": (farm_valley, "Valley/Farming"), "L_Valley": (l_valley, "Valley/Farming")}
 
 
+def _back_up(path, name):
+    """Once, before the first build. A map that keeps its actors in separate files is copied as files, because duplicating it only takes the loaded ones."""
+    full = unreal.Paths.convert_relative_path_to_full
+    content, inside = full(unreal.Paths.project_content_dir()), path.replace("/Game/", "", 1)
+    if not os.path.isdir(f"{content}__ExternalActors__/{inside}"):
+        copy = f"{path.rsplit('/', 1)[0]}/Backup/{name}_BeforeFarming"
+        if not EAL.does_asset_exist(copy) and not EAL.duplicate_asset(path, copy): raise RuntimeError(f"Could not back up {path}. Nothing was changed.")
+        return
+    target = f"{full(unreal.Paths.project_saved_dir())}Farming/Backup/{name}"
+    if os.path.isdir(target): return
+    shutil.rmtree(target + "_part", ignore_errors=True)      # a copy that was cut off
+    os.makedirs(os.path.dirname(f"{target}_part/{inside}"))
+    shutil.copy2(f"{content}{inside}.umap", f"{target}_part/{inside}.umap")
+    for part in ("__ExternalActors__", "__ExternalObjects__"):
+        if os.path.isdir(f"{content}{part}/{inside}"): shutil.copytree(f"{content}{part}/{inside}", f"{target}_part/{part}/{inside}")
+    os.rename(target + "_part", target)
+
+
+def _load(area):
+    """Loads this part of a map that streams, so build() finds what it placed before and what stands there."""
+    found = unreal.WorldPartitionBlueprintLibrary.get_actor_descs()
+    x0, x1, y0, y1 = area
+    unreal.WorldPartitionBlueprintLibrary.load_actors([d.guid for d in found if d.bounds.min.x < x1 and d.bounds.max.x > x0 and d.bounds.min.y < y1 and d.bounds.max.y > y0])
+
+
 def build():
     _guard()
     name, path = _world().get_name(), _world().get_path_name().split(".")[0]
     if name not in LAYOUTS: raise RuntimeError(f"No layout for {name}. Open one of: {', '.join(LAYOUTS)}")
-    backup = f"{path.rsplit('/', 1)[0]}/Backup/{name}_BeforeFarming"
-    if not EAL.does_asset_exist(backup) and not EAL.duplicate_asset(path, backup): raise RuntimeError(f"Could not back up {path}. Nothing was changed.")
+    _back_up(path, name)
+    if name == "L_Valley": _load((-9200, -2500, -3600, 4200))
     for actor in _actors().get_all_level_actors():
         if TAG in [str(t) for t in actor.tags]: _actors().destroy_actor(actor)
     layout, folder = LAYOUTS[name]
@@ -380,6 +407,59 @@ def build():
     _set_pens()
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     return check()
+
+
+DECOR = "FarmHiddenDecor"
+SHOW_CROPS = {"V_cropCabbage_63": "V_cropCabbage_Beds", "V_cropTomato_99": "V_cropTomato_Beds"}
+
+
+def hide_bed_decor(undo=False):
+    """The valley's show cabbages and tomatoes that stand in the six beds of the Orto in L_Valley go into two hidden actors, so the players have the beds to themselves.
+    Safe to run twice. hide_bed_decor(undo=True) puts the plants back into the actors they came from. Returns the visible and hidden numbers."""
+    _guard()
+    if _world().get_name() != "L_Valley": raise RuntimeError("Open L_Valley first")
+    _load((-9200, -2500, -3600, 4200))
+    actors = _actors().get_all_level_actors()
+    by_name = {a.get_actor_label(): a for a in actors}
+    part = lambda actor: actor.get_component_by_class(unreal.InstancedStaticMeshComponent)
+    places = lambda comp: [comp.get_instance_transform(i, True) for i in range(comp.get_instance_count())]
+    key = lambda t: tuple(round(v, 1) for v in (*t.translation.to_tuple(), *t.scale3d.to_tuple(), *(abs(q) for q in (t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w))))
+    beds = [a.get_actor_location() for a in actors if a.get_component_by_class(unreal.PestPlotComponent) and "Orto" in [str(t) for t in a.tags]]
+    if not beds: raise RuntimeError("The beds have no plots yet: run build()")
+    in_bed = lambda t: any(abs(t.translation.x - b.x) < 60 and abs(t.translation.y - b.y) < 60 for b in beds)
+    out = {}
+    for label, copy_label in SHOW_CROPS.items():
+        if label not in by_name: raise RuntimeError(f"{label} is not in this map")
+        source, copy = by_name[label], by_name.get(copy_label)
+        before = places(part(source))
+        source.modify()      # adding and removing instances does not mark the map as changed, so it would not be saved
+        part(source).modify()
+        if undo and copy:
+            there = set(map(key, before))
+            for t in places(part(copy)):
+                if key(t) not in there: part(source).add_instance(t, True)
+            _actors().destroy_actor(copy)
+            copy = None
+        elif not undo:
+            inside = {i for i, t in enumerate(before) if in_bed(t)}
+            if inside and not copy:
+                copy = _actors().duplicate_actor(source)
+                copy.set_actor_label(copy_label)
+                copy.set_actor_transform(source.get_actor_transform(), False, True)
+                for i in reversed(range(len(before))):
+                    if i not in inside: part(copy).remove_instance(i)
+                copy.set_editor_property("tags", [DECOR])
+                copy.set_actor_hidden_in_game(True)
+                copy.set_actor_enable_collision(False)
+                part(copy).set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                part(copy).set_visibility(False)      # also in the editor
+            if inside:
+                if not {key(before[i]) for i in inside} <= set(map(key, places(part(copy)))): raise RuntimeError(f"{label}: {copy_label} does not hold the same plants. Nothing was removed.")
+                for i in sorted(inside, reverse=True): part(source).remove_instance(i)
+            if not set(map(key, before)) <= set(map(key, places(part(source)) + (places(part(copy)) if copy else []))): raise RuntimeError(f"{label}: plants moved or got lost. Don't save, reopen the map.")
+        out[label] = (part(source).get_instance_count(), part(copy).get_instance_count() if copy else 0)
+    unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+    return out
 
 
 def check():

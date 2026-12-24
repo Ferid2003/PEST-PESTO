@@ -38,6 +38,8 @@ At 60% happiness (`farm_animals.json`):
 ## How to test
 FarmValley, pens south of the fields. Wait for "ready", hold E, check the items.
 
+![Hen pen with its sign](Images/Farm/animal_pen.jpg)
+
 ## Known limits
 - The upgrade board still marks the eight pen upgrades and Happy Pasture as coming later (`COMING_LATER` in `upgrade_catalog.py`, `NOT_ON_SALE` in `setup_consumables.py`). They can go on sale now.
 - The journal's number of collected goods is approximate, and the sign no longer shows the pen's level.
