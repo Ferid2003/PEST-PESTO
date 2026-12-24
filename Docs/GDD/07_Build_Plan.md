@@ -37,6 +37,6 @@ sources and this design. Prefix everything `Pest`. C++ for core systems that nee
 4. At night they enter the Cellar arena with Warden + one gun, clear 5 waves incl. the Broodmother, and get a legendary roll.
 
 ## Open questions for the person
-- Online subsystem: Steam or Epic Online Services?
+- How do friends connect over the internet? No Steam release is planned ([D-42](../DECISIONS.md)), so the choice is open: Epic Online Services, Steam without a release, or a direct address.
 - Meat dishes: add a village supplier (costs bank money) or keep the menu meat-free?
-- Should the night fight be skippable with only Blight penalties (current design), or forced every N nights?
+- The night fight is optional ([D-41](../DECISIONS.md)). Does skipping it still cost something (the Blight in [05](05_Combat.md#why-fight), not built), or nothing at all?

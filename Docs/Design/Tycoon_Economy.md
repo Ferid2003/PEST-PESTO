@@ -132,7 +132,9 @@ The valley starts almost empty and is built from **buy-pads** paid from the team
 | --- | --- | --- | --- | --- |
 | Pads in the previous tier | All | All | All | All |
 | Reputation | 300 | 850 | 2,000 | 3,300 |
-| Other | none | First arena clear | Ricettario page 3 | One Legendary in that section |
+| Other | none | none | Ricettario page 3 | none |
+
+No tier asks for an arena clear or a combat drop, because the night fight is optional ([D-41](../DECISIONS.md)).
 
 New content later means a Tier VI and beyond, new pads in existing tiers, or new sections. Each is a set of rows that unlocks for every save that meets the gate.
 

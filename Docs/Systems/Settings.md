@@ -1,6 +1,6 @@
 # Settings menu
 
-**Status:** Planned (written and checked outside Unreal, not compiled there yet) · **Decision:** D-39
+**Status:** Planned (written and checked outside Unreal, not compiled there yet) · **Decision:** D-44
 
 ## Where it lives
 - `Unreal/Content/Data/settings.json`: every page, row, choice, preset and key. Most changes need only this file.

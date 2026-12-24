@@ -376,6 +376,8 @@ namespace pr
 		int goodTable = -1;
 		/** Service is done and the night has not passed yet. Saved, so nobody serves the same day twice. The game around this code clears it in the morning. */
 		bool bServed = false;
+		/** Closed, and the day is over: only the night is left. The game around this code knows the hour and sets it. */
+		bool bEvening = false;
 		Report today, lastReport;
 		std::vector<int> hearts, masteryXp;
 

@@ -18,6 +18,7 @@ What a day in the trattoria plays like: guests come in, order from a menu the te
 | Open sign flipped | The first guests come from 10:00. Lunch rush 12:00 to 14:00, dinner rush 18:00 to 20:00. |
 | 19:30 | Last orders. Nobody new comes in. Hold the use key at the sign to call them earlier, for example when the pantry is empty. |
 | Last guest gone | Close at the sign. The daily report shows guests, stars, reviews, money, tips, Reputation and what tomorrow brings. |
+| Evening | The night fight is optional. Hold the use key at the sign to rest until morning, for the whole team, or take the gate to the arena. The strip at the top says what kind of day tomorrow will be. |
 
 **Kinds of day** (known a day ahead): quiet day, market day, rain, heatwave, village festa, school trip, the critic is coming, harvest supper. Each one changes how many guests come and what they want.
 
@@ -110,9 +111,9 @@ Every guest gives 1 to 5 stars for food (half of it), speed, room and plating, p
 
 ## Choices to review
 Made while building, so the owner can change them:
-1. Typing the bill by hand (the terminal) instead of an automatic payment.
+1. Typing the bill by hand (the terminal) instead of an automatic payment. Kept by the owner ([D-40](../DECISIONS.md)).
 2. Prep tubs and a warm shelf, so parts can be cooked ahead, with 12 kinds in tubs and 8 on the shelf.
-3. Tips go to whoever carried food to the table, not to the whole team.
+3. Tips go to whoever carried food to the table, not to the whole team. Kept by the owner (D-40).
 4. Hot drinks use grain coffee from our own wheat, because there is no coffee plant.
 5. Wine is in the last tier and needs the vineyard.
 6. Milk is worked in the kitchen or pantry until the dairy building in the cortile exists. That differs from [LevelArchitecture](LevelArchitecture.md#the-kitchen).

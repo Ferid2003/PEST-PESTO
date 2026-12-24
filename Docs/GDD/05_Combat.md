@@ -10,6 +10,7 @@ Gunplay target: similar to Apex Legends, snappy, with a clear indicator on every
 - Each night the **Blight meter** rises (+1 per night, placeholder). At meter ≥ 1 the portal opens at 22:00.
 - If nobody clears the arena that night, the Blight **infects** 10% of plots and 1 animal per pen (growth/production paused, never death) and lowers restaurant rating by 0.2 next day.
 - Clearing all waves cleanses everything and resets the meter. Clearing gives Essence and legendary drop rolls.
+- The fight is optional ([D-41](../DECISIONS.md)). Whether skipping it keeps the cost above is still open; nothing of the Blight on the farm is built.
 - Players can also enter the arena voluntarily on any night (farming Essence/legendaries).
 
 ## Run structure (Cellar arena, starter)

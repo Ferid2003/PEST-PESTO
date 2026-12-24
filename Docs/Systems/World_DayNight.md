@@ -20,7 +20,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 | 06:00 to 08:00 | Morning prep | Trattoria closed. Harvest, collect, cook ahead. |
 | 08:00 to 20:00 | Open | Customers arrive. "Last orders" at 19:00. |
 | 20:00 to 21:00 | Closed | No new customers. |
-| 21:00 | Night | Clock stops. The Arena Gate glows; E travels the team to the arena. With no arena map set, the team rests to the next morning. |
+| 21:00 | Night | Clock stops. The Arena Gate glows; E travels the team to the arena. With no arena map set, the team rests to the next morning. The fight is optional: holding E at the trattoria's sign after closing starts the next day without it. |
 
 - `BP_DayNight`: replicated `Clock`, `Day`, `Phase`; moves the sun, announces phases. `StartNewDay()`, `SkipToClosing()`. One game hour = `HourSeconds` (30 s). In maps with an `APestRestaurant`, the restaurant holds the clock during prep and sets it during service ([Kitchen_Restaurant](Kitchen_Restaurant.md)).
 - `BP_ArenaGate` (west of the pens): `ArenaMap` string, uses `ServerTravel`. E during the day closes early; during the closed hour it skips to night. Saves before travel.
@@ -31,6 +31,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 Set `HourSeconds` low, Play, watch the phase change, use the gate at night and check the team returns to the next morning with progress kept.
 
 ## Known limits
+- The night fight is optional ([D-41](../DECISIONS.md)). With an arena map set, the clock stops at 21:00 until the team takes the Arena Gate or rests at the trattoria's sign. Resting is not tested in the game yet.
 - Travel reloads the map; the farm state survives only through the save system.
 - Design wants one streamed World Partition day world (`L_Valley`); today FarmValley is a regular map.
 - The prep-phase clock freeze comes with the new restaurant, which has not been played in the engine yet.
