@@ -207,6 +207,14 @@ UPGRADES = []
 TIER_PRICE = [80, 210, 480, 1100, 3500]
 GROWTH = 1.65
 
+# Shown on the board as "Coming later" and not for sale, because nothing in the game reads their effect yet.
+# Delete a name when its system works, then run `python tools/check_upgrades.py --write`. No C++ build is needed.
+COMING_LATER = {
+    "SoftStraw", "BiggerPens", "LongTrough", "TwinPails", "BarnRadio", "BeeHighway", "GoldenNest", "WarmHands",  # animal pens
+    "EspressoMachine",  # espresso at the bar
+    "CharmSlots",       # relic Charms
+}
+
 
 def up(area, id, name, tier, levels, desc, look, mods=(), triggers=(), currency=None, base=0, growth=GROWTH,
        paths=None, replaces=None, custom=None, requires=()):
@@ -216,7 +224,7 @@ def up(area, id, name, tier, levels, desc, look, mods=(), triggers=(), currency=
     UPGRADES.append(dict(area=area, id=id, name=name, tier=tier, levels=levels, desc=desc, look=look,
                          mods=list(mods), triggers=list(triggers), currency=currency or ("Tips" if area == "player" else "Coins"),
                          base=base or TIER_PRICE[tier - 1], growth=growth, paths=paths or [], replaces=replaces,
-                         custom=custom, requires=list(requires)))
+                         custom=custom, requires=list(requires), coming_later=id in COMING_LATER))
 
 
 def path(name, desc, mods=(), triggers=()):

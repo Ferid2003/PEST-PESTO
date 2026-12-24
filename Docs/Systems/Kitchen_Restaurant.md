@@ -72,7 +72,7 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 - Not played yet. Things to look at first: how tools sit in the hands, where the pans stand on the stove, whether the day strip covers `BP_FarmHUD`, and the reach of stations in the narrow kitchen of Trattoria L1.
 - The stations that are new have Soft Ink models, but those are not imported yet. Until then the closest existing prop stands there, or nothing.
 - Guests walk set routes. They use the navmesh only for the first stretch, when there is one.
-- Olive oil needs the press.
+- Olive oil needs the press. Potato, cucumber, eggplant, pepper, rice, mushroom, cocoa, watermelon, grape and truffle are written on the farm side, but 7 dishes and 4 drinks can't be made until those crops are set up in the editor. The menu board shows those dishes as not possible.
 - Starting a new game in the other systems doesn't clear the restaurant's own save yet.
 - In the balanced simulation 11% of guests walk out on a solo player, 6% on two players and 4% or less on bigger teams.
 - No NPC staff, host stand, music or decoration.

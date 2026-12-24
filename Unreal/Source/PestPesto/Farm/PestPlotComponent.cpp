@@ -247,7 +247,8 @@ void UPestPlotComponent::HarvestFor(AActor* Player, bool bNotify)
 	}
 	if (!bTree && H.bPlantGone)       // always enough to plant again, so nobody runs out of seed
 	{
-		const int32 Seeds = 1 + (FMath::FRand() < 0.5f) + FMath::RoundToInt(UPestEffects::StatAdd(this, "Farm.SeedReturn", Player));
+		// SeedReturn is a chance, such as 0.3. Above 1 the whole part is certain.
+		const int32 Seeds = 1 + (FMath::FRand() < 0.5f) + FMath::FloorToInt(UPestEffects::StatAdd(this, "Farm.SeedReturn", Player) + FMath::FRand());
 		Worker->GiveItem(FName(Name.ToString() + TEXT("Seed")), Seeds, 0);
 	}
 	Refresh();

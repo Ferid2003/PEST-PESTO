@@ -44,6 +44,8 @@ Everything is in `upgrade_catalog.py`. Prices, Tips, Reputation steps and job XP
 
 **Adding a drop or an achievement reward:** give a consumable the source `Drop`, or the source `Achievement` plus a `goal(...)`. The checker finds items that nothing gives.
 
+**Coming later:** upgrades named in `COMING_LATER` show on the board as "Coming later" and can't be bought, because nothing reads their effect yet (animal pens, espresso, Charms). When the system works, delete the name and run the checker with `--write`; no C++ build is needed.
+
 **Adding an upgrade:** add an `up(...)` call that uses known stats, events and actions, then run `python tools/check_upgrades.py --write` and `python tools/check_systems.py`. A new stat also needs a line in `STATS` and a system that reads it.
 
 ## How to test
@@ -57,7 +59,7 @@ In Unreal, 2 players on a listen server:
 
 ## Known limits
 - To do in the editor: run `farm_setup.build()` again, because it now places the `PestFarmZone` boxes that "on the farm" upgrades look for, and move the old tracks and power-ups over (`replaces` in the catalogue names each old one).
-- Not connected yet, so these change nothing: all `Animal.*` stats and events (the pens are a Blueprint that doesn't use the effects), `Farm.HoseLength`, `Bar.Espresso`, `Player.CharmSlots` and `Player.MaxHealth`. `tools/check_systems.py` keeps the list.
+- Not connected yet, so these change nothing: all `Animal.*` stats and events until the new pens are connected on the PC ([Animals](Animals.md); then empty the pen lines from `COMING_LATER` and `NOT_ON_SALE`), `Farm.HoseLength`, `Bar.Espresso`, `Player.CharmSlots` and `Player.MaxHealth`. `tools/check_systems.py` keeps the list.
 - No shop sells the new items yet. Once the farm, kitchen and dining systems read their stats, run `setup_consumables.stock_shop()`: it puts 9 of the 10 `Market` consumables on sale (Happy Pasture waits until the animal pens read `Animal.*`, see `NOT_ON_SALE`) and takes the old power-ups they replace out of the shop. The other 23 come from the kitchen, combat drops, upgrades and achievements, and none of those hand them out yet. Icons and meshes are borrowed.
 - Tested on one PC only, with 2 players in one process. Not tested: two separate PCs, a packaged game.
 - The board is one per process, and the clock runs while it is open.
