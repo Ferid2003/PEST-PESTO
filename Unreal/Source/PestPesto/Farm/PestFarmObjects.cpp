@@ -6,6 +6,7 @@
 #include "Farm/PestFarmMachineComponent.h"
 #include "Farm/PestPlotComponent.h"
 #include "Farm/PestPlotLookComponent.h"
+#include "Farm/PestSeedBoxComponent.h"
 #include "Farm/PestSprinklerComponent.h"
 #include "Farm/PestWaterSourceComponent.h"
 #include "Net/UnrealNetwork.h"
@@ -69,6 +70,8 @@ APestSprinkler::APestSprinkler()
 	SwapName = "Farm.Sprinkler";
 	Sprinkler = CreateDefaultSubobject<UPestSprinklerComponent>(TEXT("Sprinkler"));
 }
+
+APestSeedBox::APestSeedBox() { Box = CreateDefaultSubobject<UPestSeedBoxComponent>(TEXT("Box")); }
 
 APestFarmMachine::APestFarmMachine() { Machine = CreateDefaultSubobject<UPestFarmMachineComponent>(TEXT("Machine")); }
 

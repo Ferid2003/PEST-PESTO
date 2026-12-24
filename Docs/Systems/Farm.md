@@ -12,8 +12,8 @@
 - `BP_FieldSection`: one per buyable field. Set `FieldId` and `Price`. Its `Plots`, `WildActors` (overgrowth) and `OwnedActors` (good fence) arrays point at level actors and are shown or hidden when `Owned` changes. In the editor both versions overlap; only Play applies the state.
 - `BP_FarmGameState` holds the replicated bank (`Coins`), `OwnedFields` and active boosts.
 
-## The new farming system (written, not connected yet)
-The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPlot`. It compiles in Unreal 5.9. Nobody has played it yet.
+## The new farming system
+The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPlot`. The part up to 2026-12-23 is connected in the owner's project and passed a solo test in FarmValley; those Blueprints and maps are not in the repo yet, and the two-player test is still to do. The six new field crops, vines, cocoa, forage, seed drawers and animal pens (2026-12-24) have not been compiled in Unreal.
 
 | File | Job |
 | --- | --- |
@@ -25,15 +25,18 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 | `PestFarmObjects` | Actors for `farm_setup.py`: water source, sprinkler, machine, raised-bed plot and fruit tree. They are [swappable](Swappable.md): machines and the sprinkler have one version, Standard |
 | `PestFarmMachineComponent` | Mill (2 Wheat, 20 s, Flour), olive press (3 Olive, 30 s, OliveOil), compost bin (Greens 1, any crop 2, batch 4, 45 s, Compost) |
 | `PestSprinklerComponent`, `PestWaterSourceComponent` | Sprinkler; well and taps |
+| `PestSeedBoxComponent` | Seed drawers: 4 seeds of every crop the player has run out of. A crop's `Reputation` in `farm_crops.json` keeps its seed back until the team has that much |
+| `AnimalRules.h`, `PestAnimalPenComponent` | The animal pens, see [Animals](Animals.md) |
 
 **To connect it in the editor:** `Unreal/Content/Python/farm_setup.py` does most of it. Run `softink_import` (farm sets) and `import_player.farmer()` first.
 0. Models made for this system: hand mill, olive press, flour sack and oil bottle in `Unreal/SourceArt/SoftInk/FBX/Farm`, from `Art/Blender/Scripts/softink/farm_goods.py` (needs the Soft Ink kit from its own branch). The same script renders the icons.
+   Rice, watermelon, cocoa, grape, mushroom and truffle have no Soft Ink models yet: `stand_ins(folder)` imports the older ones from `Art/Blender/Crops`.
 1. `icons()`, then `items()`: adds `Greens`, `Compost`, `Flour`, `OliveOil` and a crop and `<Crop>Seed` item for each new crop to `DA_GameData`.
 2. By hand in `BP_FarmPlot`: empty the events and `Interact`, so the old growth logic stops. Then `plot()` adds `PestPlotComponent` and `PestPlotLookComponent`, which draws the soil, plant, weeds, pests and stake. Plots in a field that isn't bought are hidden, and a hidden plot counts as closed, so `BP_FieldSection` stays as it is.
 3. `tools()`: fills in the hand tools on `BP_Farmer`'s `FarmWork`. `BP_Farmer` already calls `StartWork` when the use key goes down on a farm spot and `StopWork` when it is let go. Check that taps, machines and compost bin count as farm spots too (`FarmWork.IsLookingAtFarm`).
 4. By hand in `BP_FarmHUD`: show `FarmWork.GetPrompt` when it isn't empty. It covers plots, water, mill, press and compost bin.
 5. By hand in `SG_PestPesto`: add one `PestFarmSave` variable. Call `SaveFarm` before saving and `LoadFarm` after loading, with the seconds spent in the arena.
-6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, a sprinkler on field 4 and four fruit trees. In L_Valley also the six beds of the Orto. It also puts boxes with the tag `PestFarmZone` around the fields, the pens and the machines, for upgrades that work on the farm. It backs the map up first. `check()` lists what is missing.
+6. `build()` with FarmValley or L_Valley open: taps, compost bin, hand mill, olive press, seed drawers, a sprinkler on field 4, four fruit trees, vines, a cocoa tree, and mushroom and truffle spots. The last three were placed from the plan, so check them in the map. In L_Valley also the six beds of the Orto. It also puts boxes with the tag `PestFarmZone` around the fields, the pens and the machines, for upgrades that work on the farm. It backs the map up first. `check()` lists what is missing.
 
 **To test it:** the console command `Pest.FarmSpeed 20` ripens a tomato in 12 seconds. With 2 players: plant tomato beside basil, let one plot dry out and weed the other, compare the grades, then go to the arena and back and check the crops are still there.
 
@@ -43,9 +46,9 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 - Environment meshes are draft Geometry Script art with the palette baked into vertex colours (`M_Env_VC`, `M_Env_VC_Foliage`). Terrain is one mesh, `SM_Env_Terrain`, not a Landscape.
 
 ## Data
-Crops in the build: Tomato, Wheat, Carrot, Cabbage, Corn, Pumpkin. The repo has many more crop models in `Art/Blender/Crops/` that are not imported yet.
+`farm_crops.json` has 22 crops: 16 for the field, the trees and vines Lemon, Olive, Cocoa and Grape, and the forage spots Mushroom and Truffle. The repo has many more crop models in `Art/Blender/Crops/` that are not imported yet.
 
-**Adding a crop:** import its 5 FBX files, append to the plot arrays above, to `CropNames` on `BP_Farmer`, and add seed and produce items in `DA_GameData`.
+**Adding a crop:** add a row to `farm_crops.json`, import its models (`SM_Farm_<Crop>_Stage01` to `04` and `_Harvest`; other names go in `MODELS` of `farm_setup.py`), add its icons, then run `items()` and `plot()`. `check()` says what is missing.
 
 ## How to test
 FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its sign and check the overgrowth swaps for tilled plots on both players' screens.
@@ -58,5 +61,6 @@ FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its si
 
 ## Changes
 - 2026-12-24: `Player.Reach` upgrades count for farm work, and `build()` places the farm zones (not run in Unreal yet).
+- 2026-12-24: potato, cucumber, eggplant, pepper, watermelon, rice, grape, cocoa, mushroom and truffle added, so every dish has its ingredients. Seed drawers. Bottled Thunder no longer picks an orchard or a forage spot as its field.
 - 2026-12-22: new farming system written in C++ with its own rule tests; not connected in the editor yet.
 - 2026-12-17: farming prototype. 2026-12-18: buyable fields, selling removed.

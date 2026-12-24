@@ -1,0 +1,9 @@
+{
+  "About": "Animals of the pens. Placeholder numbers until the balancing pass. Rules: Source/PestPesto/Farm/AnimalRules.h, design: Docs/Design/Farming.md",
+  "Animals": [
+    {"Name": "Chicken", "Plural": "hens", "Seconds": 45, "Animals": 4, "Products": [{"Item": "Egg", "Count": 3}], "Favourite": "Corn", "Space": 130},
+    {"Name": "Cow", "Plural": "cows", "Seconds": 70, "Animals": 2, "Products": [{"Item": "CowMilk", "Count": 2}], "Favourite": "Cabbage", "Space": 190},
+    {"Name": "Sheep", "Plural": "sheep", "Seconds": 60, "Animals": 3, "Products": [{"Item": "SheepMilk", "Count": 2}, {"Item": "Wool", "Count": 1}], "Favourite": "Carrot", "Space": 160},
+    {"Name": "Bee", "Plural": "bees", "Seconds": 80, "Animals": 3, "Products": [{"Item": "Honey", "Count": 2}], "Favourite": "None", "Space": 130, "bDrinks": true}
+  ]
+}

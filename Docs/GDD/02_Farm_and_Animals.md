@@ -8,7 +8,7 @@
 
 ## Animals (never killed)
 Animals grow `Baby → Juvenile → Adult`. Only adults produce, on a timer. Feeding sets **happiness** (0–100%);
-happiness scales the timer (100% = full speed, 0% = stops). Collect by interacting with the adult.
+happiness scales the timer (100% = 1.4 times the listed speed, 0% = 0.4 times; it never stops). Collect by interacting with the adult.
 
 | Animal | Buy cost | Product (timer) | Processed in kitchen/barn |
 |---|---:|---|---|
