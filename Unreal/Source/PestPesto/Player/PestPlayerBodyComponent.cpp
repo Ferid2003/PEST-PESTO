@@ -92,6 +92,7 @@ void UPestPlayerBodyComponent::BeginPlay()
 	OnRep_Look();
 	OnRep_Carry();
 	OnRep_Work();
+	if (!Looks.IsEmpty()) UPestSwap::Register(this);      // a saved choice replaces what PickLook found
 }
 
 void UPestPlayerBodyComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -109,7 +110,7 @@ UPestPlayerLook* UPestPlayerBodyComponent::GetLook() const
 	return Looks.IsEmpty() ? nullptr : Looks[LookCharacter % Looks.Num()].Get();
 }
 
-/** Server: the first colour nobody wears, and the character fewer players use. */
+/** Server, until the player has chosen: the first colour nobody wears, and the character fewer players use. */
 void UPestPlayerBodyComponent::PickLook()
 {
 	TSet<uint8> Worn;
@@ -127,17 +128,49 @@ void UPestPlayerBodyComponent::PickLook()
 	for (int32 I = 1; I < Users.Num(); ++I) if (Users[I] < Users[LookCharacter]) LookCharacter = static_cast<uint8>(I);
 }
 
-void UPestPlayerBodyComponent::SetLook(int32 NewCharacter, int32 Colour)
+/** Goes into the save, so it uses the names of the asset (DA_Player_Marco) and of the colour in player.json. */
+FName UPestPlayerBodyComponent::OutfitId(int32 InCharacter, int32 InColour) const
 {
-	if (IsServer()) ServerSetLook_Implementation(NewCharacter, Colour);
-	else ServerSetLook(NewCharacter, Colour);
+	const TArray<FPestPlayerColour>& Colours = FPestPlayerTuning::Get().Colours;
+	if (Looks.IsEmpty() || Colours.IsEmpty()) return NAME_None;
+	const UPestPlayerLook* Look = Looks[InCharacter % Looks.Num()];
+	if (!Look) return NAME_None;
+	FString Who = Look->GetName();
+	Who.RemoveFromStart(TEXT("DA_Player_"));
+	return FName(Who + TEXT("_") + Colours[InColour % Colours.Num()].Name.ToString());
 }
 
-void UPestPlayerBodyComponent::ServerSetLook_Implementation(uint8 NewCharacter, uint8 Colour)
+TArray<FPestVariant> UPestPlayerBodyComponent::GetVariants_Implementation() const
 {
-	LookCharacter = NewCharacter % FMath::Max(Looks.Num(), 1);
-	LookColour = Colour % FPestPlayerTuning::Get().Colours.Num();
-	OnRep_Look();
+	TArray<FPestVariant> Out;
+	const TArray<FPestPlayerColour>& Colours = FPestPlayerTuning::Get().Colours;
+	for (int32 Who = 0; Who < Looks.Num(); ++Who)
+		for (int32 Colour = 0; Looks[Who] && Colour < Colours.Num(); ++Colour)
+		{
+			FPestVariant& V = Out.AddDefaulted_GetRef();
+			V.Id = OutfitId(Who, Colour);
+			V.Name = FText::Format(NSLOCTEXT("Pest", "Outfit", "{0}, {1}"), Looks[Who]->DisplayName, FText::FromName(Colours[Colour].Name));
+		}
+	return Out;
+}
+
+void UPestPlayerBodyComponent::SetVariant_Implementation(FName Id)
+{
+	if (!IsServer()) return;
+	const int32 Colours = FPestPlayerTuning::Get().Colours.Num();
+	for (int32 I = 0; I < Looks.Num() * Colours; ++I)
+	{
+		if (OutfitId(I / Colours, I % Colours) != Id) continue;
+		LookCharacter = static_cast<uint8>(I / Colours);
+		LookColour = static_cast<uint8>(I % Colours);
+		OnRep_Look();
+		return;
+	}
+}
+
+void UPestPlayerBodyComponent::SetLook(int32 NewCharacter, int32 Colour)
+{
+	if (NewCharacter >= 0 && Colour >= 0) UPestSwap::Choose(this, OutfitId(NewCharacter, Colour), GetOwner());
 }
 
 void UPestPlayerBodyComponent::OnRep_Look()
@@ -205,12 +238,12 @@ bool UPestPlayerBodyComponent::HasHandProp() const
 	return (ToolR && ToolR->GetStaticMesh()) || (ToolL && ToolL->GetStaticMesh());
 }
 
-/** The hotbar item in the right hand, unless the hands are busy. */
+/** What the right hand holds: the consumable in use, or else the hotbar item, unless the hands are busy. */
 void UPestPlayerBodyComponent::ShowHeld()
 {
 	const UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
 	const bool bBusy = IsCarrying() || !WorkAction.IsNone() || HasHandProp();
-	const int32 Item = Bag && !bBusy ? Bag->GetShownItem() : -1;
+	const int32 Item = !Bag || bBusy ? -1 : Playing.Item >= 0 && ItemLeft > 0.f ? Playing.Item : Bag->GetShownItem();
 	if (Item == ShownItem) return;
 	ShownItem = Item;
 	ShowProp(Held, Item >= 0 ? Bag->MeshOf(Item) : nullptr, PestHeldSize);
@@ -268,27 +301,30 @@ void UPestPlayerBodyComponent::OnRep_Work()
 
 // ---------------------------------------------------------------- gestures
 
-void UPestPlayerBodyComponent::StartGesture(FName Name, float Seconds)
+void UPestPlayerBodyComponent::StartGesture(FName Name, float Seconds, int32 Item)
 {
 	Playing.Name = Name;
 	Playing.Seconds = Seconds;
+	Playing.Item = Item;
+	ItemLeft = Seconds;
 	++Playing.Serial;
 }
 
 /** Server: shows a gesture to everyone. None stops the current one. */
-void UPestPlayerBodyComponent::Share(FName Name, float Seconds, bool bFromOwner)
+void UPestPlayerBodyComponent::Share(FName Name, float Seconds, bool bFromOwner, int32 Item)
 {
 	Gesture.Name = Name;
 	Gesture.Seconds = Seconds;
+	Gesture.Item = Item;
 	Gesture.bFromOwner = bFromOwner;
 	++Gesture.Serial;
-	if (!(bFromOwner && IsLocal())) StartGesture(Name, Seconds);
+	if (!(bFromOwner && IsLocal())) StartGesture(Name, Seconds, Item);
 }
 
 void UPestPlayerBodyComponent::OnRep_Gesture()
 {
 	if (GetOwner()->GetGameTimeSinceCreation() < 1.f) return;      // an old gesture, sent because this player just joined
-	if (!(Gesture.bFromOwner && IsLocal())) StartGesture(Gesture.Name, Gesture.Seconds);
+	if (!(Gesture.bFromOwner && IsLocal())) StartGesture(Gesture.Name, Gesture.Seconds, Gesture.Item);
 }
 
 void UPestPlayerBodyComponent::PlayGesture(FName Name)
@@ -367,8 +403,8 @@ void UPestPlayerBodyComponent::BeginUse(int32 Slot, int32 Item)
 	UseItem = Item;
 	UseTotal = UseLeft = Seconds / FMath::Max(UPestEffects::StatMult(this, "Player.InteractSpeed", GetOwner()), 0.1f);
 	const FName Clip(TEXT("Use_") + Style.ToString());
-	if (IsLocal()) StartGesture(Clip, UseTotal);
-	if (IsServer()) Share(Clip, UseTotal, true);
+	if (IsLocal()) StartGesture(Clip, UseTotal, Item);
+	if (IsServer()) Share(Clip, UseTotal, true, Item);
 	if (UPestPlayerMoveComponent* Move = UPestPlayerMoveComponent::Of(GetOwner())) Move->SetSprint(false);
 }
 
@@ -457,6 +493,7 @@ void UPestPlayerBodyComponent::TickComponent(float Dt, ELevelTick Type, FActorCo
 	Super::TickComponent(Dt, Type, Tick);
 	if (!Character) return;
 	ClapWait = FMath::Max(ClapWait - Dt, 0.f);
+	ItemLeft = FMath::Max(ItemLeft - Dt, 0.f);
 	ShowHeld();
 	UpdateFace(Dt);
 

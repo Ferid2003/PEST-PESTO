@@ -55,13 +55,14 @@
 ## Known limits
 - Items lose their quality when they go into an old kitchen station and come back.
 - A player who left and rejoined in an editor test got the start items, not what they carried. Not checked in a real build.
-- The hand keeps showing the hotbar item while a consumable is eaten or drunk.
+- The consumable shows in the hand while it is used. Not tried in the game yet.
 - In first person the held item only shows when you look down.
 - Not tested: pressing Shift by hand (running was switched on by a script), turning on the spot, upgrades that add slots, dash, float and wall jump.
-- No menu for picking a character. The server gives each player a free colour and the less used character; `SetLook` changes it.
+- No menu for picking a character. The server gives each player a free colour and the less used character. `SetLook` or `Pest.Swap Player.Outfit Lucia_Sea` changes it, and the choice is saved ([Swappable](Swappable.md)). Not tried in the game yet. Renaming a colour in `player.json` loses the choices that use it.
 - The arena character doesn't use this body yet.
 - Hands don't reach for the exact spot of a pot or plant.
 
 ## Changes
+- 2026-12-23: character and colour go through `IPestSwappable`, and the consumable in use shows in the hand (written, not compiled yet).
 - 2026-12-23: installed in the game. Stacks can be split and items dropped.
 - 2026-12-22: first version written.
