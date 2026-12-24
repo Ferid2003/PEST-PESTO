@@ -774,7 +774,7 @@ bool APestRestaurant::CanReach(const APawn* Pawn, int32 Number, const pr::Comman
 	case pr::Act::HandOver:
 	{
 		const APawn* Mate = Command.a != Number ? PawnOf(Command.a) : nullptr;
-		const float Far = UPestEffects::HasFlag(this, TEXT("Dining.PlateThrow"), Pawn) ? 1350.f : 450.f;
+		const float Far = (UPestEffects::HasFlag(this, TEXT("Dining.PlateThrow"), Pawn) ? 1350.f : 450.f) * UPestEffects::StatMult(this, TEXT("Player.Reach"), Pawn);
 		return Mate && FVector::Dist(From, Mate->GetActorLocation()) <= Far;
 	}
 	case pr::Act::Seat:

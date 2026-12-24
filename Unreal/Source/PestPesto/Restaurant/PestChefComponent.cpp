@@ -189,7 +189,7 @@ pr::Focus UPestChefComponent::FindFocus(const APlayerController& Player, const A
 	const FVector Way = Turn.Vector();
 	const APawn* Pawn = Player.GetPawn();
 	// In third person the camera stands behind the player.
-	const float Reach = PestChefReach + static_cast<float>(FVector::Dist(From, Pawn->GetPawnViewLocation()));
+	const float Reach = PestChefReach * UPestEffects::StatMult(this, TEXT("Player.Reach"), Pawn) + static_cast<float>(FVector::Dist(From, Pawn->GetPawnViewLocation()));
 
 	pr::Focus Best;
 	float BestAway = Reach;
@@ -292,7 +292,7 @@ void UPestChefComponent::SetGrip(EGrip NewGrip)
 		PromptKeys = Make({ EKeys::E, EKeys::R, EKeys::F, EKeys::LeftMouseButton, EKeys::MouseScrollUp, EKeys::MouseScrollDown });
 		AllKeys = Make({ EKeys::E, EKeys::R, EKeys::F, EKeys::LeftMouseButton, EKeys::RightMouseButton, EKeys::MouseScrollUp, EKeys::MouseScrollDown,
 			EKeys::W, EKeys::A, EKeys::S, EKeys::D, EKeys::SpaceBar, EKeys::Q, EKeys::V, EKeys::Tab, EKeys::I, EKeys::K,
-			EKeys::Z, EKeys::X, EKeys::C, EKeys::G, EKeys::T, EKeys::Y, EKeys::H,
+			EKeys::Z, EKeys::X, EKeys::C, EKeys::G, EKeys::T, EKeys::Y, EKeys::H, EKeys::N, EKeys::LeftShift, EKeys::LeftControl,
 			EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero });
 	}
 	if (Input)
