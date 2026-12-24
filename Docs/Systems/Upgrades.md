@@ -44,7 +44,7 @@ Everything is in `upgrade_catalog.py`. **All prices, timers and counts are place
 ## How to test
 Without Unreal: `python tools/check_upgrades.py` and `python tools/tests/run_effects_test.py`.
 
-In Unreal, 2 players on a listen server:
+In Unreal, in `L_Valley` (the final map, not the old FarmValley), 2 players on a listen server:
 1. Press K on both. Buy Living Soil as player 2. The coins drop and the level shows for both.
 2. Water plots and check that Tips and the Farmer level rise only for the player who waters.
 3. Use a Fertile Moon and check that crops grow faster for both. Use an Espresso Shot and check that only one player moves faster, without stutter.
