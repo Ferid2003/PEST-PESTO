@@ -27,6 +27,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") TObjectPtr<UStaticMesh> Stake;
 	/** Height of the soil surface, where the plant stands. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") float SoilHeight = 10.f;
+	/** Turns every plant its own way. Off for vines, which follow their wire. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pest|Farm") bool bTurned = true;
 
 	virtual void TickComponent(float Dt, ELevelTick Type, FActorComponentTickFunction* Tick) override;
 

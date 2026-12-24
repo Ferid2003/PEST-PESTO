@@ -89,8 +89,8 @@ private:
 	int goldenDue = 0;
 };
 
-/** The best three or more dishes the team can put on the board, and the drinks. A new page every tier. */
-static void WriteMenu(Sim& S, const Data& D, const std::vector<int>& Missing)
+/** The three dearest dishes the team can make and two others that change every day, and three drinks. */
+static void WriteMenu(Sim& S, const Data& D, const std::vector<int>& Missing, int Day)
 {
 	std::string Why;
 	for (const std::vector<int>* Board : { &S.menu, &S.drinkMenu }) { while (!Board->empty()) { if (!S.SetOnMenu(Board->front(), false, Why)) { break; } } }
@@ -110,7 +110,7 @@ static void WriteMenu(Sim& S, const Data& D, const std::vector<int>& Missing)
 	std::sort(Dishes.begin(), Dishes.end(), Dearest);
 	std::sort(Drinks.begin(), Drinks.end(), Dearest);
 	const size_t Most = static_cast<size_t>(std::min(5, S.DishLimit()));      // a longer board only makes the kitchen busier
-	// One dish from each step down the price list, so the board isn't only the dearest food.
+	if (Dishes.size() > 5) { std::rotate(Dishes.begin() + 3, Dishes.begin() + 3 + Day * 2 % static_cast<int>(Dishes.size() - 3), Dishes.end()); }
 	for (size_t I = 0; I < Dishes.size() && S.menu.size() < Most; ++I) { S.SetOnMenu(Dishes[I], true, Why); }
 	for (size_t I = 0; I < Drinks.size() && S.drinkMenu.size() < 3; ++I) { S.SetOnMenu(Drinks[I], true, Why); }
 	if (!S.menu.empty()) { S.SetSpecial(D.items[S.menu.front()].def); }
@@ -137,6 +137,9 @@ int main(int Count, char** Args)
 	// Ingredients nothing gives yet. Dishes that need them stay off the board.
 	std::vector<int> Missing;
 	for (std::stringstream List(Count > 14 ? Args[14] : ""); List.good();) { std::string Id; std::getline(List, Id, ','); if (!Id.empty() && D.Item(Id.c_str()) >= 0) { Missing.push_back(D.Item(Id.c_str())); } }
+	// What pens, trees and forage give in a day: "Egg:40,Truffle:6". Everything else is never short.
+	std::map<int, int> Stock;
+	for (std::stringstream List(Count > 15 ? Args[15] : ""); List.good();) { std::string Part; std::getline(List, Part, ','); const size_t At = Part.find(':'); if (At != std::string::npos) { Stock[D.Item(Part.substr(0, At).c_str())] = std::atoi(Part.c_str() + At + 1); } }
 
 	Game G(Catalog, Players);
 	G.coins = StartCoins;
@@ -164,8 +167,8 @@ int main(int Count, char** Args)
 		G.Forget();
 		S.SetTables(2 + static_cast<int>(std::lround(G.Add("Dining.Tables", -1))));
 		S.pantry.clear();
-		for (size_t Index = 0; Index < D.items.size(); ++Index) { if (D.items[Index].kind == ItemKind::Ingredient) { S.Deposit(static_cast<int>(Index), 1, 400); } }
-		WriteMenu(S, D, Missing);
+		for (size_t Index = 0; Index < D.items.size(); ++Index) { if (D.items[Index].kind == ItemKind::Ingredient) { const auto Few = Stock.find(static_cast<int>(Index)); S.Deposit(static_cast<int>(Index), 1, Few != Stock.end() ? Few->second : 400); } }
+		WriteMenu(S, D, Missing, Day);
 		std::map<int, int> Before;
 		for (const Batch& B : S.pantry) { Before[B.item] += B.count; }
 		Crew.Prep(4);

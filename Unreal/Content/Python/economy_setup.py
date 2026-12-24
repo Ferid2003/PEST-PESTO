@@ -4,7 +4,7 @@ Stop Play first, then in the editor's Python console:
     import economy_setup as e
     e.assets()    # starting coins and seed prices in DA_GameData and its items
     e.fields()    # prices of the fields in the open map (FarmValley). Save the map afterwards
-    e.check()     # compares without changing anything, and lists what has to be typed in by hand
+    e.check()     # compares without changing anything
 Safe to run again. Consumable prices come from upgrades.json instead: run setup_consumables.run().
 """
 import json
@@ -75,8 +75,6 @@ def fields():
 
 def check():
     lines = _assets(False) + _fields(False)
-    for pen, row in NUMBERS["pens"].items():
-        lines.append(f"by hand in BP_AnimalPen: {pen} gives " + " and ".join(f"{n} {i}" for i, n in row["gives"].items()) + f" every {row['every']} s")
     for line in lines:
         unreal.log("Economy | " + line)
     return lines

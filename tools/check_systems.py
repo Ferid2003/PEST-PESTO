@@ -16,9 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Unreal" / "Source" / "PestPesto"
 
 WAITING = {
-    # The animal pens are a Blueprint and don't use the effects yet.
-    "Animal.Speed", "Animal.HappinessDecay", "Animal.Yield", "Animal.DoubleChance", "Animal.PenSlots",
-    "Animal.Collected", "Animal.Fed", "Animal.Petted",
     # Features that don't exist yet: hose, espresso machine, charms.
     "Farm.HoseLength", "Bar.Espresso", "Player.CharmSlots",
     # BP_CombatCharacter has to read this one.

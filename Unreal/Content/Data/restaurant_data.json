@@ -1,5 +1,5 @@
 {
- "meta": {"note": "All numbers are placeholders until the balancing pass. Read by the game at runtime and by tools/restaurant_tests."},
+ "meta": {"note": "Balanced with tools/balance, see Docs/Design/Balance.md. Read by the game at runtime and by tools/restaurant_tests."},
  "items": [
   {"id": "Tomato", "name": "Tomato", "kind": "ingredient", "source": "crop", "tier": 1},
   {"id": "Flour", "name": "Flour", "kind": "ingredient", "source": "mill", "tier": 1},

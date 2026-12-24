@@ -9,13 +9,7 @@
   {"id": 5, "price": 2500, "plots": 16},
   {"id": 6, "price": 4500, "plots": 16}
  ],
- "seeds": {"Lettuce": 3, "Carrot": 3, "Onion": 3, "Wheat": 3, "Basil": 4, "Tomato": 5, "Garlic": 5, "Cabbage": 5, "Corn": 6, "Pumpkin": 8},
- "pens": {
-  "Hen House": {"every": 120, "gives": {"Egg": 6}},
-  "Cow Barn": {"every": 150, "gives": {"CowMilk": 5}},
-  "Sheep Pen": {"every": 180, "gives": {"SheepMilk": 3, "Wool": 1}},
-  "Beehives": {"every": 180, "gives": {"Honey": 4}}
- },
+ "seeds": {"Lettuce": 3, "Carrot": 3, "Onion": 3, "Wheat": 3, "Basil": 4, "Tomato": 5, "Garlic": 5, "Cabbage": 5, "Corn": 6, "Pumpkin": 8, "Potato": 4, "Cucumber": 5, "Rice": 5, "Eggplant": 6, "Pepper": 6, "Watermelon": 8},
  "essence": {
   "kill": {"Gnawling": 1, "Sporemaw": 3, "Husk": 10, "BroodTyrant": 100},
   "waveBonus": 20,
