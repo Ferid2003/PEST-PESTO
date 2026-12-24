@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-38 | 2026-12-24 | Performance | The whole game (arena fights, farm, restaurant with guests) runs at 120 FPS on a PC with its own graphics card and at 60 FPS on integrated graphics (Intel or AMD). Frame rate never comes from a visible loss of quality. | Active |
 | D-36 | 2026-12-23 | Tech | **Every piece of gameplay is swappable.** Most things get skins, upgrades and other looks, so there is one interface that every class implements in its own way ("I don't need one shared look but 1 interface that every class will implemented type of thing", "so every piece of gameplay will be swappable"). It is proven on one model first, then used for everything added later. How: [Swappable](Systems/Swappable.md). | Active |
 | D-33 | 2026-12-22 | Player | Every player gets a body with an inventory, a consumables section and a hotbar. It is animated (walking, running, hand and leg movement) and other players see those animations. It fits the look of the restaurant and farm. | Active |
 | D-32 | 2026-12-22 | Economy | Lots of upgrades, levels and consumables with descriptions for the farm and restaurant, bold ideas included: "maybe 20s", not 50 (read as about 20 per area). Players pick and experiment. Prices and balance come in a later pass. Full list: [Upgrades_Catalogue](Design/Upgrades_Catalogue.md). | Active |
