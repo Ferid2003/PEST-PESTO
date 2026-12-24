@@ -90,9 +90,9 @@ int main(int, char** argv)
 	p = planted(); Boost(p, carrot, 0.5f, none, never); CHECK(p.Stage == 2, "half growth boost");
 	Boost(p, carrot, 0.5f, none, never); CHECK(p.Stage == Ripe && p.Progress == 0.f, "full growth boost");
 	FMods lucky; lucky.GiantChance = 1.f;
-	p = planted(); p.bJobDone = true; Boost(p, carrot, 1.f, lucky, always); CHECK(p.bGiant && Harvest(p, carrot, lucky).Count == 12 && !p.bGiant, "giant crop");
+	p = planted(); p.bJobDone = true; Boost(p, carrot, 1.f, lucky, always); CHECK(p.bGiant && Harvest(p, carrot, lucky).Count == 9 && !p.bGiant, "giant crop");
 	const Crop& lemon = crops.at("Lemon");
-	p = FPlot(); PlaceTree(p); grow(p, lemon); CHECK(Harvest(p, lemon, none).Count == 5 && p.Stage == 3, "tree");
+	p = FPlot(); PlaceTree(p); grow(p, lemon); CHECK(Harvest(p, lemon, none).Count == 7 && p.Stage == 3, "tree");
 
 	std::mt19937 g(1); std::uniform_real_distribution<float> u(0, 1); auto roll = [&] { return u(g); };
 	std::vector<const Crop*> list; for (auto& kv : crops) list.push_back(&kv.second);

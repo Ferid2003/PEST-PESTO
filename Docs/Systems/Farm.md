@@ -42,10 +42,12 @@ The C++ code in `Unreal/Source/PestPesto/Farm/` replaces the logic of `BP_FarmPl
 
 ## Maps
 - `FarmTest`: 18 plots in 3 rows (back row starts ripe) and a showcase strip of every crop at stages 1 to 4.
-- `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 100, 200, 350, 500, 800 coins (placeholders). Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
+- `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 100, 200, 350, 500, 800 coins until `economy_setup.fields()` sets the balanced 150, 450, 1200, 2500, 4500. Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
 - Environment meshes are draft Geometry Script art with the palette baked into vertex colours (`M_Env_VC`, `M_Env_VC_Foliage`). Terrain is one mesh, `SM_Env_Terrain`, not a Landscape.
 
 ## Data
+Balanced numbers: crops in `farm_crops.json`, animals in `farm_animals.json`, field and seed prices in `economy.json` (put into the map and items by `Content/Python/economy_setup.py`), limits in `FarmRules.h` and `AnimalRules.h`. How they were chosen: [Balance](../Design/Balance.md).
+
 `farm_crops.json` has 22 crops: 16 for the field, the trees and vines Lemon, Olive, Cocoa and Grape, and the forage spots Mushroom and Truffle. The repo has many more crop models in `Art/Blender/Crops/` that are not imported yet.
 
 **Adding a crop:** add a row to `farm_crops.json`, import its models (`SM_Farm_<Crop>_Stage01` to `04` and `_Harvest`; other names go in `MODELS` of `farm_setup.py`), add its icons, then run `items()` and `plot()`. `check()` says what is missing.
@@ -60,6 +62,7 @@ FarmTest: plant with E, wait 4 x 5 s, harvest. FarmValley: buy field 2 at its si
 - The target valley layout (World Partition `L_Valley`) is in [LevelArchitecture](../Design/LevelArchitecture.md); a backdrop pass is in an open PR (branch `claude/project-thread-yuygkm`, `Unreal/VALLEY.md`).
 
 ## Changes
+- 2026-12-24: balanced crop times, yields, watering, seed gates and field prices (simulated, not played).
 - 2026-12-24: `Player.Reach` upgrades count for farm work, and `build()` places the farm zones (not run in Unreal yet).
 - 2026-12-24: potato, cucumber, eggplant, pepper, watermelon, rice, grape, cocoa, mushroom and truffle added, so every dish has its ingredients. Seed drawers. Bottled Thunder no longer picks an orchard or a forage spot as its field.
 - 2026-12-22: new farming system written in C++ with its own rule tests; not connected in the editor yet.

@@ -26,7 +26,7 @@ The build still follows the earlier GDD model (5 rarities, one coin bank). The t
 - `PDA_Recipe`: dish item id, ingredient ids (repeat for 2), cook time, serve price. Only the old kitchen Blueprints read it; the new restaurant uses `Content/Data/restaurant_data.json`.
 - `PDA_UpgradeTrack`: `MaxLevel`, `Costs[]`, `StatPerLevel[]`. Tracks: Soil, Oven, Stove, PrepCounter, Field, Animals, Dining, plus pen tracks.
 - `DA_Progression`: rarity names, colours, weights 50/28/14/6/2.
-- **All prices and numbers are placeholders** for a balancing pass.
+- Balanced prices and rates: [Balance](../Design/Balance.md). `Content/Data/economy.json` holds the ones that live in Blueprints and assets; `Content/Python/economy_setup.py` puts them there. The old upgrade tracks, power-ups and recipes on this page are not balanced, because the new systems replace them.
 
 **Adding content:** a power-up = a `PDA_Item` with category `PowerUps`, appended to `Items` and `ShopItems`. A new inventory tab = a name in `Categories`. A new upgradable = add `BPC_Upgradable`.
 
@@ -41,4 +41,5 @@ The build still follows the earlier GDD model (5 rarities, one coin bank). The t
 - The new upgrades, consumables, Tips and job levels are written in C++ but not in the game yet: [Upgrades](Upgrades.md). When they are hooked up, they replace the upgrade tracks and power-ups on this page.
 
 ## Changes
+- 2026-12-24: first balancing pass over all shared and personal prices (not run in Unreal yet).
 - 2026-12-18: progression, rewards, achievements and saving added.

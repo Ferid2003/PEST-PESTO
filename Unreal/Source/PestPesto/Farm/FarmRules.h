@@ -1,7 +1,7 @@
 // Rules of the farming system. Plain C++ with no Unreal types, so they can be tested without the engine:
 //   tools/farm_sim/run.sh
 // The Unreal side (FarmPlotComponent) only feeds these functions and shows the result.
-// All numbers are placeholders until the balancing pass. Design: Docs/Design/Farming.md
+// Numbers are balanced with tools/balance (Docs/Design/Balance.md). Design: Docs/Design/Farming.md
 #pragma once
 
 namespace FarmRules
@@ -20,11 +20,11 @@ namespace FarmRules
 	constexpr float PickCost = 5.f;            // fertility used by each earlier picking
 	constexpr float RestPerSecond = 0.05f;     // an empty plot slowly recovers
 	constexpr float CompostPower = 40.f;
-	constexpr float WeedEvery = 30.f, WeedChance = 0.06f;
+	constexpr float WeedEvery = 30.f, WeedChance = 0.04f;
 	constexpr float FineScore = 50.f, SuperbScore = 85.f;
-	constexpr float PeakSeconds = 240.f;       // a ripe crop keeps its grade this long
+	constexpr float PeakSeconds = 780.f;       // a ripe crop keeps its grade this long
 	constexpr float FreshSeconds = 90.f;       // wild finds are superb when picked this soon
-	constexpr float WitherSeconds = 720.f;     // and withers after this long (one game day)
+	constexpr float WitherSeconds = 1800.f;    // and withers after this long (one game day)
 
 	struct FCrop
 	{

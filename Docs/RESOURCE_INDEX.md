@@ -25,6 +25,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | What to update after a change or decision | [CHANGE_MAP](CHANGE_MAP.md), then `python tools/check_docs.py` |
 | Which agent should do a task | [Agents/ROUTING](Agents/ROUTING.md) (`/route` in Claude Code) |
 | Game overview, pillars, the day | [GDD.md](GDD.md) |
+| Prices, pacing targets, how the numbers were balanced | [Design/Balance](Design/Balance.md), then `python tools/balance/run.py` |
 | Growing crops: soil, care, quality, crop list | [Design/Farming](Design/Farming.md) |
 | Farm and animal design | [GDD/02](GDD/02_Farm_and_Animals.md), [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "farming design" |
 | Restaurant and kitchen design | [Design/Kitchen_Service](Design/Kitchen_Service.md), short version in [GDD/03](GDD/03_Kitchen_and_Restaurant.md); staff and decoration in [Design/Restaurant_Farming](Design/Restaurant_Farming.md) "restaurant design" |

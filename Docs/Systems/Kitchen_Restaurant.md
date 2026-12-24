@@ -52,7 +52,7 @@ import setup_restaurant; setup_restaurant.build()
 It knows `FarmValley` and `L_Valley`, can be run again after changing a position, and ends with a check. In `FarmValley` it first copies the map to `Farm/Maps/Backup/FarmValley_OldKitchen`, then replaces `BP_Restaurant`, `BP_CookStation` and `BP_ServingPass` with plain meshes in the same place. In `L_Valley` it furnishes the kitchen in slots K01 to K08 and uses the dining tables that stand in the sala.
 
 ## Data
-20 dishes, 12 drinks, 53 cooking steps (7 of them make snacks for the team), 10 kinds of guests, 10 regulars, 8 kinds of day. All numbers are placeholders.
+20 dishes, 12 drinks, 53 cooking steps (7 of them make snacks for the team), 10 kinds of guests, 10 regulars, 8 kinds of day. The numbers are balanced by simulation, not by play yet: [Balance](../Design/Balance.md).
 
 **Adding a dish:** in `restaurant_data.json` add its item, the steps (`ops`) that make its parts, and an entry in `dishes`. Put its model in `MODELS` or `PLATED` in `setup_restaurant.py`, so the model is part of the packaged game. Then run the tests.
 
@@ -72,7 +72,7 @@ It knows `FarmValley` and `L_Valley`, can be run again after changing a position
 - Guests walk set routes. They use the navmesh only for the first stretch, when there is one.
 - Olive oil needs the press. Potato, cucumber, eggplant, pepper, rice, mushroom, cocoa, watermelon, grape and truffle are written on the farm side, but 7 dishes and 4 drinks can't be made until those crops are set up in the editor. The menu board shows those dishes as not possible.
 - Starting a new game in the other systems doesn't clear the restaurant's own save yet.
-- On the biggest menus, scripted cooks lose up to one guest in five or six. Balancing decides whether that is right.
+- In the balanced simulation 9% of guests walk out on a solo player, 6% on two players and 3% or less on bigger teams.
 - No NPC staff, host stand, music or decoration.
 - No sound files are assigned. The slots are in `Sounds` on `APestRestaurant`.
 

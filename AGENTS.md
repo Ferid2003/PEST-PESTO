@@ -39,7 +39,7 @@ Treat the index as the baseline, not a cage. Don't read whole long docs; open th
 ## Rules that always apply
 1. **Design rules** live in `Docs/DECISIONS.md` (`Active` rows). Never contradict one; if a task needs to, ask the owner and log the answer.
 2. **Docs move with every change and decision.** Before opening a PR, find each kind of change you made in [`Docs/CHANGE_MAP.md`](Docs/CHANGE_MAP.md) and update every file in its row (a feature, rule or art-style change touches several docs). Removed features are deleted from docs, not left as stale text. Run `python tools/check_docs.py`; it must report 0 errors.
-3. **Placeholders stay placeholders.** Prices, timers and counts are placeholders until a balancing pass; don't treat them as design.
+3. **Numbers are not design.** Prices, timers and counts come from a simulated balancing pass ([`Docs/Design/Balance.md`](Docs/Design/Balance.md)). After changing one, run `python tools/balance/run.py`.
 4. **Server owns state.** Every gameplay change must work with 2 players on a listen server.
 5. **One editor session at a time** on the owner's PC (Unreal MCP at `http://127.0.0.1:8000/mcp`). Stop Play before recompiling Blueprints. Save after every scripted step.
 6. **Repeatable work is a script**: editor Python under `Unreal/Content/Python/` or `Unreal/Scripts/`, Blender Python under `Art/Blender/Scripts/`.

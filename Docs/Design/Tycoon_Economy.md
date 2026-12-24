@@ -40,14 +40,14 @@ This keeps the GDD rule that bank money comes only from serving food. Tips never
 
 | Task | Tips per action | Notes |
 | --- | --- | --- |
-| Take an order | 2 | Credited to the player who took it |
-| Cook a dish | 3 to 8 by recipe tier | Credited to whoever finished it at the station |
-| Serve a dish | 3, plus the guest’s tip | Guest tip = 0 to 15% of the bill by rating |
+| Take an order | 1 | Credited to the player who took it |
+| Cook a dish | 2 | Credited to whoever finished it at the station |
+| Serve a dish | 2, plus the guest’s tip | Guest tip = 0 to 15% of the bill by rating |
 | Clear and wash a table | 1 |  |
-| Plant or water a plot | 1 | Capped at 60 a day from watering, to stop farming the can |
-| Harvest | 1 per item |  |
-| Collect an animal product, feed or groom | 2 |  |
-| Process (mill, press, dairy) | 2 |  |
+| Plant, water or weed a plot | 1 | Capped at 40 a day each, to stop farming the can |
+| Harvest a plot | 1 |  |
+| Collect from a pen | 2 | Feeding gives 1 |
+| Process (mill, press) | 1 |  |
 
 ### Earning Essence (combat)
 
@@ -75,10 +75,10 @@ Every bank payout runs through one multiplier stack, so upgrades, power-ups and 
 ### Price curve
 
 ```latex
-\text{Cost}(n) = \text{Base} \times g^{\,n-1}, \quad g = 2.2 \text{ for tracks}, \; g = 3.5 \text{ between section tiers}
+\text{Cost}(n) = \text{Base} \times g^{\,n-1}, \quad g = 1.65 \text{ for tracks}, \; g = 3.5 \text{ between section tiers}
 ```
 
-The target pacing is one new buy-pad every 3 to 5 real minutes in the first hour. In a mid-game day the team should afford one track level per section, and a new section tier every 2 to 3 days. A player should afford one personal upgrade about every 2 in-game days from Tips and one every 1 to 2 nights from Essence.
+The pacing targets and the prices that meet them are in [Balance](Balance.md).
 
 ## Rarity ladder
 
@@ -131,7 +131,7 @@ The valley starts almost empty and is built from **buy-pads** paid from the team
 | Gate to open the tier | Tier II | Tier III | Tier IV | Tier V |
 | --- | --- | --- | --- | --- |
 | Pads in the previous tier | All | All | All | All |
-| Reputation | 500 | 1,500 | 4,000 | 10,000 |
+| Reputation | 300 | 850 | 2,000 | 3,300 |
 | Other | none | First arena clear | Ricettario page 3 | One Legendary in that section |
 
 New content later means a Tier VI and beyond, new pads in existing tiers, or new sections. Each is a set of rows that unlocks for every save that meets the gate.
