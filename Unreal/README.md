@@ -5,8 +5,8 @@ UE **5.9** project for Pest & Pesto. Agents: read [`../AGENTS.md`](../AGENTS.md)
 ## Open and play
 1. Install Git LFS, then clone the repo so the `.uasset` and `.umap` files download.
 2. Open `PestPesto.uproject` with Unreal Engine 5.9 and let shaders compile.
-3. Open `Content/Farm/Maps/FarmValley` and press Play. Use 2 players (Play > Number of Players, listen server) to test co-op.
-4. The night arena is `Content/Combat/Maps/L_Arena_Cellar`, reached through the Arena Gate at night.
+3. Open `Content/Valley/Maps/L_Valley` and press Play. That map is on the owner's PC only, because it uses licensed assets; without it, use the old `Content/Farm/Maps/FarmValley`. Use 2 players (Play > Number of Players, listen server) to test co-op.
+4. The night arena is `Content/Combat/Maps/L_Arena_Bastion`, reached through the portal in the ruined chapel.
 
 Controls, systems and test steps for each part of the game are in [`Docs/Systems/`](../Docs/Systems/README.md).
 

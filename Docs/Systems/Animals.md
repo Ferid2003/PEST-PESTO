@@ -36,7 +36,7 @@ At 60% happiness (`farm_animals.json`):
 | Beehives (3 hives) | 1 Wildflower Honey | 120 s |
 
 ## How to test
-FarmValley, pens south of the fields. Wait for "ready", hold E, check the items.
+`L_Valley` once its pens are placed ([what it still needs](World_DayNight.md#what-l_valley-still-needs)). Wait for "ready", hold E, check the items.
 
 ![Hen pen with its sign](Images/Farm/animal_pen.jpg)
 

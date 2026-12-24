@@ -3,7 +3,7 @@
 Stop Play first, then in the editor's Python console:
     import economy_setup as e
     e.assets()    # starting coins and seed prices in DA_GameData and its items
-    e.fields()    # prices of the fields in the open map (FarmValley). Save the map afterwards
+    e.fields()    # prices of the fields for sale in the open map. Save the map afterwards
     e.check()     # compares without changing anything
 Safe to run again. Consumable prices come from upgrades.json instead: run setup_consumables.run().
 """

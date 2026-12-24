@@ -4,9 +4,9 @@ Re-runnable. Stop Play first, open the map, then in the editor's Python console:
     import setup_restaurant; setup_restaurant.build()
 
 Needs the compiled PestPesto module. Knows two maps:
-    FarmValley  the current playable map. Stations go over the counters of Trattoria L1, and the old kitchen Blueprints
+    FarmValley  the old farm, no longer the place to test (D-47). Stations go over the counters of Trattoria L1, and the old kitchen Blueprints
                 are swapped for plain meshes. The map is copied to Farm/Maps/Backup first.
-    L_Valley    the Soft Ink trattoria. The kitchen gets furnished in the slots K01 to K17 of LevelArchitecture.md, and
+    L_Valley    the day map of the game, with the Soft Ink trattoria. The kitchen gets furnished in the slots K01 to K17 of LevelArchitecture.md, and
                 tables come from the dining tables that already stand in the sala.
 Everything it adds has the tag PestRestaurantSetup and is replaced on the next run. To move something, change its line here.
 """

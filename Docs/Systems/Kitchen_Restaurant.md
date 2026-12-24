@@ -49,7 +49,7 @@ Compile the module, open the map, stop Play, then in the editor's Python console
 ```python
 import setup_restaurant; setup_restaurant.build()
 ```
-It knows `FarmValley` and `L_Valley`, can be run again after changing a position, and ends with a check. In `FarmValley` it first copies the map to `Farm/Maps/Backup/FarmValley_OldKitchen`, then replaces `BP_Restaurant`, `BP_CookStation` and `BP_ServingPass` with plain meshes in the same place. In `L_Valley` it furnishes the kitchen in slots K01 to K08 and uses the dining tables that stand in the sala.
+Use `L_Valley`, the day map. It knows `FarmValley` too, can be run again after changing a position, and ends with a check. In `FarmValley` it first copies the map to `Farm/Maps/Backup/FarmValley_OldKitchen`, then replaces `BP_Restaurant`, `BP_CookStation` and `BP_ServingPass` with plain meshes in the same place. In `L_Valley` it furnishes the kitchen in slots K01 to K08 and uses the dining tables that stand in the sala.
 
 ## Data
 20 dishes, 12 drinks, 53 cooking steps (7 of them make snacks for the team), 10 kinds of guests, 10 regulars, 8 kinds of day. The numbers are balanced by simulation, not by play yet: [Balance](../Design/Balance.md).

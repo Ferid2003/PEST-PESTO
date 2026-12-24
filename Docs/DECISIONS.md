@@ -10,6 +10,7 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-47 | 2026-12-24 | World | `L_Valley`, the valley with the terrain and the architecture, is the day map of the final game, and tests are played there. The old `FarmValley` stays as a reference and is no longer the place to test ("you open our previous farm for testing when the final version with architecture included is present"). What still has to move: [World_DayNight](Systems/World_DayNight.md#what-l_valley-still-needs). | Active |
 | D-44 | 2026-12-24 | Settings | The game gets a full settings section: visuals, shadows, sound, UI, key bindings and "all the regular stuff" of modern games, with graphics presets, so that PCs with only integrated graphics can run lighter. Raising the frame rate must not lower the visual quality of the normal look. How it is built: [Settings](Systems/Settings.md). | Active |
 | D-43 | 2026-12-24 | Workflow | Untested work may always go on GitHub as a draft pull request without asking ("You don't have to ask me, but for the merging it needs to be tested"). Merging into main needs a test in the game. | Active |
 | D-42 | 2026-12-24 | Project | No plan to release on Steam for now ("I just want a game that I can play with my friends"). That may change later, so nothing should rule it out. | Active |

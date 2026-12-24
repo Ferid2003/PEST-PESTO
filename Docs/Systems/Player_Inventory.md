@@ -40,7 +40,7 @@
 Start inventory: 8 seeds of each crop. Inventory categories come from `DA_GameData.Categories`.
 
 ## How to test
-Open `Content/Farm/Maps/FarmValley`, Play with 2 players (listen server). Check E prompts, hotbar switching, Tab inventory click-to-move, and that the second player sees the same world.
+Open `Content/Valley/Maps/L_Valley`, Play with 2 players (listen server). Check E prompts, hotbar switching, Tab inventory click-to-move, and that the second player sees the same world.
 
 ## Known limits
 - The player starts with a double jump in the arena; the design says 1 jump, extra jumps as upgrades (not built yet).

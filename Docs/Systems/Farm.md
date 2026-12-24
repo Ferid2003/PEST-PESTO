@@ -40,7 +40,8 @@ The code is in `Unreal/Source/PestPesto/Farm/`.
 
 ## Maps
 - `FarmTest`: 18 plots in 3 rows (back row starts ripe) and a showcase strip of every crop at stages 1 to 4.
-- `FarmValley`: the draft real farm. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 150, 450, 1200, 2500 and 4500 coins (`economy_setup.fields()`). Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
+- `L_Valley`: the farm of the final game, the place to test. Six beds of the Orto, trees, vines, forage, machines. Fields for sale and pens are [still missing](World_DayNight.md#what-l_valley-still-needs).
+- `FarmValley`: the old draft farm, kept as a reference. 6 fenced fields of 16 plots along both sides of a 4.6 m dirt road (y = 0). Field 1 is owned at start; fields 2 to 6 cost 150, 450, 1200, 2500 and 4500 coins (`economy_setup.fields()`). Farmhouse and pergola, well, barn, olive grove, cypress windbreaks, dry-stone walls, sea at the end of the lane. Regular map (not World Partition).
 - Environment meshes are draft Geometry Script art with the palette baked into vertex colours (`M_Env_VC`, `M_Env_VC_Foliage`). Terrain is one mesh, `SM_Env_Terrain`, not a Landscape.
 
 ## Data
@@ -51,7 +52,7 @@ Balanced numbers: crops in `farm_crops.json`, animals in `farm_animals.json`, fi
 **Adding a crop:** add a row to `farm_crops.json`, import its models (`SM_Farm_<Crop>_Stage01` to `04` and `_Harvest`; other names go in `MODELS` of `farm_setup.py`), add its icons, then run `items()` and `plot()`. `check()` says what is missing.
 
 ## How to test
-FarmValley, with `Pest.FarmSpeed 20`: till, plant, water, wait 20 s or so, harvest. Buy field 2 at its sign and check the overgrowth swaps for tilled plots on both players' screens.
+`L_Valley`, with `Pest.FarmSpeed 20`: till, plant, water, wait 20 s or so, harvest. When the parcels are there, buy the next one at its sign and check the overgrowth swaps for tilled plots on both players' screens.
 
 ## Known limits
 - `SM_Farm_SoilPlot` imports with flipped top faces; `M_Soil_Tilled` is two-sided as a workaround. Real fix: recalculate normals in the Blender source.
