@@ -42,7 +42,6 @@ Open `Content/Farm/Maps/FarmValley`, Play with 2 players (listen server). Check 
 
 ## Known limits
 - The player starts with a double jump in the arena; the design says 1 jump, extra jumps as upgrades (not built yet).
-- In an editor test, a player who left and came back in the same session got the starting items again, not what they carried. Not checked in a real build.
 - Recompiling a Blueprint while Play is running crashed the editor once: stop Play before editing.
 
 ## Changes

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Swap/PestSwappable.h"
 #include "PestPlayerBodyComponent.generated.h"
 
 class ACharacter;
@@ -43,6 +44,8 @@ struct FPestGesture
 	UPROPERTY() FName Name;
 	/** How long it should take. 0 = as long as the clip. */
 	UPROPERTY() float Seconds = 0.f;
+	/** The consumable in the hand, or -1. */
+	UPROPERTY() int32 Item = -1;
 	UPROPERTY() uint8 Serial = 0;
 	/** The owner started it and already sees it. */
 	UPROPERTY() bool bFromOwner = false;
@@ -52,7 +55,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPestCarryChanged, const FPestCarry&
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPestWorkChanged, FName, Work);
 
 UCLASS(Blueprintable, ClassGroup = "Pest", meta = (BlueprintSpawnableComponent))
-class PESTPESTO_API UPestPlayerBodyComponent : public UActorComponent
+class PESTPESTO_API UPestPlayerBodyComponent : public UActorComponent, public IPestSwappable
 {
 	GENERATED_BODY()
 
@@ -106,10 +109,16 @@ public:
 	float GetUseProgress() const { return IsUsing() && UseTotal > 0.f ? FMath::Clamp(1.f - UseLeft / UseTotal, 0.f, 1.f) : 0.f; }
 
 	// ---- look
-	/** Owning client or server: picks a character and a colour. */
+	/** Owning client or server: picks a character and a colour, and saves the choice. */
 	UFUNCTION(BlueprintCallable, Category = "Pest|Body") void SetLook(int32 NewCharacter, int32 Colour);
 	UFUNCTION(BlueprintPure, Category = "Pest|Body") int32 GetCharacterIndex() const { return LookCharacter; }
 	UFUNCTION(BlueprintPure, Category = "Pest|Body") int32 GetColourIndex() const { return LookColour; }
+
+	// ---- IPestSwappable: one version per character and colour, such as Marco_Basil
+	virtual FName GetSwapName_Implementation() const override { return FName("Player.Outfit"); }
+	virtual TArray<FPestVariant> GetVariants_Implementation() const override;
+	virtual FName GetVariant_Implementation() const override { return OutfitId(LookCharacter, LookColour); }
+	virtual void SetVariant_Implementation(FName Id) override;
 
 	// ---- read by the animation
 	UPestPlayerLook* GetLook() const;
@@ -130,7 +139,6 @@ private:
 	UFUNCTION(Server, Reliable) void ServerUse(int32 Slot);
 	UFUNCTION(Server, Reliable) void ServerCancelUse();
 	UFUNCTION(Server, Reliable) void ServerHighFive(AActor* Partner);
-	UFUNCTION(Server, Reliable) void ServerSetLook(uint8 NewCharacter, uint8 Colour);
 	UFUNCTION(Client, Reliable) void ClientUseEnded();
 	UFUNCTION() void OnRep_Look();
 	UFUNCTION() void OnRep_Carry();
@@ -139,8 +147,8 @@ private:
 
 	bool IsServer() const;
 	bool IsLocal() const;
-	void Share(FName Name, float Seconds, bool bFromOwner);
-	void StartGesture(FName Name, float Seconds);
+	void Share(FName Name, float Seconds, bool bFromOwner, int32 Item = -1);
+	void StartGesture(FName Name, float Seconds, int32 Item = -1);
 	bool CanUse(int32 Slot, int32& Item) const;
 	void BeginUse(int32 Slot, int32 Item);
 	void FinishUse();
@@ -148,6 +156,7 @@ private:
 	bool CanClapWith(const AActor* Other) const;
 	void Clap(TWeakObjectPtr<AActor> Partner);
 	void PickLook();
+	FName OutfitId(int32 InCharacter, int32 InColour) const;
 	void ShowHeld();
 	void ShowProp(UStaticMeshComponent* Prop, UStaticMesh* Mesh, float MaxSize, const FTransform& Offset = FTransform()) const;
 	UStaticMeshComponent* NewProp(FName Bone);
@@ -177,6 +186,7 @@ private:
 	FPestGesture Playing;           // what this machine shows
 	int32 UseSlot = -1, UseItem = -1, ShownItem = -2;
 	float UseLeft = 0.f, UseTotal = 0.f;
+	float ItemLeft = 0.f;           // how long the consumable stays in the hand
 	float ClapWait = 0.f, Blink = 2.f, StatTimer = 0.f;
 	bool bFirstPerson = false;
 	FTimerHandle ClapTimer;
