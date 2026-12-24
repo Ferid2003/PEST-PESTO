@@ -210,6 +210,36 @@ bool Catalog::Load(const Str& Json, Str& Error)
 		}
 	for (const auto& F : Root["task_tips"].Fields)
 		if (F.second.Items.size() == 2) TaskTips[F.first] = {F.second.Items[0].Int(), F.second.Items[1].Int()};
+	const auto TierOf = [this](const Str& Rarity)
+	{
+		size_t I = 0;
+		while (I < DropTiers.size() && DropTiers[I].Rarity != Rarity) ++I;
+		return I;
+	};
+	for (const auto& F : Root["drop_tiers"].Fields)
+	{
+		if (F.second.Items.size() != 2) { Error = "bad drop tier " + F.first; return false; }
+		DropTier T;
+		T.Rarity = F.first; T.Weight = F.second.Items[0].N; T.Essence = F.second.Items[1].Int();
+		for (const auto& C : Consumables) if (C.second.Source == "Drop" && C.second.Rarity == T.Rarity) T.Items.push_back(C.first);
+		DropTiers.push_back(T);
+	}
+	LuckyFrom = TierOf(Root["drop_lucky_from"].S);
+	CommonFloor = Root["drop_common_floor"].N;
+	for (const auto& F : Root["drop_rolls"].Fields)
+	{
+		const size_t Lowest = F.second.Items.size() == 2 ? TierOf(F.second.Items[1].S) : DropTiers.size();
+		if (Lowest >= DropTiers.size()) { Error = "bad drop roll " + F.first; return false; }
+		DropRolls[F.first] = {F.second.Items[0].S, Lowest};
+	}
+	for (const FxJson& J : Root["goals"].Items)
+	{
+		Goal G;
+		G.Id = J["id"].S; G.Name = J["name"].S; G.On = J["on"].S; G.Item = J["item"].S;
+		for (const FxJson& S : J["steps"].Items) G.Steps.push_back(S.Int());
+		if (G.Steps.empty() || G.Steps.back() < 1) { Error = "bad goal " + G.Id; return false; }
+		Goals.push_back(G);
+	}
 	for (const FxJson& J : Root["uncapped"].Items) Uncapped.insert(J.S);
 	for (const auto& F : Root["stats"].Fields) Names.insert(F.first);
 	for (const FxJson& J : Root["events"].Items) Names.insert(J.S);
@@ -487,6 +517,56 @@ std::vector<Action> Rules::Notify(const Event& What, Owner& Team) const
 		if (F.T.Do == "GrantStatus") GrantStatus(F.T.Status, FxAt(F.T.Power, F.Level), Team, Who, F.T.Scope == "both" ? What.Other : nullptr, What.Now);
 		else if (F.T.Do == "PayTips") { if (Who) Who->Tips += static_cast<int>(FxAt(F.T.Amount, F.Level)); }
 		else Out.push_back(FxAction(F.T, F.Level));
+	}
+	return Out;
+}
+
+// ------------------------------------------------------------------ drops and goals
+Gift Rules::Roll(const Str& EventName, const Owner& Team, const Owner* Player, const std::function<double()>& Random) const
+{
+	const auto It = Data.DropRolls.find(EventName);
+	if (It == Data.DropRolls.end()) return {};
+	const std::vector<DropTier>& Tiers = Data.DropTiers;
+	const size_t Lowest = It->second.Lowest;
+	const double Luck = 1 + std::max(0.0, Add("Drops.Luck", Team, Player, None));
+
+	std::vector<double> Weights;
+	double Others = 0;
+	for (size_t I = 0; I < Tiers.size(); ++I)
+	{
+		Weights.push_back(I < Lowest ? 0 : Tiers[I].Weight * (I >= Data.LuckyFrom ? Luck : 1));
+		if (I > 0) Others += Weights[I];
+	}
+	if (Lowest == 0) Weights[0] = std::max(Weights[0], Others * Data.CommonFloor / (1 - Data.CommonFloor));
+
+	double Left = Random() * (Weights[0] + Others);
+	size_t Tier = Lowest;
+	while (Tier + 1 < Tiers.size() && Left >= Weights[Tier]) Left -= Weights[Tier++];
+	// A rarity with nothing in it yet gives the best thing below it.
+	while (Tier > Lowest && Tiers[Tier].Items.empty() && Tiers[Tier].Essence == 0) --Tier;
+
+	const DropTier& Won = Tiers[Tier];
+	if (Won.Items.empty()) return {"", Won.Rarity, Won.Essence};
+	const size_t Pick = std::min(static_cast<size_t>(Random() * static_cast<double>(Won.Items.size())), Won.Items.size() - 1);
+	return {Won.Items[Pick], Won.Rarity, 0};
+}
+
+void Rules::CountGoals(const Str& EventName, Owner& Team) const
+{
+	for (const Goal& G : Data.Goals) if (G.On == EventName) ++Team.Counters["Goal." + G.Id];
+}
+
+std::vector<const Goal*> Rules::CollectGoals(const Owner& Team, Owner& Player) const
+{
+	std::vector<const Goal*> Out;
+	for (const Goal& G : Data.Goals)
+	{
+		const auto It = Team.Counters.find("Goal." + G.Id);
+		if (It == Team.Counters.end()) continue;
+		// Every listed step, and after the last one again each time that number is added.
+		int Reached = std::max(0, It->second / G.Steps.back() - 1);
+		for (int Step : G.Steps) Reached += It->second >= Step;
+		for (int& Paid = Player.Counters["Paid." + G.Id]; Paid < Reached; ++Paid) Out.push_back(&G);
 	}
 	return Out;
 }

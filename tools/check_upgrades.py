@@ -136,6 +136,25 @@ def check():
             errors.append(f"{x['id']}: recipe and source disagree")
         if x["mods"] and not x["lasts"]:
             errors.append(f"{x['id']}: has effects but no duration")
+    sources = {x["id"]: x["source"] for x in c.CONSUMABLES}
+    for x in c.CONSUMABLES:
+        if x["source"] == "Drop" and x["rarity"] not in c.DROP_TIERS:
+            errors.append(f"{x['id']}: {x['rarity']} is not in the drop table")
+        if x["source"] == "Achievement" and x["id"] not in {g["item"] for g in c.GOALS}:
+            errors.append(f"{x['id']}: no achievement gives it")
+    tiers = list(c.DROP_TIERS)
+    if tiers != [r for r in c.RARITIES if r in tiers] or tiers[0] != "Common" or c.DROP_LUCKY_FROM not in tiers:
+        errors.append("DROP_TIERS: rarities must go up from Common and include DROP_LUCKY_FROM")
+    for event, (_, lowest) in c.DROP_ROLLS.items():
+        if event not in c.EVENTS or lowest not in tiers:
+            errors.append(f"{event}: unknown event or rarity in the drop rolls")
+        elif not any(x["source"] == "Drop" and x["rarity"] == lowest for x in c.CONSUMABLES) and not c.DROP_TIERS[lowest][1]:
+            errors.append(f"{event}: a roll of {lowest} would give nothing")
+    for g in c.GOALS:
+        if g["on"] not in c.EVENTS or sources.get(g["item"]) != "Achievement":
+            errors.append(f"{g['id']}: unknown event, or the item is not an achievement reward")
+        if not g["steps"] or g["steps"][0] < 1 or g["steps"] != sorted(set(g["steps"])):
+            errors.append(f"{g['id']}: steps must go up")
     # Each area level must be reachable with the upgrades open before it.
     for area, levels in c.AREA_LEVELS.items():
         for level in range(1, len(levels)):
@@ -187,9 +206,23 @@ def doc():
         for x in rows:
             src = "Cooked: " + ", ".join(f"{n} {i}" for i, n in x["recipe"].items()) if x["recipe"] else \
                 {"Drop": "Arena drops", "Upgrade": "Burnt Offerings upgrade"}.get(x["source"], x["source"])
+            if x["source"] == "Achievement":
+                src += ": " + ", ".join(g["name"] for g in c.GOALS if g["item"] == x["id"])
             o.append(f"| **{x['name']}** | {x['rarity']} | {x['desc']} | {duration(x)} | {src} |")
         o.append("")
-    o += ["Special ingredient: " + " ".join(f"**{k}**. {v}" for k, v in c.SPECIAL_ITEMS.items()), "",
+    names = {x["id"]: x["name"] for x in c.CONSUMABLES}
+    o += ["## Arena drops", "", "Ordinary kills drop nothing. Every player rolls once for each of these:", ""]
+    o += [f"- **{title}**: " + ("any rarity." if lowest == "Common" else f"at least {lowest}.") for title, lowest in c.DROP_ROLLS.values()]
+    o += ["", "| Rarity | Weight | What you get |", "| --- | --- | --- |"]
+    for rarity, (weight, essence) in c.DROP_TIERS.items():
+        items = [x["name"] for x in c.CONSUMABLES if x["source"] == "Drop" and x["rarity"] == rarity]
+        o.append(f"| {rarity} | {weight:g} | " + (", ".join(items) or (f"{essence} Essence" if essence else "Nothing yet, so the next rarity below")) + " |")
+    o += ["", f"Luck multiplies the weights of {c.DROP_LUCKY_FROM} and above. Common keeps a share of at least {c.DROP_COMMON_FLOOR:.0%}. "
+          "Items won in the arena wait in the save and are in the backpack at home.", "",
+          "## Achievements", "", "The whole team counts together. At each step every player gets the reward, and after the last step again each time that number is added.", "",
+          "| Achievement | What to do | Reward |", "| --- | --- | --- |"]
+    o += [f"| **{g['name']}** | {g['desc'].format(n=join(g['steps']))} | {names[g['item']]} |" for g in c.GOALS]
+    o += ["", "Special ingredient: " + " ".join(f"**{k}**. {v}" for k, v in c.SPECIAL_ITEMS.items()), "",
           "## Ideas that need extra building", "", "Everything else runs from the data alone, once the other systems read the stats.", "", "| Idea | What has to be built |", "| --- | --- |"]
     o += [f"| {x['name']} | {x['custom']} |" for x in c.UPGRADES + c.CONSUMABLES if x["custom"]]
     return "\n".join(o) + "\n"

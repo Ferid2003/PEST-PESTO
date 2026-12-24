@@ -59,6 +59,14 @@ struct Consumable
 };
 
 struct Job { Str Id; std::map<Str, double> Xp; Mod Passive; std::map<int, std::vector<Path>> Perks; };
+/** One rarity of the arena drop table: a random item, or Essence when it has no items. */
+struct DropTier { Str Rarity; double Weight = 0; int Essence = 0; std::vector<Str> Items; };
+/** Something that makes every player roll once, such as a cleared arena. */
+struct DropRoll { Str Name; size_t Lowest = 0; };
+/** The team counts an event, and every player gets the item at each step. */
+struct Goal { Str Id, Name, On, Item; std::vector<int> Steps; };
+/** What one roll gave: an item or Essence. Neither when the event has no roll. */
+struct Gift { Str Item, Rarity; int Essence = 0; };
 struct AreaLevel { Str Name, Gift; bool bHasMod = false; Mod Bonus; };
 
 struct Catalog
@@ -70,6 +78,11 @@ struct Catalog
 	std::map<Str, std::vector<AreaLevel>> Areas;
 	std::vector<double> ReputationGates, JobXp;
 	std::map<Str, std::pair<int, int>> TaskTips;   // event: Tips, most per day (0 = no cap)
+	std::vector<DropTier> DropTiers;               // from Common up
+	size_t LuckyFrom = 0;                          // luck helps this tier and the ones above
+	double CommonFloor = 0;
+	std::map<Str, DropRoll> DropRolls;             // by event
+	std::vector<Goal> Goals;
 	std::set<Str> Uncapped;
 	double ConsumableCap = 3, UpgradeFloor = 0.2;
 	int UpgradesPerLevel = 4;
@@ -150,6 +163,12 @@ struct Rules
 	double Add(const Str& Stat, const Owner& Team, const Owner* Player, unsigned Conditions) const;
 
 	std::vector<Action> Notify(const Event& What, Owner& Team) const;
+	/** One player's drop for this event. */
+	Gift Roll(const Str& EventName, const Owner& Team, const Owner* Player, const std::function<double()>& Random) const;
+	void CountGoals(const Str& EventName, Owner& Team) const;
+	/** Goal steps the team reached that this player hasn't been paid for, one entry per step. Marks them as paid.
+	 *  So someone who was still loading, or away for an evening, gets the reward later. */
+	std::vector<const Goal*> CollectGoals(const Owner& Team, Owner& Player) const;
 	/** False when it can't be used now, and the item stays. */
 	bool Use(const Str& Id, Owner& Team, Owner& Player, double Now, std::vector<Action>& Out) const;
 	/** Ends effects that ran out. True when something changed. */

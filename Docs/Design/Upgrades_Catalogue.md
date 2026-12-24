@@ -249,10 +249,39 @@ Every player levels every job by doing it, so nobody is locked into a role. Each
 | **Confetti Cannon** | Rare | Fire it indoors: guests tip double for 60 seconds. | 60 s | Arena drops |
 | **The Held Breath** | Epic | For 20 seconds, no guest loses patience and nothing burns. | 20 s | Arena drops |
 | **Four-Leaf Basil** | Epic | Twice the luck on tonight's arena drops. | Until tomorrow | Arena drops |
-| **Lucky Coin** | Epic | 5% more chance of a Golden Guest until tomorrow. | Until tomorrow | Achievement |
-| **Harvest Festival** | Legendary | Every planted crop is ripe, right now, everywhere. | Instant | Achievement |
-| **Saint's Day Feast** | Legendary | Until tomorrow: crops, cooking and animals are 25% faster, and guests pay 15% more. | Until tomorrow | Achievement |
-| **Postcard to Nonna** | Legendary | Nonna arrives and cooks open orders with you for 3 minutes. Everything she makes is perfect. | 180 s | Achievement |
+| **Lucky Coin** | Epic | 5% more chance of a Golden Guest until tomorrow. | Until tomorrow | Achievement: Five Stars |
+| **Harvest Festival** | Legendary | Every planted crop is ripe, right now, everywhere. | Instant | Achievement: Harvest Home |
+| **Saint's Day Feast** | Legendary | Until tomorrow: crops, cooking and animals are 25% faster, and guests pay 15% more. | Until tomorrow | Achievement: The Saints' Calendar |
+| **Postcard to Nonna** | Legendary | Nonna arrives and cooks open orders with you for 3 minutes. Everything she makes is perfect. | 180 s | Achievement: Nonna's Pride |
+
+## Arena drops
+
+Ordinary kills drop nothing. Every player rolls once for each of these:
+
+- **Arena cleared**: any rarity.
+- **Boss defeated**: at least Rare.
+
+| Rarity | Weight | What you get |
+| --- | --- | --- |
+| Common | 60 | 20 Essence |
+| Uncommon | 25 | 50 Essence |
+| Rare | 10 | Scholar's Biscotti, Overtime Cookie, Bountiful Barn, Bumper Crop, Lucky Clover, Grandma's Secret, Rain in a Bottle, Confetti Cannon |
+| Epic | 4 | Shrinking Cordial, The Held Breath, Four-Leaf Basil |
+| Legendary | 0.9 | Nothing yet, so the next rarity below |
+| Mythic | 0.1 | Nothing yet, so the next rarity below |
+
+Luck multiplies the weights of Rare and above. Common keeps a share of at least 20%. Items won in the arena wait in the save and are in the backpack at home.
+
+## Achievements
+
+The whole team counts together. At each step every player gets the reward, and after the last step again each time that number is added.
+
+| Achievement | What to do | Reward |
+| --- | --- | --- |
+| **Five Stars** | Get five stars from 10, 50 or 200 tables. | Lucky Coin |
+| **Harvest Home** | Harvest 200, 1000 or 4000 crops. | Harvest Festival |
+| **The Saints' Calendar** | Start 7, 30 or 100 new days. | Saint's Day Feast |
+| **Nonna's Pride** | Serve 100, 500 or 2000 dishes. | Postcard to Nonna |
 
 Special ingredient: **GoldenEgg**. An ingredient. A dish cooked with it goes up one grade.
 

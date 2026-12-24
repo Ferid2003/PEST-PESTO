@@ -525,7 +525,9 @@
   "Dining.RegularHappy",
   "Dining.CriticReview",
   "Player.HighFived",
-  "Combat.WaveCleared"
+  "Combat.WaveCleared",
+  "Combat.ArenaCleared",
+  "Combat.BossKilled"
  ],
  "conditions": {
   "OnFarm": "while you're on the farm",
@@ -5371,6 +5373,94 @@
  "special_items": {
   "GoldenEgg": "An ingredient. A dish cooked with it goes up one grade."
  },
+ "drop_tiers": {
+  "Common": [
+   60,
+   20
+  ],
+  "Uncommon": [
+   25,
+   50
+  ],
+  "Rare": [
+   10,
+   0
+  ],
+  "Epic": [
+   4,
+   0
+  ],
+  "Legendary": [
+   0.9,
+   0
+  ],
+  "Mythic": [
+   0.1,
+   0
+  ]
+ },
+ "drop_lucky_from": "Rare",
+ "drop_common_floor": 0.2,
+ "drop_rolls": {
+  "Combat.ArenaCleared": [
+   "Arena cleared",
+   "Common"
+  ],
+  "Combat.BossKilled": [
+   "Boss defeated",
+   "Rare"
+  ]
+ },
+ "goals": [
+  {
+   "id": "FiveStars",
+   "name": "Five Stars",
+   "desc": "Get five stars from {n} tables.",
+   "on": "Dining.FiveStar",
+   "steps": [
+    10,
+    50,
+    200
+   ],
+   "item": "LuckyCoin"
+  },
+  {
+   "id": "HarvestHome",
+   "name": "Harvest Home",
+   "desc": "Harvest {n} crops.",
+   "on": "Farm.Harvested",
+   "steps": [
+    200,
+    1000,
+    4000
+   ],
+   "item": "HarvestFestival"
+  },
+  {
+   "id": "SaintsCalendar",
+   "name": "The Saints' Calendar",
+   "desc": "Start {n} new days.",
+   "on": "Day.Started",
+   "steps": [
+    7,
+    30,
+    100
+   ],
+   "item": "SaintsDay"
+  },
+  {
+   "id": "NonnasPride",
+   "name": "Nonna's Pride",
+   "desc": "Serve {n} dishes.",
+   "on": "Dining.Served",
+   "steps": [
+    100,
+    500,
+    2000
+   ],
+   "item": "PostcardNonna"
+  }
+ ],
  "job_xp": [
   20,
   25,
