@@ -138,7 +138,9 @@ int main(int, char** Args)
 	{   // Tips with a daily cap, job XP, levels and perks
 		Owner Team, P;
 		for (int I = 0; I < 100; ++I) Fire("Farm.Watered", Team, &P);
-		EXPECT(P.Tips == 60 && Near(P.Xp["Farmer"], 100) && R.JobLevel("Farmer", P) == 4);
+		EXPECT(P.Tips == 40 && Near(P.Xp["Farmer"], 100) && R.JobLevel("Farmer", P) == 1);
+		P.Xp["Farmer"] = 400;
+		EXPECT(R.JobLevel("Farmer", P) == 3);
 		EXPECT(!R.ChoosePerk("Farmer", 5, 0, P));
 		P.Xp["Farmer"] = 1e9;
 		EXPECT(R.JobLevel("Farmer", P) == 20 && R.ChoosePerk("Farmer", 5, 0, P) && Near(R.Mult("Player.MoveSpeed", Team, &P, OnFarm), 1.08));
@@ -148,8 +150,8 @@ int main(int, char** Args)
 	{   // buying, paths once a day, area levels
 		Owner Team, P;
 		int Pay = 0;
-		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 99, Pay) == Buy::TooExpensive && Pay == 0);
-		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 100, Pay) == Buy::Ok && Pay == 100 && Team.Level("LivingSoil") == 1);
+		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 79, Pay) == Buy::TooExpensive && Pay == 0);
+		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 80, Pay) == Buy::Ok && Pay == 80 && Team.Level("LivingSoil") == 1);
 		EXPECT(R.BuyLevel("CopperRain", Team, &P, 1 << 30, Pay) == Buy::AreaLocked);
 		EXPECT(R.BuyLevel("Sprint", Team, &P, 1 << 30, Pay) == Buy::TooExpensive);
 		P.Tips = 100;
@@ -172,7 +174,7 @@ int main(int, char** Args)
 		size_t Next = 0;
 		const auto Rolled = [&](const Str& On, std::vector<double> In) { Dices = In; Next = 0; return R.Roll(On, Team, &P, [&] { return Dices[Next++ % Dices.size()]; }); };
 		EXPECT(Rolled("Farm.Harvested", {0}).Item.empty() && Rolled("Farm.Harvested", {0}).Essence == 0);
-		EXPECT(Rolled("Combat.ArenaCleared", {0}).Essence == 20 && Rolled("Combat.ArenaCleared", {.7}).Essence == 50);
+		EXPECT(Rolled("Combat.ArenaCleared", {0}).Essence == 50 && Rolled("Combat.ArenaCleared", {.7}).Essence == 120);
 		EXPECT(Rolled("Combat.ArenaCleared", {.9, 0}).Rarity == "Rare" && Rolled("Combat.ArenaCleared", {.96, 0}).Rarity == "Epic");
 		// Nothing Legendary or Mythic drops yet, so those give an Epic.
 		EXPECT(Rolled("Combat.ArenaCleared", {.995, 0}).Rarity == "Epic" && Rolled("Combat.ArenaCleared", {.99999, .99999}).Rarity == "Epic");
@@ -207,8 +209,8 @@ int main(int, char** Args)
 			for (const Goal* G : R.CollectGoals(Team, P)) { EXPECT(G->Item == "LuckyCoin"); Paid.push_back(I); }
 			if (I == 100) { Owner Copy; Copy.Read(Team.Write(true, 0), 0); Team = Copy; }
 		}
-		EXPECT((Paid == std::vector<int>{10, 50, 200, 400, 600}));
-		EXPECT(R.CollectGoals(Team, Away).size() == 5 && R.CollectGoals(Team, Away).empty());
+		EXPECT((Paid == std::vector<int>{10, 50, 150, 300, 450, 600}));
+		EXPECT(R.CollectGoals(Team, Away).size() == 6 && R.CollectGoals(Team, Away).empty());
 		R.CollectGoals(Team, Late);
 		R.CountGoals("Farm.Watered", Team); R.CountGoals("Dining.FiveStar", Team);
 		EXPECT(R.CollectGoals(Team, Late).empty());

@@ -20,10 +20,10 @@ namespace FarmRules
 	constexpr float PickCost = 5.f;            // fertility used by each earlier picking
 	constexpr float RestPerSecond = 0.05f;     // an empty plot slowly recovers
 	constexpr float CompostPower = 40.f;
-	constexpr float WeedEvery = 30.f, WeedChance = 0.06f;
+	constexpr float WeedEvery = 30.f, WeedChance = 0.04f;
 	constexpr float FineScore = 50.f, SuperbScore = 85.f;
-	constexpr float PeakSeconds = 240.f;       // a ripe crop keeps its grade this long
-	constexpr float WitherSeconds = 720.f;     // and withers after this long (one game day)
+	constexpr float PeakSeconds = 780.f;       // a ripe crop keeps its grade this long
+	constexpr float WitherSeconds = 1800.f;    // and withers after this long (one game day)
 
 	struct FCrop
 	{

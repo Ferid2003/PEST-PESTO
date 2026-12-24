@@ -462,7 +462,7 @@ int main(int, char** Args)
 		TestHost H;
 		Sim S(D, H, 9);
 		Shift One(D, S, H, 1);
-		S.Deposit(D.Item("Tomato"), 1, 2);
+		S.Deposit(D.Item("Tomato"), 1, 3);
 		for (int I = 0; I < 10; ++I) { One.Step(.05f, false); }
 		Person& Me = One.crew[0];
 		Me.at.kind = FocusKind::Station;
@@ -473,7 +473,7 @@ int main(int, char** Args)
 		EXPECT(Me.chef.game.IsActive() && Me.chef.IsBusy() && Me.chef.WorkAction() == "Chop");
 		Me.chef.Leave();
 		for (int I = 0; I < 10; ++I) { One.Step(.05f, false); }
-		EXPECT(!Me.chef.IsBusy() && S.PantryCount(D.Item("Tomato")) == 2);
+		EXPECT(!Me.chef.IsBusy() && S.PantryCount(D.Item("Tomato")) == 3);
 	}
 
 	if (Failures == 0) { std::printf("A scripted player can work whole days\n"); }

@@ -161,10 +161,10 @@ An area levels up by itself once the team has enough Reputation and owns 4 of it
 | Level | Reputation | Farm and animals | Kitchen | Dining room |
 | --- | --- | --- | --- | --- |
 | 1 | 0 | **Kitchen Garden**: The first field, a coop and the watering can. | **Camp Stove**: One stove, one board and a sink. | **Roadside Kitchen**: Two tables and a menu board. |
-| 2 | 500 | **Family Farm**: Seeds come back 5% more often. | **Home Kitchen**: Food takes 10% longer to burn. | **Osteria**: Guests tip 5% more. |
-| 3 | 1500 | **Working Estate**: 5% more chance of an extra crop. | **Trattoria Kitchen**: Two more prep tubs. | **Trattoria**: One more dish on the menu board. |
-| 4 | 4000 | **Valley Harvest**: Animals work 10% faster. | **Chef's Kitchen**: All cooking is 10% faster. | **Ristorante**: Dishes sell for 10% more. |
-| 5 | 10000 | **Land of Plenty**: One more item from every harvest. | **Copper Palace**: Every dish scores 5 more points. | **Valley Legend**: 2% more chance of a Golden Guest. |
+| 2 | 300 | **Family Farm**: Seeds come back 5% more often. | **Home Kitchen**: Food takes 10% longer to burn. | **Osteria**: Guests tip 5% more. |
+| 3 | 850 | **Working Estate**: 5% more chance of an extra crop. | **Trattoria Kitchen**: Two more prep tubs. | **Trattoria**: One more dish on the menu board. |
+| 4 | 2000 | **Valley Harvest**: Animals work 10% faster. | **Chef's Kitchen**: All cooking is 10% faster. | **Ristorante**: Dishes sell for 10% more. |
+| 5 | 3300 | **Land of Plenty**: One more item from every harvest. | **Copper Palace**: Every dish scores 5 more points. | **Valley Legend**: 2% more chance of a Golden Guest. |
 
 ## Job levels
 
@@ -237,7 +237,7 @@ Every player levels every job by doing it, so nobody is locked into a role. Each
 | --- | --- | --- | --- | --- |
 | **Fertile Moon** | Common | Crops grow 40% faster until tomorrow. | Until tomorrow | Market |
 | **Golden Ladle** | Uncommon | All cooking is 30% faster until tomorrow. | Until tomorrow | Market |
-| **Rush Hour Sign** | Uncommon | 50% more guests until tomorrow, with 20% less patience. | Until tomorrow | Market |
+| **Rush Hour Sign** | Uncommon | 35% more guests until tomorrow, with 10% less patience. | Until tomorrow | Market |
 | **Happy Pasture** | Uncommon | Animals don't lose happiness until tomorrow. | Until tomorrow | Market |
 | **Street Band** | Uncommon | Guests wait 40% longer and tip 15% more for 5 minutes. | 300 s | Market |
 | **Dinner Bell** | Uncommon | Ring it once: everyone in the room gets half their patience back. | Instant | Market |
@@ -263,8 +263,8 @@ Ordinary kills drop nothing. Every player rolls once for each of these:
 
 | Rarity | Weight | What you get |
 | --- | --- | --- |
-| Common | 60 | 20 Essence |
-| Uncommon | 25 | 50 Essence |
+| Common | 60 | 50 Essence |
+| Uncommon | 25 | 120 Essence |
 | Rare | 10 | Scholar's Biscotti, Overtime Cookie, Bountiful Barn, Bumper Crop, Lucky Clover, Grandma's Secret, Rain in a Bottle, Confetti Cannon |
 | Epic | 4 | Shrinking Cordial, The Held Breath, Four-Leaf Basil |
 | Legendary | 0.9 | Nothing yet, so the next rarity below |
@@ -278,9 +278,9 @@ The whole team counts together. At each step every player gets the reward, and a
 
 | Achievement | What to do | Reward |
 | --- | --- | --- |
-| **Five Stars** | Get five stars from 10, 50 or 200 tables. | Lucky Coin |
-| **Harvest Home** | Harvest 200, 1000 or 4000 crops. | Harvest Festival |
-| **The Saints' Calendar** | Start 7, 30 or 100 new days. | Saint's Day Feast |
+| **Five Stars** | Get five stars from 10, 50 or 150 tables. | Lucky Coin |
+| **Harvest Home** | Harvest 200, 1000 or 3000 crops. | Harvest Festival |
+| **The Saints' Calendar** | Start 7, 25 or 50 new days. | Saint's Day Feast |
 | **Nonna's Pride** | Serve 100, 500 or 2000 dishes. | Postcard to Nonna |
 
 Special ingredient: **GoldenEgg**. An ingredient. A dish cooked with it goes up one grade.

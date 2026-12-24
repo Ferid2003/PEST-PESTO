@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and run the restaurant tests: the rules and a scripted player. Argument sim: simulate service days."""
+"""Build and run the restaurant tests: the rules and a scripted player. Argument sim: simulate service days, with an area level and stats if you like: sim 2 Dining.GuestRate=1.5"""
 import json
 import pathlib
 import shutil
@@ -47,7 +47,7 @@ def main():
             jobs.append(subprocess.Popen(["clang++", "-std=c++20", "-Wall", "-Wextra", "-Wshadow", "-Werror", "-fsyntax-only", *map(str, sorted(CORE.glob("Pr*.cpp")))]))
         if any([job.wait() for job in jobs]):
             sys.exit("The build failed.")
-        tiers = [a for a in sys.argv[1:] if a.isdigit()]
+        tiers = [a for a in sys.argv[1:] if a.isdigit() or "=" in a]
         sys.exit(max(subprocess.run([str(program), str(DATA), *tiers]).returncode != 0 for program in programs))
 
 

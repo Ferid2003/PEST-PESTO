@@ -160,11 +160,11 @@ int main(int, char** Args)
 		TestHost H;
 		Sim S(D, H, 3);
 		const Kitchen K(S);
-		S.Deposit(D.Item("Tomato"), 2, 2);
+		S.Deposit(D.Item("Tomato"), 2, 3);
 		EXPECT(S.StartOp(K.board, D.Op("ChopTomato"), 0, Why));
 		EXPECT(S.PantryCount(D.Item("Tomato")) == 0);
 		S.CancelSkill(K.board, 0);
-		EXPECT(S.PantryCount(D.Item("Tomato")) == 2);
+		EXPECT(S.PantryCount(D.Item("Tomato")) == 3);
 		EXPECT(S.pantry[0].grade == 2);
 		// Two cooks can't use one board at once.
 		S.Deposit(D.Item("Tomato"), 0, 4);
@@ -176,9 +176,9 @@ int main(int, char** Args)
 		TestHost H;
 		Sim S(D, H, 3);
 		const Kitchen K(S);
-		S.Deposit(D.Item("Tomato"), 1, 2);
+		S.Deposit(D.Item("Tomato"), 1, 3);
 		H.add["Kitchen.MiseSlots"] = -12.f;
-		EXPECT(!S.StartOp(K.board, D.Op("ChopTomato"), 0, Why) && S.PantryCount(D.Item("Tomato")) == 2);
+		EXPECT(!S.StartOp(K.board, D.Op("ChopTomato"), 0, Why) && S.PantryCount(D.Item("Tomato")) == 3);
 		H.add["Kitchen.MiseSlots"] = 0.f;
 		S.StartOp(K.board, D.Op("ChopTomato"), 0, Why);
 		// A friend fills the last tub meanwhile.
@@ -416,13 +416,13 @@ int main(int, char** Args)
 		TestHost H;
 		Sim S(D, H, 3);
 		const Kitchen K(S);
-		S.Deposit(D.Item("Tomato"), 2, 2);
+		S.Deposit(D.Item("Tomato"), 2, 3);
 		for (int I = 0; I < 7; ++I) { S.SkipDay(); }
 		S.Deposit(D.Item("Tomato"), 0, 1);
 		S.StartOp(K.board, D.Op("ChopTomato"), 0, Why);
 		S.CancelSkill(K.board, 0);
-		EXPECT(S.PantryCount(D.Item("Tomato")) == 3 && S.pantry.size() == 2);
-		for (const Batch& Entry : S.pantry) { EXPECT(Entry.grade == 2 ? Entry.age == 7 && Entry.count == 2 : Entry.age == 0); }
+		EXPECT(S.PantryCount(D.Item("Tomato")) == 4 && S.pantry.size() == 2);
+		for (const Batch& Entry : S.pantry) { EXPECT(Entry.grade == 2 ? Entry.age == 7 && Entry.count == 3 : Entry.age == 0); }
 	}
 
 	{ // Tips are whole coins, and the shares add up to the tip.

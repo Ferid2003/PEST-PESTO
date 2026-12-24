@@ -1,7 +1,8 @@
 """Every day-side upgrade, area level, job level and consumable, as data.
 
 No Unreal import: tools/check_upgrades.py validates this file and writes
-Docs/Design/Upgrades_Catalogue.md from it. Prices are placeholders for the balancing pass.
+Docs/Design/Upgrades_Catalogue.md from it. Prices and amounts come from the first balancing
+pass (Docs/Design/Balance.md). After changing one, run python tools/balance/run.py.
 
 Text placeholders: {0}, {1}... = value of that modifier per level; {every} = the trigger's counts.
 """
@@ -202,16 +203,19 @@ status("BarnBuzz", "Barn Buzz", 30, [m("Animal.Yield", 1)], "team")
 
 # ---------------------------------------------------------------- upgrades
 UPGRADES = []
+# First price of a shared upgrade by the area level that opens it. Each level costs GROWTH times the one before.
+TIER_PRICE = [80, 210, 480, 1100, 3500]
+GROWTH = 1.65
 
 
-def up(area, id, name, tier, levels, desc, look, mods=(), triggers=(), currency=None, base=0, growth=2.2,
+def up(area, id, name, tier, levels, desc, look, mods=(), triggers=(), currency=None, base=0, growth=GROWTH,
        paths=None, replaces=None, custom=None, requires=()):
     """tier: area level that unlocks it (player upgrades: 1 = from the start).
     paths: two or three choices at the last level; the team can switch for free each morning.
     custom: what has to be built besides reading stats and running triggers."""
     UPGRADES.append(dict(area=area, id=id, name=name, tier=tier, levels=levels, desc=desc, look=look,
                          mods=list(mods), triggers=list(triggers), currency=currency or ("Tips" if area == "player" else "Coins"),
-                         base=base or 100 * 3 ** (tier - 1), growth=growth, paths=paths or [], replaces=replaces,
+                         base=base or TIER_PRICE[tier - 1], growth=growth, paths=paths or [], replaces=replaces,
                          custom=custom, requires=list(requires)))
 
 
@@ -459,7 +463,7 @@ up("player", "Dash", "Dash", 1, 4, "A quick burst forward. Levels 2 and 3 shorte
 
 # ---------------------------------------------------------------- area levels
 # Area levels are the section tiers of the Tycoon design. Reaching one gives a gift on top of new upgrades.
-REPUTATION_GATES = [0, 500, 1500, 4000, 10000]
+REPUTATION_GATES = [0, 300, 850, 2000, 3300]
 AREA_LEVELS = {
     "farm": [("Kitchen Garden", None, "The first field, a coop and the watering can."),
              ("Family Farm", m("Farm.SeedReturn", .05), "Seeds come back 5% more often."),
@@ -537,8 +541,8 @@ JOBS = {
 
 
 def job_xp(level):
-    """XP to go from this level to the next. Placeholder curve."""
-    return round(20 * 1.25 ** (level - 1))
+    """XP to go from this level to the next. """
+    return round(180 * 1.16 ** (level - 1))
 
 
 # ---------------------------------------------------------------- consumables
@@ -561,13 +565,13 @@ def act(do, **args):
 
 # Personal
 con("EspressoShot", "Espresso Shot", "Common", "player", "Drink", .8, "Move 15% faster for 90 seconds.", "Market",
-    [m("Player.MoveSpeed", .15)], lasts=90, cost=40)
+    [m("Player.MoveSpeed", .15)], lasts=90, cost=15)
 con("DoubleEspresso", "Doppio Disaster", "Uncommon", "player", "Drink", .8,
     "Move 25% faster and work 25% faster for 60 seconds. Then your hands shake and you work 15% slower for 20.", "Market",
-    [m("Player.MoveSpeed", .25), m("Player.InteractSpeed", .25)], lasts=60, cost=90, then="Jitters")
+    [m("Player.MoveSpeed", .25), m("Player.InteractSpeed", .25)], lasts=60, cost=30, then="Jitters")
 status("Jitters", "Jitters", 20, [m("Player.InteractSpeed", -.15)])
 con("FirecrackerPepper", "Firecracker Pepper", "Uncommon", "player", "Eat", .6, "Work 60% faster for 30 seconds. Smoke comes out of your ears.", "Market",
-    [m("Player.InteractSpeed", .6)], lasts=30, cost=100)
+    [m("Player.InteractSpeed", .6)], lasts=30, cost=40)
 con("NonnasSoup", "Nonna's Soup", "Common", "player", "Eat", 2, "Food you cook takes twice as long to burn for 4 minutes.", "Kitchen",
     [m("Kitchen.BurnTime", 1.0)], lasts=240, recipe={"Tomato": 2, "Carrot": 1}, meal=True)
 con("CornFritters", "Corn Fritters", "Common", "player", "Eat", 1.5, "Carry 2 more plates for 3 minutes.", "Kitchen",
@@ -595,21 +599,21 @@ con("BreadBasket", "Bread Basket", "Common", "target", "Place", .8, "Put it on a
 con("BlackCompost", "Black Compost", "Common", "target", "Throw", .6, "Throw it on a field: crops within 3 m grow by half. Smells terrible.", "Upgrade",
     actions=[act("GrowPlots", radius=3, percent=.5)])
 con("ScrubBomb", "Scrub Bomb", "Uncommon", "target", "Throw", .6, "Throw it into the room: the 3 nearest dirty tables are clean in a burst of soap.", "Market",
-    actions=[act("CleanTables", count=3)], cost=150)
+    actions=[act("CleanTables", count=3)], cost=40)
 
 # Team
 con("FertileMoon", "Fertile Moon", "Common", "team", "Ring", 1.5, "Crops grow 40% faster until tomorrow.", "Market",
-    [m("Farm.GrowthSpeed", .4)], lasts="day", cost=600, replaces="QuickGrowth")
+    [m("Farm.GrowthSpeed", .4)], lasts="day", cost=120, replaces="QuickGrowth")
 con("GoldenLadle", "Golden Ladle", "Uncommon", "team", "Ring", 1.5, "All cooking is 30% faster until tomorrow.", "Market",
-    [m("Kitchen.CookSpeed", .3)], lasts="day", cost=900, replaces="ChefsEspresso")
-con("RushHourSign", "Rush Hour Sign", "Uncommon", "team", "Place", 1.5, "50% more guests until tomorrow, with 20% less patience.", "Market",
-    [m("Dining.GuestRate", .5), m("Dining.Patience", -.2)], lasts="day", cost=900)
+    [m("Kitchen.CookSpeed", .3)], lasts="day", cost=150, replaces="ChefsEspresso")
+con("RushHourSign", "Rush Hour Sign", "Uncommon", "team", "Place", 1.5, "35% more guests until tomorrow, with 10% less patience.", "Market",
+    [m("Dining.GuestRate", .35), m("Dining.Patience", -.1)], lasts="day", cost=100)
 con("HappyPasture", "Happy Pasture", "Uncommon", "team", "Ring", 1.5, "Animals don't lose happiness until tomorrow.", "Market",
-    [m("Animal.HappinessDecay", -1.0)], lasts="day", cost=900, replaces="GoldenFeed")
+    [m("Animal.HappinessDecay", -1.0)], lasts="day", cost=120, replaces="GoldenFeed")
 con("StreetBand", "Street Band", "Uncommon", "team", "Ring", 1.5, "Guests wait 40% longer and tip 15% more for 5 minutes.", "Market",
-    [m("Dining.Patience", .4), m("Dining.TipMult", .15)], lasts=300, cost=700, replaces="LiveMusic")
+    [m("Dining.Patience", .4), m("Dining.TipMult", .15)], lasts=300, cost=100, replaces="LiveMusic")
 con("DinnerBell", "Dinner Bell", "Uncommon", "team", "Ring", 1, "Ring it once: everyone in the room gets half their patience back.", "Market",
-    actions=[act("AddPatience", percent=.5, scope="room")], cost=500)
+    actions=[act("AddPatience", percent=.5, scope="room")], cost=80)
 con("BountifulBarn", "Bountiful Barn", "Rare", "team", "Ring", 1.5, "One more product from every collection until tomorrow.", "Drop",
     [m("Animal.Yield", 1)], lasts="day", replaces="BountifulBarn")
 con("BumperCrop", "Bumper Crop", "Rare", "team", "Ring", 1.5, "One more item from every harvest until tomorrow.", "Drop",
@@ -639,10 +643,10 @@ con("PostcardNonna", "Postcard to Nonna", "Legendary", "team", "Ring", 2, "Nonna
 SPECIAL_ITEMS = {"GoldenEgg": "An ingredient. A dish cooked with it goes up one grade."}
 
 # ---------------------------------------------------------------- where the rare ones come from
-# D-16: arena drops and achievements only. All odds, amounts and steps are placeholders.
+# D-16: arena drops and achievements only. 
 # Rarity: (weight, Essence). A roll gives a random consumable of that rarity with source "Drop", or the Essence if there is none.
 # Without either, it goes down to the next rarity that has something. Luck multiplies the weights of LUCKY_FROM and above.
-DROP_TIERS = {"Common": (60, 20), "Uncommon": (25, 50), "Rare": (10, 0), "Epic": (4, 0), "Legendary": (0.9, 0), "Mythic": (0.1, 0)}
+DROP_TIERS = {"Common": (60, 50), "Uncommon": (25, 120), "Rare": (10, 0), "Epic": (4, 0), "Legendary": (0.9, 0), "Mythic": (0.1, 0)}
 DROP_LUCKY_FROM = "Rare"
 DROP_COMMON_FLOOR = 0.2     # luck never pushes Common below this share
 # Event: what the player reads, and the lowest rarity. Every player rolls once for each.
@@ -656,9 +660,9 @@ def goal(id, name, desc, on, steps, item):
     GOALS.append(dict(id=id, name=name, desc=desc, on=on, steps=steps, item=item))
 
 
-goal("FiveStars", "Five Stars", "Get five stars from {n} tables.", "Dining.FiveStar", [10, 50, 200], "LuckyCoin")
-goal("HarvestHome", "Harvest Home", "Harvest {n} crops.", "Farm.Harvested", [200, 1000, 4000], "HarvestFestival")
-goal("SaintsCalendar", "The Saints' Calendar", "Start {n} new days.", "Day.Started", [7, 30, 100], "SaintsDay")
+goal("FiveStars", "Five Stars", "Get five stars from {n} tables.", "Dining.FiveStar", [10, 50, 150], "LuckyCoin")
+goal("HarvestHome", "Harvest Home", "Harvest {n} crops.", "Farm.Harvested", [200, 1000, 3000], "HarvestFestival")
+goal("SaintsCalendar", "The Saints' Calendar", "Start {n} new days.", "Day.Started", [7, 25, 50], "SaintsDay")
 goal("NonnasPride", "Nonna's Pride", "Serve {n} dishes.", "Dining.Served", [100, 500, 2000], "PostcardNonna")
 
 # ---------------------------------------------------------------- shared rules
@@ -669,10 +673,10 @@ UPGRADES_PER_LEVEL = 4      # an area needs this many upgrades per level already
 
 # Tips per finished task, from the Tycoon design. cap = most Tips a day from this task.
 TASK_TIPS = {
-    "Dining.OrderTaken": (2, 0), "Dining.Served": (3, 0), "Dining.DrinkServed": (2, 0), "Dining.TableCleaned": (1, 0),
-    "Dining.SpillMopped": (1, 0), "Kitchen.Cooked": (4, 0), "Bar.DrinkMade": (2, 0), "Kitchen.DishWashed": (1, 0),
-    "Farm.Planted": (1, 60), "Farm.Watered": (1, 60), "Farm.Weeded": (1, 60), "Farm.PestRemoved": (2, 0), "Farm.JobDone": (2, 0),
-    "Farm.Harvested": (1, 0), "Farm.Milled": (2, 0), "Farm.Pressed": (2, 0), "Animal.Collected": (2, 0), "Animal.Fed": (2, 0),
+    "Dining.OrderTaken": (1, 0), "Dining.Served": (2, 0), "Dining.DrinkServed": (1, 0), "Dining.TableCleaned": (1, 0),
+    "Dining.SpillMopped": (1, 0), "Kitchen.Cooked": (2, 0), "Bar.DrinkMade": (1, 0), "Kitchen.DishWashed": (1, 0),
+    "Farm.Planted": (1, 40), "Farm.Watered": (1, 40), "Farm.Weeded": (1, 40), "Farm.PestRemoved": (2, 0), "Farm.JobDone": (1, 0),
+    "Farm.Harvested": (1, 0), "Farm.Milled": (1, 0), "Farm.Pressed": (1, 0), "Animal.Collected": (2, 0), "Animal.Fed": (1, 0),
 }
 
 
