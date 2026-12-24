@@ -15,7 +15,7 @@ import math
 import bpy
 import numpy as np
 
-MATERIALS = ("Stone", "Trim", "Slate", "Iron", "Blight", "Glow")
+MATERIALS = ("Stone", "Trim", "Slate", "Iron", "Blight", "Glow", "Leaf")
 
 
 def noise(p, scale=1.0, seed=0):

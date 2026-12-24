@@ -25,7 +25,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 - `BP_DayNight`: replicated `Clock`, `Day`, `Phase`; opens and closes `BP_Restaurant`, moves the sun, announces phases. `StartNewDay()`, `SkipToClosing()`. One game hour = `HourSeconds` (30 s).
 - `BP_ArenaGate` (west of the pens): `ArenaMap` string, uses `ServerTravel`. E during the day closes early; during the closed hour it skips to night. Saves before travel.
 - `BP_ValleyGate` (ruined chapel in `L_Valley`): child of `BP_ArenaGate` that leads to the Bastion. Without a `BP_DayNight` in the map it is always open. The team returns to the map it left. Details in [Combat](Combat.md).
-- `BP_RewardChest` (Night Chest) sits next to the gate.
+- `BP_RewardChest` (Night Chest) sits next to the gate, and beside the chapel steps in `L_Valley`.
 
 ## How to test
 Set `HourSeconds` low, Play, watch the phase change, use the gate at night and check the team returns to the next morning with progress kept.
