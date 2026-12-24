@@ -1,0 +1,18 @@
+{
+ "note": "Balanced numbers that the game keeps in Blueprints and assets instead of data files. Content/Python/economy_setup.py puts them there, tools/balance reads them. Method: Docs/Design/Balance.md",
+ "startCoins": 60,
+ "fields": [
+  {"id": 1, "name": "Orto di Casa", "price": 0, "plots": 24},
+  {"id": 2, "name": "Parcel 2, first row", "price": 150, "plots": 16},
+  {"id": 3, "name": "Parcel 2, second row", "price": 450, "plots": 16},
+  {"id": 4, "name": "Parcel 2, third row", "price": 1200, "plots": 16},
+  {"id": 5, "name": "Parcel 3, first row", "price": 2500, "plots": 16},
+  {"id": 6, "name": "Parcel 3, second row", "price": 4500, "plots": 16}
+ ],
+ "seeds": {"Lettuce": 3, "Carrot": 3, "Onion": 3, "Wheat": 3, "Basil": 4, "Tomato": 5, "Garlic": 5, "Cabbage": 5, "Corn": 6, "Pumpkin": 8, "Potato": 4, "Cucumber": 5, "Rice": 5, "Eggplant": 6, "Pepper": 6, "Watermelon": 8},
+ "essence": {
+  "kill": {"Gnawling": 1, "Sporemaw": 3, "Husk": 10, "BroodTyrant": 100},
+  "waveBonus": 20,
+  "waves": [{"Gnawling": 12}, {"Gnawling": 14, "Sporemaw": 4}, {"Gnawling": 10, "Sporemaw": 6, "Husk": 1}, {"Gnawling": 16, "Sporemaw": 6, "Husk": 2}]
+ }
+}

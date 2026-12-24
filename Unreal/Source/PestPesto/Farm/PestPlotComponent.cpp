@@ -10,7 +10,7 @@
 #define LOCTEXT_NAMESPACE "PestFarm"
 
 static float PestFarmRoll() { return FMath::FRand(); }
-static constexpr float PestCompanionReach = 140.f;      // the four direct neighbours on the 1 m plot grid
+static constexpr float PestCompanionReach = 155.f;      // the neighbours on the 1.5 m grid of FarmValley and in a 1 m raised bed
 
 UPestPlotComponent::UPestPlotComponent()
 {
@@ -63,7 +63,8 @@ void UPestPlotComponent::SetCrop(FName Name)
 FarmRules::FMods UPestPlotComponent::ReadMods(const UObject* World, const AActor* Player)
 {
 	FarmRules::FMods M;
-	M.Growth = UPestEffects::StatMult(World, "Farm.GrowthSpeed", Player);
+	const UPestFarmSubsystem* Farm = UPestFarmSubsystem::Get(World);
+	M.Growth = UPestEffects::StatMult(World, "Farm.GrowthSpeed", Player) * (Farm ? Farm->GrowthBonus : 1.f);
 	M.WaterUse = UPestEffects::StatMult(World, "Farm.WaterUse", Player);
 	M.WeedChance = UPestEffects::StatMult(World, "Farm.WeedChance", Player);
 	M.PestChance = UPestEffects::StatMult(World, "Farm.PestChance", Player);
@@ -77,7 +78,9 @@ FarmRules::FMods UPestPlotComponent::ReadMods(const UObject* World, const AActor
 
 void UPestPlotComponent::ServerTick(const FarmRules::FMods& Mods, int32 Seconds)
 {
-	for (int32 i = 0; i < Seconds; ++i) FarmRules::Tick(State, Rules(), 1.f, Mods, PestFarmRoll);
+	FarmRules::FMods Here = Mods;
+	Here.Growth *= FieldGrowth;
+	for (int32 i = 0; i < Seconds; ++i) FarmRules::Tick(State, Rules(), 1.f, Here, PestFarmRoll);
 	Refresh(Mods);
 }
 
@@ -140,6 +143,7 @@ FText UPestPlotComponent::GetPrompt(const UPestFarmWorkComponent* Worker) const
 	{
 	case EPestFarmAction::Harvest:
 		if (View.Stage == FarmRules::Withered) return LOCTEXT("Clear", "Clear the withered plant");
+		if (Row && Row->Harvest == "Dig") return FText::Format(LOCTEXT("Dig", "Dig up {0}"), Name);
 		return FText::Format(View.bGiant ? LOCTEXT("HarvestGiant", "Harvest the giant {0}!") : LOCTEXT("Harvest", "Harvest {0}"), Name);
 	case EPestFarmAction::Pest: return LOCTEXT("Pest", "Pick off the pests");
 	case EPestFarmAction::Weed: return LOCTEXT("Weed", "Pull the weeds");
@@ -156,11 +160,12 @@ FText UPestPlotComponent::GetPrompt(const UPestFarmWorkComponent* Worker) const
 		if (Job == "Thin") return LOCTEXT("Thin", "Thin the seedlings");
 		if (Job == "Check") return LOCTEXT("Check", "Check under the leaves");
 		if (Job == "Mound") return LOCTEXT("Mound", "Mound soil around the stem");
-		return Row && Row->bTree ? LOCTEXT("Prune", "Prune the tree") : LOCTEXT("Pinch", "Pinch off the extra buds");
+		return Row && Row->bTree ? FText::Format(LOCTEXT("Prune", "Prune the {0} back"), Name) : LOCTEXT("Pinch", "Pinch off the extra buds");
 	}
 	default: break;
 	}
 	if (View.Stage == FarmRules::Empty) return LOCTEXT("NeedSeed", "Ready to plant. Hold a seed.");
+	if (Row && Row->bWild) return FText::Format(LOCTEXT("Wild", "{0} grows here. Come back later."), Name);
 	if (View.Moisture < FarmRules::MoistMin) return LOCTEXT("NeedWater", "Thirsty. Fill your watering can.");
 	return FText::Format(LOCTEXT("Growing", "{0}, {1}% grown"), Name, FText::AsNumber(View.Growth));
 }
@@ -221,7 +226,8 @@ void UPestPlotComponent::HarvestFor(AActor* Player, bool bNotify)
 	UPestFarmWorkComponent* Worker = Player ? Player->FindComponentByClass<UPestFarmWorkComponent>() : nullptr;
 	if (!C || !Worker) return;        // the harvest needs a bag to go into
 	const FName Name = Crop;
-	const FPestCrop Row = *UPestFarmSubsystem::Get(this)->FindCrop(Name);
+	UPestFarmSubsystem* Farm = UPestFarmSubsystem::Get(this);
+	const FPestCrop Row = *Farm->FindCrop(Name);
 	const bool bTree = C->bTree;
 	const FarmRules::FHarvest H = FarmRules::Harvest(State, *C, ReadMods(this, Player));
 	if (!H.bDone) return;
@@ -234,13 +240,16 @@ void UPestPlotComponent::HarvestFor(AActor* Player, bool bNotify)
 	if (!H.bWithered)
 	{
 		int32 Count = H.Count + FMath::RoundToInt(UPestEffects::StatAdd(this, "Farm.YieldAdd", Player));
-		Count = FMath::Max(1, FMath::RoundToInt(Count * UPestEffects::StatMult(this, "Farm.YieldMult", Player)));
-		if (FMath::FRand() < UPestEffects::StatAdd(this, "Farm.BonusCropChance", Player)) ++Count;
+		// A part of a piece is a chance of a whole one, so 10% more also helps on a harvest of three.
+		Count = FMath::Max(1, FMath::FloorToInt(Count * Farm->YieldBonus * UPestEffects::StatMult(this, "Farm.YieldMult", Player) + FMath::FRand()));
+		if (FMath::FRand() < UPestEffects::StatAdd(this, "Farm.BonusCropChance", Player) + Farm->ExtraCropChance) ++Count;
+		Farm->OnHarvested.Broadcast(Player, Name, Count);
 		Worker->GiveItem(Name, Count, H.Grade);
 	}
 	if (!bTree && H.bPlantGone)       // always enough to plant again, so nobody runs out of seed
 	{
-		const int32 Seeds = 1 + (FMath::FRand() < 0.5f) + FMath::RoundToInt(UPestEffects::StatAdd(this, "Farm.SeedReturn", Player));
+		// SeedReturn is a chance, such as 0.3. Above 1 the whole part is certain.
+		const int32 Seeds = 1 + (FMath::FRand() < 0.5f) + FMath::FloorToInt(UPestEffects::StatAdd(this, "Farm.SeedReturn", Player) + FMath::FRand());
 		Worker->GiveItem(FName(Name.ToString() + TEXT("Seed")), Seeds, 0);
 	}
 	Refresh();

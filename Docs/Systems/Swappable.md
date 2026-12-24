@@ -44,6 +44,7 @@ Add a row to `VERSIONS` in `setup_variants.py` and name it in `THINGS`. New mesh
 | Thing | Save name | Versions |
 | --- | --- | --- |
 | Maw 03 shotgun | `Gun.Maw` | Standard, Basilisk (needs the reward `MawBasilisk`) |
+| Farm machines and sprinkler | `Farm.<kind>` from `farm_setup.py`, `Farm.Sprinkler` | Standard only. `APestFarmObject` implements the interface |
 
 ## How to test
 Without Unreal: `python tools/tests/run_effects_test.py`.
@@ -66,7 +67,7 @@ To test map travel in the editor, run `net.AllowPIESeamlessTravel 1` first. The 
 - Not checked: a separate `-game` process, a packaged build, a real internet connection, more than 2 players, and versions that open by buying an upgrade.
 - Players who are not signed in are matched to their save by join order. Someone who joins in another order next time gets another player's choices.
 - No menu to choose versions yet.
-- Only the Maw uses it. The gilded Warden and Hornet are still set in `BP_CombatCharacter`.
+- Only the Maw has more than one version. The gilded Warden and Hornet are still set in `BP_CombatCharacter`.
 - `UPestModelVariants` swaps static meshes and materials, not skeletal meshes.
 
 ## Changes
