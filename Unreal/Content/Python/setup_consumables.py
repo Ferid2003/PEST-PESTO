@@ -18,6 +18,9 @@ ITEM_CLASS = "/Game/Farm/Data/PDA_Item"
 GAME_DATA = "/Game/Farm/Data/DA_GameData"
 MAX_STACK = 16  # the same as the old power-ups
 
+# Market items that stay out of the shop, because nothing in the game reads their stats yet.
+NOT_ON_SALE = {"HappyPasture"}  # the animal pens don't read Animal.*; the old Golden Feed still works
+
 # Closest existing item for each consumable: (icon, mesh). Power-ups have no mesh, so the mesh can differ.
 BORROW = {
     "EspressoShot": ("PU_ChefsEspresso", "Dish_Tiramisu"),
@@ -107,9 +110,10 @@ def stock_shop():
             raise RuntimeError(asset_name + " is not in DA_GameData.Items. Run run() first.")
         return found[0] if by_id else items[found[0]]
 
-    market = [e for e in entries if e["source"] == "Market"]
+    market = [e for e in entries if e["source"] == "Market" and e["id"] not in NOT_ON_SALE]
+    hidden = [entry(PREFIX + name) for name in NOT_ON_SALE]
     retired = [entry("DA_Item_PU_" + e["replaces"]) for e in market if e["replaces"]]
-    after = [x for x in before if x not in retired]
+    after = [x for x in before if x not in retired and x not in hidden]
     for e in market:
         new = entry(PREFIX + e["id"])
         if new not in after:
