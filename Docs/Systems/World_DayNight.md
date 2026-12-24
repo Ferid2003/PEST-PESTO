@@ -31,6 +31,7 @@ Play setting: 2 players, listen server (Play > Number of Players, up to 4).
 Set `HourSeconds` low, Play, watch the phase change, use the gate at night and check the team returns to the next morning with progress kept.
 
 ## Known limits
+- With an arena map set, the clock stops at 21:00 and nothing but the Arena Gate leads to the next morning. The night fight is optional ([D-41](../DECISIONS.md)), so the team needs a way to rest until morning without it. Not built yet; `APestRestaurant` already handles a day that changes without a trip.
 - Travel reloads the map; the farm state survives only through the save system.
 - Design wants one streamed World Partition day world (`L_Valley`); today FarmValley is a regular map.
 - The prep-phase clock freeze comes with the new restaurant, which has not been played in the engine yet.

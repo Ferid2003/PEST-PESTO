@@ -36,5 +36,6 @@ The full list of files per kind of change is in [`CHANGE_MAP.md`](CHANGE_MAP.md)
 - **PC folder vs repo:** the live Unreal project on the PC is not a git checkout. After editor work, copy the changed files into `Unreal/` in the repo and open a PR on top of `main`.
 
 ## Pull requests
+- Untested work goes up as a draft PR, no need to ask. It is merged only after a test in the game ([D-43](DECISIONS.md)).
 - Branch per feature, one PR per feature or bug batch, merged by the owner unless they've said otherwise for that kind of work.
 - The PR description lists: what changed, how it was tested (with proof), docs updated, follow-up work.

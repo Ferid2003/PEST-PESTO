@@ -19,7 +19,7 @@ retreat, everyone travels back to `L_Valley`.
 - Night lighting turns the valley cold and blue; the portal glows violet with drifting spores.
 
 ## Co-op networking (listen server, up to 4)
-- Host = listen server. Online through the Steam / EOS Online Subsystem (pick one in the build thread); LAN for tests.
+- Host = listen server. The game is for playing with friends, and no Steam release is planned ([D-42](../DECISIONS.md)). How friends connect over the internet is still open; LAN for tests.
 - **Server-authoritative**: inventory, bank, crop/animal timers, orders, cooking progress, enemy AI, damage.
 - **Client-predicted**: movement, weapon firing visuals, recoil, hit markers (confirmed by server; rollback if rejected).
 - Interactions go through one replicated interface `IInteractable` (`CanInteract`, `Interact`, `GetPrompt`), called by server RPC.

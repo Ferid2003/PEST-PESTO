@@ -10,6 +10,12 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-43 | 2026-12-24 | Workflow | Untested work may always go on GitHub as a draft pull request without asking ("You don't have to ask me, but for the merging it needs to be tested"). Merging into main needs a test in the game. | Active |
+| D-42 | 2026-12-24 | Project | No plan to release on Steam for now ("I just want a game that I can play with my friends"). That may change later, so nothing should rule it out. | Active |
+| D-41 | 2026-12-24 | Combat | The night fight is optional: a team goes to the arena when it feels like it. A new day must always be able to start without it. | Active |
+| D-40 | 2026-12-24 | Restaurant | Players keep typing the bill by hand at the card terminal, and tips keep going to whoever carried the food, not to the whole team. | Active |
+| D-39 | 2026-12-24 | Combat | Rewards come from clearing the arena, killing the boss and team achievements. Ordinary enemies drop no items; the Essence for a kill (D-03) stays as it is. | Active |
+| D-38 | 2026-12-24 | Economy | Pacing is right for now: a team of two reaches the last area level around day 36 and owns everything after about 30 hours. A solo player gets 1.5 times the money and Reputation of a bill, so playing alone keeps up. Both may be extended or tweaked later. Numbers: [Balance](Design/Balance.md). | Active |
 | D-37 | 2026-12-22 | Combat | **Enemies fight as a squad.** They predict, flank, cut off and take turns instead of swarming, so running in circles while shooting is not enough. The logic reads any map by itself, including levels with several storeys, and enemies visibly walk, leap and climb instead of gliding. | Active |
 | D-36 | 2026-12-23 | Tech | **Every piece of gameplay is swappable.** Most things get skins, upgrades and other looks, so there is one interface that every class implements in its own way ("I don't need one shared look but 1 interface that every class will implemented type of thing", "so every piece of gameplay will be swappable"). It is proven on one model first, then used for everything added later. How: [Swappable](Systems/Swappable.md). | Active |
 | D-35 | 2026-12-22 | Farm | Farming must be more realistic and more engaging than plant, wait and harvest, taking its lead from well-reviewed farming games. Proposed design: [Farming](Design/Farming.md). | Active |
@@ -45,5 +51,5 @@ How to use it:
 | D-05 | 2026-12-17 | Animals | Animals are never killed. They give products on timers; the final growth stage is the producing adult. | Active |
 | D-04 | 2026-12-17 | Economy | Tycoon-style upgrades for every section, plus an extensible power-up shop. Balancing and prices are left for later. | Active |
 | D-03 | 2026-12-17 | Combat | Combat never pays bank money; it pays Blight Essence and drops. | Active |
-| D-02 | 2026-12-17 | Open | Still open: Steam vs EOS; is the night fight optional. (Meat: the dock smokehouse is fish-only and there is no meat anywhere for now.) | Open |
+| D-02 | 2026-12-17 | Open | Still open: Steam vs EOS; is the night fight optional. (Meat: the dock smokehouse is fish-only and there is no meat anywhere for now.) | Superseded by D-41 and D-42 |
 | D-01 | 2026-12-17 | Project | UE 5.9, first-person co-op for 1 to 4 players, PC. Working title Pest & Pesto. | Active |

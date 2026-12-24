@@ -110,9 +110,9 @@ Every guest gives 1 to 5 stars for food (half of it), speed, room and plating, p
 
 ## Choices to review
 Made while building, so the owner can change them:
-1. Typing the bill by hand (the terminal) instead of an automatic payment.
+1. Typing the bill by hand (the terminal) instead of an automatic payment. Kept by the owner ([D-40](../DECISIONS.md)).
 2. Prep tubs and a warm shelf, so parts can be cooked ahead, with 12 kinds in tubs and 8 on the shelf.
-3. Tips go to whoever carried food to the table, not to the whole team.
+3. Tips go to whoever carried food to the table, not to the whole team. Kept by the owner (D-40).
 4. Hot drinks use grain coffee from our own wheat, because there is no coffee plant.
 5. Wine is in the last tier and needs the vineyard.
 6. Milk is worked in the kitchen or pantry until the dairy building in the cortile exists. That differs from [LevelArchitecture](LevelArchitecture.md#the-kitchen).

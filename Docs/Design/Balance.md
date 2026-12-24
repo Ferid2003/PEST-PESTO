@@ -44,6 +44,8 @@ All shared upgrades and land cost 153,610 coins together. With the numbers from 
 - **Achievements** come in steps over weeks, not all in the first days.
 
 ## Team share
+The owner agreed to it and to the pacing for now ([D-38](../DECISIONS.md)). Both may be tweaked later.
+
 A solo player serves fewer guests, so without help they need about twice as long as two players: area level 4 on day 46, level 5 after day 60. So the bank gets a share of every bill, and every Reputation gain counts by the same share: 1.5 for one player, 1 for two, 0.85 for three and 0.7 for four.
 
 - The total on the receipt and what the player types stay the same. A line under it shows what goes to the bank. Tips and Reputation losses are not touched.
@@ -65,7 +67,6 @@ A solo player serves fewer guests, so without help they need about twice as long
 | Starting coins, land, seed prices, Essence | `Unreal/Content/Data/economy.json`. These live in Blueprints and assets, so run `Content/Python/economy_setup.py` once in the editor |
 
 ## Open points
-- **Team share** (below) was picked by the coordinator on 2026-12-24 because it is easy to change. The owner has not confirmed it.
 - **Late farm:** at level 5 the fields grow about five times what guests and animals eat. The kitchen moves on to dishes with fewer crops, and there is no other use for the rest than feed and compost.
 - **Wool** has no use yet.
 - **First Service** and duplicate rewards of the old progression still pay coins, which breaks D-06.
