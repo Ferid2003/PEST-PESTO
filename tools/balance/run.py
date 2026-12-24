@@ -4,6 +4,7 @@
     python tools/balance/run.py            # everything, about a minute; fails when a target is missed
     python tools/balance/run.py --days 20  # a shorter look, without the checks that need the full length
     python tools/balance/run.py --players 2 --diary   # one line per day
+    python tools/balance/run.py --skip 0.5            # a team that stays out of the arena every other night
 
 It uses the game's own rules and data: the restaurant (PrSim), the upgrades (EffectsCore), the farm (FarmRules) and the
 files in Unreal/Content/Data. So after changing a number there, run this again. What it assumes is in ASSUME below.
@@ -44,6 +45,7 @@ FULL_DAY = (38, 60)         # a team of two owns every shared upgrade between th
 MAX_LOST = .12              # share of guests who walk out
 FEED = (1.3, 5)             # harvest compared with what guests and animals use. A level 5 farm may grow more
 SPOTS = {"Lemon": 2, "Olive": 2, "Grape": 2, "Cocoa": 1, "Mushroom": 2, "Truffle": 2}      # in FarmValley: farm_setup.py. One pen of each animal
+BLIGHT_PLOTS, BLIGHT_ANIMALS = .1, .35      # share of plots and of each pen that stands still after a skipped night. Designed, not built yet
 KITCHEN_FROM_FARM = {"Flour": ("Wheat", 2), "OliveOil": ("Olive", 3)}
 SEEDS = 3
 SOURCE = {i["id"]: i.get("source") for i in json.loads((DATA / "restaurant_data.json").read_text(encoding="utf-8"))["items"]}
@@ -104,12 +106,12 @@ def missing():
     return [i for i, s in SOURCE.items() if s in ("forage", "vineyard", "crop", "tree") and i not in grown]
 
 
-def campaign(out, players, days, seed, work, without, spots, today):
+def campaign(out, players, days, seed, work, without, spots, today, skip):
     a = ASSUME
     land = ",".join(str(f["price"]) for f in ECONOMY["fields"] if f["price"])
     args = [out / "campaign", DATA / "restaurant_data.json", DATA / "upgrades.json", players, days, seed, a["skill"], a["pace"],
             round(work["harvests"]), round(work["chores"]), a["collections"], essence(players), land or "-", ECONOMY["startCoins"], ",".join(without) or "-",
-            ",".join(f"{k}:{v:.0f}" for k, v in spots.items() if k in SOURCE), *(["today"] if today else [])]
+            ",".join(f"{k}:{v:.0f}" for k, v in spots.items() if k in SOURCE), skip, *(["today"] if today else [])]
     text = subprocess.run([str(x) for x in args], capture_output=True, text=True, check=True).stdout
     rows = [l for l in text.splitlines() if not l.startswith("#")]
     out_rows = []
@@ -135,7 +137,11 @@ def main():
     p.add_argument("--players", type=int)
     p.add_argument("--diary", action="store_true")
     p.add_argument("--today", action="store_true", help="only upgrades that are for sale now, without those marked as coming later")
+    p.add_argument("--skip", type=float, default=0, help="share of nights on which the team stays out of the arena, 0 to 1")
     o = p.parse_args()
+    # A skipped night is slept through, so nothing grows in it, and the blight takes its part of the farm (GDD 05).
+    ASSUME["night"] = round(ASSUME["night"] * (1 - o.skip))
+    healthy, sound = 1 - BLIGHT_PLOTS * o.skip, 1 - BLIGHT_ANIMALS * o.skip
     sizes = [o.players] if o.players else [1, 2, 3, 4]
     problems = []
 
@@ -147,12 +153,15 @@ def main():
         build(out)
         fields = ECONOMY["fields"]
         work = {n: farm(out, n, fields[0]["plots"]) for n in sizes}
-        spots = yard(out)
-        jobs = {(n, s): pool.submit(campaign, out, n, o.days, s, work[n], missing(), spots, o.today) for n in sizes for s in range(1, SEEDS + 1)}
+        animals = {i for i, s in SOURCE.items() if s == "animal"}
+        spots = {k: v * (1 if k == "Meals" else sound if k in animals else healthy) for k, v in yard(out).items()}
+        jobs = {(n, s): pool.submit(campaign, out, n, o.days, s, work[n], missing(), spots, o.today, o.skip) for n in sizes for s in range(1, SEEDS + 1)}
         runs = {n: [jobs[n, s].result() for s in range(1, SEEDS + 1)] for n in sizes}
         # Farm supply for the fields owned at each level.
         supply = {(n, lv): pool.submit(farm, out, n, sum(f["plots"] for f in fields[:min(count, len(fields))]), lv, lv >= 4) for n in sizes for lv, count in ASSUME["plots"].items()}
         supply = {k: v.result() for k, v in supply.items()}
+        for grown in supply.values():
+            grown["food"] *= healthy
 
     if o.diary:
         for n in sizes:
@@ -162,7 +171,7 @@ def main():
 
     total = sum(round(u["base"] * u["growth"] ** i) for u in json.loads((DATA / "upgrades.json").read_text(encoding="utf-8"))["upgrades"] if u["currency"] == "Coins" for i in range(u["levels"]))
     total += sum(f["price"] for f in fields)
-    print(f"One game day is about {DAY_MINUTES:.0f} real minutes. All shared upgrades and land together cost {total} coins.\n")
+    print(f"One game day is about {DAY_MINUTES - 10 * o.skip:.0f} real minutes. All shared upgrades and land together cost {total} coins.\n")
     print("players | area level 2, 3, 4, 5 on day | all bought | coins per day at level 1, 2, 3, 4, 5 | days without a purchase | walked out | stars | Tips a day | own upgrades a day | all own ones, Tips and Essence | best job level on day 10, 20, 40")
     mean = {}
     for n in sizes:

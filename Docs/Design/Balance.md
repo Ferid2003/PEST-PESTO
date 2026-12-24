@@ -1,7 +1,7 @@
 # Balance: pace, prices and how they were chosen
 
 > **Status:** First pass, 2026-12-24. Every number was tested by simulation. None has been played yet, so expect a second pass after real play.  
-> The pacing targets below were chosen by the balancing work, not by the owner. Change a target here and in `tools/balance/run.py`, then tune the data until the check passes.
+> The owner confirmed the pace for two players and the team share on 2026-12-24 as right for now, to be tweaked later. Change a target here and in `tools/balance/run.py`, then tune the data until the check passes.
 
 ## Targets
 One game day is about 34 real minutes: a morning on the farm, one long service, the evening shop and a night in the arena.
@@ -51,10 +51,18 @@ A solo player serves fewer guests, so without help they need about twice as long
 - It is one list, `teamShare` in `restaurant_data.json`. Change the four numbers there, or make the list empty to switch the rule off.
 - Prices don't change with the team size. That was the earlier plan, and in the simulation it didn't help a solo player, because Reputation held them back and not coins.
 
+## Skipping the night
+The night fight is optional, so staying home must never stop a team. Simulated with `--skip` at half, 80% and all nights: area levels and the last purchase come within two days of a team that fights every night, because shared upgrades need only coins and Reputation. What a skipped night costs:
+
+- **Essence**, so the jumps and the dash come later or never, and the items that only drop in the arena.
+- **Food.** Nothing grows in a night that is slept through, and the blight stops 10% of the plots and one animal in each pen (designed, not built yet). At half the nights every farm target is still met. A team that never fights grows about 1.2 to 1.3 times what guests and animals eat in the first levels, for 1 or 4 players: tight, but enough.
+
+The buy-pad tiers in [Tycoon_Economy](Tycoon_Economy.md) must not ask for an arena clear or a drop either. The upgrades that are built don't.
+
 ## How to run it
 `python tools/balance/run.py` takes under a minute, needs no Unreal and fails when a target is missed. It compiles the game's own rules (restaurant, upgrades, farm, animals) and reads the game's own data files, so a changed number shows up at once. `--diary` prints every day, `--players 2` looks at one team size.
 
-**What it assumes** (`ASSUME` in `run.py`): average cooks, 25% slower than the bots of the restaurant tests; the team buys the cheapest upgrade it can; three dear dishes and two changing ones on the menu; pens, trees and forage visited five times a day; every arena run is won; the ten upgrades marked as coming later are for sale, as in the finished game. `--today` plays without them: then big teams run out of things to buy on many days, and the targets are not meant for that.
+**What it assumes** (`ASSUME` in `run.py`): average cooks, 25% slower than the bots of the restaurant tests; the team buys the cheapest upgrade it can; three dear dishes and two changing ones on the menu; pens, trees and forage visited five times a day; every arena run is won, unless `--skip` is set; the ten upgrades marked as coming later are for sale, as in the finished game. `--today` plays without them: then big teams run out of things to buy on many days, and the targets are not meant for that.
 
 ## Where the numbers live
 | Numbers | File |
@@ -65,7 +73,6 @@ A solo player serves fewer guests, so without help they need about twice as long
 | Starting coins, land, seed prices, Essence | `Unreal/Content/Data/economy.json`. These live in Blueprints and assets, so run `Content/Python/economy_setup.py` once in the editor |
 
 ## Open points
-- **Team share** (below) was picked by the coordinator on 2026-12-24 because it is easy to change. The owner has not confirmed it.
 - **Late farm:** at level 5 the fields grow about five times what guests and animals eat. The kitchen moves on to dishes with fewer crops, and there is no other use for the rest than feed and compost.
 - **Wool** has no use yet.
 - **First Service** and duplicate rewards of the old progression still pay coins, which breaks D-06.

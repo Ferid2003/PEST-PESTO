@@ -21,12 +21,13 @@ public:
 	Sim* sim = nullptr;
 	Random dice;
 	std::map<std::string, int> seen;
+	float guestRate = 1.f;      // tonight's blight, for tomorrow
 
 	Game(const Fx::Catalog& Data, int Size) : rules(Data), crew(static_cast<size_t>(Size)) {}
 
 	const Fx::Owner* Of(int Player) const { return Player >= 0 && Player < static_cast<int>(crew.size()) ? &crew[static_cast<size_t>(Player)] : nullptr; }
 	unsigned When() const { return Fx::InKitchen | (crew.size() > 1 ? Fx::NearTeammate : 0u) | (sim && sim->IsLastOrders() ? Fx::LastOrders : 0u); }
-	float Mult(const char* Stat, int Player) const override { return Keep(mults, Stat, Player, [&] { return rules.Mult(Stat, team, Of(Player), When()); }); }
+	float Mult(const char* Stat, int Player) const override { return Keep(mults, Stat, Player, [&] { return rules.Mult(Stat, team, Of(Player), When()) * (std::string_view(Stat) == "Dining.GuestRate" ? guestRate : 1.f); }); }
 	float Add(const char* Stat, int Player) const override { return Keep(adds, Stat, Player, [&] { return rules.Add(Stat, team, Of(Player), When()); }); }
 	bool Flag(const char* Id, int Player) const override { return Add(Id, Player) >= 1.f; }
 	int Reputation() const override { return team.Reputation; }
@@ -126,12 +127,13 @@ int main(int Count, char** Args)
 	Text << File.rdbuf();
 	std::string Error;
 	if (!Catalog.Load(Text.str(), Error)) { std::printf("%s\n", Error.c_str()); return 1; }
-	// The finished game sells the upgrades that are "coming later" too. Argument 16 plays with only what is for sale today.
-	if (Count <= 16) { for (Fx::Upgrade& U : Catalog.Upgrades) { U.ComingLater = false; } }
+	// The finished game sells the upgrades that are "coming later" too. Argument 17 plays with only what is for sale today.
+	if (Count <= 17) { for (Fx::Upgrade& U : Catalog.Upgrades) { U.ComingLater = false; } }
 	const int Players = std::atoi(Args[3]), Days = std::atoi(Args[4]), Seed = std::atoi(Args[5]);
 	const float Skill = static_cast<float>(std::atof(Args[6])), Pace = static_cast<float>(std::atof(Args[7]));
 	const int Harvests = std::atoi(Args[8]), Chores = std::atoi(Args[9]), Collections = std::atoi(Args[10]);
-	const int EssenceNight = std::atoi(Args[11]);
+	const int EssenceWon = std::atoi(Args[11]);
+	const double Skips = Count > 16 ? std::atof(Args[16]) : 0;      // share of nights without the arena
 	// Land and other things sold for coins that are not in the catalogue: "price,price".
 	std::vector<int> Land;
 	for (std::stringstream List(Args[12]); List.good();) { std::string Part; std::getline(List, Part, ','); if (!Part.empty()) { if (std::atoi(Part.c_str()) > 0) { Land.push_back(std::atoi(Part.c_str())); } } }
@@ -185,6 +187,10 @@ int main(int Count, char** Args)
 		if (!S.EndDay()) { std::printf("day %d never ended, %d groups left, first in state %d\n", Day, static_cast<int>(S.parties.size()), static_cast<int>(S.parties.front().state)); return 1; }
 		G.Flush();
 		const int Earned = G.coins - CoinsBefore;
+		// A skipped night pays nothing, and the blight puts some guests off the next day (0.2 stars, GDD 05).
+		const bool bSkipped = std::floor(Day * Skips + 1e-9) > std::floor((Day - 1) * Skips + 1e-9);
+		const int EssenceNight = bSkipped ? 0 : EssenceWon;
+		G.guestRate = bSkipped ? .975f : 1.f;
 		for (Fx::Owner& P : G.crew) { P.Essence += EssenceNight; }
 
 		// Shopping. The team buys the cheapest thing it can, like most players do, and saves for land when that is next.
