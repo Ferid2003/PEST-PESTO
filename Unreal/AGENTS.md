@@ -21,3 +21,9 @@ Use Medium for everyday editing. `Config/DefaultEditor.ini` sets the desktop vie
 Targets at 1920 x 1080 output and 70% internal scale: 60 FPS (16.7 ms), p95 frame time below 33.3 ms, GPU time below 12 ms, at least 2 GB system RAM free, under 3.5 GB dedicated GPU memory on the 4 GB target. The editor once froze at about 20 GB RAM during a big scripted import: save after every step and avoid huge single calls.
 
 For comparisons use the same camera, real-time game view and dimensions. Exclude background throttling and shader compilation. Record GPU, mean frame time and p95 over repeated runs.
+
+**Measuring.** `Content/Python/perf_measure.py` does this for you: it visits fixed viewpoints in the open map, records frame times, takes a picture of each and switches things off one by one to see what they cost. Start it outside the editor (the command is at the top of the file); results go to `Saved/Perf/`. Run it twice before a change, because the difference between two equal runs is the noise. After the change, `python tools/perf_compare.py <before> <after>` puts the frame rates and the pictures side by side. Keep a change only if it is faster by more than the noise and the pictures still match.
+
+**Fixes that keep the look.** `Content/Python/perf_fixes.py` holds small ones that can each be undone: far plants stop swaying, fur skips the sway maths, and the ink line leaves early where it has faded out. They are not applied or measured yet.
+
+The Medium settings and the Lumen switch above apply only in the editor. The game started outside it uses the engine's defaults, so it can look and run differently; `perf_measure.py` sets Medium itself unless told otherwise.

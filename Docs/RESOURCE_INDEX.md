@@ -33,7 +33,7 @@ Look up your task, read only what the row points to. Keep this to one page: when
 | UE5 level setup (World Partition, data layers, slots) | [Design/LevelArchitecture: UE5 level setup](Design/LevelArchitecture.md#ue5-level-setup) |
 | Look of farm, restaurant, kitchen; palette; ink line; master material | [Design/ArtDirection_SoftInk](Design/ArtDirection_SoftInk.md) |
 | How good anything visible must look (no blocky visuals) | [Design/VisualQuality](Design/VisualQuality.md) |
-| Performance budget | [`Unreal/AGENTS.md`](../Unreal/AGENTS.md) |
+| Performance budget, measuring frame rate | [`Unreal/AGENTS.md`](../Unreal/AGENTS.md) "Development performance", `Unreal/Content/Python/perf_measure.py` |
 
 ## Making assets
 | Task | Read |
