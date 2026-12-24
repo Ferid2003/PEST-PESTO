@@ -28,6 +28,8 @@ Design rule: animals are never killed. They produce on timers.
 **To test it:** `Pest.FarmSpeed 20`. Collect from each pen, feed a favourite and another crop, pet twice (the second waits a minute), water the bees. Buy Room for One More: one more animal stands in each pen. With 2 players the sign and prompt agree. Go to the arena and back: happiness and products are kept.
 
 ## Data
+In the build now. The new pens use the balanced rows of `farm_animals.json`: 3 Fresh Eggs every 80 s, 3 Cow Milk every 100 s, 1 Sheep Milk and 1 Wool every 100 s, 1 Honey every 120 s, all at 60% happiness.
+
 | Pen | Gives | Every |
 | --- | --- | --- |
 | Hen House (4 hens) | 3 Fresh Eggs | 45 s |
@@ -43,5 +45,6 @@ FarmValley, pens south of the fields. Wait for "ready", press E, check the items
 - Rigging candidates: Mesh2Motion (bird and quadruped rigs), see [Docs/Tools.md](../Tools.md).
 
 ## Changes
+- 2026-12-24: balanced the rows of `farm_animals.json`.
 - 2026-12-24: new pens with happiness, feeding and petting written in C++, connected to the upgrade effects; not in the editor yet.
 - 2026-12-18: pens added with the full day loop.

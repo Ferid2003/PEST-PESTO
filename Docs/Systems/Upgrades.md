@@ -40,7 +40,7 @@
 - **Arena:** growth earned there (Moon Garden) waits in the save until the farm is loaded.
 
 ## Data
-Everything is in `upgrade_catalog.py`. **All prices, timers and counts are placeholders.**
+Everything is in `upgrade_catalog.py`. Prices, Tips, Reputation steps and job XP are balanced with `tools/balance` ([Balance](../Design/Balance.md)); run it again after changing them.
 
 **Adding a drop or an achievement reward:** give a consumable the source `Drop`, or the source `Achievement` plus a `goal(...)`. The checker finds items that nothing gives.
 

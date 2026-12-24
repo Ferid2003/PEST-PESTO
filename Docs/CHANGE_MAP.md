@@ -15,7 +15,7 @@ Run `python tools/check_docs.py` before you push. It catches the mechanical miss
 | A feature is **changed** in the design | Its GDD page or `Docs/Design/*` section; the system doc's **Known limits** (the build now differs from the design); role briefs in `Docs/Agents/` that mention it |
 | A feature is **removed** from the design | Delete its text from GDD, `Docs/Design/*` and `Docs/Systems/*` (git keeps history); remove it from `Docs/RESOURCE_INDEX.md`; mention in the PR what build work removal needs |
 | A design rule changes (money, animals, currencies, co-op, jumps...) | `Docs/DECISIONS.md`; `Docs/GDD.md` "Fixed design rules" if listed there; `AGENTS.md` "Rules that always apply" if listed there; every design and system doc that states the old rule (search for it) |
-| Numbers rebalanced (prices, timers, counts) | The data asset in Unreal; the system doc's **Data** section. Design docs only if the owner says the new numbers are design, not placeholders |
+| Numbers rebalanced (prices, timers, counts) | The data file or asset; run `python tools/balance/run.py`; `Docs/Design/Balance.md` when a target or result moves; the system doc's **Data** section and any design doc that quotes the number |
 | Level layout, coordinates, building sizes | `Docs/Design/LevelArchitecture.md`; `Docs/Systems/World_DayNight.md` or the system whose area moved; drawings source if a drawing changed |
 
 ## Art and assets
