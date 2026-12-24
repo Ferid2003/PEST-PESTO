@@ -793,6 +793,7 @@
    "replaces": "Soil",
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Crops grow 8% faster."
   },
   {
@@ -818,6 +819,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Each plot needs 12% less water."
   },
   {
@@ -843,6 +845,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Watering also reaches 1 more plot beside the one you aim at."
   },
   {
@@ -873,6 +876,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The watering can holds 2 more waterings and fills 15% faster."
   },
   {
@@ -903,6 +907,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Till and plant 1 more plot in the same row at once."
   },
   {
@@ -928,6 +933,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "One swing harvests 1 more ripe plot."
   },
   {
@@ -953,6 +959,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "10% chance to get your seed back when you harvest."
   },
   {
@@ -988,6 +995,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every superb crop you harvest pays you 1, 2 or 3 more Tips."
   },
   {
@@ -1018,6 +1026,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Weeds and pests show up 15% less often."
   },
   {
@@ -1057,6 +1066,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every 24, 20 or 16 plots watered, the greenhouse hums a chord and every crop on the farm grows by 3%, 4% or 5%."
   },
   {
@@ -1092,6 +1102,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Each morning there is a 10%, 20% or 30% chance that lightning strikes one of your fields and every crop in it is ripe at once."
   },
   {
@@ -1127,6 +1138,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every 14, 11 or 8 harvests, ripe crops within 3 m harvest themselves in a chain."
   },
   {
@@ -1152,6 +1164,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "A superb crop has a 3% chance to grow giant. A giant crop gives three times as much."
   },
   {
@@ -1188,6 +1201,7 @@
    "replaces": null,
    "custom": "Effects: keep the growth in the save while the farm map is unloaded.",
    "requires": [],
+   "coming_later": false,
    "text": "Each arena wave you clear at night grows every planted crop by 4%, 6%, 8% or 10%. You see it when you come home."
   },
   {
@@ -1213,6 +1227,7 @@
    "replaces": "Animals",
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Animals make products 8% faster."
   },
   {
@@ -1238,6 +1253,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Each pen holds 1 more animal."
   },
   {
@@ -1263,6 +1279,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Happiness drops 12% slower."
   },
   {
@@ -1288,6 +1305,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "6% chance of a double product."
   },
   {
@@ -1344,6 +1362,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Pick the station the animals listen to."
   },
   {
@@ -1380,6 +1399,7 @@
    "replaces": null,
    "custom": "Farm: ducks that run to the pest. The effect works without them.",
    "requires": [],
+   "coming_later": false,
    "text": "Chase off a pest and the ducks charge after it. Crops within 3 m grow by 10%, 15% or 20%."
   },
   {
@@ -1411,6 +1431,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Collecting honey sends the bees over the fields: 15% more chance of extra crops for 60 seconds."
   },
   {
@@ -1447,6 +1468,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Every 40, 32 or 25 collections, someone lays a golden egg. Cook with it to raise a dish by one grade."
   },
   {
@@ -1472,6 +1494,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Sprinklers water every plot within 1 more plot of them, so nobody has to."
   },
   {
@@ -1497,6 +1520,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Tomatoes, basil and other regrowing plants give 1 more picking."
   },
   {
@@ -1527,6 +1551,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The mill and the olive press work 15% faster."
   },
   {
@@ -1552,6 +1577,7 @@
    "replaces": "Oven",
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The oven bakes 10% faster."
   },
   {
@@ -1577,6 +1603,7 @@
    "replaces": "Stove",
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The stove cooks 10% faster."
   },
   {
@@ -1633,6 +1660,7 @@
    "replaces": "PrepCounter",
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Prep takes 10% less work: fewer cuts, turns and presses."
   },
   {
@@ -1658,6 +1686,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every station gets 1 more slot."
   },
   {
@@ -1683,6 +1712,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Keep 2 more tubs of prepared ingredients."
   },
   {
@@ -1708,6 +1738,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Food takes 15% longer to burn."
   },
   {
@@ -1733,6 +1764,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The perfect zone in every cooking step is 10% larger."
   },
   {
@@ -1758,6 +1790,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The wood oven loses heat 12% slower."
   },
   {
@@ -1783,6 +1816,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Plated dishes stay hot 20% longer."
   },
   {
@@ -1820,6 +1854,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every 14, 12, 10, 8 or 6 dishes plated, Nonna's spoon finds the missing pinch and the dish goes up one grade."
   },
   {
@@ -1845,6 +1880,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Pots stir themselves."
   },
   {
@@ -1870,6 +1906,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The pan tells you when the salt is just right."
   },
   {
@@ -1895,6 +1932,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "4% chance that a dish uses no ingredients."
   },
   {
@@ -1920,6 +1958,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Cook 1 more portion of the same dish at once."
   },
   {
@@ -1945,6 +1984,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Ingredients keep 1 more day."
   },
   {
@@ -1976,6 +2016,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "A perfect cook makes the whole team 12% faster for 8 seconds."
   },
   {
@@ -2012,6 +2053,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Each perfect cook sends up a tall flame. The whole room gets 3%, 5% or 8% of its patience back."
   },
   {
@@ -2047,6 +2089,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every 9, 7 or 5 dishes you cook, your stations run at double speed for 12 seconds."
   },
   {
@@ -2072,6 +2115,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Cook 8% faster while a teammate is within 4 m."
   },
   {
@@ -2107,6 +2151,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Burnt food becomes 1 or 2 Black Compost, which you can throw on your fields."
   },
   {
@@ -2137,6 +2182,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Dishes wash 20% faster, and you own 2 more plates."
   },
   {
@@ -2162,6 +2208,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The daily special gains mastery twice as fast."
   },
   {
@@ -2221,6 +2268,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "A great oven shaped like a sleeping dragon. Choose how it breathes."
   },
   {
@@ -2246,6 +2294,7 @@
    "replaces": "Dining",
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Room for 2 more tables."
   },
   {
@@ -2271,6 +2320,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Guests wait 8% longer."
   },
   {
@@ -2296,6 +2346,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Guests arrive 8% more often."
   },
   {
@@ -2321,6 +2372,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every dish sells for 8% more."
   },
   {
@@ -2351,6 +2403,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Put 1 more dish and 1 more drink on the menu board."
   },
   {
@@ -2376,6 +2429,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Guests tip 10% more."
   },
   {
@@ -2410,6 +2464,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "The stand seats guests after 3 seconds instead of 15. They wait at the door 20% longer."
   },
   {
@@ -2440,6 +2495,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Clear and mop 15% faster. Spills happen 10% less often."
   },
   {
@@ -2487,6 +2543,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "New gifts for impatient guests: first a bread basket, then coffee, then the dessert cart."
   },
   {
@@ -2512,6 +2569,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Make espresso at the bar."
   },
   {
@@ -2537,6 +2595,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "1% more chance that a guest is golden and pays a multiple of the bill."
   },
   {
@@ -2568,6 +2627,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every dish served raises all prices by 1%, up to 15%. One guest walking out resets it."
   },
   {
@@ -2593,6 +2653,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Press R at a free table to make it the Good Table. Guests there stay 20% calmer and tip 30% more."
   },
   {
@@ -2629,6 +2690,7 @@
    "replaces": null,
    "custom": "Art: Nonna character with a sitting and a scolding animation.",
    "requires": [],
+   "coming_later": false,
    "text": "Nonna scolds a guest who is about to leave, and that guest gets 40% patience back. She rests for 90, 65 or 40 seconds."
   },
   {
@@ -2665,6 +2727,7 @@
    "replaces": null,
    "custom": "Art: cat with sleeping, walking and lap animations. Restaurant: pause patience for 60 seconds.",
    "requires": [],
+   "coming_later": false,
    "text": "Every 12, 9 or 6 parties seated, the cat picks a lap. That table's patience is full again and drains only when the cat leaves."
   },
   {
@@ -2698,6 +2761,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every 25, 20 or 15 five-star guests, a photo goes up and a Golden Guest walks in."
   },
   {
@@ -2759,6 +2823,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Hire the band and choose what they play."
   },
   {
@@ -2784,6 +2849,7 @@
    "replaces": null,
    "custom": "Player: throw and catch animations. The effect works without them.",
    "requires": [],
+   "coming_later": false,
    "text": "Pass a plate to a teammate up to 12 m away, instead of 3 m."
   },
   {
@@ -2813,6 +2879,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every critic's review brings in a Golden Guest who read it."
   },
   {
@@ -2838,6 +2905,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "During last orders, dishes sell for 10% more."
   },
   {
@@ -2868,6 +2936,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Drinks sell for 10% more, and the perfect pour is 10% easier."
   },
   {
@@ -2893,6 +2962,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Parties can be 1 guest larger."
   },
   {
@@ -2918,6 +2988,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Happy guests give 6% more Reputation."
   },
   {
@@ -2994,6 +3065,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Choose tonight's theme each morning."
   },
   {
@@ -3058,6 +3130,7 @@
    "replaces": null,
    "custom": "Player: the float and the wall jump.",
    "requires": [],
+   "coming_later": false,
    "text": "One new trick per level: a second jump, full speed in the air, a third jump, a short float, and a jump off walls."
   },
   {
@@ -3083,6 +3156,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Sprint 4% faster."
   },
   {
@@ -3108,6 +3182,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "3 more backpack slots."
   },
   {
@@ -3133,6 +3208,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every hold action is 6% faster."
   },
   {
@@ -3158,6 +3234,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Carry 1 more plate."
   },
   {
@@ -3183,6 +3260,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Reach 12% farther."
   },
   {
@@ -3208,6 +3286,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "1 more quick consumable slot."
   },
   {
@@ -3233,6 +3312,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Your own consumables last 10% longer."
   },
   {
@@ -3258,6 +3338,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Keep two different meals active at once."
   },
   {
@@ -3283,6 +3364,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "1 more relic Charm slot."
   },
   {
@@ -3313,6 +3395,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Move 4% faster on the farm and in the kitchen."
   },
   {
@@ -3349,6 +3432,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Put out a pan fire and the whole room claps: every guest gets 10%, 15% or 20% patience back. Once every 90 seconds."
   },
   {
@@ -3379,6 +3463,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Earn 6% more job XP, and dishes you cook gain mastery 6% faster."
   },
   {
@@ -3416,6 +3501,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "5%, 10%, 15% or 20% chance that a seed you plant starts half grown."
   },
   {
@@ -3452,6 +3538,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "After you finish a prep step, you cook 10%, 20% or 30% faster for 15 seconds."
   },
   {
@@ -3483,6 +3570,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Clearing a table makes you sprint 20% faster for 6 seconds."
   },
   {
@@ -3514,6 +3602,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": true,
    "text": "Petting an animal makes your hold actions 20% faster for 60 seconds."
   },
   {
@@ -3545,6 +3634,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Each dish you serve gives you 1 more health in tonight's arena, up to 30."
   },
   {
@@ -3581,6 +3671,7 @@
    "replaces": null,
    "custom": null,
    "requires": [],
+   "coming_later": false,
    "text": "Every 14, 11 or 8 dishes you serve, you take a bow and the room gets 15% patience back."
   },
   {
@@ -3619,6 +3710,7 @@
    "replaces": null,
    "custom": "Player: a two-player high-five interaction with animations.",
    "requires": [],
+   "coming_later": false,
    "text": "High-five a teammate: you both move and work faster for 60 seconds."
   },
   {
@@ -3659,6 +3751,7 @@
    "replaces": null,
    "custom": "Player: the dash move, for day and arena.",
    "requires": [],
+   "coming_later": false,
    "text": "A quick burst forward. Levels 2 and 3 shorten the wait, and level 4 stores a second dash."
   }
  ],

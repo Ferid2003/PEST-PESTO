@@ -108,6 +108,18 @@ def check():
             check_triggers(f"{u['id']}/{p['name']}", p["triggers"])
         if "{" in text(u):
             errors.append(f"{u['id']}: unfilled text: {text(u)}")
+    for lost in sorted(c.COMING_LATER - {u["id"] for u in c.UPGRADES}):
+        errors.append(f"COMING_LATER: unknown upgrade {lost}")
+    on_sale = [u for u in c.UPGRADES if not u["coming_later"]]
+    for u in on_sale:
+        for need in set(u["requires"]) & c.COMING_LATER:
+            errors.append(f"{u['id']}: needs {need}, which is not on sale")
+    for area in {u["area"] for u in on_sale} - {"player"}:
+        top = max(u["tier"] for u in on_sale if u["area"] == area)
+        for level in range(1, top):
+            have, need = sum(u["area"] == area and u["tier"] <= level for u in on_sale), c.UPGRADES_PER_LEVEL * level
+            if have < need:
+                errors.append(f"{area}: level {level + 1} can't be reached, {have} of {need} upgrades are on sale before it")
     for s in c.STATUSES.values():
         check_mods(s["id"], s["mods"], personal=s["scope"] == "player")
     for job, j in c.JOBS.items():
@@ -186,7 +198,7 @@ def doc():
         o += ["", f"| Upgrade | Levels | {head} | What it does (per level) | How it looks |", "| --- | --- | --- | --- | --- |"]
         for u in sorted(ups, key=lambda u: u["tier"]):
             first = f"{u['base']} {u['currency']}" if area == "player" else str(u["tier"])
-            o.append(f"| **{u['name']}** | {u['levels']} | {first} | {text(u)} | {u['look']} |")
+            o.append(f"| **{u['name']}**{' (coming later)' if u['coming_later'] else ''} | {u['levels']} | {first} | {text(u)} | {u['look']} |")
         o.append("")
         for u in ups:
             if u["paths"]:
