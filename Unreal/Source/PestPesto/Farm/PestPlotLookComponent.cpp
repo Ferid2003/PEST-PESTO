@@ -23,7 +23,7 @@ void UPestPlotLookComponent::BeginPlay()
 	StakePart = NewPart(SoilHeight);
 	// Every plant and weed is turned its own way, the same way on every machine.
 	Seed = GetTypeHash(GetOwner()->GetActorLocation().ToCompactString());
-	Plant->SetRelativeRotation(FRotator(0.f, float(Seed % 360), 0.f));
+	if (bTurned) Plant->SetRelativeRotation(FRotator(0.f, float(Seed % 360), 0.f));
 	Weed->SetRelativeRotation(FRotator(0.f, float(Seed / 7 % 360), 0.f));
 	if (UPestPlotComponent* Plot = GetOwner()->FindComponentByClass<UPestPlotComponent>())
 	{

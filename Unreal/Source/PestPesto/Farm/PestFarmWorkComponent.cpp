@@ -4,9 +4,11 @@
 #include "Effects/PestEffects.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "Farm/PestAnimalPenComponent.h"
 #include "Farm/PestFarmMachineComponent.h"
 #include "Farm/PestFarmSubsystem.h"
 #include "Farm/PestPlotComponent.h"
+#include "Farm/PestSeedBoxComponent.h"
 #include "Farm/PestWaterSourceComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
@@ -81,6 +83,13 @@ bool UPestFarmWorkComponent::ConsumeHeldItem()
 	return Bag && Bag->ConsumeHeld();
 }
 
+bool UPestFarmWorkComponent::UseWater()
+{
+	if (Water <= 0) return false;
+	--Water;
+	return true;
+}
+
 void UPestFarmWorkComponent::GiveItem(FName Item, int32 Count, int32 Grade)
 {
 	UPestInventoryComponent* Bag = UPestInventoryComponent::Of(GetOwner());
@@ -121,7 +130,7 @@ void UPestFarmWorkComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
 	if (IsWorking())
 	{
 		const AActor* T = Target.Get();
-		if (!T || FVector::DistSquared(T->GetActorLocation(), GetOwner()->GetActorLocation()) > FMath::Square(PestWorkLeash * PestReachMult(this)))
+		if (!T || FVector::DistSquared(WorkSpot, GetOwner()->GetActorLocation()) > FMath::Square(PestWorkLeash * PestReachMult(this)))
 			SetAction(EPestFarmAction::None, NAME_None);
 		else if ((TimeLeft -= Dt) <= 0.f) FinishAction();
 		else return;
@@ -134,7 +143,7 @@ void UPestFarmWorkComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
 	}
 }
 
-AActor* UPestFarmWorkComponent::FindTarget() const
+AActor* UPestFarmWorkComponent::FindTarget(FVector* Spot) const
 {
 	const APawn* Pawn = Cast<APawn>(GetOwner());
 	if (!Pawn) return nullptr;
@@ -143,6 +152,7 @@ AActor* UPestFarmWorkComponent::FindTarget() const
 	FHitResult Hit;
 	if (!GetWorld()->LineTraceSingleByChannel(Hit, From, From + Pawn->GetBaseAimRotation().Vector() * PestWorkReach * PestReachMult(this), ECC_Visibility, Params))
 		return nullptr;
+	if (Spot) *Spot = Hit.ImpactPoint;
 	return Hit.GetActor();
 }
 
@@ -157,7 +167,9 @@ bool UPestFarmWorkComponent::IsLookingAtFarm() const
 	const AActor* T = FindTarget();
 	if (!T) return false;
 	if (const UPestPlotComponent* Plot = T->FindComponentByClass<UPestPlotComponent>()) return Plot->IsOpen();
-	return T->FindComponentByClass<UPestWaterSourceComponent>() || T->FindComponentByClass<UPestFarmMachineComponent>();
+	if (T->FindComponentByClass<UPestAnimalPenComponent>()) return !T->IsHidden();
+	return T->FindComponentByClass<UPestWaterSourceComponent>() || T->FindComponentByClass<UPestFarmMachineComponent>()
+		|| T->FindComponentByClass<UPestSeedBoxComponent>();
 }
 
 FText UPestFarmWorkComponent::GetPrompt() const
@@ -166,6 +178,8 @@ FText UPestFarmWorkComponent::GetPrompt() const
 	if (!T) return FText::GetEmpty();
 	if (const UPestPlotComponent* Plot = T->FindComponentByClass<UPestPlotComponent>()) return Plot->GetPrompt(this);
 	if (const UPestFarmMachineComponent* Machine = T->FindComponentByClass<UPestFarmMachineComponent>()) return Machine->GetPrompt(this);
+	if (const UPestAnimalPenComponent* Pen = T->FindComponentByClass<UPestAnimalPenComponent>()) return Pen->GetPrompt(this);
+	if (const UPestSeedBoxComponent* Box = T->FindComponentByClass<UPestSeedBoxComponent>()) return Box->GetPrompt(this);
 	if (!T->FindComponentByClass<UPestWaterSourceComponent>()) return FText::GetEmpty();
 	return FText::Format(Water < GetCanSize() ? LOCTEXT("Fill", "Fill the watering can ({0}/{1})") : LOCTEXT("CanFull", "Watering can is full ({0}/{1})"),
 		FText::AsNumber(Water), FText::AsNumber(GetCanSize()));
@@ -180,6 +194,7 @@ float UPestFarmWorkComponent::Duration(EPestFarmAction For) const
 	case EPestFarmAction::Plant: Seconds = 0.4f; break;
 	case EPestFarmAction::Pest: Seconds = 0.9f; break;
 	case EPestFarmAction::Job: Seconds = 1.2f; break;
+	case EPestFarmAction::Pet: Seconds = 1.2f; break;
 	case EPestFarmAction::Weed: case EPestFarmAction::Harvest: Seconds = 0.7f; break;
 	default: break;
 	}
@@ -198,7 +213,7 @@ float UPestFarmWorkComponent::Duration(EPestFarmAction For) const
 void UPestFarmWorkComponent::BeginAction()
 {
 	const UPestPlayerBodyComponent* Body = UPestPlayerBodyComponent::Of(GetOwner());
-	AActor* T = Body && Body->IsCarrying() ? nullptr : FindTarget();      // no farming with a crate in both hands
+	AActor* T = Body && Body->IsCarrying() ? nullptr : FindTarget(&WorkSpot);      // no farming with a crate in both hands
 	EPestFarmAction New = EPestFarmAction::None;
 	FName Animation;
 	if (const UPestPlotComponent* Plot = T ? T->FindComponentByClass<UPestPlotComponent>() : nullptr)
@@ -211,7 +226,8 @@ void UPestFarmWorkComponent::BeginAction()
 		{
 			FPestCrop Crop;
 			UPestFarmSubsystem::Get(this)->GetCrop(Plot->GetView().Crop, Crop);
-			Animation = Plot->GetView().Stage == FarmRules::Withered ? FName("Shovel") : Crop.Name == "Wheat" ? FName("Scythe") : FName("Harvest");
+			Animation = Plot->GetView().Stage == FarmRules::Withered ? FName("Shovel") : Crop.Harvest == "Dig" ? FName("Shovel")
+				: Crop.Family == "Grain" && Crop.Harvest == "Cut" ? FName("Scythe") : FName("Harvest");
 			break;
 		}
 		case EPestFarmAction::Pest: case EPestFarmAction::Job: Animation = "Tend"; break;
@@ -238,6 +254,21 @@ void UPestFarmWorkComponent::BeginAction()
 		{
 			New = EPestFarmAction::Machine;
 			Animation = "Pour";
+			TimeLeft = Duration(New);
+		}
+	}
+	else if (const UPestAnimalPenComponent* Pen = T ? T->FindComponentByClass<UPestAnimalPenComponent>() : nullptr)
+	{
+		New = Pen->GetAction(this);
+		TimeLeft = Duration(New);
+		if (New != EPestFarmAction::None) Animation = New == EPestFarmAction::Feed ? FName("Pour") : FName("Harvest");
+	}
+	else if (const UPestSeedBoxComponent* Box = T ? T->FindComponentByClass<UPestSeedBoxComponent>() : nullptr)
+	{
+		if (Box->CanUse(this))
+		{
+			New = EPestFarmAction::Machine;
+			Animation = "Harvest";
 			TimeLeft = Duration(New);
 		}
 	}
@@ -271,6 +302,12 @@ void UPestFarmWorkComponent::FinishAction()
 	if (Done == EPestFarmAction::Machine)
 	{
 		if (UPestFarmMachineComponent* Machine = T ? T->FindComponentByClass<UPestFarmMachineComponent>() : nullptr) Machine->Use(this);
+		else if (UPestSeedBoxComponent* Box = T ? T->FindComponentByClass<UPestSeedBoxComponent>() : nullptr) Box->Use(this);
+		return;
+	}
+	if (UPestAnimalPenComponent* Pen = T ? T->FindComponentByClass<UPestAnimalPenComponent>() : nullptr)
+	{
+		Pen->Perform(Done, this);
 		return;
 	}
 	UPestPlotComponent* Plot = T ? T->FindComponentByClass<UPestPlotComponent>() : nullptr;

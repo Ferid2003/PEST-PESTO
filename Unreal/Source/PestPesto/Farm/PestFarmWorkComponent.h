@@ -49,6 +49,8 @@ public:
 	FName GetHeldItem() const;
 	int32 GetHeldGrade() const;
 	bool ConsumeHeldItem();
+	/** Server: one watering out of the can. */
+	bool UseWater();
 	/** What doesn't fit lands on the ground. */
 	void GiveItem(FName Item, int32 Count, int32 Grade);
 
@@ -63,7 +65,7 @@ private:
 	UFUNCTION(Server, Reliable) void ServerSetHeld(bool bHeld);
 	UFUNCTION() void OnRep_Action();
 
-	AActor* FindTarget() const;
+	AActor* FindTarget(FVector* Spot = nullptr) const;
 	void BeginAction();
 	void FinishAction();
 	void ShowWork();
@@ -79,4 +81,6 @@ private:
 	bool bWorkHeld = false;
 	float TimeLeft = 0.f;
 	TWeakObjectPtr<AActor> Target;
+	/** Where the player pointed. A pen is large, so its middle can be out of reach. */
+	FVector WorkSpot = FVector::ZeroVector;
 };
