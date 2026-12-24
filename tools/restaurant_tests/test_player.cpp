@@ -36,6 +36,8 @@ struct Person
 	Focus at;
 	float walk = 0.f, stuck = 0.f, turn = 0.f;
 	bool bHold = false;
+	/** Keeps the use key down. */
+	bool bUse = false;
 	std::vector<Command> late;
 	Person(const Data& D, const Host& H) : chef(D, H) {}
 };
@@ -53,7 +55,7 @@ public:
 	}
 
 	std::vector<Person> crew;
-	int reports = 0, sent = 0, largest = 0, commands = 0, refused = 0;
+	int reports = 0, rests = 0, sent = 0, largest = 0, commands = 0, refused = 0;
 	size_t bytes = 0;
 	std::map<std::string, int> why;
 
@@ -78,12 +80,14 @@ public:
 				std::string Why;
 				++commands;
 				if (Do.act == Act::Deposit) { continue; }
+				if (Do.act == Act::Rest && Perform(S, static_cast<int>(Index), Do, Why)) { ++rests; continue; }
 				if (!Perform(S, static_cast<int>(Index), Do, Why)) { ++refused; ++why[std::to_string(static_cast<int>(Do.act)) + " " + Why]; }
 				if (!Why.empty()) { Me.chef.Say(Why); }
 			}
 			Me.view.Tick(D, Seconds);
 			ChefInput Input;
 			if (bCook) { Think(Me, Input, Seconds); }
+			if (Me.bUse) { Input.bUseHeld = true; }
 			Me.chef.Update(Me.view, Me.at, Input, Seconds);
 			Me.late = Me.chef.Take();
 			Me.chef.Compose(Me.view, Me.at, eyes, Me.hud);
@@ -376,6 +380,7 @@ static void PlayDay(const Data& D, int People, uint32_t Seed)
 	{
 		ChefInput Input;
 		Input.pressed.push_back(What);
+		Input.bUseHeld = First.bUse;
 		First.chef.Update(First.view, First.at, Input, .03f);
 		for (const Command& Do : First.chef.Take()) { Why.clear(); if (!Perform(S, 0, Do, Why)) { EXPECT(!"a menu key was refused"); std::printf("  %s %s\n", D.items[Do.a].id.c_str(), Why.c_str()); } }
 		for (int I = 0; I < 10; ++I) { Day.Step(.05f, false); }
@@ -425,6 +430,44 @@ static void PlayDay(const Data& D, int People, uint32_t Seed)
 	for (const auto& Entry : Day.why) { std::printf("   refused %d x %s\n", Entry.second, Entry.first.c_str()); }
 	EXPECT(R.guests >= 8 && R.lost <= R.guests / 2 && R.Stars() > 3.5f);
 	EXPECT(Day.largest < 4000);
+
+	// The evening: the trattoria stays closed, and holding the key at the sign skips the night.
+	const auto Hold = [&](float Seconds)
+	{
+		First.bUse = true;
+		for (float Held = 0.f; Held < Seconds; Held += .05f) { Day.Step(.05f, false); }
+		First.bUse = false;
+		for (int I = 0; I < 5; ++I) { Day.Step(.05f, false); }
+	};
+	for (Person& Me : Day.crew) { Me.chef.Leave(); }
+	const int Tomorrow = S.dayEvent;
+	S.bEvening = true;
+	Day.Go(First, FocusKind::Sign, 0);
+	for (int I = 0; I < 10; ++I) { Day.Step(.05f, false); }
+	EXPECT(!S.Open(Why) && !Why.empty() && !S.IsOpen());
+	EXPECT(First.view.bEvening && First.view.day == 1 && First.view.report.day == 1 && First.view.dayEvent == Tomorrow);
+	Hold(.5f);
+	EXPECT(Day.rests == 0);
+	Hold(2.f);
+	EXPECT(Day.rests == 1 && !S.IsOpen());
+	// In the morning a late second request changes nothing, and the sign opens again.
+	S.bEvening = S.bServed = false;
+	Command Late;
+	Late.act = Act::Rest;
+	EXPECT(!Perform(S, 0, Late, Why));
+	for (int I = 0; I < 10; ++I) { Day.Step(.05f, false); }
+	EXPECT(!First.view.bEvening && First.view.day == 2);
+	// Turning the sign and keeping the key down must not call last orders a second later.
+	First.bUse = true;
+	Press(Key::Use);
+	EXPECT(S.IsOpen());
+	for (int I = 0; I < 40; ++I) { Day.Step(.05f, false); }
+	EXPECT(!S.IsLastOrders());
+	First.bUse = false;
+
+	// While guests are served nobody can rest, whatever the hour.
+	S.bEvening = true;
+	EXPECT(!Perform(S, 0, Late, Why));
 }
 
 int main(int, char** Args)

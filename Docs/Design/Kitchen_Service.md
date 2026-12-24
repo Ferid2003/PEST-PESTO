@@ -18,6 +18,7 @@ What a day in the trattoria plays like: guests come in, order from a menu the te
 | Open sign flipped | The first guests come from 10:00. Lunch rush 12:00 to 14:00, dinner rush 18:00 to 20:00. |
 | 19:30 | Last orders. Nobody new comes in. Hold the use key at the sign to call them earlier, for example when the pantry is empty. |
 | Last guest gone | Close at the sign. The daily report shows guests, stars, reviews, money, tips, Reputation and what tomorrow brings. |
+| Evening | The night fight is optional. Hold the use key at the sign to rest until morning, for the whole team, or take the gate to the arena. The strip at the top says what kind of day tomorrow will be. |
 
 **Kinds of day** (known a day ahead): quiet day, market day, rain, heatwave, village festa, school trip, the critic is coming, harvest supper. Each one changes how many guests come and what they want.
 
