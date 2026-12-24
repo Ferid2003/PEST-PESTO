@@ -2,29 +2,13 @@
 
 ## Land
 - The farm is split into **parcels** (each a grid of 1 × 1 m soil plots). Start with **1 parcel of 3 × 4 plots**; more parcels are bought from the bank (see the overgrown/for-sale field concepts).
-- Plot states: `Overgrown → Tilled → Planted (stage 1–4) → Ripe → (Harvested | Withered)`.
-- Actions: **Till** (hoe), **Plant** (seed from hotbar), **Water** (can; watered plots grow 100%, dry plots 50%), **Harvest** (hand), **Clear** (withered).
-- Re-harvestable crops drop back to Stage 03 after picking (tomato, basil, cucumber, pepper, eggplant, beans, vanilla, cocoa, grapes, orchard trees go back to stage 2).
-- Crops that sit ripe for 1 full day **wither** (lose the harvest) unless a sprinkler/upgrade protects them.
-
-## Starter crops (enough for the starter menu)
-| Crop | Seed cost | Grow time (stage 1→ripe) | Yield | Re-harvest |
-|---|---:|---:|---:|---|
-| Tomato | 5 | 4 min | 3 | yes, 2 min |
-| Basil | 4 | 3 min | 2 | yes, 1.5 min |
-| Garlic | 4 | 5 min | 3 | no |
-| Wheat | 3 | 4 min | 2 | no |
-| Lettuce | 3 | 3 min | 1 | no |
-| Onion | 3 | 4 min | 3 | no |
-| Lemon tree | 40 | 12 min | 4 | yes, 6 min |
-| Olive tree | 40 | 12 min | 4 | yes, 6 min |
-
-All other modelled crops (rice, mushrooms, potato, carrot, pepper, eggplant, pumpkin, corn, grapes, truffle, vanilla, cocoa…)
-are unlocked by **Farm level** and by new recipes. Seeds are bought from the bank at the seed stand.
+- Growing crops (soil, watering, weeds, pests, special jobs, rotation, neighbours, compost and quality grades) is described in [Design/Farming](../Design/Farming.md), with the crop list.
+- Seeds come back with every harvest. New seeds are bought from the bank at the seed stand. Prices are placeholders.
+- Crops beyond the first twelve (rice, mushrooms, potato, pepper, eggplant, grapes, truffle, vanilla, cocoa and more) are unlocked by **Farm level** and by new recipes.
 
 ## Animals (never killed)
 Animals grow `Baby → Juvenile → Adult`. Only adults produce, on a timer. Feeding sets **happiness** (0–100%);
-happiness scales the timer (100% = full speed, 0% = stops). Collect by interacting with the adult.
+happiness scales the timer (100% = 1.4 times the listed speed, 0% = 0.4 times; it never stops). Collect by interacting with the adult.
 
 | Animal | Buy cost | Product (timer) | Processed in kitchen/barn |
 |---|---:|---|---|

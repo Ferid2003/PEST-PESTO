@@ -138,7 +138,9 @@ int main(int, char** Args)
 	{   // Tips with a daily cap, job XP, levels and perks
 		Owner Team, P;
 		for (int I = 0; I < 100; ++I) Fire("Farm.Watered", Team, &P);
-		EXPECT(P.Tips == 60 && Near(P.Xp["Farmer"], 100) && R.JobLevel("Farmer", P) == 4);
+		EXPECT(P.Tips == 40 && Near(P.Xp["Farmer"], 100) && R.JobLevel("Farmer", P) == 1);
+		P.Xp["Farmer"] = 400;
+		EXPECT(R.JobLevel("Farmer", P) == 3);
 		EXPECT(!R.ChoosePerk("Farmer", 5, 0, P));
 		P.Xp["Farmer"] = 1e9;
 		EXPECT(R.JobLevel("Farmer", P) == 20 && R.ChoosePerk("Farmer", 5, 0, P) && Near(R.Mult("Player.MoveSpeed", Team, &P, OnFarm), 1.08));
@@ -148,8 +150,8 @@ int main(int, char** Args)
 	{   // buying, paths once a day, area levels
 		Owner Team, P;
 		int Pay = 0;
-		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 99, Pay) == Buy::TooExpensive && Pay == 0);
-		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 100, Pay) == Buy::Ok && Pay == 100 && Team.Level("LivingSoil") == 1);
+		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 79, Pay) == Buy::TooExpensive && Pay == 0);
+		EXPECT(R.BuyLevel("LivingSoil", Team, &P, 80, Pay) == Buy::Ok && Pay == 80 && Team.Level("LivingSoil") == 1);
 		EXPECT(R.BuyLevel("CopperRain", Team, &P, 1 << 30, Pay) == Buy::AreaLocked);
 		EXPECT(R.BuyLevel("Sprint", Team, &P, 1 << 30, Pay) == Buy::TooExpensive);
 		P.Tips = 100;
@@ -166,12 +168,79 @@ int main(int, char** Args)
 		for (const char* Id : {"LongMemory", "SeedDrawer", "SoftStraw"}) Team.Levels[Id] = 1;
 		EXPECT(R.UpdateAreas(Team) == std::vector<Str>{"farm"} && R.AreaLevel("farm", Team) == 2 && Near(R.Add("Farm.SeedReturn", Team, nullptr, None), .15));
 	}
-	{   // every upgrade and consumable can be bought or used and survives a save
+	{   // arena drops: the odds follow the ladder, the boss gives an item, luck helps the rare ones only
+		Owner Team, P;
+		std::vector<double> Dices;
+		size_t Next = 0;
+		const auto Rolled = [&](const Str& On, std::vector<double> In) { Dices = In; Next = 0; return R.Roll(On, Team, &P, [&] { return Dices[Next++ % Dices.size()]; }); };
+		EXPECT(Rolled("Farm.Harvested", {0}).Item.empty() && Rolled("Farm.Harvested", {0}).Essence == 0);
+		EXPECT(Rolled("Combat.ArenaCleared", {0}).Essence == 50 && Rolled("Combat.ArenaCleared", {.7}).Essence == 120);
+		EXPECT(Rolled("Combat.ArenaCleared", {.9, 0}).Rarity == "Rare" && Rolled("Combat.ArenaCleared", {.96, 0}).Rarity == "Epic");
+		// Nothing Legendary or Mythic drops yet, so those give an Epic.
+		EXPECT(Rolled("Combat.ArenaCleared", {.995, 0}).Rarity == "Epic" && Rolled("Combat.ArenaCleared", {.99999, .99999}).Rarity == "Epic");
+		std::set<Str> Seen;
+		for (int A = 0; A < 100; ++A)
+			for (int B = 0; B < 100; ++B)
+			{
+				const Gift Won = Rolled("Combat.BossKilled", {A / 100.0, B / 100.0});
+				Seen.insert(Won.Item);
+				EXPECT(Data.Consumables.count(Won.Item) && Data.Consumables.at(Won.Item).Source == "Drop");
+			}
+		size_t Drops = 0;
+		for (const auto& C : Data.Consumables) Drops += C.second.Source == "Drop";
+		EXPECT(Seen.size() == Drops && Drops == 11);
+
+		const auto Items = [&] { int N = 0; for (int I = 0; I < 10000; ++I) N += !Rolled("Combat.ArenaCleared", {I / 10000.0, 0}).Item.empty(); return N; };
+		EXPECT(Items() == 1500);
+		std::vector<Action> Out;
+		EXPECT(R.Use("FourLeafBasil", Team, P, 0, Out) && std::abs(Items() - 2609) <= 1);   // 30 of 115
+		Catalog Lucky = Data;
+		Lucky.Consumables["FourLeafBasil"].Mods[0].Value = {1000};
+		int Common = 0;
+		for (int I = 0; I < 10000; ++I) Common += Rules(Lucky).Roll("Combat.ArenaCleared", Team, &P, [I] { return I / 10000.0; }).Rarity == "Common";
+		EXPECT(std::abs(Common - 2000) <= 1);
+	}
+	{   // achievements: counted by the team, paid at each step and then again and again, kept in the save
+		Owner Team, P, Away, Late;
+		std::vector<int> Paid;
+		for (int I = 1; I <= 600; ++I)
+		{
+			R.CountGoals("Dining.FiveStar", Team);
+			for (const Goal* G : R.CollectGoals(Team, P)) { EXPECT(G->Item == "LuckyCoin"); Paid.push_back(I); }
+			if (I == 100) { Owner Copy; Copy.Read(Team.Write(true, 0), 0); Team = Copy; }
+		}
+		EXPECT((Paid == std::vector<int>{10, 50, 150, 300, 450, 600}));
+		EXPECT(R.CollectGoals(Team, Away).size() == 6 && R.CollectGoals(Team, Away).empty());
+		R.CollectGoals(Team, Late);
+		R.CountGoals("Farm.Watered", Team); R.CountGoals("Dining.FiveStar", Team);
+		EXPECT(R.CollectGoals(Team, Late).empty());
+		std::set<Str> Given;
+		for (const Goal& G : Data.Goals) Given.insert(G.Item);
+		for (const auto& C : Data.Consumables) EXPECT((C.second.Source == "Achievement") == (Given.count(C.first) > 0));
+	}
+	{   // "coming later": not for sale and costs nothing, but levels already owned still count
+		Catalog Later = Data;
+		for (Upgrade& U : Later.Upgrades) U.ComingLater = U.Id == "LivingSoil" || U.Id == "GoodShoes";
+		const Rules Shop(Later);
+		Owner Team, P;
+		P.Tips = 1000;
+		int Pay = 0;
+		EXPECT(Shop.BuyLevel("LivingSoil", Team, &P, 1 << 30, Pay) == Buy::ComingLater && Pay == 0 && Team.Level("LivingSoil") == 0);
+		EXPECT(Shop.BuyLevel("GoodShoes", Team, &P, 0, Pay) == Buy::ComingLater && P.Tips == 1000 && P.Level("GoodShoes") == 0);
+		Team.Levels["LivingSoil"] = 2;
+		EXPECT(Near(Shop.Mult("Farm.GrowthSpeed", Team, nullptr, None), 1.16));
+		Team.Levels["LivingSoil"] = 5;
+		EXPECT(Shop.CanBuy("LivingSoil", Team, &P, 1 << 30) == Buy::MaxLevel);
+	}
+	{   // every upgrade (also those marked "coming later", once on sale) and consumable can be bought or used and survives a save
+		Catalog OnSale = Data;
+		for (Upgrade& U : OnSale.Upgrades) U.ComingLater = false;
+		const Rules Shop(OnSale);
 		Owner Team, P;
 		for (const auto& A : Data.Areas) Team.AreaLevels[A.first] = 5;
 		int Pay = 0;
 		for (const Upgrade& U : Data.Upgrades)
-			for (int L = 1; L <= U.Levels; ++L) { P.Tips = P.Essence = 1 << 30; EXPECT(R.BuyLevel(U.Id, Team, &P, 1 << 30, Pay) == Buy::Ok); }
+			for (int L = 1; L <= U.Levels; ++L) { P.Tips = P.Essence = 1 << 30; EXPECT(Shop.BuyLevel(U.Id, Team, &P, 1 << 30, Pay) == Buy::Ok); }
 		std::vector<Action> Out;
 		for (const auto& C : Data.Consumables) EXPECT(R.Use(C.first, Team, P, 50, Out));
 		Fire("Farm.Harvested", Team, &P);

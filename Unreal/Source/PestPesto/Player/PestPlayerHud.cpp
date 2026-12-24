@@ -12,6 +12,7 @@
 #include "Player/PestInventoryComponent.h"
 #include "Player/PestPlayerBodyComponent.h"
 #include "Player/PestPlayerMoveComponent.h"
+#include "Settings/PestSettings.h"
 #include "Styling/SlateTypes.h"
 #include "Styling/StyleDefaults.h"
 #include "UObject/UnrealType.h"
@@ -65,7 +66,13 @@ static TSharedRef<SWidget> KeyCap(const FString& Key)
 {
 	return SNew(SBorder).BorderImage(&FLook::Get().Key).Padding(FMargin(7, 0, 7, 1))[Text(FText::FromString(Key), Strong(16), Linen)];
 }
-static const TCHAR* const QuickKeys[] = {TEXT("Z"), TEXT("X"), TEXT("C"), TEXT("G"), TEXT("T"), TEXT("Y")};
+/** The player's own key for one the game listens to. */
+static FString KeyFor(const FKey& GameKey) { return UPestSettingsLibrary::GetKeyText(GameKey); }
+static FString QuickKey(int32 Slot)
+{
+	const FKey Keys[] = {EKeys::Z, EKeys::X, EKeys::C, EKeys::G, EKeys::T, EKeys::Y};
+	return KeyFor(Keys[FMath::Clamp(Slot, 0, 5)]);
+}
 static constexpr int32 Columns = 9;
 }
 
@@ -255,7 +262,7 @@ TSharedRef<SWidget> SPestPlayerHud::MakeQuick(float Size)
 	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 	const int32 Num = Bag() ? Bag()->GetNumQuickSlots() : 0;
 	for (int32 I = 0; I < Num; ++I)
-		Row->AddSlot().AutoWidth().Padding(I ? 8.f : 0.f, 0, 0, 0)[MakeSlot(UPestInventoryComponent::QuickBase + I, Size, QuickKeys[FMath::Min(I, 5)])];
+		Row->AddSlot().AutoWidth().Padding(I ? 8.f : 0.f, 0, 0, 0)[MakeSlot(UPestInventoryComponent::QuickBase + I, Size, QuickKey(I))];
 	return Row;
 }
 
@@ -267,7 +274,7 @@ TSharedRef<SWidget> SPestPlayerHud::MakeBar()
 
 	// dashes ready, only with the upgrade
 	const TSharedRef<SHorizontalBox> Dash = SNew(SHorizontalBox);
-	Dash->AddSlot().AutoWidth()[KeyCap(TEXT("Ctrl"))];
+	Dash->AddSlot().AutoWidth()[KeyCap(KeyFor(EKeys::LeftControl))];
 	Dash->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)
 	[
 		SNew(STextBlock).Font(Strong(20)).ColorAndOpacity(Linen).ShadowColorAndOpacity(Ink).ShadowOffset(FVector2D(1.5, 1.5)).Text_Lambda([this]
@@ -326,7 +333,7 @@ TSharedRef<SWidget> SPestPlayerHud::MakeBackpack()
 				+ SVerticalBox::Slot().AutoHeight()[Grid]
 				+ SVerticalBox::Slot().AutoHeight().Padding(4, 12, 0, 0)
 				[
-					Text(NSLOCTEXT("Pest", "BackpackHelp", "Right-click takes half a stack, or puts down one. N drops what you hold."), Plain(19), Faded)
+					Text(FText::Format(NSLOCTEXT("Pest", "BackpackHelp", "Right-click takes half a stack, or puts down one. {0} drops what you hold."), FText::FromString(KeyFor(EKeys::N))), Plain(19), Faded)
 				]
 			]
 		]
@@ -381,7 +388,7 @@ TSharedRef<SWidget> SPestPlayerHud::MakePrompt()
 		.Visibility_Lambda([this] { return bHighFive && !bOpen ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBorder).BorderImage(&FLook::Get().Slot).Padding(FMargin(10, 0, 10, 2))[Text(INVTEXT("E"), Strong(22), Ink)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBorder).BorderImage(&FLook::Get().Slot).Padding(FMargin(10, 0, 10, 2))[Text(TAttribute<FText>::CreateLambda([] { return FText::FromString(KeyFor(EKeys::E)); }), Strong(22), Ink)]]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0, 0, 0)[Text(NSLOCTEXT("Pest", "HighFive", "High five!"), Strong(24), Linen)]
 		];
 }
@@ -393,8 +400,15 @@ void SPestPlayerHud::Tick(const FGeometry& Geometry, const double Time, const fl
 	if (!B) return;
 	const bool bWanted = WantsBackpack();
 	const int32 Quick = B->GetNumQuickSlots();
-	const bool bLayout = SeenSlots != B->NumSlots || SeenQuick != Quick || SeenTabs != B->GetTabs().Num();
-	if (bLayout) BarBox->SetContent(MakeBar());
+	const int32 Settings = UPestSettings::Get() ? UPestSettings::Get()->GetVersion() : 0;
+	const bool bLayout = SeenSlots != B->NumSlots || SeenQuick != Quick || SeenTabs != B->GetTabs().Num() || SeenSettings != Settings;
+	if (bLayout)
+	{
+		BarBox->SetContent(MakeBar());
+		BarBox->SetRenderTransformPivot(FVector2D(0.5, 1.0));
+		BarBox->SetRenderTransform(FSlateRenderTransform(UPestSettingsLibrary::GetHudScale()));
+	}
+	SeenSettings = Settings;
 	if (bLayout || bWanted != bOpen)
 	{
 		if (bOpen && !bWanted && B->CursorCount > 0) B->RequestReturnCursor();

@@ -33,12 +33,14 @@
 | N | Drop one of the held item, or the stack on the mouse |
 | H | Wave |
 | K | Upgrade board, see [Upgrades](Upgrades.md) |
+| Escape or F10 | Settings menu (only F10 in the editor). Keys can be changed there; this table lists the normal ones. See [Settings](Settings.md) |
+| In the restaurant | Keys for cooking, serving and paying are in [Kitchen_Restaurant](Kitchen_Restaurant.md#how-it-works) |
 
 ## Data
 Start inventory: 8 seeds of each crop. Inventory categories come from `DA_GameData.Categories`.
 
 ## How to test
-Open `Content/Farm/Maps/FarmValley`, Play with 2 players (listen server). Check E prompts, hotbar switching, Tab inventory click-to-move, and that the second player sees the same world.
+Open `Content/Valley/Maps/L_Valley`, Play with 2 players (listen server). Check E prompts, hotbar switching, Tab inventory click-to-move, and that the second player sees the same world.
 
 ## Known limits
 - The player starts with a double jump in the arena; the design says 1 jump, extra jumps as upgrades (not built yet).
@@ -46,6 +48,7 @@ Open `Content/Farm/Maps/FarmValley`, Play with 2 players (listen server). Check 
 - Recompiling a Blueprint while Play is running crashed the editor once: stop Play before editing.
 
 ## Changes
+- 2026-12-24: settings menu written; the hotbar shows the player's own keys and can be resized. Not run in Unreal yet.
 - 2026-12-23: the C++ inventory, moving body, consumable slots, splitting and dropping are in the game.
 - 2026-12-22: C++ replacement for the body, inventory and hotbar written, not connected yet ([Player_Body](Player_Body.md)).
 - 2026-12-18: WASD bug fixed (PR 16). `BP_Interactable` replaced cast chains in `BP_Farmer`.

@@ -18,6 +18,8 @@ The five ideas worth taking, in priority order:
 
 ## Pest & Pesto restaurant design, adapted from Farm & Feast
 
+> Cooking, service, patience and ratings are now designed in detail in [Kitchen_Service](Kitchen_Service.md). Where this section says something else, that page wins. NPC staff, supply contracts and decoration below are still the plan for later.
+
 Pest & Pesto should keep its current rule that players can cook, and add Farm & Feast’s front-of-house chain on top. With 1 to 4 players, each task in the chain becomes a job someone can own, and NPC staff fill whatever jobs nobody takes.
 
 ### Stations and jobs in the trattoria
@@ -72,6 +74,8 @@ Copy Farm & Feast’s model: staff are free to hire but gated by Reputation, pai
 A build mode in the dining room and terrace: place tables, chairs, tablecloths, plants, lights and wall art, with preview and 90% resale. Decor raises a **Comfort** score that adds patience (ties into the GDD’s Comfort upgrade track). Table count is limited by the Dining room upgrade level, so decor shapes the room and upgrades set its capacity.
 
 ## Pest & Pesto farming design, adapted from Farm & Feast
+
+> Growing crops is now designed in [Farming](Farming.md), which wins where the two differ (tools, watering, quality, compost). This section still holds for the hose, carrying, production chains, animals and foraging.
 
 The farm should be a set of tactile tool minigames and walkable production chains, each ending at the pantry. The GDD’s plots, timers and animal rules stay; what changes is how the work feels in the hands and how chains connect.
 

@@ -1,0 +1,9 @@
+{
+  "About": "Animals of the pens. Balanced with tools/balance (Docs/Design/Balance.md). Rules: Source/PestPesto/Farm/AnimalRules.h, design: Docs/Design/Farming.md",
+  "Animals": [
+    {"Name": "Chicken", "Plural": "hens", "Seconds": 80, "Animals": 4, "Products": [{"Item": "Egg", "Count": 3}], "Favourite": "Corn", "Space": 130},
+    {"Name": "Cow", "Plural": "cows", "Seconds": 100, "Animals": 2, "Products": [{"Item": "CowMilk", "Count": 3}], "Favourite": "Cabbage", "Space": 190},
+    {"Name": "Sheep", "Plural": "sheep", "Seconds": 100, "Animals": 3, "Products": [{"Item": "SheepMilk", "Count": 1}, {"Item": "Wool", "Count": 1}], "Favourite": "Carrot", "Space": 160},
+    {"Name": "Bee", "Plural": "bees", "Seconds": 120, "Animals": 3, "Products": [{"Item": "Honey", "Count": 1}], "Favourite": "None", "Space": 130, "bDrinks": true}
+  ]
+}

@@ -2,6 +2,7 @@
 
 #include "Effects/PestEffects.h"
 #include "Engine/World.h"
+#include "Farm/PestAnimalPenComponent.h"
 #include "Farm/PestFarmMachineComponent.h"
 #include "Farm/PestPlotComponent.h"
 #include "GameFramework/Actor.h"
@@ -37,22 +38,41 @@ void UPestFarmSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-void UPestFarmSubsystem::LoadCrops()
+template <typename TData>
+static bool PestReadFarmData(const TCHAR* File, TData& Data)
 {
-	const FString Path = FPaths::ProjectContentDir() / TEXT("Data/farm_crops.json");
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Data") / File;
 	FString Text;
-	FPestFarmData Data;
-	if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonObjectConverter::JsonObjectStringToUStruct(Text, &Data))
-	{
-		UE_LOG(LogPest, Error, TEXT("Farm: cannot read %s"), *Path);
-		return;
-	}
-	for (const FPestCrop& Crop : Data.Crops) Crops.Add(Crop.Name, Crop);
+	if (FFileHelper::LoadFileToString(Text, *Path) && FJsonObjectConverter::JsonObjectStringToUStruct(Text, &Data)) return true;
+	UE_LOG(LogPest, Error, TEXT("Farm: cannot read %s"), *Path);
+	return false;
+}
+
+void UPestFarmSubsystem::LoadData()
+{
+	FPestFarmData Fields;
+	if (PestReadFarmData(TEXT("farm_crops.json"), Fields)) CropList = Fields.Crops;
+	for (const FPestCrop& Crop : CropList) Crops.Add(Crop.Name, Crop);
+	FPestAnimalData Barn;
+	if (PestReadFarmData(TEXT("farm_animals.json"), Barn))
+		for (const FPestAnimal& Animal : Barn.Animals) Animals.Add(Animal.Name, Animal);
+}
+
+const TArray<FPestCrop>& UPestFarmSubsystem::GetCrops()
+{
+	if (Crops.IsEmpty()) LoadData();
+	return CropList;
+}
+
+const FPestAnimal* UPestFarmSubsystem::FindAnimal(FName Name)
+{
+	if (Crops.IsEmpty()) LoadData();
+	return Name.IsNone() ? nullptr : Animals.Find(Name);
 }
 
 const FPestCrop* UPestFarmSubsystem::FindCrop(FName Name)
 {
-	if (Crops.IsEmpty()) LoadCrops();       // plots can ask before OnWorldBeginPlay
+	if (Crops.IsEmpty()) LoadData();       // plots can ask before OnWorldBeginPlay
 	return Name.IsNone() ? nullptr : Crops.Find(Name);
 }
 
@@ -80,6 +100,8 @@ void UPestFarmSubsystem::TickPlots()
 	const int32 Steps = FMath::Clamp(FMath::RoundToInt(CVarPestFarmSpeed.GetValueOnGameThread()), 1, 200);
 	for (UPestPlotComponent* Plot : Plots)
 		if (Plot && Plot->IsOpen()) Plot->ServerTick(Mods, Steps);
+	for (UPestAnimalPenComponent* Pen : Pens)
+		if (Pen && !Pen->GetOwner()->IsHidden()) Pen->ServerTick(Steps);
 }
 
 double UPestFarmSubsystem::Now() const { return GetWorld()->GetTimeSeconds(); }
@@ -91,8 +113,11 @@ FPestFarmSave UPestFarmSubsystem::SaveFarm() const
 		if (Plot) Out.Plots.Add(Plot->Save());
 	for (const UPestFarmMachineComponent* Machine : Machines)
 		if (Machine) Out.Machines.Add(Machine->Save());
+	for (const UPestAnimalPenComponent* Pen : Pens)
+		if (Pen) Out.Pens.Add(Pen->Save());
 	for (const TPair<FName, TPair<FPestPlotSave, double>>& Stored : StoredPlots) Out.Plots.Add(Stored.Value.Key);
 	for (const TPair<FName, FPestMachineSave>& Stored : StoredMachines) Out.Machines.Add(Stored.Value);
+	for (const TPair<FName, TPair<FPestPenSave, double>>& Stored : StoredPens) Out.Pens.Add(Stored.Value.Key);
 	return Out;
 }
 
@@ -100,12 +125,16 @@ void UPestFarmSubsystem::LoadFarm(const FPestFarmSave& Saved, float SecondsAway)
 {
 	StoredPlots.Reset();
 	StoredMachines.Reset();
+	StoredPens.Reset();
 	for (const FPestPlotSave& S : Saved.Plots) StoredPlots.Add(S.PlotId, TPair<FPestPlotSave, double>(S, Now() - SecondsAway));
 	for (const FPestMachineSave& S : Saved.Machines) StoredMachines.Add(S.MachineId, S);
+	for (const FPestPenSave& S : Saved.Pens) StoredPens.Add(S.PenId, TPair<FPestPenSave, double>(S, Now() - SecondsAway));
 	for (UPestPlotComponent* Plot : Plots)
 		if (Plot) Restore(Plot);
 	for (UPestFarmMachineComponent* Machine : Machines)
 		if (Machine) Restore(Machine);
+	for (UPestAnimalPenComponent* Pen : Pens)
+		if (Pen) Restore(Pen);
 }
 
 void UPestFarmSubsystem::Restore(UPestPlotComponent* Plot)
@@ -118,6 +147,12 @@ void UPestFarmSubsystem::Restore(UPestFarmMachineComponent* Machine)
 {
 	FPestMachineSave Stored;
 	if (StoredMachines.RemoveAndCopyValue(Machine->GetOwner()->GetFName(), Stored)) Machine->Load(Stored);
+}
+
+void UPestFarmSubsystem::Restore(UPestAnimalPenComponent* Pen)
+{
+	TPair<FPestPenSave, double> Stored;
+	if (StoredPens.RemoveAndCopyValue(Pen->GetOwner()->GetFName(), Stored)) Pen->Load(Stored.Key, float(Now() - Stored.Value));
 }
 
 // Adding and removing also happens while the valley streams its cells in and out, so what leaves is kept here.
@@ -145,6 +180,18 @@ void UPestFarmSubsystem::RemoveMachine(UPestFarmMachineComponent* Machine)
 	if (Machine->GetOwner()->HasAuthority()) StoredMachines.Add(Machine->GetOwner()->GetFName(), Machine->Save());
 }
 
+void UPestFarmSubsystem::AddPen(UPestAnimalPenComponent* Pen)
+{
+	Pens.AddUnique(Pen);
+	if (Pen->GetOwner()->HasAuthority()) Restore(Pen);
+}
+
+void UPestFarmSubsystem::RemovePen(UPestAnimalPenComponent* Pen)
+{
+	Pens.Remove(Pen);
+	if (Pen->GetOwner()->HasAuthority()) StoredPens.Add(Pen->GetOwner()->GetFName(), TPair<FPestPenSave, double>(Pen->Save(), Now()));
+}
+
 // These are effects of upgrades, so nothing here calls Notify: that could set off more upgrades without end.
 void UPestFarmSubsystem::DoAction(const FPestEffectAction& Action)
 {
@@ -161,7 +208,7 @@ void UPestFarmSubsystem::DoAction(const FPestEffectAction& Action)
 	{
 		TArray<FName> Fields;
 		for (UPestPlotComponent* Plot : Plots)
-			if (Plot && Plot->IsOpen()) { Targets.Add(Plot); Fields.AddUnique(Plot->FieldId); }
+			if (Plot && Plot->IsOpen()) { Targets.Add(Plot); if (Plot->FixedTree.IsNone()) Fields.AddUnique(Plot->FieldId); }      // trees and forage are no field
 		if (Action.Action == GrowField && Fields.Num() > 0)
 		{
 			const FName Field = Fields[FMath::RandHelper(Fields.Num())];

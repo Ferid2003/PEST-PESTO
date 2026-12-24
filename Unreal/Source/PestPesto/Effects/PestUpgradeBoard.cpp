@@ -1,14 +1,15 @@
 #include "Effects/PestUpgradeBoard.h"
 
 #include "Effects/PestEffectsState.h"
+#include "Effects/PestSlateLook.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "Settings/PestSettings.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateNoResource.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
-#include "Misc/Paths.h"
 #include "Styling/SlateTypes.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -25,30 +26,10 @@
 
 namespace PestBoard
 {
-static FLinearColor Colour(const TCHAR* Hex, float Alpha = 1.f)
-{
-	FLinearColor C = FLinearColor::FromSRGBColor(FColor::FromHex(Hex));
-	C.A = Alpha;
-	return C;
-}
-// Soft Ink palette
-static const FLinearColor Ink = Colour(TEXT("3A2418")), Linen = Colour(TEXT("FFF1D0")), Plaster = Colour(TEXT("F3D6A6")), Green = Colour(TEXT("1F5E58")),
-	Red = Colour(TEXT("AA3931")), Terracotta = Colour(TEXT("C0633D")), TerracottaLight = Colour(TEXT("CF7450")), Chestnut = Colour(TEXT("75412B")),
-	Brass = Colour(TEXT("E0A556")), Lemon = Colour(TEXT("FBB320")), Faded = Colour(TEXT("8D6F55")), Dots = Colour(TEXT("C9A777")), Muted = Colour(TEXT("D9BC93"));
-
 // Areas of the first four tabs. The fifth is the job levels.
 static const char* const Areas[] = {"farm", "kitchen", "dining", "player"};
 static const TCHAR* const Titles[] = {TEXT("Farm"), TEXT("Kitchen"), TEXT("Dining room"), TEXT("You"), TEXT("Jobs")};
 static constexpr int32 JobTab = 4;
-
-/** Sizes are pixels on a 1920 x 1080 screen. */
-static FSlateFontInfo Font(const TCHAR* File, float Pixels)
-{
-	return FSlateFontInfo(FPaths::ProjectContentDir() / TEXT("Data/Fonts") / File, Pixels * 0.75f);
-}
-static FSlateFontInfo Title(float Pixels) { return Font(TEXT("YoungSerif-Regular.ttf"), Pixels); }
-static FSlateFontInfo Body(float Pixels) { return Font(TEXT("AlegreyaSans-Medium.ttf"), Pixels); }
-static FSlateFontInfo Strong(float Pixels) { return Font(TEXT("AlegreyaSans-ExtraBold.ttf"), Pixels); }
 
 // Brushes live as long as the game, because Slate only keeps pointers to them.
 struct FLook
@@ -72,14 +53,8 @@ struct FLook
 	static const FLook& Get() { static const FLook Look; return Look; }
 };
 
-static FString Str(const PestFx::Str& In) { return UTF8_TO_TCHAR(In.c_str()); }
 static FName Name(const PestFx::Str& In) { return FName(UTF8_TO_TCHAR(In.c_str())); }
 static FString Number(int32 Value) { return FText::AsNumber(Value).ToString(); }
-
-static TSharedRef<STextBlock> Text(const FString& In, const FSlateFontInfo& Face, const FLinearColor& Tint, bool bWrap = false)
-{
-	return SNew(STextBlock).Text(FText::FromString(In)).Font(Face).ColorAndOpacity(Tint).AutoWrapText(bWrap);
-}
 }
 
 using namespace PestBoard;
@@ -175,7 +150,10 @@ void SPestUpgradeBoard::Tick(const FGeometry& Geometry, const double Time, const
 FReply SPestUpgradeBoard::OnKeyDown(const FGeometry& Geometry, const FKeyEvent& Key)
 {
 	const FKey K = Key.GetKey();
-	if (K == EKeys::K || K == EKeys::Escape) Close();
+	// The other keys here are fixed, but the player may open and close the board with another key.
+	const UPestSettings* Keys = UPestSettings::Get();
+	const bool bBoardKey = Keys ? Keys->Values().ToGame(TCHAR_TO_UTF8(*K.GetFName().ToString()), false) == "k" : K == EKeys::K;
+	if (bBoardKey || K == EKeys::Escape) Close();
 	else if (K == EKeys::Q || K == EKeys::Left) SetTab((Tab + JobTab) % (JobTab + 1));
 	else if (K == EKeys::R || K == EKeys::Right) SetTab((Tab + 1) % (JobTab + 1));
 	else if (K == EKeys::W || K == EKeys::Up) Step(-1);
@@ -316,10 +294,11 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeList()
 			}
 			const int32 Level = (bPersonal ? Mine : Team).Level(U.Id);
 			const PestFx::Buy State = Fx->Rules().CanBuy(U.Id, Team, &Mine, Fx->GetCoins());
-			const bool bLocked = State == PestFx::Buy::AreaLocked;
-			FString Right = State == PestFx::Buy::MaxLevel ? TEXT("Complete") : bLocked ? FString() : Number(U.Price(Level + 1));
-			if (bPersonal && State != PestFx::Buy::MaxLevel) Right += TEXT(" ") + Str(U.Currency);
-			const FLinearColor Tint = State == PestFx::Buy::MaxLevel ? Green : State == PestFx::Buy::TooExpensive ? Red : Ink;
+			const bool bLater = State == PestFx::Buy::ComingLater;
+			const bool bLocked = State == PestFx::Buy::AreaLocked || bLater;
+			FString Right = State == PestFx::Buy::MaxLevel ? TEXT("Complete") : bLater ? TEXT("Coming later") : bLocked ? FString() : Number(U.Price(Level + 1));
+			if (bPersonal && !bLocked && State != PestFx::Buy::MaxLevel) Right += TEXT(" ") + Str(U.Currency);
+			const FLinearColor Tint = State == PestFx::Buy::MaxLevel ? Green : bLater ? Faded : State == PestFx::Buy::TooExpensive ? Red : Ink;
 			List->AddSlot()[MakeRow(Name(U.Id), Str(U.Name), Level, U.Levels, Right, Tint, bLocked)];
 		}
 	}
@@ -381,6 +360,12 @@ TSharedRef<SWidget> SPestUpgradeBoard::MakeUpgradeDetail()
 
 	if (U->Levels > 1) Line(FString::Printf(TEXT("Level %d of %d."), Level, U->Levels) + (U->SameEachLevel() ? TEXT(" Each level adds the same again.") : TEXT("")), Body(26), Ink);
 	if (!U->Paths.empty() && U->Levels > 1) Line(TEXT("The last level lets you choose a path."), Body(26), Ink);
+	if (State == PestFx::Buy::ComingLater)
+	{
+		Line(TEXT("Coming later"), Strong(30), Terracotta);
+		Line(TEXT("This one is not for sale yet."), Body(26), Ink);
+		return Page;
+	}
 	if (State == PestFx::Buy::AreaLocked)
 	{
 		int32 Owned = 0;

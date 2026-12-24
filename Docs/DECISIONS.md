@@ -10,7 +10,18 @@ How to use it:
 
 | ID | Date | Area | Decision | Status |
 | --- | --- | --- | --- | --- |
+| D-47 | 2026-12-24 | World | `L_Valley`, the valley with the terrain and the architecture, is the day map of the final game, and tests are played there. The old `FarmValley` stays as a reference and is no longer the place to test ("you open our previous farm for testing when the final version with architecture included is present"). What still has to move: [World_DayNight](Systems/World_DayNight.md#what-l_valley-still-needs). | Active |
+| D-44 | 2026-12-24 | Settings | The game gets a full settings section: visuals, shadows, sound, UI, key bindings and "all the regular stuff" of modern games, with graphics presets, so that PCs with only integrated graphics can run lighter. Raising the frame rate must not lower the visual quality of the normal look. How it is built: [Settings](Systems/Settings.md). | Active |
+| D-43 | 2026-12-24 | Workflow | Untested work may always go on GitHub as a draft pull request without asking ("You don't have to ask me, but for the merging it needs to be tested"). Merging into main needs a test in the game. | Active |
+| D-42 | 2026-12-24 | Project | No plan to release on Steam for now ("I just want a game that I can play with my friends"). That may change later, so nothing should rule it out. | Active |
+| D-41 | 2026-12-24 | Combat | The night fight is optional: a team goes to the arena when it feels like it. A new day must always be able to start without it. | Active |
+| D-40 | 2026-12-24 | Restaurant | Players keep typing the bill by hand at the card terminal, and tips keep going to whoever carried the food, not to the whole team. | Active |
+| D-39 | 2026-12-24 | Combat | Rewards come from clearing the arena, killing the boss and team achievements. Ordinary enemies drop no items; the Essence for a kill (D-03) stays as it is. | Active |
+| D-38 | 2026-12-24 | Economy | Pacing is right for now: a team of two reaches the last area level around day 36 and owns everything after about 30 hours. A solo player gets 1.5 times the money and Reputation of a bill, so playing alone keeps up. Both may be extended or tweaked later. Numbers: [Balance](Design/Balance.md). | Active |
+| D-37 | 2026-12-22 | Combat | **Enemies fight as a squad.** They predict, flank, cut off and take turns instead of swarming, so running in circles while shooting is not enough. The logic reads any map by itself, including levels with several storeys, and enemies visibly walk, leap and climb instead of gliding. | Active |
 | D-36 | 2026-12-23 | Tech | **Every piece of gameplay is swappable.** Most things get skins, upgrades and other looks, so there is one interface that every class implements in its own way ("I don't need one shared look but 1 interface that every class will implemented type of thing", "so every piece of gameplay will be swappable"). It is proven on one model first, then used for everything added later. How: [Swappable](Systems/Swappable.md). | Active |
+| D-35 | 2026-12-22 | Farm | Farming must be more realistic and more engaging than plant, wait and harvest, taking its lead from well-reviewed farming games. Proposed design: [Farming](Design/Farming.md). | Active |
+| D-34 | 2026-12-22 | Restaurant | The restaurant becomes a detailed simulator: guests come in, order from the menu, are served and pay, and players cook food and drinks by hand from the farm's crops. The builder decides the details and asks for feedback at the end. Design: [Kitchen_Service](Design/Kitchen_Service.md). | Active |
 | D-33 | 2026-12-22 | Player | Every player gets a body with an inventory, a consumables section and a hotbar. It is animated (walking, running, hand and leg movement) and other players see those animations. It fits the look of the restaurant and farm. | Active |
 | D-32 | 2026-12-22 | Economy | Lots of upgrades, levels and consumables with descriptions for the farm and restaurant, bold ideas included: "maybe 20s", not 50 (read as about 20 per area). Players pick and experiment. Prices and balance come in a later pass. Full list: [Upgrades_Catalogue](Design/Upgrades_Catalogue.md). | Active |
 | D-31 | 2026-12-22 | Tech | New gameplay systems may be written in C++, in one shared module (`PestPesto`). Existing Blueprints stay and call it. | Active |
@@ -35,12 +46,12 @@ How to use it:
 | D-12 | 2026-12-18 | Progression | The never-spent progression number is called **Reputation** (Farm & Feast's Hype). Tiers are gated by it. | Active |
 | D-11 | 2026-12-18 | Co-op | Solo-only pauses are the lowest priority; the game is co-op first. | Active |
 | D-10 | 2026-12-18 | Player | Players start with 1 jump. Extra jumps are an upgrade. | Active |
-| D-09 | 2026-12-18 | Combat | A real enemy behaviour system comes later. | Active |
+| D-09 | 2026-12-18 | Combat | A real enemy behaviour system comes later. | Superseded by D-37 |
 | D-08 | 2026-12-17 | World | One streamed day world (restaurant + farm). Combat arenas are separate maps. | Active |
 | D-07 | 2026-12-17 | Co-op | One shared team bank for up to 4 players. | Active |
 | D-06 | 2026-12-17 | Economy | Money comes only from serving restaurant food. Crops and animal products cannot be sold. | Active |
 | D-05 | 2026-12-17 | Animals | Animals are never killed. They give products on timers; the final growth stage is the producing adult. | Active |
 | D-04 | 2026-12-17 | Economy | Tycoon-style upgrades for every section, plus an extensible power-up shop. Balancing and prices are left for later. | Active |
 | D-03 | 2026-12-17 | Combat | Combat never pays bank money; it pays Blight Essence and drops. | Active |
-| D-02 | 2026-12-17 | Open | Still open: Steam vs EOS; is the night fight optional. (Meat: the dock smokehouse is fish-only and there is no meat anywhere for now.) | Open |
+| D-02 | 2026-12-17 | Open | Still open: Steam vs EOS; is the night fight optional. (Meat: the dock smokehouse is fish-only and there is no meat anywhere for now.) | Superseded by D-41 and D-42 |
 | D-01 | 2026-12-17 | Project | UE 5.9, first-person co-op for 1 to 4 players, PC. Working title Pest & Pesto. | Active |

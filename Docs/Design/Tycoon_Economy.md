@@ -40,14 +40,14 @@ This keeps the GDD rule that bank money comes only from serving food. Tips never
 
 | Task | Tips per action | Notes |
 | --- | --- | --- |
-| Take an order | 2 | Credited to the player who took it |
-| Cook a dish | 3 to 8 by recipe tier | Credited to whoever finished it at the station |
-| Serve a dish | 3, plus the guest’s tip | Guest tip = 0 to 15% of the bill by rating |
+| Take an order | 1 | Credited to the player who took it |
+| Cook a dish | 2 | Credited to whoever finished it at the station |
+| Serve a dish | 2, plus the guest’s tip | Guest tip = 0 to 15% of the bill by rating |
 | Clear and wash a table | 1 |  |
-| Plant or water a plot | 1 | Capped at 60 a day from watering, to stop farming the can |
-| Harvest | 1 per item |  |
-| Collect an animal product, feed or groom | 2 |  |
-| Process (mill, press, dairy) | 2 |  |
+| Plant, water or weed a plot | 1 | Capped at 40 a day each, to stop farming the can |
+| Harvest a plot | 1 |  |
+| Collect from a pen | 2 | Feeding gives 1 |
+| Process (mill, press) | 1 |  |
 
 ### Earning Essence (combat)
 
@@ -75,10 +75,10 @@ Every bank payout runs through one multiplier stack, so upgrades, power-ups and 
 ### Price curve
 
 ```latex
-\text{Cost}(n) = \text{Base} \times g^{\,n-1}, \quad g = 2.2 \text{ for tracks}, \; g = 3.5 \text{ between section tiers}
+\text{Cost}(n) = \text{Base} \times g^{\,n-1}, \quad g = 1.65 \text{ for tracks}, \; g = 3.5 \text{ between section tiers}
 ```
 
-The target pacing is one new buy-pad every 3 to 5 real minutes in the first hour. In a mid-game day the team should afford one track level per section, and a new section tier every 2 to 3 days. A player should afford one personal upgrade about every 2 in-game days from Tips and one every 1 to 2 nights from Essence.
+The pacing targets and the prices that meet them are in [Balance](Balance.md).
 
 ## Rarity ladder
 
@@ -131,8 +131,10 @@ The valley starts almost empty and is built from **buy-pads** paid from the team
 | Gate to open the tier | Tier II | Tier III | Tier IV | Tier V |
 | --- | --- | --- | --- | --- |
 | Pads in the previous tier | All | All | All | All |
-| Reputation | 500 | 1,500 | 4,000 | 10,000 |
-| Other | none | First arena clear | Ricettario page 3 | One Legendary in that section |
+| Reputation | 300 | 850 | 2,000 | 3,300 |
+| Other | none | none | Ricettario page 3 | none |
+
+No tier asks for an arena clear or a combat drop, because the night fight is optional ([D-41](../DECISIONS.md)).
 
 New content later means a Tier VI and beyond, new pads in existing tiers, or new sections. Each is a set of rows that unlocks for every save that meets the gate.
 
@@ -169,6 +171,8 @@ The Market stock grows with Farm and Animals tiers. New basic species appear on 
 | Higher difficulty (Boil, Scorched) | Same rolls | +0.5x and +1.0x Luck |
 | Failed run | No roll | Keeps 50% of the Essence earned |
 
+For now the table holds only consumables: a Common or Uncommon roll pays Essence, a Rare or Epic roll gives an item. Seeds, animals, relics, gun mods and skins join it when they exist. The list is in the [catalogue](Upgrades_Catalogue.md#arena-drops).
+
 Drops are personal: each player rolls separately, with no loot stealing. Seeds and animals go to the team pantry or Vault (the farm is shared). Relics, gun mods and skins go to the player who rolled them.
 
 ### Achievements
@@ -179,7 +183,10 @@ The achievement board in the office lists team and personal achievements with th
 | --- | --- | --- |
 | Green Thumb | Harvest 500 crops | Rare seed set (San Marzano, Genovese basil) |
 | Old MacNonna | Own one of every basic animal | Epic animal: Silkie hen |
-| Five Stars | Reach a 5-star rating | A Lucky Coin |
+| Five Stars | Get five stars from 10, 50 and 200 tables | A Lucky Coin each time |
+| Harvest Home | Harvest 200, 1,000 and 4,000 crops | A Harvest Festival each time |
+| The Saints' Calendar | Start 7, 30 and 100 days | A Saint's Day Feast each time |
+| Nonna's Pride | Serve 100, 500 and 2,000 dishes | A Postcard to Nonna each time |
 | Night Shift | Clear the Cellar arena | Lantern 09 unlock |
 | Mother’s Day Off | Defeat the Broodmother | Legendary roll guaranteed |
 | Full Book | Complete any Ricettario page | That page’s Secret item |
@@ -322,7 +329,7 @@ This is our version of “fight rare enemies for huge multipliers”, and it wor
 | Seeds and animals from drops | Team | Go to the shared pantry or Vault, credited to the player who rolled them. |
 | Relics, gun mods and skins from drops | Player | Each player rolls separately, with no loot stealing. Duplicates become that player’s shards. |
 | Golden Guest and Gilded Blight rewards | Team | Shared by everyone in the map. |
-| Scaling | Team | Bank prices scale x1.0, x1.3, x1.6 and x1.9 for 1 to 4 players, matching the higher income of bigger teams. Personal prices never scale. |
+| Scaling | Team | The bank gets 1.5, 1, 0.85 or 0.7 times each bill for 1 to 4 players, and Reputation gains count the same way ([team share](Balance.md#team-share)). Prices never scale. |
 
 A late joiner keeps their personal upgrades and wallet and plays in the host’s base. Only the host’s save holds base progress.
 

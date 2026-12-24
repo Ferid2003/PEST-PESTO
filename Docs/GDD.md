@@ -2,13 +2,13 @@
 
 First-person co-op (1–4 players) restaurant management, farming and arena FPS in Unreal Engine 5.
 This file is the overview and the index. Each system has its own page in [`GDD/`](GDD/).
-**All numbers are placeholders** for a later balancing pass; they exist so systems can be built and tested.
+Numbers on these pages are early estimates. The balanced ones are in the data files, explained in [Balance](Design/Balance.md).
 
 | Page | What it covers |
 |---|---|
 | [01 World and co-op](GDD/01_World_and_Coop.md) | Maps, day/night cycle, co-op rules, save data |
 | [02 Farm and animals](GDD/02_Farm_and_Animals.md) | Plots, crops, animals, ingredient items |
-| [03 Kitchen and restaurant](GDD/03_Kitchen_and_Restaurant.md) | Starter menu, recipes, stations, customer flow |
+| [03 Kitchen and restaurant](GDD/03_Kitchen_and_Restaurant.md) | The day in the trattoria: menu, cooking by hand, guests, stars and money |
 | [04 Economy, upgrades and power-ups](GDD/04_Economy_Upgrades_Powerups.md) | Team bank, tycoon upgrade tracks, power-up shop |
 | [05 Combat](GDD/05_Combat.md) | Gun feel, 4 starter guns, 4 enemies, wave structure |
 | [06 Legendaries and achievements](GDD/06_Legendaries_and_Achievements.md) | Legendary crops, animals, dishes, skins; achievements |
@@ -45,7 +45,7 @@ to bring back legendary rewards that make the day business better.
 5. **Tycoon upgrades for every section**, plus an **extensible power-up shop**.
 6. **Combat never pays money.** It pays **Blight Essence** (combat currency) and legendary drops, so the restaurant stays the only income.
 
-## A day, start to finish (placeholder timing, one in-game day ≈ 24 real minutes)
+## A day, start to finish (a full day with prep and the arena takes about 34 real minutes)
 | Phase | Clock | What happens |
 |---|---|---|
 | Morning | 06:00–10:00 | Farm work: water, harvest, collect animal products, process (mill flour, press oil, make cheese). |

@@ -11,7 +11,7 @@ Bank is shared by the team (one wallet, replicated on GameState, server-authorit
 (`player, item, amount, time`) visible on the restaurant's office board.
 
 ## Tycoon upgrade tracks
-Each track has 5 levels at start (design allows more). Cost placeholder: `base × 2.2^(level-1)`.
+Each track has 5 levels at start (design allows more). Cost: `base × 1.65^(level-1)`, see [Balance](../Design/Balance.md).
 Bought at the **Office board** (restaurant) or the **Farm board** (homestead).
 
 ### Restaurant

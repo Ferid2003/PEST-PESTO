@@ -1,6 +1,7 @@
 """Makes one item asset per entry of "consumables" in Content/Data/upgrades.json.
 
 Run it in the editor with Play stopped:  import setup_consumables; setup_consumables.run()
+Then, once the other systems are connected:  setup_consumables.stock_shop()
 Safe to run again: it updates the items it made before, adds missing ones at the end, and never
 reorders DA_GameData.Items, because item ids are positions in that list.
 Icons and meshes are placeholders borrowed from existing items. Once an item has an icon or mesh
@@ -16,6 +17,9 @@ PREFIX = "DA_Item_FX_"
 ITEM_CLASS = "/Game/Farm/Data/PDA_Item"
 GAME_DATA = "/Game/Farm/Data/DA_GameData"
 MAX_STACK = 16  # the same as the old power-ups
+
+# Market items that stay out of the shop, because nothing in the game reads their stats yet.
+NOT_ON_SALE = set()
 
 # Closest existing item for each consumable: (icon, mesh). Power-ups have no mesh, so the mesh can differ.
 BORROW = {
@@ -70,6 +74,12 @@ def _set(asset, name, value):
     return not same
 
 
+def _entries():
+    path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), "Data", "upgrades.json")
+    with open(path, encoding="utf-8-sig") as f:
+        return json.load(f)["consumables"]
+
+
 def _borrowed(which, prop):
     source = unreal.load_asset("%s/DA_Item_%s" % (FOLDER, which))
     if not source:
@@ -77,12 +87,49 @@ def _borrowed(which, prop):
     return source.get_editor_property(prop)
 
 
+def stock_shop():
+    """Sells the consumables whose source is "Market", and stops selling the old power-ups they replace.
+
+    Run it after run(), once the farm, kitchen and dining systems read their stats: before that the
+    old power-ups still do something and the new ones don't. Items from the kitchen, combat drops
+    and achievements are never sold. The old power-ups stay in Items, so saved ones keep working.
+    """
+    if unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor():
+        raise RuntimeError("Stop Play first.")
+    entries = _entries()
+    game_data = unreal.load_asset(GAME_DATA)
+    items = list(game_data.get_editor_property("Items"))
+    before = list(game_data.get_editor_property("ShopItems"))
+    if not before:
+        raise RuntimeError("ShopItems is empty, so its format can't be read. Nothing was changed.")
+    by_id = isinstance(before[0], int)  # item ids, or the items themselves
+
+    def entry(asset_name):
+        found = [i for i, a in enumerate(items) if a and a.get_name() == asset_name]
+        if not found:
+            raise RuntimeError(asset_name + " is not in DA_GameData.Items. Run run() first.")
+        return found[0] if by_id else items[found[0]]
+
+    market = [e for e in entries if e["source"] == "Market" and e["id"] not in NOT_ON_SALE]
+    hidden = [entry(PREFIX + name) for name in NOT_ON_SALE]
+    retired = [entry("DA_Item_PU_" + e["replaces"]) for e in market if e["replaces"]]
+    after = [x for x in before if x not in retired and x not in hidden]
+    for e in market:
+        new = entry(PREFIX + e["id"])
+        if new not in after:
+            after.append(new)
+    if after != before:
+        game_data.set_editor_property("ShopItems", after)
+        unreal.EditorAssetLibrary.save_loaded_asset(game_data, False)
+    report = "Pest & Pesto | Shop: %d entries before, %d now, %d consumables on sale" % (len(before), len(after), len(market))
+    unreal.log(report)
+    return report
+
+
 def run():
     if unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).is_in_play_in_editor():
         raise RuntimeError("Stop Play first.")
-    path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), "Data", "upgrades.json")
-    with open(path, encoding="utf-8-sig") as f:
-        entries = json.load(f)["consumables"]
+    entries = _entries()
     ids = [e["id"] for e in entries]
     if len(ids) != len(set(ids)):
         raise RuntimeError("Two consumables share an id.")
