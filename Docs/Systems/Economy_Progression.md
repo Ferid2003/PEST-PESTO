@@ -18,7 +18,7 @@ The build still follows the earlier GDD model (5 rarities, one coin bank). The t
 - **Achievements:** 9 `PDA_Achievement` assets (First Service, Busy Evening, Restaurateur, Green Thumb, Animal Whisperer, Tycoon, Pest Control, Night Survivor, Collector).
 - **Stats:** Served, Earned, Harvested, Collected, Unlocks, Kills, WavesCleared.
 - **Effects read by systems:** GrowthSpeed, HarvestMult, AnimalSpeed, AnimalYield, CookSpeed, TipMult, Patience; WeaponDamage, MaxHealth, MoveSpeed in the arena.
-- **Saving:** `SG_PestPesto`, slot `PestPesto`. Saves coins, earnings, fields, menu, day, upgrade levels, each player's inventory (by join order), rewards, achievements, stats. Loads on first tick, autosaves every 30 s, at each new day and before the Arena Gate travels.
+- **Saving:** `SG_PestPesto`, slot `PestPesto`. Saves coins, earnings, fields, menu, day, upgrade levels, rewards, achievements, stats. Loads on first tick, autosaves every 30 s, at each new day and before the Arena Gate travels. Bags are saved at the same moments in slot `PestPestoBags`, by player ([Player_Body](Player_Body.md)).
 
 ## Data
 - `DA_GameData`: the catalog. `Items` (index = item id), `Recipes`, `ShopItems`, `Categories`, `StartingCoins`.
@@ -34,7 +34,7 @@ The build still follows the earlier GDD model (5 rarities, one coin bank). The t
 1. Play with 2 players, press J: everything locked.
 2. Serve one customer: "First Service" pays 20 coins and unlocks the Sage Apron.
 3. Buy and use Chef's Espresso (Tab, Shop, then F): cooking is faster.
-4. Wait 30 s, stop, Play again: coins, upgrades, inventories and journal return. Delete `Saved/SaveGames/PestPesto.sav` to reset.
+4. Wait 30 s, stop, Play again: coins, upgrades, inventories and journal return. Delete `PestPesto.sav` and `PestPestoBags.sav` in `Saved/SaveGames` to reset.
 
 ## Known limits
 - Buy-pads, 7-tier rarity and the Market are design-only so far.

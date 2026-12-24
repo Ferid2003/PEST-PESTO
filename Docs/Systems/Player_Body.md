@@ -15,6 +15,7 @@
 | `UPestPlayerMoveComponent` | Sprint, and the upgrades for jumps, dash, float and wall jump |
 | `UPestInventoryComponent` | Parent of `BPC_Inventory`, with the same functions and pins. Adds quality grades and consumable slots |
 | `SPestPlayerHud` | Hotbar, consumable slots, backpack, dash and the high-five prompt |
+| `UPestBagSubsystem` | Keeps every player's bag, by player and not by join order, and saves it |
 | `APestDroppedItem` | Dropped items and items that didn't fit. The same item dropped close by joins the pile. Walk over them to pick them up |
 | `UPestPlayerLook` | Data asset with one character's meshes and clips |
 
@@ -24,6 +25,13 @@
 - **Carrying:** `SetCarry` and `ClearCarry`, for plates, a tray, a crate or a tub. Hotbar and consumables are off while both hands are full.
 - **Consumables:** 4 slots, 6 at most with upgrades. The item is spent when the animation ends. Sprinting, jumping or switching slots cancels it. The effect comes from `UPestEffects::UseConsumable`.
 - **Grades:** 0 normal, 1 fine, 2 superb. Different grades never share a stack.
+
+### Whose bag is it
+- A bag belongs to a player, not to a pawn or a join order. It survives arena trips, leaving and coming back, and restarts. Save slot: `PestPestoBags`, separate from `PestPesto`. Delete both for a fresh start.
+- **Who is who:** the online account when someone is signed in. Otherwise the player's own computer makes an id once (slot `PestPestoPlayer`) and tells the server when joining.
+- A player whose connection dropped can come back at once: they get the bag, and the lost pawn lets go of it.
+- Two players on one computer share that id. The editor's test players get a number behind it, and a second game on the host's computer gets `-same2`.
+- `BPC_Progression` calls `SaveBags` when it saves, so farm and bags are from the same moment. Bags from older saves are offered once with `OfferOldBag`.
 
 ## New keys
 | Key | Action |
@@ -54,7 +62,6 @@
 
 ## Known limits
 - Items lose their quality when they go into an old kitchen station and come back.
-- A player who left and rejoined in an editor test got the start items, not what they carried. Not checked in a real build.
 - The consumable shows in the hand while it is used. Not tried in the game yet.
 - In first person the held item only shows when you look down.
 - Not tested: pressing Shift by hand (running was switched on by a script), turning on the spot, upgrades that add slots, dash, float and wall jump.
@@ -63,6 +70,7 @@
 - Hands don't reach for the exact spot of a pot or plant.
 
 ## Changes
+- 2026-12-24: bags are matched to the player. This fixes the start items after rejoining, and the host coming home from the arena with the other player's bag (written, not compiled yet).
 - 2026-12-24: `FindItem` prefers the new consumable when an old power-up has the same name (`LuckyHarvest`, `BountifulBarn`). `DA_Item_Animal_Milk` is called `SheepMilk` (not compiled yet).
 - 2026-12-23: character and colour go through `IPestSwappable`, and the consumable in use shows in the hand (written, not compiled yet).
 - 2026-12-23: installed in the game. Stacks can be split and items dropped.

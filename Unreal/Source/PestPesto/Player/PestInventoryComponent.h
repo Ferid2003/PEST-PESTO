@@ -11,6 +11,8 @@
 class UPestPlayerBodyComponent;
 class UStaticMesh;
 class UTexture2D;
+struct FPestBag;
+struct FPestBagStack;
 struct FPestEffectAction;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPestInventoryChanged);
@@ -120,6 +122,16 @@ public:
 	/** Server: call when something else changes what is in hand, such as picking up a crate. */
 	void Refresh();
 
+	// ---- the bag belongs to a player, not to this pawn: see PestBagSave.h
+	/** Server: a bag from a save made before bags had names. Only used when this player has no bag of their own yet. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Pest|Inventory")
+	void OfferOldBag(const TArray<int32>& Items, const TArray<int32>& Counts, const TArray<int32>& Grades, const TArray<int32>& QuickItems, const TArray<int32>& QuickCounts);
+	const FString& GetBagKey() const { return BagKey; }
+	/** Server: hands a copy to the bag save. */
+	void StoreBag();
+	/** Server: stores it for the last time, because the player goes on somewhere else. */
+	void LetGoOfBag();
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
@@ -132,11 +144,17 @@ private:
 	UFUNCTION(Server, Reliable) void ServerDrop();
 	UFUNCTION(Server, Reliable) void ServerReturnCursor();
 	UFUNCTION() void OnRep_Slots();
+	UFUNCTION(Client, Reliable) void ClientWhoAreYou();
+	UFUNCTION(Server, Reliable) void ServerIAm(const FString& Id);
 
 	bool HasAuthority() const;
 	void DoClick(int32 Slot, bool bPart);
 	void Fit();
 	void RefreshSize();
+	int32 WantedSlots() const;
+	void ClaimBag();
+	void Unpack(const FPestBag& Bag);
+	FPestBagStack Named(int32 Item, int32 Count, int32 Grade) const;
 	void Changed();
 	void OnEffectAction(const FPestEffectAction& Action);
 	int32 HeldItem() const;
@@ -148,7 +166,7 @@ private:
 
 	struct FItemInfo
 	{
-		FName Name, Effect, UseStyle;
+		FName Asset, Name, Effect, UseStyle;
 		float UseSeconds = 0.f;
 	};
 	TArray<FItemInfo> Info;
@@ -156,6 +174,11 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMesh>> ItemMeshes;
 	UPROPERTY(Replicated) int32 ShownItem = -1;
 	int32 BaseSlots = 36;
-	FTimerHandle SizeTimer;
+	FTimerHandle SizeTimer, ClaimTimer;
+	/** Server: whose bag this is. Empty until the player is known. */
+	FString BagKey, ToldId;
+	TSharedPtr<FPestBag> OldBag;
+	bool bBagFound = false;
+	int32 ClaimTries = 0, AskIn = 0;
 	FDelegateHandle ActionHandle;
 };

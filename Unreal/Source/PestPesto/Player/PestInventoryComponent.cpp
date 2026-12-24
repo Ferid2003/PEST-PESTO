@@ -1,12 +1,16 @@
 #include "Player/PestInventoryComponent.h"
 
 #include "Effects/PestEffects.h"
+#include "Effects/PestEffectsState.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Net/UnrealNetwork.h"
 #include "PestPesto.h"
+#include "Player/PestBagSave.h"
 #include "Player/PestDroppedItem.h"
 #include "Player/PestPlayerBodyComponent.h"
 #include "Player/PestPlayerTuning.h"
@@ -100,6 +104,7 @@ void UPestInventoryComponent::BeginPlay()
 		Fit();
 		if (FPestEffectActionEvent* Event = UPestEffects::OnAction(this)) ActionHandle = Event->AddUObject(this, &UPestInventoryComponent::OnEffectAction);
 		GetWorld()->GetTimerManager().SetTimer(SizeTimer, this, &UPestInventoryComponent::RefreshSize, 1.f, true, 0.2f);
+		GetWorld()->GetTimerManager().SetTimer(ClaimTimer, this, &UPestInventoryComponent::ClaimBag, 0.1f, true, 0.01f);
 	}
 	Super::BeginPlay();      // the Blueprint child's BeginPlay runs in here and may already add items
 	if (HasAuthority()) Changed();
@@ -107,11 +112,16 @@ void UPestInventoryComponent::BeginPlay()
 
 void UPestInventoryComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (!BagKey.IsEmpty())
+	{
+		LetGoOfBag();
+		if (UPestBagSubsystem* Bags = UPestBagSubsystem::Get(this)) Bags->Write();
+	}
 	if (ActionHandle.IsValid())
 	{
 		if (FPestEffectActionEvent* Event = UPestEffects::OnAction(this)) Event->Remove(ActionHandle);
 	}
-	if (UWorld* World = GetWorld()) World->GetTimerManager().ClearTimer(SizeTimer);
+	if (UWorld* World = GetWorld()) World->GetTimerManager().ClearAllTimersForObject(this);
 	Super::EndPlay(Reason);
 }
 
@@ -142,6 +152,7 @@ void UPestInventoryComponent::InitFromData()
 			ItemMax.Add(IntValue(Item, TEXT("MaxStack")));
 			FItemInfo& New = Info.AddDefaulted_GetRef();
 			if (!Item) continue;
+			New.Asset = Item->GetFName();
 			New.Name = ShortName(Item);
 			New.Effect = NameValue(Item, TEXT("EffectName"));
 			New.UseStyle = NameValue(Item, TEXT("UseStyle"));
@@ -235,9 +246,14 @@ void UPestInventoryComponent::Fit()
 	for (const FStack& S : Over) DropStack(S.Item, S.Count, S.Grade);
 }
 
+int32 UPestInventoryComponent::WantedSlots() const
+{
+	return FMath::Max(HotbarSize, BaseSlots + FMath::RoundToInt(UPestEffects::StatAdd(this, "Player.CarrySlots", GetOwner())));
+}
+
 void UPestInventoryComponent::RefreshSize()
 {
-	const int32 Wanted = FMath::Max(HotbarSize, BaseSlots + FMath::RoundToInt(UPestEffects::StatAdd(this, "Player.CarrySlots", GetOwner())));
+	const int32 Wanted = WantedSlots();
 	const bool bResize = Wanted != NumSlots || QuickItem.Num() != GetNumQuickSlots();
 	NumSlots = Wanted;
 	if (!bResize) return;
@@ -260,6 +276,117 @@ void UPestInventoryComponent::Refresh()
 void UPestInventoryComponent::OnRep_Slots()
 {
 	OnChanged.Broadcast();
+}
+
+// ---------------------------------------------------------------- whose bag this is
+
+/** Server, until it works: finds out who plays this pawn and fills the slots with their bag. A new player keeps the start items. */
+void UPestInventoryComponent::ClaimBag()
+{
+	UPestBagSubsystem* Bags = UPestBagSubsystem::Get(this);
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	const APlayerController* Player = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+	if (!Bags || !Player || !Player->Player) return;
+	// without the upgrades the bag looks too small, and what doesn't fit would fall on the ground
+	const UPestEffectsSubsystem* Fx = UPestEffectsSubsystem::Get(this);
+	++ClaimTries;
+	if (Fx && !Fx->FindPlayer(Pawn) && ClaimTries < 50) return;
+	const FString Key = Bags->KeyFor(*Player, ToldId);
+	if (Key.IsEmpty())
+	{
+		if (--AskIn > 0) return;
+		AskIn = 10;
+		ClientWhoAreYou();
+		return;
+	}
+	GetWorld()->GetTimerManager().ClearTimer(ClaimTimer);
+	const FPestBag* Mine = Bags->Claim(Key, *this);
+	BagKey = Key;
+	bBagFound = Mine != nullptr;
+	if (Mine) Unpack(FPestBag(*Mine));
+	else if (OldBag) { bBagFound = true; Unpack(*OldBag); }
+	OldBag.Reset();
+}
+
+void UPestInventoryComponent::ClientWhoAreYou_Implementation()
+{
+	if (const UPestBagSubsystem* Bags = UPestBagSubsystem::Get(this)) ServerIAm(Bags->MyId());
+}
+
+void UPestInventoryComponent::ServerIAm_Implementation(const FString& Id)
+{
+	// it comes from another machine: our ids are 32 letters and digits, with a number behind them for test players
+	if (Id.Len() < 32 || Id.Len() > 48) return;
+	for (const TCHAR C : Id) if (!FChar::IsAlnum(C) && C != TEXT('-')) return;
+	ToldId = Id;
+}
+
+FPestBagStack UPestInventoryComponent::Named(int32 Item, int32 Count, int32 Grade) const
+{
+	FPestBagStack Out;
+	if (Count <= 0 || !Info.IsValidIndex(Item)) return Out;
+	Out.Item = Info[Item].Asset;
+	Out.Count = Count;
+	Out.Grade = Grade;
+	return Out;
+}
+
+void UPestInventoryComponent::StoreBag()
+{
+	UPestBagSubsystem* Bags = UPestBagSubsystem::Get(this);
+	if (!Bags || BagKey.IsEmpty() || Info.IsEmpty()) return;
+	FPestBag Bag;
+	for (const FStack& S : Load()) Bag.Slots.Add(Named(S.Item, S.Count, S.Grade));
+	for (const FStack& S : LoadQuick()) Bag.Quick.Add(Named(S.Item, S.Count, 0));
+	Bag.Cursor = Named(CursorItem, CursorCount, CursorGrade);
+	Bags->Put(BagKey, MoveTemp(Bag));
+}
+
+void UPestInventoryComponent::LetGoOfBag()
+{
+	StoreBag();
+	BagKey.Reset();
+}
+
+void UPestInventoryComponent::Unpack(const FPestBag& Bag)
+{
+	const auto Read = [this](const FPestBagStack& From)
+	{
+		FStack S;
+		if (From.Count <= 0 || From.Item.IsNone()) return S;
+		S.Item = Info.IndexOfByPredicate([&From](const FItemInfo& I) { return I.Asset == From.Item; });
+		if (S.Item < 0) UE_LOG(LogPest, Warning, TEXT("A bag holds %d %s, which the game no longer has."), From.Count, *From.Item.ToString());
+		S.Count = From.Count;
+		S.Grade = From.Grade;
+		if (S.Empty()) S.Clear();
+		return S;
+	};
+	FStacks Slots, Quick;
+	for (const FPestBagStack& S : Bag.Slots) Slots.push_back(Read(S));
+	for (const FPestBagStack& S : Bag.Quick) Quick.push_back(Read(S));
+	Store(Slots);
+	StoreQuick(Quick);
+	CursorItem = -1;
+	CursorCount = CursorGrade = 0;
+	NumSlots = WantedSlots();
+	Fit();
+	const FStack Loose = Read(Bag.Cursor);
+	int32 Left = 0;
+	if (!Loose.Empty()) AddItem(Loose.Item, Loose.Count, Left, Loose.Grade);
+	if (Left > 0) DropStack(Loose.Item, Left, Loose.Grade);
+	Changed();
+}
+
+void UPestInventoryComponent::OfferOldBag(const TArray<int32>& Items, const TArray<int32>& Counts, const TArray<int32>& Grades, const TArray<int32>& QuickItems, const TArray<int32>& QuickCounts)
+{
+	if (!HasAuthority() || Items.IsEmpty() || bBagFound) return;
+	const auto At = [](const TArray<int32>& From, int32 I) { return From.IsValidIndex(I) ? From[I] : 0; };
+	FPestBag Bag;
+	for (int32 I = 0; I < Items.Num(); ++I) Bag.Slots.Add(Named(Items[I], At(Counts, I), At(Grades, I)));
+	for (int32 I = 0; I < QuickItems.Num(); ++I) Bag.Quick.Add(Named(QuickItems[I], At(QuickCounts, I), 0));
+	if (BagKey.IsEmpty()) { OldBag = MakeShared<FPestBag>(MoveTemp(Bag)); return; }      // the player isn't known yet
+	bBagFound = true;
+	Unpack(Bag);
 }
 
 // ---------------------------------------------------------------- the old Blueprint functions
